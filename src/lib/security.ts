@@ -1,33 +1,114 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
-import { cookies } from 'next/headers';
-import { z } from 'zod';
-import { authClient } from './supabase';
-import { appUrl } from './config';
-import { consumeLimit } from './store';
-import type { Shop } from './types';
+import { createHash, timingSafeEqual } from "node:crypto";
+import { cookies } from "next/headers";
+import { z } from "zod";
+import { authClient } from "./supabase";
+import { appUrl } from "./config";
+import { consumeLimit } from "./store";
+import type { Shop } from "./types";
 
-export class HttpError extends Error { constructor(public status:number,message:string){super(message);} }
-export const hash=(text:string)=>createHash('sha256').update(text).digest('hex');
-export function validClaim(token:string|undefined,stored:string|null) { if(!token||!stored)return false;const a=Buffer.from(hash(token));const b=Buffer.from(stored);return a.length===b.length&&timingSafeEqual(a,b); }
-export async function ownerAccess(shop:Shop) {
-  if(!shop.owner_id && Date.now()-Date.parse(shop.created_at)<7*86400000 && validClaim((await cookies()).get(`welcly-draft-${shop.id}`)?.value,shop.claim_hash)) return true;
-  const client=await authClient();if(!client)return false;
-  const {data:{user}}=await client.auth.getUser();return Boolean(user&&shop.owner_id===user.id);
+export class HttpError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
 }
-export async function requireOwner(shop:Shop) { if(!await ownerAccess(shop))throw new HttpError(403,'Sign in with the email that owns this clerk.'); }
-export function sameOrigin(req:Request) {
-  const origin=req.headers.get('origin');if(!origin||origin!==new URL(appUrl).origin)throw new HttpError(403,'Please submit this form from Welcly.');
+export const hash = (text: string) =>
+  createHash("sha256").update(text).digest("hex");
+export function validClaim(token: string | undefined, stored: string | null) {
+  if (!token || !stored) return false;
+  const a = Buffer.from(hash(token));
+  const b = Buffer.from(stored);
+  return a.length === b.length && timingSafeEqual(a, b);
 }
-export async function limited(req:Request,key:string,count:number,seconds:number) {
-  const ip=process.env.VERCEL ? (req.headers.get('x-vercel-forwarded-for')||req.headers.get('x-forwarded-for')||'unknown').split(',')[0].trim() : 'local';
-  if(!await consumeLimit(`${key}:${hash(ip)}`,count,seconds))throw new HttpError(429,'A few too many requests. Please try again in a minute.');
+export async function ownerAccess(shop: Shop) {
+  if (
+    !shop.owner_id &&
+    Date.now() - Date.parse(shop.created_at) < 7 * 86400000 &&
+    validClaim(
+      (await cookies()).get(`welcly-draft-${shop.id}`)?.value,
+      shop.claim_hash,
+    )
+  )
+    return true;
+  const client = await authClient();
+  if (!client) return false;
+  const {
+    data: { user },
+  } = await client.auth.getUser();
+  return Boolean(user && shop.owner_id === user.id);
 }
-export async function body<T>(req:Request,schema:z.ZodType<T>):Promise<T> {
-  if(!req.headers.get('content-type')?.includes('application/json'))throw new HttpError(415,'Please send a JSON request.');
-  const reader=req.body?.getReader();if(!reader)throw new HttpError(400,'Please fill out the form.');
-  const chunks:Uint8Array[]=[];let size=0;
-  for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>16384){await reader.cancel();throw new HttpError(413,'That request is too long.');}chunks.push(value);}
-  let data;try{data=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw new HttpError(400,'Please check the form and try again.');}
-  const result=schema.safeParse(data);if(!result.success)throw new HttpError(400,result.error.issues[0]?.message||'Please check the form.');return result.data;
+export async function requireOwner(shop: Shop) {
+  if (!(await ownerAccess(shop)))
+    throw new HttpError(403, "Sign in with the email that owns this clerk.");
 }
-export function failure(error:unknown) { if(error instanceof HttpError)return Response.json({error:error.message},{status:error.status}); console.error('Welcly request failed:',error instanceof Error?error.message:'Unknown error');return Response.json({error:'We could not finish that just now. Please try again.'},{status:503}); }
+export function sameOrigin(req: Request) {
+  const origin = req.headers.get("origin");
+  if (!origin || origin !== new URL(appUrl).origin)
+    throw new HttpError(403, "Please submit this form from Welcly.");
+}
+export async function limited(
+  req: Request,
+  key: string,
+  count: number,
+  seconds: number,
+) {
+  const ip = process.env.VERCEL
+    ? (
+        req.headers.get("x-vercel-forwarded-for") ||
+        req.headers.get("x-forwarded-for") ||
+        "unknown"
+      )
+        .split(",")[0]
+        .trim()
+    : "local";
+  if (!(await consumeLimit(`${key}:${hash(ip)}`, count, seconds)))
+    throw new HttpError(
+      429,
+      "A few too many requests. Please try again in a minute.",
+    );
+}
+export async function body<T>(req: Request, schema: z.ZodType<T>): Promise<T> {
+  if (!req.headers.get("content-type")?.includes("application/json"))
+    throw new HttpError(415, "Please send a JSON request.");
+  const reader = req.body?.getReader();
+  if (!reader) throw new HttpError(400, "Please fill out the form.");
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > 16384) {
+      await reader.cancel();
+      throw new HttpError(413, "That request is too long.");
+    }
+    chunks.push(value);
+  }
+  let data;
+  try {
+    data = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } catch {
+    throw new HttpError(400, "Please check the form and try again.");
+  }
+  const result = schema.safeParse(data);
+  if (!result.success)
+    throw new HttpError(
+      400,
+      result.error.issues[0]?.message || "Please check the form.",
+    );
+  return result.data;
+}
+export function failure(error: unknown) {
+  if (error instanceof HttpError)
+    return Response.json({ error: error.message }, { status: error.status });
+  console.error(
+    "Welcly request failed:",
+    error instanceof Error ? error.message : "Unknown error",
+  );
+  return Response.json(
+    { error: "We could not finish that just now. Please try again." },
+    { status: 503 },
+  );
+}
