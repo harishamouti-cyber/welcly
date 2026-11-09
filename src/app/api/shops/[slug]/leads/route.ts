@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getShop, saveLead } from "@/lib/store";
 import { body, failure, HttpError, limited, sameOrigin } from "@/lib/security";
 import { notifyOwner } from "@/lib/notify";
+import { touchConversation } from "@/lib/feature-store";
 import type { Lead } from "@/lib/types";
 export async function POST(
   req: Request,
@@ -14,13 +15,14 @@ export async function POST(
     const shop = await getShop(slug);
     if (!shop) throw new HttpError(404, "This clerk could not be found.");
     await limited(req, `lead:${shop.id}`, 5, 3600);
-    const { email, note, when, kind } = await body(
+    const { email, note, when, kind, conversation_id } = await body(
       req,
       z.object({
         email: z.email().max(254),
         note: z.string().trim().max(1000).default(""),
         when: z.string().trim().max(120).default(""),
-        kind: z.enum(["email", "visit"]).default("email"),
+        kind: z.enum(["email", "visit", "handoff"]).default("email"),
+        conversation_id: z.string().uuid().optional(),
         consent: z.literal(true, {
           error: "Please agree to be contacted about your question.",
         }),
@@ -47,6 +49,13 @@ export async function POST(
     };
     await saveLead(lead);
     await notifyOwner(shop, lead);
+    if (conversation_id) {
+      await touchConversation(conversation_id, {
+        needs_reply: true,
+        handoff_email: email,
+        handoff_note: lead.note,
+      });
+    }
     return Response.json({ ok: true });
   } catch (error) {
     return failure(error);

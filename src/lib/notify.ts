@@ -1,5 +1,29 @@
 import type { Lead, Shop } from "./types";
 import { setLeadStatus } from "./store";
+import { appUrl } from "./config";
+
+export async function notifyInvite(shop: Shop, email: string) {
+  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) return;
+  try {
+    await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      signal: AbortSignal.timeout(8000),
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: process.env.EMAIL_FROM,
+        to: [email],
+        subject: `You’re invited to ${shop.name} on Welcly`,
+        text: `You’ve been invited to help with the Welcly clerk for ${shop.name}.\n\nSign in with this email to open the counter:\n${appUrl}/login?next=${encodeURIComponent(`/dashboard/${shop.slug}`)}\n`,
+      }),
+    });
+  } catch {
+    /* invite email is best-effort */
+  }
+}
+
 export async function notifyOwner(shop: Shop, lead: Lead) {
   if (
     !process.env.RESEND_API_KEY ||
@@ -24,8 +48,10 @@ export async function notifyOwner(shop: Shop, lead: Lead) {
         subject:
           lead.kind === "visit"
             ? `A visitor requested a visit at ${shop.name}`
-            : `A visitor left an email for ${shop.name}`,
-        text: `A visitor to ${shop.name} would like a reply.\n\nEmail: ${lead.email}\n${lead.kind === "visit" ? "This is a visit request. It is not a confirmed booking.\n" : ""}Note: ${lead.note || "No note provided."}\n\nThey agreed to be contacted about this question.`,
+            : lead.kind === "handoff"
+              ? `A visitor wants to talk to a person at ${shop.name}`
+              : `A visitor left an email for ${shop.name}`,
+        text: `A visitor to ${shop.name} would like a reply.\n\nEmail: ${lead.email}\n${lead.kind === "visit" ? "This is a visit request. It is not a confirmed booking.\n" : ""}${lead.kind === "handoff" ? "This conversation is marked as needing a reply.\n" : ""}Note: ${lead.note || "No note provided."}\n\nThey agreed to be contacted about this question.`,
         reply_to: lead.email,
       }),
     });
