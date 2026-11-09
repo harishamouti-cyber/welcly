@@ -129,6 +129,9 @@ img {
 .brand img {
   width: 100%;
 }
+.menu-toggle {
+  display: none;
+}
 .site-header nav {
   display: flex;
   gap: 32px;
@@ -345,11 +348,42 @@ button:hover > .arrow {
   .brand {
     width: 120px;
   }
+  .menu-toggle {
+    display: inline-flex;
+    position: relative;
+    z-index: 90;
+    border: 0;
+    background: none;
+    font-size: 14px;
+    padding: 12px 0;
+  }
+  .header-login {
+    position: relative;
+    z-index: 90;
+  }
   .site-header nav {
+    display: none;
     order: 3;
     width: 100%;
     gap: 24px;
     justify-content: space-between;
+  }
+  .site-header nav[data-open] {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 32px var(--margin) 96px;
+    background: var(--paper);
+  }
+  .site-header nav[data-open] a {
+    font-family: var(--display);
+    font-size: clamp(2rem, 9vw, 4rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
   }
   .site-header nav a {
     font-size: 12px;
@@ -1290,8 +1324,27 @@ button:hover > .arrow {
   gap: 8px;
   margin-bottom: 24px;
 }
-.hero-form-row {
+.hero-shelf {
+  display: grid;
+  grid-template-columns: 1fr 28px 1fr;
+  align-items: center;
   margin-top: 48px;
+}
+.hero-shelf::before,
+.hero-shelf::after {
+  content: "";
+  height: 1px;
+  background: var(--ink);
+}
+.hero-shelf span {
+  width: 12px;
+  height: 12px;
+  margin-inline: auto;
+  border: 1px solid var(--ink);
+  border-bottom: 0;
+}
+.hero-form-row {
+  margin-top: 32px;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 24px;
@@ -1353,7 +1406,8 @@ button:hover > .arrow {
   background: var(--paper);
 }
 .counter-top h2 {
-  font-size: clamp(2rem, 3vw, 3rem);
+  font-size: clamp(2rem, 4vw, 4rem);
+  line-height: 0.95;
 }
 .counter-top > p {
   font-size: 12px;
@@ -2260,6 +2314,102 @@ html.lenis body {
   }
 }
 
+body:has(.site-header)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23202820' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+  background-size: 180px;
+}
+#opening {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 32px var(--margin);
+  background: var(--accent);
+  color: var(--paper);
+  clip-path: inset(0);
+}
+#opening.is-gone {
+  display: none;
+}
+#opening button {
+  align-self: end;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  font-size: 14px;
+  padding: 12px 0;
+}
+.opening-mark {
+  width: 64px;
+  height: 64px;
+}
+.opening-mark img {
+  width: 64px;
+  height: 64px;
+}
+#opening p {
+  font-family: var(--display);
+  font-size: clamp(2rem, 4vw, 4rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+#opening p span {
+  display: block;
+  font-family: var(--body);
+  font-size: 14px;
+  letter-spacing: 0;
+  margin-bottom: 12px;
+}
+html.shop-cursor,
+html.shop-cursor body,
+html.shop-cursor a,
+html.shop-cursor button {
+  cursor: none;
+}
+html.shop-cursor input,
+html.shop-cursor textarea,
+html.shop-cursor.cursor-hidden,
+html.shop-cursor.cursor-hidden body,
+html.shop-cursor.cursor-hidden a,
+html.shop-cursor.cursor-hidden button {
+  cursor: auto;
+}
+.cursor-dot,
+.cursor-ring {
+  display: none;
+}
+html.shop-cursor .cursor-dot,
+html.shop-cursor .cursor-ring {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 160;
+  pointer-events: none;
+  border-radius: 50%;
+}
+html.shop-cursor.cursor-hidden .cursor-dot,
+html.shop-cursor.cursor-hidden .cursor-ring {
+  display: none;
+}
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--ink);
+}
+.cursor-ring {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--accent);
+}
 #page-curtain {
   position: fixed;
   inset: 0;

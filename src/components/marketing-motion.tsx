@@ -1,4 +1,5 @@
 "use client";
+import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
@@ -6,10 +7,14 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Flip } from "gsap/Flip";
 import Lenis from "lenis";
 import { usePathname, useRouter } from "next/navigation";
+import { Mark } from "./brand";
 gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger, Flip);
 export function MarketingMotion() {
   const pathname = usePathname(),
     router = useRouter();
+  const count = useRef<HTMLSpanElement>(null),
+    dot = useRef<HTMLSpanElement>(null),
+    ring = useRef<HTMLSpanElement>(null);
   useGSAP(
     () => {
       const media = gsap.matchMedia();
@@ -22,6 +27,52 @@ export function MarketingMotion() {
         },
         (context) => {
           const { motion, desktop, fine } = context.conditions!;
+          const opening = document.getElementById("opening");
+          let seen = false;
+          try {
+            seen = sessionStorage.getItem("welcly-opened") === "1";
+          } catch {
+            seen = false;
+          }
+          const finishOpening = () => {
+            try {
+              sessionStorage.setItem("welcly-opened", "1");
+            } catch {
+              /* Private mode can block storage. The overlay still closes. */
+            }
+            opening?.classList.add("is-gone");
+            document.documentElement.classList.remove("is-opening");
+          };
+          if (!motion || !opening || seen) finishOpening();
+          else {
+            document.documentElement.classList.add("is-opening");
+            const proxy = { n: 0 };
+            const skip = opening.querySelector("button");
+            const lift = gsap.timeline({ onComplete: finishOpening });
+            lift.to(proxy, {
+              n: 100,
+              duration: 0.9,
+              ease: "power2.out",
+              onUpdate: () => {
+                if (count.current)
+                  count.current.textContent = String(
+                    Math.round(proxy.n),
+                  ).padStart(2, "0");
+              },
+            });
+            lift.to(
+              opening,
+              {
+                clipPath: "inset(0 0 100% 0)",
+                duration: 0.7,
+                ease: "power4.inOut",
+              },
+              "-=0.2",
+            );
+            skip?.addEventListener("click", () => {
+              lift.progress(1);
+            });
+          }
           if (!motion) return;
           const curtain = document.getElementById("page-curtain");
           let leaving = false;
@@ -141,8 +192,8 @@ export function MarketingMotion() {
                 const move = (e: PointerEvent) => {
                   const box = button.getBoundingClientRect();
                   gsap.to(button, {
-                    x: (e.clientX - box.left - box.width / 2) * 0.15,
-                    y: (e.clientY - box.top - box.height / 2) * 0.15,
+                    x: (e.clientX - box.left - box.width / 2) * 0.35,
+                    y: (e.clientY - box.top - box.height / 2) * 0.35,
                     duration: 0.6,
                     ease: "power3.out",
                   });
@@ -161,6 +212,50 @@ export function MarketingMotion() {
                   button.removeEventListener("pointerleave", leave);
                 });
               });
+          if (fine && dot.current && ring.current) {
+            document.documentElement.classList.add("shop-cursor");
+            gsap.set([dot.current, ring.current], {
+              xPercent: -50,
+              yPercent: -50,
+            });
+            const xTo = gsap.quickTo(dot.current, "x", {
+                duration: 0.15,
+                ease: "power3.out",
+              }),
+              yTo = gsap.quickTo(dot.current, "y", {
+                duration: 0.15,
+                ease: "power3.out",
+              }),
+              ringX = gsap.quickTo(ring.current, "x", {
+                duration: 0.5,
+                ease: "power3.out",
+              }),
+              ringY = gsap.quickTo(ring.current, "y", {
+                duration: 0.5,
+                ease: "power3.out",
+              });
+            const moveCursor = (e: PointerEvent) => {
+              const typing = (e.target as Element | null)?.closest(
+                "input, textarea, select",
+              );
+              document.documentElement.classList.toggle(
+                "cursor-hidden",
+                Boolean(typing),
+              );
+              xTo(e.clientX);
+              yTo(e.clientY);
+              ringX(e.clientX);
+              ringY(e.clientY);
+            };
+            window.addEventListener("pointermove", moveCursor);
+            cleanups.push(() => {
+              window.removeEventListener("pointermove", moveCursor);
+              document.documentElement.classList.remove(
+                "shop-cursor",
+                "cursor-hidden",
+              );
+            });
+          }
           return () => {
             document.removeEventListener("click", navigate, true);
             split?.revert();
@@ -175,5 +270,20 @@ export function MarketingMotion() {
     },
     { dependencies: [pathname], revertOnUpdate: true },
   );
-  return null;
+  return (
+    <>
+      <div id="opening" aria-hidden="true">
+        <button type="button">Skip</button>
+        <div className="opening-mark">
+          <Mark inverse />
+        </div>
+        <p>
+          <span ref={count}>00</span>
+          Opening the counter
+        </p>
+      </div>
+      <span className="cursor-dot" ref={dot} aria-hidden="true" />
+      <span className="cursor-ring" ref={ring} aria-hidden="true" />
+    </>
+  );
 }

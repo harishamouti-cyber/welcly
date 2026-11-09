@@ -31,6 +31,9 @@ export default function Home() {
               </p>
             </div>
           </div>
+          <div className="hero-shelf" aria-hidden="true">
+            <span />
+          </div>
           <div className="hero-form-row" data-hero-form>
             <CreateClerk />
             <p className="hero-reassurance">
