@@ -19,12 +19,38 @@ export default async function Preview({
   const { slug } = await params;
   const shop = await ownedShop(slug),
     pages = await getPages(shop.id);
+  const host = new URL(shop.site_url).hostname.replace(/^www\./, "");
   return (
     <DashboardShell shop={shop} active="">
+      <section className="arrival">
+        <p className="small">Your clerk is ready</p>
+        <h1>{shop.name}</h1>
+        <p className="arrival-host">{host}</p>
+        <dl>
+          <div>
+            <dt>Pages read</dt>
+            <dd>{pages.length}</dd>
+          </div>
+          <div>
+            <dt>Public link</dt>
+            <dd>
+              <Link href={`/a/${slug}`}>/a/{slug}</Link>
+            </dd>
+          </div>
+          <div>
+            <dt>Next</dt>
+            <dd>
+              <Link href={`/dashboard/${slug}/embed`}>
+                Put it on your site
+                <Arrow />
+              </Link>
+            </dd>
+          </div>
+        </dl>
+      </section>
       <div className="dashboard-heading">
         <div>
-          <p className="small muted">Your clerk is ready</p>
-          <h1>Meet your new helping hand.</h1>
+          <h2>Meet your new helping hand.</h2>
           <p>
             Ask a question you hear often. Every answer should come from your
             pages.
@@ -41,9 +67,12 @@ export default async function Preview({
             {pages.length} public {pages.length === 1 ? "page" : "pages"} from
             your website.
           </p>
-          {pages.map((page) => (
+          {pages.map((page, index) => (
             <details key={page.id}>
               <summary>
+                <span className="source-index">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
                 <svg
                   width="16"
                   height="16"

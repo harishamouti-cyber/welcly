@@ -12,9 +12,7 @@ gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger, Flip);
 export function MarketingMotion() {
   const pathname = usePathname(),
     router = useRouter();
-  const count = useRef<HTMLSpanElement>(null),
-    dot = useRef<HTMLSpanElement>(null),
-    ring = useRef<HTMLSpanElement>(null);
+  const count = useRef<HTMLSpanElement>(null);
   useGSAP(
     () => {
       const media = gsap.matchMedia();
@@ -212,50 +210,6 @@ export function MarketingMotion() {
                   button.removeEventListener("pointerleave", leave);
                 });
               });
-          if (fine && dot.current && ring.current) {
-            document.documentElement.classList.add("shop-cursor");
-            gsap.set([dot.current, ring.current], {
-              xPercent: -50,
-              yPercent: -50,
-            });
-            const xTo = gsap.quickTo(dot.current, "x", {
-                duration: 0.15,
-                ease: "power3.out",
-              }),
-              yTo = gsap.quickTo(dot.current, "y", {
-                duration: 0.15,
-                ease: "power3.out",
-              }),
-              ringX = gsap.quickTo(ring.current, "x", {
-                duration: 0.5,
-                ease: "power3.out",
-              }),
-              ringY = gsap.quickTo(ring.current, "y", {
-                duration: 0.5,
-                ease: "power3.out",
-              });
-            const moveCursor = (e: PointerEvent) => {
-              const typing = (e.target as Element | null)?.closest(
-                "input, textarea, select",
-              );
-              document.documentElement.classList.toggle(
-                "cursor-hidden",
-                Boolean(typing),
-              );
-              xTo(e.clientX);
-              yTo(e.clientY);
-              ringX(e.clientX);
-              ringY(e.clientY);
-            };
-            window.addEventListener("pointermove", moveCursor);
-            cleanups.push(() => {
-              window.removeEventListener("pointermove", moveCursor);
-              document.documentElement.classList.remove(
-                "shop-cursor",
-                "cursor-hidden",
-              );
-            });
-          }
           return () => {
             document.removeEventListener("click", navigate, true);
             split?.revert();
@@ -282,8 +236,6 @@ export function MarketingMotion() {
           Opening the counter
         </p>
       </div>
-      <span className="cursor-dot" ref={dot} aria-hidden="true" />
-      <span className="cursor-ring" ref={ring} aria-hidden="true" />
     </>
   );
 }

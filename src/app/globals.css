@@ -836,8 +836,64 @@ button:hover > .arrow {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.arrival {
+  background: var(--accent);
+  color: var(--paper);
+  border-radius: 12px;
+  padding: 48px;
+  margin-bottom: 48px;
+}
+.arrival .small {
+  color: var(--paper);
+  opacity: 0.8;
+}
+.arrival h1 {
+  font-size: clamp(3.5rem, 7vw, 6.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  margin: 12px 0 16px;
+  max-width: 14ch;
+}
+.arrival-host {
+  font-size: 14px;
+  opacity: 0.8;
+}
+.arrival dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 48px 0 0;
+}
+.arrival dt {
+  font-size: 12px;
+  opacity: 0.75;
+  margin-bottom: 8px;
+}
+.arrival dd {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 2vw, 2rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.arrival a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.arrival .arrow {
+  width: 16px;
+  height: 16px;
+}
 .dashboard-heading {
   margin-bottom: 48px;
+}
+.dashboard-heading h2 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin-bottom: 16px;
 }
 .dashboard-heading h1 {
   font-size: clamp(2rem, 4vw, 4rem);
@@ -871,6 +927,11 @@ button:hover > .arrow {
 }
 .source-list details {
   border-top: 1px solid var(--line);
+}
+.source-index {
+  font-size: 12px;
+  color: var(--mute);
+  min-width: 24px;
 }
 .source-list summary {
   display: flex;
@@ -1251,6 +1312,14 @@ button:hover > .arrow {
     align-items: flex-start;
     gap: 12px;
     padding: 16px;
+  }
+  .arrival {
+    padding: 32px 24px;
+  }
+  .arrival dl {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 32px;
   }
   .dashboard-heading {
     margin-bottom: 32px;
@@ -2516,48 +2585,6 @@ body:has(.site-header)::before {
   font-size: 14px;
   letter-spacing: 0;
   margin-bottom: 12px;
-}
-html.shop-cursor,
-html.shop-cursor body,
-html.shop-cursor a,
-html.shop-cursor button {
-  cursor: none;
-}
-html.shop-cursor input,
-html.shop-cursor textarea,
-html.shop-cursor.cursor-hidden,
-html.shop-cursor.cursor-hidden body,
-html.shop-cursor.cursor-hidden a,
-html.shop-cursor.cursor-hidden button {
-  cursor: auto;
-}
-.cursor-dot,
-.cursor-ring {
-  display: none;
-}
-html.shop-cursor .cursor-dot,
-html.shop-cursor .cursor-ring {
-  display: block;
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 160;
-  pointer-events: none;
-  border-radius: 50%;
-}
-html.shop-cursor.cursor-hidden .cursor-dot,
-html.shop-cursor.cursor-hidden .cursor-ring {
-  display: none;
-}
-.cursor-dot {
-  width: 6px;
-  height: 6px;
-  background: var(--ink);
-}
-.cursor-ring {
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--accent);
 }
 #page-curtain {
   position: fixed;
