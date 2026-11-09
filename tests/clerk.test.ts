@@ -5,6 +5,7 @@ import {
   normalizeSite,
   extractPage,
   selectInfoPages,
+  selectShopPages,
   shopNameFrom,
 } from "../src/lib/crawler";
 import { answerQuestion, validateEvidence } from "../src/lib/answers";
@@ -74,6 +75,32 @@ test("keeps navigation links and the page title separate from the shop name", ()
   );
   assert.equal(shopNameFrom(page.siteName), "Moss & Clay");
   assert.equal(shopNameFrom("North Shop | Home"), "North Shop");
+  assert.deepEqual(
+    selectShopPages(home, [
+      { href: "/pages/shipping", text: "Shipping" },
+      { href: "/collections/lips", text: "shop now" },
+      { href: "/products/matte-lip-kit", text: "Matte Lip Kit" },
+      { href: "/cart", text: "Bag" },
+    ]),
+    [
+      "https://moss.example/pages/shipping",
+      "https://moss.example/collections/lips",
+      "https://moss.example/products/matte-lip-kit",
+    ],
+  );
+});
+test("a lipstick question can use a published product name", async () => {
+  const page = {
+    ...demoPages[0],
+    text: "Product: Winter Kissed Matte Lip Kit. Type Lip Kit. Price 36.00.",
+  };
+  const answer = await answerQuestion(
+    demoShop,
+    [page],
+    "can you give me product of lipstick",
+  );
+  assert.equal(answer.unknown, false);
+  assert.match(answer.content, /Lip Kit/);
 });
 test("known answers contain exact stored evidence, unknown policies are never invented", async () => {
   const known = await answerQuestion(

@@ -72,6 +72,8 @@ export function normalizeSite(input: string): URL {
 const INFO_PAGE =
   /about|contact|shipping|delivery|returns|faq|hours|polic|visit|question/i;
 const BLOCKED_PATH = /admin|account|login|cart|checkout|wp-admin|wp-login/i;
+const COLLECTION_PATH = /\/collections\/[^/]+\/?$/i;
+const PRODUCT_PATH = /\/products\/[^/]+\/?$/i;
 const FALLBACK_PATHS = [
   "/about",
   "/contact",
@@ -82,7 +84,10 @@ const FALLBACK_PATHS = [
   "/faq",
 ];
 export function shopNameFrom(siteName: string) {
-  const name = siteName.split(/\s[|–—]\s/)[0]?.trim().slice(0, 80);
+  const name = siteName
+    .split(/\s[|–—]\s/)[0]
+    ?.trim()
+    .slice(0, 80);
   return name || "Shop";
 }
 export function selectInfoPages(
@@ -111,9 +116,48 @@ export function selectInfoPages(
       href = null;
     }
     if (href && !found.includes(href)) found.push(href);
-    if (found.length >= 7) break;
+    if (found.length >= 5) break;
   }
   return found;
+}
+function sameHost(home: URL, href: string) {
+  try {
+    const u = new URL(href, home);
+    u.hash = "";
+    u.search = "";
+    if (
+      u.hostname !== home.hostname ||
+      !["http:", "https:"].includes(u.protocol) ||
+      u.username ||
+      u.password ||
+      BLOCKED_PATH.test(u.pathname) ||
+      u.href === home.href
+    )
+      return null;
+    return u;
+  } catch {
+    return null;
+  }
+}
+export function selectShopPages(
+  home: URL,
+  links: { href: string; text: string }[],
+) {
+  const collections: string[] = [];
+  const products: string[] = [];
+  for (const link of links) {
+    const u = sameHost(home, link.href);
+    if (!u) continue;
+    if (COLLECTION_PATH.test(u.pathname) && !collections.includes(u.href))
+      collections.push(u.href);
+    if (PRODUCT_PATH.test(u.pathname) && !products.includes(u.href))
+      products.push(u.href);
+  }
+  return [
+    ...selectInfoPages(home, links),
+    ...collections.slice(0, 4),
+    ...products.slice(0, 4),
+  ].slice(0, 12);
 }
 export function extractPage(html: string, url: string) {
   const $ = cheerio.load(html);
@@ -141,11 +185,25 @@ export function extractPage(html: string, url: string) {
   ).remove();
   const root = $("main").length ? $("main").first() : $("body");
   const parts: string[] = [];
-  root.find("h1,h2,h3,h4,p,li,dt,dd,address,td").each((_, el) => {
+  root.find("h1,h2,h3,h4").each((_, el) => {
+    const t = $(el).text().replace(/\s+/g, " ").trim();
+    if (t.length > 2 && t.length < 180 && !parts.includes(t)) parts.push(t);
+  });
+  root.find("p,li,dt,dd,address,td").each((_, el) => {
     if ($(el).children("p,li").length) return;
     const t = $(el).text().replace(/\s+/g, " ").trim();
     if (t.length > 12 && !parts.includes(t)) parts.push(t);
   });
+  for (const link of links) {
+    if (!/\/products\/|\/collections\//i.test(link.href)) continue;
+    const t = link.text.replace(/\s+/g, " ").trim();
+    if (
+      t.length > 2 &&
+      t.length < 120 &&
+      !/^(shop now|learn more|buy now)$/i.test(t)
+    )
+      if (!parts.includes(t)) parts.push(t);
+  }
   const text = (
     parts.join("\n") || root.text().replace(/\s+/g, " ").trim()
   ).slice(0, 18000);
@@ -156,6 +214,7 @@ async function fetchPublic(
   url: URL,
   host: string,
   redirects = 0,
+  accept: "text/html" | "application/json" = "text/html",
 ): Promise<string> {
   if (url.hostname !== host || redirects > 3)
     throw new Error("A page redirected away from the shop website.");
@@ -182,7 +241,7 @@ async function fetchPublic(
       signal: AbortSignal.timeout(7000),
       headers: {
         "user-agent": "Welcly/1.0 (public shop pages; owner-requested)",
-        accept: "text/html",
+        accept,
         "accept-language": "en",
       },
     });
@@ -190,14 +249,17 @@ async function fetchPublic(
       await response.body?.cancel();
       const next = response.headers.get("location");
       if (!next) throw new Error("This page could not be read.");
-      return fetchPublic(new URL(next, url), host, redirects + 1);
+      return fetchPublic(new URL(next, url), host, redirects + 1, accept);
     }
     if (!response.ok)
       throw new Error(
         "The website did not let us read this page. Check the address or try another public page.",
       );
-    if (!response.headers.get("content-type")?.includes("text/html"))
+    const contentType = response.headers.get("content-type") || "";
+    if (accept === "text/html" && !contentType.includes("text/html"))
       throw new Error("Please use a website page, rather than a file.");
+    if (accept === "application/json" && !contentType.includes("json"))
+      throw new Error("This shop did not publish a product list.");
     if (Number(response.headers.get("content-length") || 0) > 1_000_000) {
       await response.body?.cancel();
       throw new Error("This page is too large to read.");
@@ -221,6 +283,61 @@ async function fetchPublic(
     await agent.close();
   }
 }
+function productLine(product: {
+  title?: string;
+  product_type?: string;
+  body_html?: string;
+  options?: { values?: string[] }[];
+  variants?: { title?: string; price?: string }[];
+}) {
+  if (!product.title) return "";
+  const options = (product.options || [])
+    .flatMap((option) => option.values || [])
+    .filter((value) => value && value !== "Default Title")
+    .slice(0, 8);
+  const price = product.variants?.find((variant) => variant.price)?.price;
+  const plain = (product.body_html || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 180);
+  const detail = [
+    product.title,
+    product.product_type,
+    options.length ? `options ${options.join(", ")}` : "",
+    price ? `price ${price}` : "",
+    plain,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  return `Product: ${detail}.`;
+}
+async function readCatalog(home: URL) {
+  const urls = [
+    new URL("/collections/best-sellers/products.json?limit=24", home),
+    new URL("/products.json?limit=24", home),
+  ];
+  const lines: string[] = [];
+  const seen = new Set<string>();
+  for (const url of urls) {
+    if (lines.length >= 40) break;
+    try {
+      const payload = JSON.parse(
+        await fetchPublic(url, home.hostname, 0, "application/json"),
+      ) as { products?: Parameters<typeof productLine>[0][] };
+      for (const product of payload.products || []) {
+        const line = productLine(product);
+        if (!line || seen.has(line)) continue;
+        seen.add(line);
+        lines.push(line);
+        if (lines.length >= 40) break;
+      }
+    } catch {
+      /* Many sites do not publish this list. The public pages still count. */
+    }
+  }
+  return lines.join("\n").slice(0, 16000);
+}
 export async function crawlSite(input: string, shopId: string) {
   const home = normalizeSite(input),
     started = Date.now();
@@ -229,14 +346,14 @@ export async function crawlSite(input: string, shopId: string) {
     throw new Error(
       "We could not find enough readable text. Try a public about, shipping, or FAQ page.",
     );
-  const linked = selectInfoPages(home, first.links);
+  const linked = selectShopPages(home, first.links);
   const candidates = (
     linked.length
       ? linked
       : FALLBACK_PATHS.map((path) => new URL(path, home).href).filter(
           (href) => href !== home.href,
         )
-  ).slice(0, 7);
+  ).slice(0, 12);
   const results = [{ ...first, url: home.href }];
   let skipped = 0;
   // Small batches keep the total crawl bounded and respect the origin server.
@@ -257,6 +374,15 @@ export async function crawlSite(input: string, shopId: string) {
       else skipped++;
     }
   }
+  const catalog = await readCatalog(home);
+  if (catalog.length > 80)
+    results.push({
+      title: "Products",
+      siteName: first.siteName,
+      text: catalog,
+      links: [],
+      url: new URL("/products.json", home).href,
+    });
   const pages: SourcePage[] = results.map((x) => ({
     id: randomUUID(),
     shop_id: shopId,

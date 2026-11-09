@@ -26,6 +26,10 @@ const aliases: Record<string, string> = {
   price: "cost",
   prices: "cost",
   canadian: "canada",
+  lipstick: "lip",
+  lipsticks: "lip",
+  lips: "lip",
+  products: "product",
 };
 function tokens(text: string) {
   return (
