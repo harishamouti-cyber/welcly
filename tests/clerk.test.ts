@@ -241,6 +241,17 @@ test("model citations cannot introduce invented quotes or pages from another sho
   );
 });
 
+test("talk to a person triggers handoff prompt without inventing an answer", async () => {
+  const answer = await answerQuestion(
+    demoShop,
+    demoPages,
+    "Can I talk to a person please?",
+  );
+  assert.equal(answer.unknown, true);
+  assert.equal(answer.prompt, "handoff");
+  assert.match(answer.content, /email/i);
+});
+
 test("catalog cards attach grounded product and service items without inventing prices", async () => {
   const { matchCatalogItems, parseShopifyProductsJson } = await import(
     "../src/lib/catalog"

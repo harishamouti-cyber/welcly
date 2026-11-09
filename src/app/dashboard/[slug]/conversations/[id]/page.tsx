@@ -1,0 +1,62 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ownedShop } from "@/lib/dashboard";
+import { DashboardShell } from "@/components/dashboard-shell";
+import {
+  getConversation,
+  getConversationMessages,
+} from "@/lib/feature-store";
+import { Arrow } from "@/components/brand";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Conversation",
+  robots: { index: false, follow: false },
+};
+
+export default async function ConversationDetail({
+  params,
+}: {
+  params: Promise<{ slug: string; id: string }>;
+}) {
+  const { slug, id } = await params;
+  const shop = await ownedShop(slug);
+  const conversation = await getConversation(shop.id, id);
+  if (!conversation) notFound();
+  const messages = await getConversationMessages(id);
+
+  return (
+    <DashboardShell shop={shop} active="/conversations">
+      <Link className="text-link" href={`/dashboard/${slug}/conversations`}>
+        <Arrow /> All conversations
+      </Link>
+      <div className="dashboard-heading">
+        <p className="small muted">
+          {conversation.needs_reply ? "Needs reply" : "Conversation"}
+          {conversation.visitor_lang ? ` · ${conversation.visitor_lang}` : ""}
+        </p>
+        <h1>{conversation.preview || "Chat"}</h1>
+        {conversation.handoff_email ? (
+          <p>
+            Handoff:{" "}
+            <a href={`mailto:${conversation.handoff_email}`}>
+              {conversation.handoff_email}
+            </a>
+          </p>
+        ) : null}
+      </div>
+      <div className="conversation-thread">
+        {messages.map((m) => (
+          <article key={m.id} className={`thread-${m.role}`}>
+            <p className="small muted">
+              {m.role === "user" ? "Visitor" : "Clerk"}
+              {m.unknown ? " · Unanswered" : ""}
+            </p>
+            <p>{m.content}</p>
+          </article>
+        ))}
+      </div>
+    </DashboardShell>
+  );
+}

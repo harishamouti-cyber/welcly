@@ -10,7 +10,7 @@ type Message = {
   unknown?: boolean;
   cards?: CatalogItem[];
   chips?: string[];
-  prompt?: "email" | "visit";
+  prompt?: "email" | "visit" | "handoff";
 };
 export function ChatPanel({
   shop,
@@ -40,9 +40,12 @@ export function ChatPanel({
     [question, setQuestion] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [leadMode, setLeadMode] = useState<null | "email" | "visit">(null),
+    [leadMode, setLeadMode] = useState<null | "email" | "visit" | "handoff">(
+      null,
+    ),
     [leadSent, setLeadSent] = useState(false),
-    [leadBusy, setLeadBusy] = useState(false);
+    [leadBusy, setLeadBusy] = useState(false),
+    [conversationId, setConversationId] = useState<string | null>(null);
   const log = useRef<HTMLDivElement>(null),
     input = useRef<HTMLInputElement>(null);
   const id = useId();
@@ -71,15 +74,29 @@ export function ChatPanel({
       const response = await fetch(`/api/shops/${shop.slug}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text }),
+        body: JSON.stringify({
+          message: text,
+          conversation_id: conversationId || undefined,
+          lang:
+            typeof navigator !== "undefined"
+              ? navigator.language?.slice(0, 2)
+              : undefined,
+        }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
+      if (result.conversation_id) setConversationId(result.conversation_id);
       setMessages((m) => [...m, { role: "assistant", ...result }]);
       onSources?.(result.sources);
       if (result.unknown)
         setLeadMode(
-          (mode) => mode ?? (result.prompt === "visit" ? "visit" : "email"),
+          (mode) =>
+            mode ??
+            (result.prompt === "visit"
+              ? "visit"
+              : result.prompt === "handoff"
+                ? "handoff"
+                : "email"),
         );
     } catch (e) {
       setError(
@@ -107,8 +124,14 @@ export function ChatPanel({
             messages.filter((m) => m.role === "user").at(-1)?.content ||
             "",
           when: form.get("when") || "",
-          kind: leadMode === "visit" ? "visit" : "email",
+          kind:
+            leadMode === "visit"
+              ? "visit"
+              : leadMode === "handoff"
+                ? "handoff"
+                : "email",
           consent: form.get("consent") === "on",
+          conversation_id: conversationId || undefined,
         }),
       });
       const result = await response.json();
@@ -249,18 +272,24 @@ export function ChatPanel({
             <h3>
               {leadMode === "visit"
                 ? "Ask the shop for a time"
-                : example
-                  ? "Try leaving an email"
-                  : "Let the shop get back to you"}
+                : leadMode === "handoff"
+                  ? "Talk to a person"
+                  : example
+                    ? "Try leaving an email"
+                    : "Let the shop get back to you"}
             </h3>
             <p>
               {leadMode === "visit"
                 ? example
                   ? "This is a sample request. It does not book a real visit."
                   : "Share a preferred day. The shop confirms the time. Nothing is booked yet."
-                : example
-                  ? "This is a sample. Your email will not be sent to a real shop."
-                  : "Leave your email for a reply from a person at the shop."}
+                : leadMode === "handoff"
+                  ? example
+                    ? "This is a sample handoff. No email is sent."
+                    : "Leave your email and question. The shop gets a message marked as needing a reply."
+                  : example
+                    ? "This is a sample. Your email will not be sent to a real shop."
+                    : "Leave your email for a reply from a person at the shop."}
             </p>
             <label className="sr-only" htmlFor={`${id}-email`}>
               Your email
@@ -306,7 +335,9 @@ export function ChatPanel({
                 ? "Saving…"
                 : leadMode === "visit"
                   ? "Request a visit"
-                  : "Leave my email"}
+                  : leadMode === "handoff"
+                    ? "Ask for a person"
+                    : "Leave my email"}
               <Arrow />
             </button>
           </form>
@@ -316,19 +347,26 @@ export function ChatPanel({
             {example
               ? leadMode === "visit"
                 ? "Your sample request is saved. No visit is booked."
-                : "Your sample email is saved. No email will be sent."
+                : leadMode === "handoff"
+                  ? "Your sample handoff is saved. No email is sent."
+                  : "Your sample email is saved. No email will be sent."
               : leadMode === "visit"
                 ? "Your request is saved. The shop can confirm a time with you."
-                : "Your email is saved. The shop can follow up with you."}
+                : leadMode === "handoff"
+                  ? "A person at the shop can reply to you by email."
+                  : "Your email is saved. The shop can follow up with you."}
           </p>
         )}
       </div>
       {messages.filter((item) => item.role === "user").length < 2 &&
         !leadMode && (
           <div className="suggestions">
-            {(prompts?.length
-              ? prompts
-              : ["Do you ship to Canada?", "What are your opening hours?"]
+            {(
+              (shop.starter_questions?.length
+                ? shop.starter_questions
+                : prompts?.length
+                  ? prompts
+                  : ["Do you ship to Canada?", "What are your opening hours?"]) as string[]
             ).map((q) => (
               <button
                 key={q}
@@ -394,10 +432,22 @@ export function ChatPanel({
               {leadMode === "visit" ? "Back to chat" : "Request a visit"}
             </button>
           )}
+          <button
+            onClick={() =>
+              setLeadMode((mode) => (mode === "handoff" ? null : "handoff"))
+            }
+            type="button"
+          >
+            {leadMode === "handoff" ? "Back to chat" : "Talk to a person"}
+          </button>
         </div>
-        <a href="/" target="_blank" rel="noopener noreferrer">
-          Welcomed by <strong>Welcly</strong>
-        </a>
+        {shop.show_powered_by !== false || shop.plan !== "pro" ? (
+          <a href="/" target="_blank" rel="noopener noreferrer">
+            Welcomed by <strong>Welcly</strong>
+          </a>
+        ) : (
+          <span />
+        )}
       </div>
     </section>
   );

@@ -372,10 +372,19 @@ function withCards(
   };
 }
 
+function detectLangHint(text: string) {
+  if (/[áéíóúñ¿¡]/i.test(text)) return "Spanish";
+  if (/[àâçéèêëîïôùûü]/i.test(text)) return "French";
+  if (/[äöüß]/i.test(text)) return "German";
+  if (/[ãõáéíóúç]/i.test(text)) return "Portuguese";
+  return null;
+}
+
 export async function answerQuestion(
   shop: Shop,
   pages: SourcePage[],
   question: string,
+  opts?: { lang?: string },
 ): Promise<Answer> {
   const unknown = (): Answer => ({
     content: shop.unknown_reply,
@@ -397,12 +406,30 @@ export async function answerQuestion(
     return unknown();
   };
   if (
+    /\b(talk to a person|speak to (a |the )?human|speak to (a |the )?person|human please|real person|handoff)\b/i.test(
+      question,
+    )
+  )
+    return {
+      content:
+        "I can put you in touch with someone at the shop. Leave your email and your question.",
+      sources: [],
+      unknown: true,
+      prompt: "handoff",
+    };
+
+  if (
     /\b(human|person|owner|speak to|contact you|follow up)\b/i.test(question) ||
     /\b(where is my order|order status|status of my order|track my order|my package|order\s*#?\s*\d+)\b/i.test(
       question,
     )
   )
     return unknown();
+
+  const langHint =
+    shop.auto_language === false
+      ? null
+      : opts?.lang || detectLangHint(question);
 
   // Quick-reply chip follow-ups.
   if (/^show more$/i.test(question.trim())) {
@@ -544,12 +571,13 @@ export async function answerQuestion(
             {
               role: "system",
               content:
-                'You are this shop’s clerk. Answer ONLY from the supplied source chunks. You may paraphrase clearly for the shopper, but every factual claim must come from those chunks. Never invent prices, policies, stock, or hours. Keep product answers short when product cards will show details. Include short verbatim citation quotes copied from the chunks. If the chunks do not contain the answer, set unknown:true. Output JSON only: {"unknown":boolean,"answer":"helpful reply","citations":[{"page_id":"id","quote":"verbatim substring from chunk"}]}.',
+                `You are this shop’s clerk. Answer ONLY from the supplied source chunks. You may paraphrase clearly for the shopper, but every factual claim must come from those chunks. Never invent prices, policies, stock, or hours. Keep product answers short when product cards will show details. Include short verbatim citation quotes copied from the chunks. If the chunks do not contain the answer, set unknown:true.${langHint ? ` Reply in ${langHint}, still grounded only in the chunks.` : ""} Output JSON only: {"unknown":boolean,"answer":"helpful reply","citations":[{"page_id":"id","quote":"verbatim substring from chunk"}]}.`,
             },
             {
               role: "user",
               content: JSON.stringify({
                 question,
+                reply_language: langHint || "same as the question when clear",
                 chunks: matches.map((m) => ({
                   page_id: m.page_id,
                   title: m.title,

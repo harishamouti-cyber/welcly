@@ -1,10 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { getShop, getPages, consumeMessage, saveMessages } from "@/lib/store";
+import { getShop, getPages, consumeMessage } from "@/lib/store";
 import { answerQuestion } from "@/lib/answers";
 import { body, failure, HttpError, limited, sameOrigin } from "@/lib/security";
+import {
+  createConversation,
+  getConversation,
+  saveConversationMessages,
+  touchConversation,
+} from "@/lib/feature-store";
+
 export const runtime = "nodejs";
 export const maxDuration = 30;
+
 export async function POST(
   req: Request,
   { params }: { params: Promise<{ slug: string }> },
@@ -16,33 +24,73 @@ export async function POST(
     if (!shop) throw new HttpError(404, "This clerk could not be found.");
     await limited(req, `chat:${shop.id}`, 20, 60);
     await limited(req, `shop-total:${shop.id}`, 200, 3600);
-    const { message } = await body(
+    const data = await body(
       req,
-      z.object({ message: z.string().trim().min(1).max(1000) }),
+      z.object({
+        message: z.string().trim().min(1).max(1000),
+        conversation_id: z.string().uuid().optional(),
+        lang: z.string().trim().max(16).optional(),
+      }),
     );
     if (!(await consumeMessage(shop.id)))
       throw new HttpError(
         429,
         "This shop has reached its monthly message allowance. Please contact the shop through its website.",
       );
-    const answer = await answerQuestion(shop, await getPages(shop.id), message);
-    await saveMessages([
+
+    let conversationId = data.conversation_id;
+    if (conversationId) {
+      const existing = await getConversation(shop.id, conversationId);
+      if (!existing) conversationId = undefined;
+    }
+    if (!conversationId) {
+      const created = await createConversation(
+        shop.id,
+        data.message,
+        data.lang || null,
+      );
+      conversationId = created.id;
+    } else {
+      await touchConversation(conversationId, {
+        preview: data.message,
+        visitor_lang: data.lang || null,
+      });
+    }
+
+    const answer = await answerQuestion(
+      shop,
+      await getPages(shop.id),
+      data.message,
+      { lang: data.lang },
+    );
+    const now = new Date().toISOString();
+    await saveConversationMessages([
       {
         id: randomUUID(),
         shop_id: shop.id,
         role: "user",
-        content: message,
-        created_at: new Date().toISOString(),
+        content: data.message,
+        created_at: now,
+        conversation_id: conversationId,
+        unknown: Boolean(answer.unknown),
       },
       {
         id: randomUUID(),
         shop_id: shop.id,
         role: "assistant",
         content: answer.content,
-        created_at: new Date().toISOString(),
+        created_at: now,
+        conversation_id: conversationId,
+        unknown: false,
       },
     ]);
-    return Response.json(answer, { headers: { "Cache-Control": "no-store" } });
+    if (answer.unknown) {
+      await touchConversation(conversationId, { needs_reply: true });
+    }
+    return Response.json(
+      { ...answer, conversation_id: conversationId },
+      { headers: { "Cache-Control": "no-store" } },
+    );
   } catch (error) {
     return failure(error);
   }
