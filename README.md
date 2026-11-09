@@ -17,7 +17,7 @@ Production setup and validation results are recorded as the corresponding slices
 
 ## Production setup
 
-1. Create a Supabase project and run `supabase/migrations/001_welcly.sql` once. It creates the five product tables plus a private rate-limit table, enables row-level security, and restricts write functions to the service role.
+1. Create a Supabase project and run `supabase/migrations/001_welcly.sql`, then `supabase/migrations/002_visit_requests.sql`. `001` creates the five product tables plus a private rate-limit table, enables row-level security, and restricts write functions to the service role. `002` adds the visit-request toggle and lead kind. It is safe to run on a database created from an older `001`. A fresh `001` already includes those columns, and `002` skips them.
 2. Add the Supabase URL, anonymous key, and service-role key to your hosting environment. Keep the service-role key server-only. Add `https://YOUR_APP/auth/callback` and the local callback to Supabase Auth's redirect allowlist. Use the standard magic-link email template; the SSR client uses PKCE. Test the email in the same browser that created the draft.
 3. Set `NEXT_PUBLIC_APP_URL` to your real HTTPS origin and `WELCLY_LOCAL_MODE=false`. This also controls sign-in redirects, canonical links, sitemap, public links, and embed code. The JSON store is only for a single local process and must not be used on Vercel.
 4. Set `OPENROUTER_API_KEY` and optionally `OPENROUTER_MODEL`. The model selects verbatim evidence; the server rejects quotes that are not present in the selected shop's stored text. If the model fails, the clerk declines to answer. Without a key, conservative keyword retrieval returns exact source passages.
@@ -29,10 +29,10 @@ Never commit `.env.local`, service keys, visitor data, `.data`, or browser trace
 
 ## Boundaries
 
-- Crawl: homepage plus up to seven same-host information pages, at most 1 MB of HTML per page, 18,000 readable characters per page, 7-second HTTP timeout, small request batches, and a short overall crawl budget. Private/reserved DNS answers are rejected and a validated address is pinned to the connection. Redirects remain on the original host.
+- Crawl: homepage plus up to seven same-host information pages. Links are taken from the whole page, including navigation, and matched by address or link text (about, contact, shipping, FAQ, hours, and similar). If the homepage has none of those links, Welcly tries a short list of common public paths. Each page is at most 1 MB of HTML and 18,000 readable characters, with a 7-second HTTP timeout, small request batches, and a short overall crawl budget. Private/reserved DNS answers are rejected and a validated address is pinned to the connection. Redirects remain on the original host.
 - Each shop has isolated sources, messages, settings, and leads. Draft management needs a 256-bit HttpOnly cookie and expires after seven days. Claimed shops require a verified Supabase user. Public DTOs exclude owner email and claim credentials.
 - Chat and create requests are rate limited. The 1,000-message calendar-month allowance is consumed atomically. The iframe and embed metadata allow the stored website origin and the app itself; no wildcard CORS for chat or leads.
-- The clerk answers from snapshots. Refreshing means creating a fresh clerk in this first version. There is no live stock, booking, order lookup, billing, analytics, team feature, or general agent builder.
+- The clerk answers from snapshots. Refreshing means creating a fresh clerk in this first version. A visit request, when the owner turns it on, saves an email and a preferred time. It does not confirm a booking or hold a calendar. There is no live stock, order lookup, billing, analytics, team feature, or general agent builder.
 - Automated source matching is intentionally conservative. Some valid questions will need rephrasing or an owner reply. No test can prove arbitrary scraped source content is truthful; owners should preview their own pages before sharing.
 
 ## Verification
@@ -49,4 +49,4 @@ The browser suite uses an installed Playwright Chromium (`npx playwright install
 
 Build uses Next.js's supported Webpack compiler because this machine blocks Turbopack's local worker port. Supabase magic-link delivery, live model-provider responses, and real email delivery require your service credentials and remain live-integration checks before launch.
 
-See `QA.md` for the measured visual checks and current launch limits. Development evidence in `.shots/` is intentionally ignored by Git.
+Current status, launch limits, and the next build steps are in `PROGRESS.md`. Development evidence in `.shots/` is intentionally ignored by Git.
