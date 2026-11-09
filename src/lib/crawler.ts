@@ -312,15 +312,20 @@ function productLine(product: {
     .join(", ");
   return `Product: ${detail}.`;
 }
-async function readCatalog(home: URL) {
+async function readCatalog(home: URL, collectionHrefs: string[] = []) {
   const urls = [
-    new URL("/collections/best-sellers/products.json?limit=24", home),
-    new URL("/products.json?limit=24", home),
+    new URL("/collections/all/products.json?limit=50", home),
+    new URL("/collections/best-sellers/products.json?limit=50", home),
+    new URL("/products.json?limit=50&page=1", home),
+    new URL("/products.json?limit=50&page=2", home),
+    ...collectionHrefs.slice(0, 6).map(
+      (href) => new URL(`${new URL(href).pathname.replace(/\/$/, "")}/products.json?limit=40`, home),
+    ),
   ];
   const lines: string[] = [];
   const seen = new Set<string>();
   for (const url of urls) {
-    if (lines.length >= 40) break;
+    if (lines.length >= 120) break;
     try {
       const payload = JSON.parse(
         await fetchPublic(url, home.hostname, 0, "application/json"),
@@ -330,13 +335,13 @@ async function readCatalog(home: URL) {
         if (!line || seen.has(line)) continue;
         seen.add(line);
         lines.push(line);
-        if (lines.length >= 40) break;
+        if (lines.length >= 120) break;
       }
     } catch {
       /* Many sites do not publish this list. The public pages still count. */
     }
   }
-  return lines.join("\n").slice(0, 16000);
+  return lines.join("\n").slice(0, 28000);
 }
 export async function crawlSite(input: string, shopId: string) {
   const home = normalizeSite(input),
@@ -353,12 +358,12 @@ export async function crawlSite(input: string, shopId: string) {
       : FALLBACK_PATHS.map((path) => new URL(path, home).href).filter(
           (href) => href !== home.href,
         )
-  ).slice(0, 12);
+  ).slice(0, 16);
   const results = [{ ...first, url: home.href }];
   let skipped = 0;
   // Small batches keep the total crawl bounded and respect the origin server.
   for (let i = 0; i < candidates.length; i += 3) {
-    if (Date.now() - started > 22000) {
+    if (Date.now() - started > 45000) {
       skipped += candidates.length - i;
       break;
     }
@@ -374,7 +379,10 @@ export async function crawlSite(input: string, shopId: string) {
       else skipped++;
     }
   }
-  const catalog = await readCatalog(home);
+  const collectionHrefs = candidates.filter((href) =>
+    COLLECTION_PATH.test(new URL(href).pathname),
+  );
+  const catalog = await readCatalog(home, collectionHrefs);
   if (catalog.length > 80)
     results.push({
       title: "Products",

@@ -2,6 +2,8 @@
 
 Updated 9 November 2026. Read `WELCLY-MASTER-BUILD.md` first, then `WELCLY-DESIGN.md` and `WELCLY-CLAUDE.md`. This file is the handoff for the next build pass.
 
+**Other-AI handoff:** paste `WELCLY-CRAWL-HANDOFF.md` (GitHub repo + Vercel project `welcly` + crawl/eval instructions). Do not “train” on the store list — deepen per-URL crawl/retrieval, then recreate clerks after deploy.
+
 ## Live
 
 Production is deployed from this branch at https://welcly.vercel.app (Vercel project `welcly`, team `harisalfarees-6035s-projects`). Supabase project `agenthost new2 latest` (`kxprfommvwqtnwowtcer`) was restored and the Welcly schema is applied. OpenRouter is connected with the key already stored on the older agent-host project. `WELCLY_LOCAL_MODE` is `false`. `SUPPORT_EMAIL` is `harishamouti@gmail.com`.

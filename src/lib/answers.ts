@@ -55,7 +55,7 @@ export function retrieve(question: string, pages: SourcePage[]) {
           return { page, text, score, matched: matched.length };
         }),
     )
-    .filter((x) => x.matched > 0 && x.score >= 0.55)
+    .filter((x) => x.matched > 0 && (x.score >= 0.55 || x.matched >= 2))
     .sort((a, b) => b.score - a.score || b.matched - a.matched)
     .slice(0, 6);
 }
