@@ -43,8 +43,12 @@ export function DashboardShell({
           <nav aria-label="Your clerk">
             {[
               ["", "Preview"],
+              ["/conversations", "Conversations"],
+              ["/knowledge", "Knowledge"],
               ["/embed", "Put it on your site"],
               ["/leads", "Visitor emails"],
+              ["/team", "Team"],
+              ["/billing", "Billing"],
               ["/settings", "Settings"],
             ].map(([suffix, label]) => (
               <Link

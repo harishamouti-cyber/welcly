@@ -1,42 +1,64 @@
 # Welcly progress
 
-Updated 9 November 2026 (full-site crawl + RAG). Read `WELCLY-MASTER-BUILD.md` first.
+Updated 9 November 2026 (competitor feature gap). Read `WELCLY-MASTER-BUILD.md` first.
 
 ## Live
 
-Production target: https://welcly.vercel.app (Vercel project `welcly`). Supabase `kxprfommvwqtnwowtcer` has migration `003_crawl_rag` (pgvector chunks + crawl progress columns).
+Production target: https://welcly.vercel.app (Vercel project `welcly`).  
+Supabase `kxprfommvwqtnwowtcer` migrations through `005_feature_gap` (`shop_conversations`, `knowledge_docs`, `shop_members`, widget/billing columns). Note: an unrelated `conversations` table already existed for another product — Welcly uses `shop_conversations`.
 
-## What changed in this pass
+## What shipped in this pass
 
-### Crawler choice
-- **Crawlee Sitemap (`@crawlee/utils`)** for robots/sitemap discovery (Apache-2.0, TypeScript). Full CheerioCrawler + MemoryStorage was too heavy / unstable on Vercel serverless, so discovery uses Crawlee and fetches stay on Welcly’s SSRF-safe undici client.
-- **Cheerio extraction** (existing Welcly pipeline). jsdom+Readability crashed on Vercel (ESM); linkedom+Readability hit runtime `bind` errors on some shop DOMs.
-- **Jina Reader (`r.jina.ai`)** as a cheap hosted fallback for thin/JS shells — not AGPL.
-- **Skipped** Crawl4AI / Trafilatura (Python workers), Firecrawl inside the app (AGPL), Playwright-on-Vercel (binaries). Shopify `/products.json` + `/collections.json` cover most product data without a headless browser.
+### 1. Re-crawl / resync
+- Dashboard **Re-crawl now** button → `POST /api/shops/[slug]/resync`
+- Optional automatic **daily / weekly** schedule (`shops.resync_interval`)
+- Cron (`/api/cron/catalog`, needs `CRON_SECRET`) refreshes catalogs and due resyncs
 
-### Full-site crawl
-- Seed create: homepage + Shopify catalog + prioritized help/policy pages, then background ticks via `after()` → `POST /api/shops/[slug]/crawl`.
-- Cap ~220 pages; progress on `shops.crawl_*` fields.
-- Products keep title, type, options, price, tags, description via `productLine`.
+### 2. Conversation log
+- Every chat saved with `conversation_id`
+- Dashboard **Conversations** list + detail
+- Simple analytics: chats count, needs-reply, last 14 days, top questions
+- **Unanswered questions** report with one-click custom Q&A
 
-### Accurate answers (RAG)
-- Chunk pages → OpenRouter embeddings (`text-embedding-3-small`) → `page_chunks` + `match_page_chunks` (pgvector).
-- Hybrid retrieve: keyword passages + vector hits.
-- LLM may paraphrase but must ground in chunks; refuses when not in pages. Order-status questions still refused.
+### 3. Extra knowledge
+- Dashboard **Knowledge**: text notes, Q&A, PDF text paste
+- Chunked into the same RAG index via synthetic `pages` + `indexPages`
 
-## Audit notes (local)
-| Site | Pages (seed+ticks) | Sample Q&A |
-|------|--------------------|------------|
-| kyliecosmetics.com | ~91 | lipstick ✓ products; order status refused |
-| allbirds.com | ~57 | sneakers ✓; order status refused |
-| urbanstems.com | ~83 | roses ✓; order tracking refused |
-| curology.com | 7 | FormulaRx ✓; contact ✓ |
-| sephora.com | ~97 | lipstick-related ✓; thin policy text |
+### 4. Human handoff
+- Chat **Talk to a person** → lead `kind=handoff` → Resend email to owner
+- Conversation marked `needs_reply`
+
+### 5. Widget controls
+- Settings: starter questions, launcher left/right, powered-by toggle (paid can hide), auto-language
+- Merged with store-matched color/logo/font
+- `embed.js` reads position/color/powered-by from embed API
+
+### 6. Auto-language
+- Detects visitor language hint; LLM replies in that language while grounded in chunks
+- Toggle in Settings (`auto_language`)
+
+### 7. Team seats
+- Dashboard **Team**: invite email → `shop_members`
+- Invite email via Resend; members can open the counter when signed in with that email
+
+### 8. Billing scaffold ($24/mo)
+- Provider via `BILLING_PROVIDER=lemon|polar`
+- Checkout: `POST /api/billing/checkout`
+- Webhook: `POST /api/billing/webhook` (activates `plan=pro`)
+- Dashboard **Billing** UI
+- Env vars (owner adds later — no live keys in repo):
+  - Lemon: `LEMON_SQUEEZY_API_KEY`, `LEMON_SQUEEZY_STORE_ID`, `LEMON_SQUEEZY_VARIANT_ID`, `LEMON_SQUEEZY_WEBHOOK_SECRET`
+  - Polar: `POLAR_ACCESS_TOKEN`, `POLAR_PRODUCT_ID`, `POLAR_WEBHOOK_SECRET`
+  - Shared: `CRON_SECRET`, existing `RESEND_API_KEY`, `EMAIL_FROM`
+
+## Intentionally skipped (this pass)
+- Order lookup
+- WhatsApp / omnichannel
+- Shopify actions / cart
 
 ## Still before paying shops
-1. Keep production deploy on latest main (Gemini deploy was previously BLOCKED).
-2. Verify Resend domain for magic links.
-3. Owner re-crawl UI button (API exists).
-4. Billing (Week 4) — not started.
-5. Stronger policy retrieval when sitemaps are product-heavy (priority scoring added).
-6. True Playwright fallback only if a separate browser worker is budgeted later.
+1. Add billing env vars + webhook URL in Lemon/Polar dashboard.
+2. Set `CRON_SECRET` for daily catalog/resync.
+3. Verify Resend domain for magic links + handoff/invite mail.
+4. PDF binary upload (currently paste extracted text).
+5. Stronger HMAC verification once live webhook secrets are set.
