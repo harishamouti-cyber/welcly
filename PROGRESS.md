@@ -2,6 +2,14 @@
 
 Updated 9 November 2026. Read `WELCLY-MASTER-BUILD.md` first, then `WELCLY-DESIGN.md` and `WELCLY-CLAUDE.md`. This file is the handoff for the next build pass.
 
+## Live
+
+Production is deployed from this branch at https://welcly.vercel.app (Vercel project `welcly`, team `harisalfarees-6035s-projects`). Supabase project `agenthost new2 latest` (`kxprfommvwqtnwowtcer`) was restored and the Welcly schema is applied. OpenRouter is connected with the key already stored on the older agent-host project. `WELCLY_LOCAL_MODE` is `false`. `SUPPORT_EMAIL` is `harishamouti@gmail.com`.
+
+Checked on the live site: the homepage loads, the sample clerk answers “Do you ship to Canada?” from the shipping page, and creating the sample shop returns a real slug.
+
+Magic-link email uses the Supabase project’s existing Resend SMTP, which is still in Resend’s testing mode. Resend will only deliver to `harisalfarees@gmail.com` until a domain is verified at resend.com/domains and the Supabase sender address uses that domain. A sign-in link was sent to `harisalfarees@gmail.com`. Open it in the same browser. Draft clerks still work without signing in.
+
 ## Status
 
 Week 1 from section 5 of `WELCLY-MASTER-BUILD.md` is implemented. The earlier commits on `main` had already carried the app through the week 2 embed/claim/settings work and the week 3 marketing pages. This branch fixed crawl discovery and added the visit-request toggle. Week 4 (paid checkout) is not started.
