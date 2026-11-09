@@ -44,8 +44,14 @@ export default async function PublicClerk({
           </a>
         </header>
       )}
-      <main id="main">
-        <h1 className="sr-only">Ask {shop.name}</h1>
+      <main id="main" className="public-main">
+        {!embedded && (
+          <div className="public-name">
+            <p className="small muted">Ask the shop</p>
+            <h1>{shop.name}</h1>
+          </div>
+        )}
+        {embedded && <h1 className="sr-only">Ask {shop.name}</h1>}
         <ChatPanel
           shop={publicShop(shop)}
           example={shop.slug === "the-stillroom"}

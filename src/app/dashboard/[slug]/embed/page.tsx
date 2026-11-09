@@ -17,15 +17,16 @@ export default async function Embed({
   const { slug } = await params,
     shop = await ownedShop(slug);
   const snippet = `<script src="${appUrl}/embed.js" data-shop="${slug}" defer></script>`;
+  const host = new URL(shop.site_url).hostname.replace(/^www\./, "");
   return (
     <DashboardShell shop={shop} active="/embed">
-      <div className="dashboard-heading">
-        <p className="small muted">A welcome, wherever you are</p>
+      <section className="arrival">
+        <p className="small">One line. Or one link.</p>
         <h1>Open your counter.</h1>
-        <p>
-          One small addition to your website. Or simply share your clerk’s link.
+        <p className="arrival-host">
+          The widget opens on {host}. Anywhere else, share the link.
         </p>
-      </div>
+      </section>
       <div className="embed-content">
         <section>
           <span className="step-number">1</span>

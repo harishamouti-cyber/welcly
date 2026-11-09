@@ -13,12 +13,16 @@ export function ChatPanel({
   example = false,
   initialAnswer,
   initialQuestion = "Do you ship to Canada?",
+  prompts,
+  autoAsk,
   onSources,
 }: {
   shop: PublicShop;
   example?: boolean;
   initialAnswer?: Answer;
   initialQuestion?: string;
+  prompts?: string[];
+  autoAsk?: string;
   onSources?: (sources: Citation[]) => void;
 }) {
   const initial: Message[] = initialAnswer
@@ -38,9 +42,21 @@ export function ChatPanel({
   const log = useRef<HTMLDivElement>(null),
     input = useRef<HTMLInputElement>(null);
   const id = useId();
+  const started = useRef(false);
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [messages, busy, leadMode]);
+  useEffect(() => {
+    if (!autoAsk) return;
+    const frame = requestAnimationFrame(() => {
+      if (started.current) return;
+      started.current = true;
+      void ask(autoAsk);
+    });
+    return () => cancelAnimationFrame(frame);
+    // One automatic question. Listing `ask` here would reschedule the frame every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoAsk]);
   async function ask(text: string) {
     if (!text.trim() || busy) return;
     setQuestion("");
@@ -286,10 +302,13 @@ export function ChatPanel({
           </p>
         )}
       </div>
-      {messages.length < 2 && !leadMode && (
-        <div className="suggestions">
-          {["Do you ship to Canada?", "What are your opening hours?"].map(
-            (q) => (
+      {messages.filter((item) => item.role === "user").length < 2 &&
+        !leadMode && (
+          <div className="suggestions">
+            {(prompts?.length
+              ? prompts
+              : ["Do you ship to Canada?", "What are your opening hours?"]
+            ).map((q) => (
               <button
                 key={q}
                 type="button"
@@ -299,10 +318,9 @@ export function ChatPanel({
                 {q}
                 <span aria-hidden="true">↗</span>
               </button>
-            ),
-          )}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
       {error && (
         <p className="error chat-error" role="alert">
           {error}

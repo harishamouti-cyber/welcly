@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { CreateClerk } from "@/components/create-clerk";
 import { LiveDemo } from "@/components/live-demo";
 import { OfferReel } from "@/components/offer-reel";
+import { PlaceSwitch } from "@/components/place-switch";
 import { MarketingMotion } from "@/components/marketing-motion";
 import { Arrow, Mark } from "@/components/brand";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -56,37 +57,7 @@ export default function Home() {
               who it is for.
             </h2>
           </div>
-          <ol>
-            <li>
-              <h3>A store.</h3>
-              <p>
-                Shipping, returns, and the questions under a product. Welcly
-                reads the pages. It does not need to be installed as a Shopify
-                app.
-              </p>
-            </li>
-            <li>
-              <h3>A salon or a studio.</h3>
-              <p>
-                Hours, prices you have published, and how to book a visit. The
-                clerk can take a preferred time. You confirm it.
-              </p>
-            </li>
-            <li>
-              <h3>A clinic.</h3>
-              <p>
-                Only what the public site says. If a policy is missing, the
-                clerk stops and asks for an email.
-              </p>
-            </li>
-            <li>
-              <h3>The shop on the corner.</h3>
-              <p>
-                A homepage, a visit page, a phone number in the footer. That is
-                enough to open a counter.
-              </p>
-            </li>
-          </ol>
+          <PlaceSwitch />
         </section>
         <section className="limits wrap" aria-labelledby="limits-heading">
           <h2 id="limits-heading">

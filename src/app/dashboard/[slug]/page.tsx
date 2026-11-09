@@ -5,7 +5,25 @@ import { getPages } from "@/lib/store";
 import { publicShop } from "@/lib/types";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { ChatPanel } from "@/components/chat-panel";
+import { CopyBox } from "@/components/copy-box";
 import { Arrow } from "@/components/brand";
+import { appUrl } from "@/lib/config";
+import type { SourcePage } from "@/lib/types";
+
+function starterQuestions(pages: SourcePage[]) {
+  const blob = pages.map((page) => `${page.title}\n${page.text}`).join("\n");
+  const found: Array<[RegExp, string]> = [
+    [/ship|deliver|canada/i, "Do you ship to Canada?"],
+    [/hour|open|tuesday|monday|sunday/i, "What are your opening hours?"],
+    [/return|refund/i, "Can I return something?"],
+    [/dog|visit/i, "Are dogs welcome?"],
+  ];
+  const picks = found
+    .filter(([pattern]) => pattern.test(blob))
+    .map(([, q]) => q);
+  if (!picks.length && pages[0]) picks.push(`What is on ${pages[0].title}?`);
+  return picks.slice(0, 3);
+}
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Your counter",
@@ -20,6 +38,7 @@ export default async function Preview({
   const shop = await ownedShop(slug),
     pages = await getPages(shop.id);
   const host = new URL(shop.site_url).hostname.replace(/^www\./, "");
+  const prompts = starterQuestions(pages);
   return (
     <DashboardShell shop={shop} active="">
       <section className="arrival">
@@ -34,7 +53,7 @@ export default async function Preview({
           <div>
             <dt>Public link</dt>
             <dd>
-              <Link href={`/a/${slug}`}>/a/{slug}</Link>
+              <Link href={`/a/${slug}`}>Open the clerk</Link>
             </dd>
           </div>
           <div>
@@ -47,6 +66,7 @@ export default async function Preview({
             </dd>
           </div>
         </dl>
+        <CopyBox text={`${appUrl}/a/${slug}`} label="Copy public link" />
       </section>
       <div className="dashboard-heading">
         <div>
@@ -59,7 +79,11 @@ export default async function Preview({
       </div>
       <div className="preview-grid">
         <div>
-          <ChatPanel shop={publicShop(shop)} />
+          <ChatPanel
+            shop={publicShop(shop)}
+            prompts={prompts}
+            autoAsk={prompts[0]}
+          />
         </div>
         <section className="source-list">
           <h2>What your clerk has read</h2>
