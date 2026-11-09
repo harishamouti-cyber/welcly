@@ -24,6 +24,8 @@ export type ShopBrand = {
   brand_color: string | null;
   brand_font: string | null;
 };
+export type ResyncInterval = "off" | "daily" | "weekly";
+export type ShopPlan = "draft" | "pro";
 export type Shop = {
   id: string;
   slug: string;
@@ -50,6 +52,15 @@ export type Shop = {
   brand_locked?: boolean;
   catalog?: CatalogItem[];
   catalog_fetched_at?: string | null;
+  resync_interval?: ResyncInterval;
+  starter_questions?: string[];
+  launcher_position?: "left" | "right";
+  show_powered_by?: boolean;
+  auto_language?: boolean;
+  plan?: ShopPlan;
+  plan_status?: string;
+  billing_customer_id?: string | null;
+  billing_subscription_id?: string | null;
 };
 export type PublicShop = Pick<
   Shop,
@@ -63,13 +74,18 @@ export type PublicShop = Pick<
   | "visits_enabled"
   | "logo_url"
   | "brand_font"
+  | "starter_questions"
+  | "launcher_position"
+  | "show_powered_by"
+  | "auto_language"
+  | "plan"
 >;
 export type Lead = {
   id: string;
   shop_id: string;
   email: string;
   note: string;
-  kind: "email" | "visit";
+  kind: "email" | "visit" | "handoff";
   created_at: string;
   notification_status: "pending" | "sent" | "unconfigured" | "failed";
 };
@@ -78,7 +94,7 @@ export type Answer = {
   content: string;
   sources: Citation[];
   unknown: boolean;
-  prompt?: "email" | "visit";
+  prompt?: "email" | "visit" | "handoff";
   cards?: CatalogItem[];
   chips?: string[];
 };
@@ -88,6 +104,37 @@ export type ChatMessage = {
   role: "user" | "assistant";
   content: string;
   created_at: string;
+  conversation_id?: string | null;
+  unknown?: boolean;
+};
+export type ShopConversation = {
+  id: string;
+  shop_id: string;
+  started_at: string;
+  last_at: string;
+  visitor_lang: string | null;
+  needs_reply: boolean;
+  handoff_email: string | null;
+  handoff_note: string | null;
+  preview: string;
+};
+export type KnowledgeDoc = {
+  id: string;
+  shop_id: string;
+  kind: "text" | "pdf" | "qa";
+  title: string;
+  content: string;
+  page_id: string | null;
+  created_at: string;
+};
+export type ShopMember = {
+  id: string;
+  shop_id: string;
+  email: string;
+  user_id: string | null;
+  role: "owner" | "member";
+  invited_at: string;
+  accepted_at: string | null;
 };
 export function publicShop(s: Shop): PublicShop {
   return {
@@ -101,5 +148,13 @@ export function publicShop(s: Shop): PublicShop {
     visits_enabled: s.visits_enabled,
     logo_url: s.logo_url || null,
     brand_font: s.brand_font || null,
+    starter_questions: s.starter_questions || [],
+    launcher_position: s.launcher_position || "right",
+    show_powered_by: s.show_powered_by !== false,
+    auto_language: s.auto_language !== false,
+    plan: s.plan || "draft",
   };
+}
+export function isPro(shop: Shop | PublicShop) {
+  return shop.plan === "pro";
 }

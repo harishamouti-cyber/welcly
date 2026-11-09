@@ -270,6 +270,15 @@ export async function updateShop(
       | "brand_locked"
       | "catalog"
       | "catalog_fetched_at"
+      | "resync_interval"
+      | "starter_questions"
+      | "launcher_position"
+      | "show_powered_by"
+      | "auto_language"
+      | "plan"
+      | "plan_status"
+      | "billing_customer_id"
+      | "billing_subscription_id"
     >
   >,
 ) {
