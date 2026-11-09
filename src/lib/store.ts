@@ -87,6 +87,29 @@ export async function createShop(shop: Shop, pages: SourcePage[]) {
     s.pages.push(...pages);
   }, true);
 }
+export async function replacePages(
+  shopId: string,
+  siteUrl: string,
+  pages: SourcePage[],
+) {
+  if (shopId === demoShop.id) return;
+  if (hasDatabase) {
+    const db = adminDb();
+    check((await db.from("pages").delete().eq("shop_id", shopId)).error);
+    check((await db.from("pages").insert(pages)).error);
+    check(
+      (await db.from("shops").update({ site_url: siteUrl }).eq("id", shopId))
+        .error,
+    );
+    return;
+  }
+  await local((s) => {
+    const shop = s.shops.find((x) => x.id === shopId);
+    if (!shop) throw new Error("Shop not found.");
+    shop.site_url = siteUrl;
+    s.pages = [...s.pages.filter((x) => x.shop_id !== shopId), ...pages];
+  }, true);
+}
 export async function updateShop(
   id: string,
   patch: Partial<

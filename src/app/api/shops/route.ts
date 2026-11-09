@@ -6,51 +6,71 @@ import {
   failure,
   hash,
   limited,
+  requireOwner,
   sameOrigin,
   HttpError,
 } from "@/lib/security";
 import { crawlSite } from "@/lib/crawler";
-import { createShop } from "@/lib/store";
+import { createShop, getShop, replacePages } from "@/lib/store";
 import { demoPages } from "@/lib/demo";
 import { authClient } from "@/lib/supabase";
 import { appUrl } from "@/lib/config";
 import type { Shop } from "@/lib/types";
 export const runtime = "nodejs";
 export const maxDuration = 60;
+
+async function crawlOrDemo(url: string, shopId: string) {
+  if (url === "https://stillroom.example")
+    return {
+      name: "The Stillroom",
+      url,
+      pages: demoPages.map((p) => ({ ...p, id: randomUUID(), shop_id: shopId })),
+      skipped: 0,
+    };
+  try {
+    return await crawlSite(url, shopId);
+  } catch (error) {
+    throw new HttpError(
+      422,
+      error instanceof Error
+        ? error.message
+        : "We could not read that website.",
+    );
+  }
+}
+
 export async function POST(req: Request) {
   try {
     sameOrigin(req);
-    await limited(req, "create", 5, 3600);
+    await limited(req, "create", 15, 3600);
     const data = await body(
       req,
       z.object({
         url: z.string().trim().min(1).max(2000),
+        slug: z.string().trim().min(1).max(90).optional(),
         allowed: z.literal(true, {
           error: "Please confirm you are allowed to use this website.",
         }),
       }),
     );
-    const id = randomUUID();
-    let result;
-    if (data.url === "https://stillroom.example")
-      result = {
-        name: "The Stillroom",
-        url: data.url,
-        pages: demoPages.map((p) => ({ ...p, id: randomUUID(), shop_id: id })),
-        skipped: 0,
-      };
-    else {
-      try {
-        result = await crawlSite(data.url, id);
-      } catch (error) {
-        throw new HttpError(
-          422,
-          error instanceof Error
-            ? error.message
-            : "We could not read that website.",
-        );
-      }
+    if (data.slug) {
+      const existing = await getShop(data.slug);
+      if (!existing) throw new HttpError(404, "This clerk could not be found.");
+      await requireOwner(existing);
+      const result = await crawlOrDemo(data.url || existing.site_url, existing.id);
+      await replacePages(existing.id, result.url, result.pages);
+      return Response.json(
+        {
+          slug: existing.slug,
+          pages: result.pages.length,
+          skipped: result.skipped,
+          refreshed: true,
+        },
+        { status: 200 },
+      );
     }
+    const id = randomUUID();
+    const result = await crawlOrDemo(data.url, id);
     const token = randomBytes(32).toString("hex");
     const auth = await authClient();
     const user = auth ? (await auth.auth.getUser()).data.user : null;

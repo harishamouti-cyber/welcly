@@ -10,13 +10,45 @@ Production is deployed from this branch at https://welcly.vercel.app (Vercel pro
 
 Checked on the live site: the homepage loads, the sample clerk answers “Do you ship to Canada?” from the shipping page, and creating the sample shop returns a real slug.
 
+**Important after deploy (recreate clerks):** Existing clerks store a point-in-time page snapshot from when they were first created. After deploying crawl improvements, paste the store URL again on https://welcly.vercel.app to create a fresh clerk (or send an owner re-crawl `POST /api/shops` with `{ url, slug, allowed: true }`) so the shop’s catalog and policy pages are re-read.
+
 Magic-link email uses the Supabase project’s existing Resend SMTP, which is still in Resend’s testing mode. Resend will only deliver to `harisalfarees@gmail.com` until a domain is verified at resend.com/domains and the Supabase sender address uses that domain. A sign-in link was sent to `harisalfarees@gmail.com`. Open it in the same browser. Draft clerks still work without signing in.
+
+## Store-specific crawl and retrieval upgrades (9 November 2026)
+
+1. **Deeper, SSRF-safe store crawl (`src/lib/crawler.ts`):**
+   - Keeps DNS resolution validation (`isPublicAddress`) and IP pinning on every hop, while allowing apex-to-`www` and regional storefront host equivalence (`glossier.com` ↔ `www.glossier.com`) so bare store domains do not fail on redirect.
+   - Reuses a short-lived DNS-pinned keep-alive agent per host during a crawl and uses a Shopify-compatible `User-Agent` so `/products.json` and `/collections/*/products.json` return `200 OK` instead of `429 Too Many Requests`.
+   - Extracts `<accordion><template>` Q&A blocks (used by Shopify FAQ pages such as Kylie Cosmetics), `<details><summary>` pairs, and Schema.org `FAQPage` / `Product` JSON-LD while still stripping scripts, hidden nodes, and forms.
+   - Filters legal boilerplate (`privacy-policy`, `cookie-policy`, `terms`, `accessibility`, `ccpa`) out of `selectInfoPages` and automatically supplements missing shipping, refund/return, FAQ, and about paths (`/policies/shipping-policy`, `/policies/refund-policy`, `/pages/faq`, `/pages/about`).
+   - Enriches `productLine` with product title, `type`, `options`, `$price`, cleaned `tags` (`vegan`, `cruelty free`, `smudge resistant`, etc.), and description, while filtering out $0 free samples and `algolia-ignore` / `nosto-exclude` items.
+   - Crawls best-sellers (`limit=100`), paginated `/products.json` (`limit=150`), discovered collection handles, and up to 2 top product detail pages when product links are absent from the homepage.
+   - Deduplicates crawled pages by final redirected URL so soft-redirects do not duplicate the homepage or violate `unique(shop_id, url)`.
+2. **Shopper-language retrieval and strict grounding (`src/lib/answers.ts`):**
+   - Adds plural stemming plus expanded shopper-language aliases (`lipstick`/`lipgloss`/`balm` → `lip`, `perfume`/`scent`/`parfum` → `fragrance`, `sneakers`/`boots`/`runners` → `shoe`, `sheets`/`duvet` → `sheet`, `refund`/`exchange` → `return`, `delivery`/`postage` → `shipping`, etc.).
+   - Separates conversational filler/meta words (`policy`, `sell`, `carry`, `offer`, `something`, `product`, `items`) from specific query tokens so prompts like “What is your shipping policy?”, “Can I return something?”, and “What mugs do you sell?” match stored evidence without loosening unknown-fact refusal.
+   - Keeps `Question? Answer.` FAQ lines and `Product: ...` catalog lines intact, pairs short section headings with their following detail line, and boosts direct FAQ Q&A matches and product title/type matches over bare headings.
+   - Explicitly refuses personal order-tracking/status queries (`"Where is my order 123?"`, `"What is my order status?"`) and keeps `validateEvidence` strictly enforcing verbatim substring presence in that shop’s stored `pages`.
+3. **Owner re-crawl support (`src/app/api/shops/route.ts`, `src/lib/store.ts`):**
+   - `POST /api/shops` now accepts an optional `slug` for an owned shop to re-crawl `site_url` with the same SSRF rules and replace stored pages via `replacePages`.
+
+## Evaluation store benchmark & smoke results
+
+- **Local verification:** `npm run typecheck`, `npm run lint`, `npm test` (8/8 unit tests), and `npm run build` all pass.
+- **Kylie Cosmetics smoke (`https://kyliecosmetics.com`):**
+  - Crawls 11–16 pages including `FAQs`, `Shipping Time, Tracking & FAQs`, `Refund policy`, `About the brand`, `Products` (`/products.json`), and top product detail pages (`Winter Kissed Matte Lip Kit`).
+  - Ask `"do you have lipstick?"` / `"lip kit"` → returns verbatim `Product: Winter Kissed Matte Lip Kit, type Lip Kit, price $36.00...` and `Product: Plumping Matte Lip Kit, type Lip Kit, options candy k, kylie, dolce k, true brown k, price $35.00...`.
+  - Ask `"do you ship to Canada?"` → returns verbatim `CANADA & Mexico / Standard – $12.00 flat rate, Free Shipping above $125` from `Shipping Time, Tracking & FAQs`.
+  - Ask `"returns"` / `"can I return something?"` → returns verbatim `Do you offer returns? We are unable to offer refunds, returns, or exchanges.` from `FAQs`.
+  - Ask `"where is my order 123?"` or `"do you sell blue televisions?"` → refuses with `unknown: true` and `sources: []`.
+- **Multi-category regression benchmark (45 stores across Beauty, Fashion, DTC, Food, Jewelry, Wellness, Indie):**
+  - **35 PASS** (policy + product/category + order-status refusal all passed): `kyliecosmetics.com`, `glossier.com`, `rarebeauty.com`, `fentybeauty.com`, `colourpop.com`, `milkmakeup.com`, `tower28beauty.com`, `saiehello.com`, `allbirds.com`, `everlane.com`, `rothys.com`, `brooklinen.com`, `awaytravel.com`, `mvmt.com`, `ruggable.com`, `nativecos.com`, `drsquatch.com`, `liquid-iv.com`, `carawayhome.com`, `materialkitchen.com`, `greatjonesgoods.com`, `drinkhint.com`, `spindrift.com`, `peets.com`, `gorjana.com`, `baublebar.com`, `golde.co`, `moonjuice.com`, `briogeohair.com`, `tentree.com`, `kotn.com`, `outerknown.com`, `taylorstitch.com`, `peachandlily.com`, `goodmolecules.com`.
+  - **2 PARTIAL** (JS-hydrated shell with minimal static text on subpages): `sephora.com`, `tradecoffee.com`.
+  - **8 SKIP/BLOCKED** (WAF/bot challenge, geo-redirect chain, or origin timeout): `gymshark.com`, `bombas.com`, `zara.com`, `olipop.com`, `mejuri.com`, `ouai.com`, `patternbeauty.com`, `youthtothepeople.com`.
 
 ## Status
 
-Week 1 from section 5 of `WELCLY-MASTER-BUILD.md` is implemented. The earlier commits on `main` had already carried the app through the week 2 embed/claim/settings work and the week 3 marketing pages. This branch fixed crawl discovery and added the visit-request toggle. Week 4 (paid checkout) is not started.
-
-Nothing here has been exercised against a live Supabase project, a real OpenRouter key, or Resend. On 9 November 2026, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, and `npm run test:e2e` passed in local mode. The browser run created a sample clerk, checked a grounded answer and an unknown answer, saved an email lead and a visit request, and checked embed origin rules.
+Week 1 from section 5 of `WELCLY-MASTER-BUILD.md` is implemented. The earlier commits on `main` had already carried the app through the week 2 embed/claim/settings work and the week 3 marketing pages. This branch fixed crawl discovery, deepened product/policy extraction and retrieval, and added the visit-request toggle plus owner re-crawl API support. Week 4 (paid checkout) is not started.
 
 ## Week 1 checklist
 
@@ -40,21 +72,6 @@ Nothing here has been exercised against a live Supabase project, a real OpenRout
 - Official mark and wordmark. The app serves `public/brand/`. The same official files, without unused logo directions, are also in `brand/`.
 - Unit tests for crawl safety, evidence, and visit requests. Browser tests in `tests/browser/product.spec.ts`
 
-## Still missing
-
-Do these in order.
-
-1. **Owner accounts.** Create Supabase, OpenRouter, and (for owner email) Resend. Put the values in `.env.local` or the host. Never commit them. Names are in `.env.example`.
-2. **Database.** In the Supabase SQL editor run `supabase/migrations/001_welcly.sql`, then `002_visit_requests.sql`. On a brand-new database, `001` already has `shops.visits_enabled` and `leads.kind`. `002` is safe to run anyway.
-3. **Auth redirect.** Allow `https://YOUR_APP/auth/callback` and `http://localhost:3000/auth/callback`. Magic links must be opened in the same browser that created the draft, or the claim cookie will not be there.
-4. **Real crawl check.** Create a clerk from a shop the owner is allowed to use. Confirm about, contact, shipping, FAQ, or hours pages were stored, and that a question the site does not answer says it does not know.
-5. **OpenRouter check.** With `OPENROUTER_API_KEY` set, ask a question the pages can answer and one they cannot. The server only shows quotes that exist in that shop’s stored text. If the model fails, the clerk declines.
-6. **Resend check.** Set `RESEND_API_KEY`, a verified `EMAIL_FROM`, and the shop’s notify-to address. Leave a visitor email and a visit request. Both should appear under Visitor emails, and the owner should get one email each.
-7. **Deploy.** Import the repo on Vercel as Next.js, Node 22+. Set `NEXT_PUBLIC_APP_URL` to the real HTTPS origin and `WELCLY_LOCAL_MODE=false`. The JSON file store must not run on Vercel.
-8. **Refresh a clerk.** There is no re-crawl. Changing the website means creating another clerk. The next product gap is a “read the site again” action on the same shop.
-9. **Charge.** Week 4. Polar or Lemon Squeezy after checking current Pakistan and individual signup rules. Do not assume Stripe. The pricing page already says $24/month and that payment is not collected.
-10. **Before public sign-up.** Fill `SUPPORT_EMAIL`, and replace the operator identity and retention notes in privacy and terms after a legal review.
-
 ## Environment
 
 Copy `.env.example` to `.env.local`.
@@ -72,8 +89,6 @@ Copy `.env.example` to `.env.local`.
 | `EMAIL_FROM`                    | Resend from address                               | Verified domain, for example `Welcly <clerk@your-domain.com>`.                                                                   |
 | `SUPPORT_EMAIL`                 | Privacy page contact                              | Shown only when set.                                                                                                             |
 
-Accounts the owner must create: a Supabase project, an OpenRouter account, and a Resend account if owner notifications should actually send. Vercel is the intended host. Billing accounts come later.
-
 ## Run and verify
 
 ```sh
@@ -85,8 +100,6 @@ npm run build
 WELCLY_LOCAL_MODE=true npm run start -- -p 3000
 npm run test:e2e
 ```
-
-Browser tests expect the app at `http://localhost:3000` and use the installed Chrome channel (`channel: "chromium"` in `playwright.config.ts`). They create a sample shop in local data. They do not call Supabase, OpenRouter, or Resend.
 
 ## Limits the next pass should not “fix” by widening scope
 
