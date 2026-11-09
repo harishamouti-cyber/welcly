@@ -182,6 +182,31 @@ export function MarketingMotion() {
               ease: "expo.out",
               scrollTrigger: { trigger: demo, start: "top 95%", once: true },
             });
+          gsap.utils
+            .toArray<HTMLElement>("[data-reveal]")
+            .forEach((el, i) => {
+              gsap.from(el, {
+                opacity: 0,
+                y: 28,
+                duration: 0.85,
+                ease: "power3.out",
+                delay: Math.min(i * 0.02, 0.2),
+                scrollTrigger: {
+                  trigger: el,
+                  start: "top 88%",
+                  once: true,
+                },
+              });
+            });
+          gsap.utils.toArray<HTMLElement>(".steps-list > li").forEach((li) => {
+            gsap.from(li, {
+              opacity: 0,
+              x: -16,
+              duration: 0.7,
+              ease: "power2.out",
+              scrollTrigger: { trigger: li, start: "top 90%", once: true },
+            });
+          });
           const cleanups: (() => void)[] = [];
           if (fine)
             document

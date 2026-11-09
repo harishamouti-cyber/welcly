@@ -15,6 +15,7 @@ import {
 } from "@/lib/store";
 import { continueCrawl, fingerprint } from "@/lib/crawl/runner";
 import { indexPages } from "@/lib/crawl/index-pages";
+import { pageKind } from "@/lib/page-kinds";
 import { appUrl } from "@/lib/config";
 
 export const runtime = "nodejs";
@@ -94,12 +95,23 @@ export async function GET(
     const { slug } = await ctx.params;
     const shop = await getShop(slug);
     if (!shop) throw new HttpError(404, "This clerk could not be found.");
+    const pages = await getPages(shop.id);
+    const kinds = { products: 0, policies: 0, pages: 0 };
+    for (const page of pages) {
+      kinds[pageKind(page.url, page.title)] += 1;
+    }
     return Response.json({
       slug,
       status: shop.crawl_status || "ready",
-      done: shop.crawl_pages_done || 0,
-      total: shop.crawl_pages_total || 0,
+      done: shop.crawl_pages_done || pages.length,
+      total: shop.crawl_pages_total || pages.length,
       error: shop.crawl_error || null,
+      titles: pages
+        .slice()
+        .reverse()
+        .map((p) => p.title)
+        .slice(0, 8),
+      kinds,
     });
   } catch (error) {
     return failure(error);

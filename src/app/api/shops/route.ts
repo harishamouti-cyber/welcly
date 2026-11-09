@@ -110,6 +110,7 @@ export async function POST(req: Request) {
           pages: result.pages.length,
           skipped: result.skipped,
           refreshed: true,
+          titles: result.pages.map((p) => p.title).slice(0, 8),
           crawl: {
             status: result.finished ? "ready" : "running",
             done: result.done,
@@ -171,6 +172,7 @@ export async function POST(req: Request) {
         slug,
         pages: result.pages.length,
         skipped: result.skipped,
+        titles: result.pages.map((p) => p.title).slice(0, 8),
         crawl: {
           status: result.finished ? "ready" : "running",
           done: result.done,

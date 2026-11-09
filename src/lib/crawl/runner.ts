@@ -90,7 +90,11 @@ async function fetchPage(
   }
 }
 
-/** First pass: homepage + Shopify catalog + discovery queue for background ticks. */
+/**
+ * Fast first pass so create can open the dashboard quickly.
+ * Homepage (+ Shopify catalog when present). Full URL discovery
+ * and deeper page reads continue in background crawl ticks.
+ */
 export async function seedCrawl(input: string, shopId: string): Promise<CrawlBatchResult> {
   const initial = normalizeSite(input);
   const first = await fetchPublicWithUrl(initial, initial.hostname);
@@ -112,10 +116,30 @@ export async function seedCrawl(input: string, shopId: string): Promise<CrawlBat
       fetched_at: new Date().toISOString(),
     },
   ];
-  const fps = new Set([fingerprint(extracted.text)]);
-  let skipped = 0;
 
-  const catalog = await readShopifyCatalog(home, host);
+  // Catalog in parallel with a short discovery timeout so create stays snappy.
+  const catalogPromise = readShopifyCatalog(home, host);
+  const discoverPromise = Promise.race([
+    discoverSiteUrls(home, first.body, extracted.links),
+    new Promise<string[]>((resolve) =>
+      setTimeout(
+        () =>
+          resolve(
+            extracted.links
+              .map((link) => link.href)
+              .filter(Boolean)
+              .slice(0, 40),
+          ),
+        2500,
+      ),
+    ),
+  ]);
+
+  const [catalog, discovered] = await Promise.all([
+    catalogPromise,
+    discoverPromise,
+  ]);
+
   if (catalog.length > 80) {
     pages.push({
       id: randomUUID(),
@@ -127,41 +151,25 @@ export async function seedCrawl(input: string, shopId: string): Promise<CrawlBat
     });
   }
 
-  const discovered = await discoverSiteUrls(home, first.body, extracted.links);
-  const seedTargets = discovered
-    .filter((u) => u !== home.href)
-    .slice(0, 12);
-  for (let i = 0; i < seedTargets.length; i += 3) {
-    const batch = await Promise.all(
-      seedTargets.slice(i, i + 3).map((u) => fetchPage(u, host, shopId)),
-    );
-    for (const page of batch) {
-      if (!page) {
-        skipped++;
-        continue;
-      }
-      const fp = fingerprint(page.text);
-      if (fps.has(fp) || pages.some((p) => p.url === page.url)) {
-        skipped++;
-        continue;
-      }
-      fps.add(fp);
-      pages.push(page);
-    }
-  }
-
   const remaining = discovered.filter(
     (u) => !pages.some((p) => p.url === u) && u !== home.href,
   );
+  // Prefer a few high-signal pages first so the clerk has answers early.
+  const priority = remaining.filter((u) =>
+    /shipping|return|refund|faq|about|policy|contact|hours|delivery/i.test(u),
+  );
+  const rest = remaining.filter((u) => !priority.includes(u));
+  const queue = [...priority, ...rest].slice(0, CRAWL_PAGE_CAP);
+
   return {
     name: shopNameFrom(extracted.siteName || extracted.title),
     url: new URL("/", home.origin).href,
     pages,
-    queue: remaining.slice(0, CRAWL_PAGE_CAP),
+    queue,
     done: pages.length,
-    total: Math.min(CRAWL_PAGE_CAP, pages.length + remaining.length),
-    skipped,
-    finished: remaining.length === 0,
+    total: Math.min(CRAWL_PAGE_CAP, pages.length + queue.length),
+    skipped: 0,
+    finished: queue.length === 0,
   };
 }
 

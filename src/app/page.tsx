@@ -8,7 +8,28 @@ import { OfferReel } from "@/components/offer-reel";
 import { PlaceSwitch } from "@/components/place-switch";
 import { MarketingMotion } from "@/components/marketing-motion";
 import { Arrow, Mark } from "@/components/brand";
+
 export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+const FAQ = [
+  {
+    q: "Do I need to write answers myself?",
+    a: "No. Paste your website. Welcly reads the public pages you already published and answers from those words.",
+  },
+  {
+    q: "Will it invent prices or shipping rules?",
+    a: "No. If a fact is not on your site, the clerk says it does not know and can take an email instead.",
+  },
+  {
+    q: "Can I try it before paying?",
+    a: "Yes. Create a draft clerk with no card. Claim it with your email when you want to keep it.",
+  },
+  {
+    q: "Where does the clerk appear?",
+    a: "On your site with one script tag, or as a public link you can share anywhere.",
+  },
+];
+
 export default function Home() {
   return (
     <>
@@ -46,9 +67,23 @@ export default function Home() {
             </p>
           </div>
         </section>
+
+        <section className="trust-line wrap" data-reveal aria-label="Trust">
+          <p>
+            Built for shop owners who already wrote the answers — on a real
+            website, not a blank chatbot form.
+          </p>
+          <ul>
+            <li>Answers grounded in your pages</li>
+            <li>One line to embed, or a shareable link</li>
+            <li>Emails when the clerk should not guess</li>
+          </ul>
+        </section>
+
         <LiveDemo />
         <OfferReel />
-        <section className="places wrap" aria-labelledby="places-heading">
+
+        <section className="places wrap" aria-labelledby="places-heading" data-reveal>
           <div>
             <p className="small muted">Any shop with a public website.</p>
             <h2 id="places-heading">
@@ -59,7 +94,8 @@ export default function Home() {
           </div>
           <PlaceSwitch />
         </section>
-        <section className="limits wrap" aria-labelledby="limits-heading">
+
+        <section className="limits wrap" aria-labelledby="limits-heading" data-reveal>
           <h2 id="limits-heading">
             A clerk that will
             <br />
@@ -98,8 +134,9 @@ export default function Home() {
             </li>
           </ul>
         </section>
+
         <section className="how-section wrap" aria-labelledby="how-heading">
-          <div className="section-intro">
+          <div className="section-intro" data-reveal>
             <p className="small muted">From your website to your welcome.</p>
             <h2 id="how-heading">
               A helping hand.
@@ -171,7 +208,8 @@ export default function Home() {
             </li>
           </ol>
         </section>
-        <section className="promise-section wrap">
+
+        <section className="promise-section wrap" data-reveal>
           <div className="promise-icon">
             <Mark />
           </div>
@@ -195,7 +233,8 @@ export default function Home() {
             </Link>
           </div>
         </section>
-        <section className="home-pricing wrap">
+
+        <section className="home-pricing wrap" data-reveal id="pricing">
           <div>
             <p className="small muted">One shop. One simple plan.</p>
             <h2>
@@ -212,18 +251,35 @@ export default function Home() {
             <p>
               <span>$24</span> / month
             </p>
-            <p>
-              One shop, up to 1,000 messages a month.
-              <br />
-              Try a draft before committing to anything.
-            </p>
+            <ul className="home-price-points">
+              <li>One shop, up to 1,000 messages a month</li>
+              <li>Public link and embed widget</li>
+              <li>Visitor emails when answers are unclear</li>
+              <li>Draft first — no card to try</li>
+            </ul>
             <Link className="text-link" href="/pricing">
               See what’s included
               <Arrow diagonal />
             </Link>
           </div>
         </section>
-        <section className="closing-section wrap">
+
+        <section className="home-faq wrap" data-reveal aria-labelledby="faq-heading">
+          <div>
+            <p className="small muted">Straight answers</p>
+            <h2 id="faq-heading">Before you open the counter.</h2>
+          </div>
+          <div className="faq-list">
+            {FAQ.map((item) => (
+              <details key={item.q}>
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section className="closing-section wrap" data-reveal>
           <h2>
             You tend the shop.
             <br />
