@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import Link from "next/link";
@@ -19,11 +19,31 @@ const samples = [
     quote: "Our sample shop is open Tuesday to Saturday, 10am to 6pm.",
   },
 ];
+const beat = 3400;
 export function LiveDemo() {
   const frame = useRef<HTMLElement>(null);
-  const [source, setSource] = useState(demoPages[1]),
-    [quote, setQuote] = useState(firstQuote),
-    [selection, setSelection] = useState(1);
+  const paused = useRef(false);
+  const [hold, setHold] = useState<{
+    source: (typeof demoPages)[number];
+    quote: string;
+  } | null>(null);
+  const [selection, setSelection] = useState(1);
+  const source = hold?.source ?? demoPages[selection];
+  const quote = hold?.quote ?? samples[selection].quote;
+  function show(index: number) {
+    paused.current = true;
+    setHold(null);
+    setSelection(index);
+  }
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => {
+      setSelection((current) =>
+        paused.current ? current : (current + 1) % samples.length,
+      );
+    }, beat);
+    return () => window.clearInterval(id);
+  }, []);
   const selected = demoPages[selection];
   const initial = {
     content: samples[selection].quote,
@@ -73,6 +93,10 @@ export function LiveDemo() {
             The counter is open
           </p>
           <h2 id="counter-heading">Your words. A warm welcome.</h2>
+          <p className="counter-now">{samples[selection].question}</p>
+          <div className="counter-progress" aria-hidden="true">
+            <span key={selection} />
+          </div>
         </div>
         <p>
           A fictional shop. A real, working clerk.
@@ -100,11 +124,7 @@ export function LiveDemo() {
                 <button
                   key={p.id}
                   aria-pressed={source.id === p.id}
-                  onClick={() => {
-                    setSource(p);
-                    setSelection(index);
-                    setQuote(samples[index].quote);
-                  }}
+                  onClick={() => show(index)}
                 >
                   {p.id === demoPages[0].id
                     ? "About"
@@ -161,7 +181,12 @@ export function LiveDemo() {
           </svg>
           <span />
         </div>
-        <div className="demo-chat">
+        <div
+          className="demo-chat"
+          onPointerDown={() => {
+            paused.current = true;
+          }}
+        >
           <ChatPanel
             key={selection}
             shop={publicShop(demoShop)}
@@ -170,11 +195,13 @@ export function LiveDemo() {
             initialQuestion={samples[selection].question}
             onSources={(sources) => {
               const s = sources[0];
-              if (s) {
-                const page = demoPages.find((p) => p.url === s.url);
-                if (page) setSource(page);
-                setQuote(s.quote);
-              }
+              paused.current = true;
+              if (!s) return;
+              const page = demoPages.find((p) => p.url === s.url);
+              setHold({
+                source: page ?? demoPages[selection],
+                quote: s.quote,
+              });
             }}
           />
         </div>

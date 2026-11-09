@@ -1481,6 +1481,39 @@ button:hover > .arrow {
   font-size: 12px;
   margin-bottom: 16px;
 }
+.counter-now {
+  margin-top: 16px;
+  font-size: 14px;
+  max-width: 360px;
+}
+.counter-progress {
+  margin-top: 16px;
+  height: 1px;
+  width: min(240px, 100%);
+  background: color-mix(in srgb, var(--paper) 35%, transparent);
+  overflow: hidden;
+}
+.counter-progress span {
+  display: block;
+  height: 100%;
+  background: var(--paper);
+  transform-origin: left;
+  animation: counter-run 3.4s linear;
+}
+@keyframes counter-run {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .counter-progress span {
+    animation: none;
+    transform: scaleX(1);
+  }
+}
 .counter-dot {
   width: 6px;
   height: 6px;
