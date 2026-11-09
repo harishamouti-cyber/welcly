@@ -1,0 +1,62 @@
+"use client";
+import { useState } from "react";
+import type { Shop } from "@/lib/types";
+
+export function BillingPanel({ shop }: { shop: Shop }) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const active = shop.plan === "pro" && shop.plan_status === "active";
+
+  return (
+    <section className="billing-panel">
+      <div>
+        <p className="small muted">One shop. One simple plan.</p>
+        <h2>$24 / month</h2>
+        <ul>
+          <li>Up to 1,000 messages a month</li>
+          <li>Public link + embed widget</li>
+          <li>Visitor emails and human handoff</li>
+          <li>Hide “Powered by Welcly” on the paid plan</li>
+        </ul>
+        <p className="small muted">
+          Status: {active ? "Pro active" : `Draft · ${shop.plan_status || "inactive"}`}
+        </p>
+      </div>
+      <button
+        className="btn"
+        type="button"
+        disabled={busy || active}
+        onClick={async () => {
+          setBusy(true);
+          setMessage("");
+          try {
+            const response = await fetch("/api/billing/checkout", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ slug: shop.slug }),
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error);
+            if (result.url) {
+              window.location.href = result.url;
+              return;
+            }
+            setMessage(
+              result.message ||
+                "Checkout is scaffolded. Add billing env vars to go live.",
+            );
+          } catch (e) {
+            setMessage(
+              e instanceof Error ? e.message : "Checkout could not start.",
+            );
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        {active ? "You’re on Pro" : busy ? "Opening…" : "Start checkout"}
+      </button>
+      {message && <p className="small muted">{message}</p>}
+    </section>
+  );
+}
