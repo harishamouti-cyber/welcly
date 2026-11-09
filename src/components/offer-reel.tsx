@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Mark } from "./brand";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -131,40 +132,95 @@ export function OfferReel() {
         </ol>
       </div>
       <div className="reel-stage" aria-hidden="true">
-        <div className="reel-scene">
-          <p className="reel-kicker">Your website</p>
-          <p className="reel-url">https://stillroom.example</p>
-          <span className="reel-button">Create my clerk</span>
+        <div className="reel-head">
+          <span className="reel-avatar">
+            <Mark inverse />
+          </span>
+          <div>
+            <strong>The Stillroom</strong>
+            <p>
+              <i /> Your shop clerk · Sample shop
+            </p>
+          </div>
         </div>
-        <div className="reel-scene">
-          <p className="reel-kicker">From Shipping & returns</p>
-          <p className="reel-question">Do you ship to Canada?</p>
-          <p className="reel-answer">
-            We ship across the United Kingdom and to Canada.
-          </p>
+        <div className="reel-log">
+          <div className="reel-scene">
+            <p className="reel-bubble assistant">
+              Hello, welcome to The Stillroom. What can I help you find?
+            </p>
+            <p className="reel-bubble user">https://stillroom.example</p>
+            <p className="reel-bubble assistant">
+              Reading the public pages. Shipping, visit, and the shop itself.
+            </p>
+            <div className="reel-chips">
+              <span>Do you ship to Canada?</span>
+              <span>What are your opening hours?</span>
+            </div>
+          </div>
+          <div className="reel-scene">
+            <p className="reel-bubble assistant">
+              Hello, welcome to The Stillroom. What can I help you find?
+            </p>
+            <p className="reel-bubble user">Do you ship to Canada?</p>
+            <p className="reel-bubble assistant">
+              We ship across the United Kingdom and to Canada.
+              <em>Shipping & returns</em>
+            </p>
+            <div className="reel-chips">
+              <span>What are your opening hours?</span>
+              <span>Are dogs welcome?</span>
+            </div>
+          </div>
+          <div className="reel-scene">
+            <p className="reel-bubble assistant">
+              Hello, welcome to The Stillroom. What can I help you find?
+            </p>
+            <p className="reel-bubble user">Where is order 1842?</p>
+            <p className="reel-bubble assistant">
+              I don’t know from our website. Leave your email and the shop can
+              follow up.
+            </p>
+            <form className="reel-form">
+              <span>you@example.com</span>
+              <span>Your question</span>
+              <strong>Leave my email</strong>
+            </form>
+          </div>
+          <div className="reel-scene">
+            <p className="reel-bubble assistant">
+              Your email is saved. The shop can follow up with you.
+            </p>
+            <p className="reel-bubble user">you@example.com</p>
+            <p className="reel-bubble assistant">
+              Saved at your counter. A person at the shop can reply.
+            </p>
+          </div>
+          <div className="reel-scene">
+            <p className="reel-bubble assistant">
+              I can’t confirm a time from the website. Share a preferred day.
+            </p>
+            <p className="reel-bubble user">Tuesday afternoon</p>
+            <p className="reel-bubble assistant">
+              Not booked. Waiting for the shop to confirm.
+            </p>
+          </div>
+          <div className="reel-scene">
+            <p className="reel-bubble assistant">
+              The counter is open. Share the link, or add one line to the site.
+            </p>
+            <p className="reel-code">{`<script src="/embed.js" data-shop="the-stillroom">`}</p>
+            <p className="reel-bubble assistant">/a/the-stillroom</p>
+          </div>
         </div>
-        <div className="reel-scene">
-          <p className="reel-kicker">Not on the website</p>
-          <p className="reel-question">Where is order 1842?</p>
-          <p className="reel-answer">
-            I don’t know from our website. Leave your email and the shop can
-            follow up.
-          </p>
+        <div className="reel-compose">
+          <span>Ask a question…</span>
+          <i />
         </div>
-        <div className="reel-scene">
-          <p className="reel-kicker">A person, when you want one</p>
-          <p className="reel-url">you@example.com</p>
-          <p className="reel-answer">Saved at your counter.</p>
-        </div>
-        <div className="reel-scene">
-          <p className="reel-kicker">Visit request, if you turn it on</p>
-          <p className="reel-question">Tuesday afternoon</p>
-          <p className="reel-answer">Not booked. Waiting for the shop.</p>
-        </div>
-        <div className="reel-scene">
-          <p className="reel-kicker">On your site, or in a message</p>
-          <p className="reel-code">{`<script src="/embed.js" data-shop="the-stillroom">`}</p>
-          <p className="reel-answer">/a/the-stillroom</p>
+        <div className="reel-foot">
+          <span>Leave an email</span>
+          <span>
+            Welcomed by <strong>Welcly</strong>
+          </span>
         </div>
       </div>
     </section>
