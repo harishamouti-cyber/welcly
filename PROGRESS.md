@@ -9,10 +9,10 @@ Production target: https://welcly.vercel.app (Vercel project `welcly`). Supabase
 ## What changed in this pass
 
 ### Crawler choice
-- **Picked Crawlee** (`crawlee` Cheerio/Sitemap/RequestQueue + MemoryStorage, Apache-2.0) for sitemap discovery and queueing inside the Next.js app.
-- **Mozilla Readability + jsdom** for main-content extraction (Apache-2.0).
-- **Jina Reader (`r.jina.ai`)** as a cheap hosted fallback for thin/JS shells — not AGPL, no self-host.
-- **Skipped** Crawl4AI / Trafilatura (Python workers), Firecrawl (AGPL if vendored into the app), and Playwright-on-Vercel (browser binaries / cold starts). Shopify `/products.json` + `/collections.json` cover most product data without a headless browser.
+- **Crawlee Sitemap (`@crawlee/utils`)** for robots/sitemap discovery (Apache-2.0, TypeScript). Full CheerioCrawler + MemoryStorage was too heavy / unstable on Vercel serverless, so discovery uses Crawlee and fetches stay on Welcly’s SSRF-safe undici client.
+- **Cheerio extraction** (existing Welcly pipeline). jsdom+Readability crashed on Vercel (ESM); linkedom+Readability hit runtime `bind` errors on some shop DOMs.
+- **Jina Reader (`r.jina.ai`)** as a cheap hosted fallback for thin/JS shells — not AGPL.
+- **Skipped** Crawl4AI / Trafilatura (Python workers), Firecrawl inside the app (AGPL), Playwright-on-Vercel (binaries). Shopify `/products.json` + `/collections.json` cover most product data without a headless browser.
 
 ### Full-site crawl
 - Seed create: homepage + Shopify catalog + prioritized help/policy pages, then background ticks via `after()` → `POST /api/shops/[slug]/crawl`.
