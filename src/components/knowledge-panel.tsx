@@ -1,0 +1,119 @@
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import type { KnowledgeDoc } from "@/lib/types";
+
+export function KnowledgePanel({
+  slug,
+  docs,
+}: {
+  slug: string;
+  docs: KnowledgeDoc[];
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
+  const router = useRouter();
+
+  return (
+    <div className="knowledge-panel">
+      <form
+        className="form-stack"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setBusy(true);
+          setError("");
+          setStatus("");
+          const form = new FormData(e.currentTarget);
+          try {
+            const response = await fetch(`/api/shops/${slug}/knowledge`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                kind: form.get("kind"),
+                title: form.get("title"),
+                content: form.get("content"),
+              }),
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error);
+            setStatus("Added to your clerk’s knowledge.");
+            e.currentTarget.reset();
+            router.refresh();
+          } catch (err) {
+            setError(err instanceof Error ? err.message : "Could not save.");
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <div className="field">
+          <label htmlFor="kind">Type</label>
+          <select id="kind" name="kind" defaultValue="text">
+            <option value="text">Text note</option>
+            <option value="qa">Custom Q&A</option>
+            <option value="pdf">PDF text (paste extracted text)</option>
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="title">Title or question</label>
+          <input id="title" name="title" required maxLength={160} />
+        </div>
+        <div className="field">
+          <label htmlFor="content">Content or answer</label>
+          <textarea id="content" name="content" required maxLength={100000} rows={8} />
+          <p className="small muted">
+            PDF upload stores extracted text for now — paste the text from your
+            PDF. It is chunked into the same RAG index as your website.
+          </p>
+        </div>
+        <button className="btn" disabled={busy}>
+          {busy ? "Saving…" : "Add knowledge"}
+        </button>
+        {status && (
+          <p className="success" role="status">
+            {status}
+          </p>
+        )}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+      </form>
+
+      <section className="knowledge-list">
+        <h2>Your extras</h2>
+        {docs.length ? (
+          <ul>
+            {docs.map((doc) => (
+              <li key={doc.id}>
+                <div>
+                  <strong>{doc.title}</strong>
+                  <span className="small muted"> · {doc.kind}</span>
+                  <p className="small muted">{doc.content.slice(0, 180)}</p>
+                </div>
+                <button
+                  className="btn secondary"
+                  type="button"
+                  onClick={async () => {
+                    await fetch(`/api/shops/${slug}/knowledge`, {
+                      method: "DELETE",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ id: doc.id }),
+                    });
+                    router.refresh();
+                  }}
+                >
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="small muted">No extra knowledge yet.</p>
+        )}
+      </section>
+    </div>
+  );
+}
