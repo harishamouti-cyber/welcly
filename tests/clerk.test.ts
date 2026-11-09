@@ -4,6 +4,8 @@ import {
   isPublicAddress,
   normalizeSite,
   extractPage,
+  selectInfoPages,
+  shopNameFrom,
 } from "../src/lib/crawler";
 import { answerQuestion, validateEvidence } from "../src/lib/answers";
 import { demoShop, demoPages } from "../src/lib/demo";
@@ -49,6 +51,29 @@ test("extracts readable source text and excludes script, forms and hidden conten
   );
   assert.match(page.text, /Canada/);
   assert.doesNotMatch(page.text, /ignore|Private|credit/);
+  assert.equal(page.title, "Shipping information");
+});
+test("keeps navigation links and the page title separate from the shop name", () => {
+  const page = extractPage(
+    '<meta property="og:site_name" content="Moss & Clay"><title>Shipping | Moss & Clay</title><header><nav><a href="/shipping">Shipping</a><a href="/cart">Bag</a><a href="mailto:hi@moss.example">Email</a></nav><h1>Moss & Clay</h1></header><main><h1>Shipping information</h1><p>We ship to Canada in ten days.</p></main>',
+    "https://moss.example/",
+  );
+  assert.equal(page.siteName, "Moss & Clay");
+  assert.equal(page.title, "Shipping information");
+  assert.match(page.text, /Canada/);
+  const home = new URL("https://moss.example/");
+  assert.deepEqual(selectInfoPages(home, page.links), [
+    "https://moss.example/shipping",
+  ]);
+  assert.deepEqual(
+    selectInfoPages(home, [
+      { href: "/pages/our-story", text: "About" },
+      { href: "/account/shipping", text: "Shipping" },
+    ]),
+    ["https://moss.example/pages/our-story"],
+  );
+  assert.equal(shopNameFrom(page.siteName), "Moss & Clay");
+  assert.equal(shopNameFrom("North Shop | Home"), "North Shop");
 });
 test("known answers contain exact stored evidence, unknown policies are never invented", async () => {
   const known = await answerQuestion(

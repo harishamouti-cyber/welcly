@@ -69,15 +69,73 @@ export function normalizeSite(input: string): URL {
   url.search = "";
   return url;
 }
+const INFO_PAGE =
+  /about|contact|shipping|delivery|returns|faq|hours|polic|visit|question/i;
+const BLOCKED_PATH = /admin|account|login|cart|checkout|wp-admin|wp-login/i;
+const FALLBACK_PATHS = [
+  "/about",
+  "/contact",
+  "/pages/about",
+  "/pages/contact",
+  "/policies/shipping-policy",
+  "/policies/refund-policy",
+  "/faq",
+];
+export function shopNameFrom(siteName: string) {
+  const name = siteName.split(/\s[|–—]\s/)[0]?.trim().slice(0, 80);
+  return name || "Shop";
+}
+export function selectInfoPages(
+  home: URL,
+  links: { href: string; text: string }[],
+) {
+  const found: string[] = [];
+  for (const link of links) {
+    let href: string | null = null;
+    try {
+      const u = new URL(link.href, home);
+      u.hash = "";
+      u.search = "";
+      const label = `${u.pathname} ${link.text}`.slice(0, 240);
+      if (
+        u.hostname === home.hostname &&
+        ["http:", "https:"].includes(u.protocol) &&
+        !u.username &&
+        !u.password &&
+        INFO_PAGE.test(label) &&
+        !BLOCKED_PATH.test(u.pathname) &&
+        u.href !== home.href
+      )
+        href = u.href;
+    } catch {
+      href = null;
+    }
+    if (href && !found.includes(href)) found.push(href);
+    if (found.length >= 7) break;
+  }
+  return found;
+}
 export function extractPage(html: string, url: string) {
   const $ = cheerio.load(html);
-  const title = (
+  const documentTitle = $("title").first().text().replace(/\s+/g, " ").trim();
+  const siteName = (
     $('meta[property="og:site_name"]').attr("content") ||
-    $("title").first().text() ||
+    documentTitle ||
     new URL(url).hostname
   )
+    .replace(/\s+/g, " ")
     .trim()
     .slice(0, 160);
+  const heading = ($("main h1").first().text() || $("h1").first().text())
+    .replace(/\s+/g, " ")
+    .trim();
+  // Collect links before chrome is removed. Shop menus usually live in header, nav, or footer.
+  const links = $("a[href]")
+    .map((_, el) => ({
+      href: $(el).attr("href") || "",
+      text: $(el).text().replace(/\s+/g, " ").trim(),
+    }))
+    .get();
   $(
     'script,style,noscript,iframe,svg,nav,footer,header,form,button,[hidden],[aria-hidden="true"],template',
   ).remove();
@@ -91,10 +149,8 @@ export function extractPage(html: string, url: string) {
   const text = (
     parts.join("\n") || root.text().replace(/\s+/g, " ").trim()
   ).slice(0, 18000);
-  const links = $("a[href]")
-    .map((_, el) => $(el).attr("href"))
-    .get();
-  return { title, text, links };
+  const title = (heading || documentTitle || siteName).slice(0, 160);
+  return { title, siteName, text, links };
 }
 async function fetchPublic(
   url: URL,
@@ -173,31 +229,14 @@ export async function crawlSite(input: string, shopId: string) {
     throw new Error(
       "We could not find enough readable text. Try a public about, shipping, or FAQ page.",
     );
-  const candidates = [
-    ...new Set(
-      first.links
-        .map((h) => {
-          try {
-            const u = new URL(h, home);
-            u.hash = "";
-            u.search = "";
-            return u.hostname === home.hostname &&
-              ["http:", "https:"].includes(u.protocol) &&
-              !u.username &&
-              !u.password &&
-              /about|contact|shipping|delivery|returns|faq|hours|polic|visit/i.test(
-                u.pathname,
-              ) &&
-              !/(admin|account|login|cart|checkout)/i.test(u.pathname)
-              ? u.href
-              : null;
-          } catch {
-            return null;
-          }
-        })
-        .filter((x): x is string => Boolean(x) && x !== home.href),
-    ),
-  ].slice(0, 7);
+  const linked = selectInfoPages(home, first.links);
+  const candidates = (
+    linked.length
+      ? linked
+      : FALLBACK_PATHS.map((path) => new URL(path, home).href).filter(
+          (href) => href !== home.href,
+        )
+  ).slice(0, 7);
   const results = [{ ...first, url: home.href }];
   let skipped = 0;
   // Small batches keep the total crawl bounded and respect the origin server.
@@ -227,7 +266,7 @@ export async function crawlSite(input: string, shopId: string) {
     fetched_at: new Date().toISOString(),
   }));
   return {
-    name: first.title.split(/\s[|–—]\s/)[0].slice(0, 80),
+    name: shopNameFrom(first.siteName || first.title),
     url: home.href,
     pages,
     skipped,
