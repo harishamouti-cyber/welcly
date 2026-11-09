@@ -11,8 +11,6 @@ import {
   sameOrigin,
   HttpError,
 } from "@/lib/security";
-import { seedCrawl } from "@/lib/crawl/runner";
-import { indexPages } from "@/lib/crawl/index-pages";
 import { createShop, getShop, replacePages, updateShop } from "@/lib/store";
 import { demoPages } from "@/lib/demo";
 import { authClient } from "@/lib/supabase";
@@ -35,6 +33,8 @@ async function seedOrDemo(url: string, shopId: string) {
       finished: true,
     };
   try {
+    // Lazy-load Crawlee-backed crawler so the demo path never pays that import cost.
+    const { seedCrawl } = await import("@/lib/crawl/runner");
     return await seedCrawl(url, shopId);
   } catch (error) {
     throw new HttpError(
@@ -43,6 +43,15 @@ async function seedOrDemo(url: string, shopId: string) {
         ? error.message
         : "We could not read that website.",
     );
+  }
+}
+
+async function indexSeed(shopId: string, pages: Parameters<typeof createShop>[1]) {
+  try {
+    const { indexPages } = await import("@/lib/crawl/index-pages");
+    await indexPages(shopId, pages, "replace");
+  } catch (error) {
+    console.error("Welcly indexing skipped:", error);
   }
 }
 
@@ -81,20 +90,20 @@ export async function POST(req: Request) {
       const existing = await getShop(data.slug);
       if (!existing) throw new HttpError(404, "This clerk could not be found.");
       await requireOwner(existing);
-      const token = randomBytes(24).toString("hex");
+      const crawlToken = randomBytes(24).toString("hex");
       const result = await seedOrDemo(data.url || existing.site_url, existing.id);
       await replacePages(existing.id, result.url, result.pages);
-      await indexPages(existing.id, result.pages, "replace");
+      await indexSeed(existing.id, result.pages);
       await updateShop(existing.id, {
         crawl_status: result.finished ? "ready" : "running",
         crawl_pages_done: result.done,
         crawl_pages_total: result.total,
         crawl_queue: result.queue,
-        crawl_token: token,
+        crawl_token: crawlToken,
         crawl_error: null,
         site_url: result.url,
       });
-      if (!result.finished) scheduleContinue(existing.slug, token);
+      if (!result.finished) scheduleContinue(existing.slug, crawlToken);
       return Response.json(
         {
           slug: existing.slug,
@@ -147,7 +156,7 @@ export async function POST(req: Request) {
       crawl_queue: result.queue,
     };
     await createShop(shop, result.pages);
-    await indexPages(id, result.pages, "replace");
+    await indexSeed(id, result.pages);
     if (!user)
       (await cookies()).set(`welcly-draft-${id}`, claimToken, {
         httpOnly: true,
