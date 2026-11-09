@@ -70,6 +70,7 @@ export async function POST(req: Request) {
       unknown_reply:
         "I don’t know from our website. Leave your email and the shop can follow up.",
       brand_color: "#3C5946",
+      visits_enabled: false,
       notify_email: user?.email || null,
       owner_id: user?.id || null,
       claim_hash: user ? null : hash(token),

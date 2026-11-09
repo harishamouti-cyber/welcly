@@ -592,9 +592,15 @@ button:hover > .arrow {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   padding: 12px 24px 16px;
   font-size: 10px;
   color: var(--mute);
+  gap: 12px;
+}
+.chat-actions {
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 .chat-bottom button {
@@ -655,6 +661,7 @@ button:hover > .arrow {
   color: var(--mute);
 }
 .lead-form input[type="email"],
+.lead-form input[type="text"],
 .lead-form textarea {
   width: 100%;
   min-width: 0;
@@ -975,6 +982,14 @@ button:hover > .arrow {
   overflow-wrap: anywhere;
   font-size: 16px;
   text-decoration: underline;
+}
+.lead-who {
+  display: grid;
+  gap: 4px;
+}
+.lead-kind {
+  color: var(--mute);
+  font-size: 12px;
 }
 .leads-list time {
   color: var(--mute);

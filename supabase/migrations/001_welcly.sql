@@ -8,6 +8,7 @@ create table if not exists public.shops (
   id uuid primary key default gen_random_uuid(), slug text not null unique,
   name text not null, site_url text not null, greeting text not null,
   unknown_reply text not null, brand_color text not null default '#3C5946',
+  visits_enabled boolean not null default false,
   notify_email text, owner_id uuid references auth.users(id) on delete cascade,
   claim_hash text, created_at timestamptz not null default now(),
   message_count integer not null default 0,
@@ -25,7 +26,9 @@ create table if not exists public.messages (
 );
 create table if not exists public.leads (
   id uuid primary key default gen_random_uuid(), shop_id uuid not null references public.shops(id) on delete cascade,
-  email text not null, note text not null default '', created_at timestamptz not null default now(),
+  email text not null, note text not null default '',
+  kind text not null default 'email' check(kind in ('email','visit')),
+  created_at timestamptz not null default now(),
   notification_status text not null default 'pending' check(notification_status in ('pending','sent','failed','unconfigured'))
 );
 create table if not exists public.rate_limits (

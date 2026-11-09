@@ -96,6 +96,7 @@ export async function updateShop(
       | "greeting"
       | "unknown_reply"
       | "brand_color"
+      | "visits_enabled"
       | "notify_email"
       | "owner_id"
       | "claim_hash"

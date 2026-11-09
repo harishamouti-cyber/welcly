@@ -14,6 +14,7 @@ export type Shop = {
   greeting: string;
   unknown_reply: string;
   brand_color: string;
+  visits_enabled: boolean;
   notify_email: string | null;
   owner_id: string | null;
   claim_hash: string | null;
@@ -30,17 +31,24 @@ export type PublicShop = Pick<
   | "greeting"
   | "unknown_reply"
   | "brand_color"
+  | "visits_enabled"
 >;
 export type Lead = {
   id: string;
   shop_id: string;
   email: string;
   note: string;
+  kind: "email" | "visit";
   created_at: string;
   notification_status: "pending" | "sent" | "unconfigured" | "failed";
 };
 export type Citation = { title: string; url: string; quote: string };
-export type Answer = { content: string; sources: Citation[]; unknown: boolean };
+export type Answer = {
+  content: string;
+  sources: Citation[];
+  unknown: boolean;
+  prompt?: "email" | "visit";
+};
 export type ChatMessage = {
   id: string;
   shop_id: string;
@@ -57,5 +65,6 @@ export function publicShop(s: Shop): PublicShop {
     greeting: s.greeting,
     unknown_reply: s.unknown_reply,
     brand_color: s.brand_color,
+    visits_enabled: s.visits_enabled,
   };
 }

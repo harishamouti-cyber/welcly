@@ -51,6 +51,7 @@ export default function Pricing() {
                 "A widget for your website",
                 "Your own shareable clerk link",
                 "Visitor email capture and a follow-up list",
+                "Visit requests, when you turn them on",
                 "Your greeting and clerk color",
                 "Source links with every answer",
               ].map((item) => (

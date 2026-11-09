@@ -8,6 +8,7 @@ export const demoShop: Shop = {
   unknown_reply:
     "I don’t know from our website. Leave your email and the shop can follow up.",
   brand_color: "#3C5946",
+  visits_enabled: false,
   notify_email: null,
   owner_id: null,
   claim_hash: null,

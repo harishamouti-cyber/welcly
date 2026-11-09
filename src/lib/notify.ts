@@ -21,8 +21,11 @@ export async function notifyOwner(shop: Shop, lead: Lead) {
       body: JSON.stringify({
         from: process.env.EMAIL_FROM,
         to: [shop.notify_email],
-        subject: `A visitor left an email for ${shop.name}`,
-        text: `A visitor to ${shop.name} would like a reply.\n\nEmail: ${lead.email}\nNote: ${lead.note || "No note provided."}\n\nThey agreed to be contacted about this question.`,
+        subject:
+          lead.kind === "visit"
+            ? `A visitor requested a visit at ${shop.name}`
+            : `A visitor left an email for ${shop.name}`,
+        text: `A visitor to ${shop.name} would like a reply.\n\nEmail: ${lead.email}\n${lead.kind === "visit" ? "This is a visit request. It is not a confirmed booking.\n" : ""}Note: ${lead.note || "No note provided."}\n\nThey agreed to be contacted about this question.`,
         reply_to: lead.email,
       }),
     });

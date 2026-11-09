@@ -29,6 +29,7 @@ export default async function Settings({
           greeting: shop.greeting,
           unknown_reply: shop.unknown_reply,
           brand_color: shop.brand_color,
+          visits_enabled: shop.visits_enabled,
           notify_email: shop.notify_email,
         }}
       />

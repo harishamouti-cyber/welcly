@@ -96,6 +96,29 @@ test("known answers contain exact stored evidence, unknown policies are never in
     assert.deepEqual(answer.sources, []);
   }
 });
+test("visit requests are offered only when the shop allows them and the pages do not answer", async () => {
+  const open = await answerQuestion(
+    { ...demoShop, visits_enabled: true },
+    demoPages,
+    "Can I book an appointment?",
+  );
+  assert.equal(open.unknown, true);
+  assert.equal(open.prompt, "visit");
+  assert.deepEqual(open.sources, []);
+  const closed = await answerQuestion(
+    demoShop,
+    demoPages,
+    "Can I book an appointment?",
+  );
+  assert.equal(closed.prompt, undefined);
+  assert.equal(closed.content, demoShop.unknown_reply);
+  const hours = await answerQuestion(
+    { ...demoShop, visits_enabled: true },
+    demoPages,
+    "What are your opening hours?",
+  );
+  assert.equal(hours.unknown, false);
+});
 test("model citations cannot introduce invented quotes or pages from another shop", () => {
   assert.deepEqual(
     validateEvidence(

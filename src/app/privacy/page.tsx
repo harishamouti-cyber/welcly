@@ -29,10 +29,10 @@ export default function Privacy() {
           <h2>What we save</h2>
           <p>
             We save the shop’s settings, owner account email, chat questions and
-            replies, and visitor emails and notes submitted with permission to
-            be contacted. A visitor can use the chat without leaving an email.
-            Please do not enter passwords, payment details, medical details, or
-            other sensitive information.
+            replies, and visitor emails, notes, and preferred visit times
+            submitted with permission to be contacted. A visitor can use the
+            chat without leaving an email. Please do not enter passwords,
+            payment details, medical details, or other sensitive information.
           </p>
           <h2>Who receives it</h2>
           <p>

@@ -32,7 +32,7 @@ export function ChatPanel({
     [question, setQuestion] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [leadOpen, setLeadOpen] = useState(false),
+    [leadMode, setLeadMode] = useState<null | "email" | "visit">(null),
     [leadSent, setLeadSent] = useState(false),
     [leadBusy, setLeadBusy] = useState(false);
   const log = useRef<HTMLDivElement>(null),
@@ -40,7 +40,7 @@ export function ChatPanel({
   const id = useId();
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [messages, busy, leadOpen]);
+  }, [messages, busy, leadMode]);
   async function ask(text: string) {
     if (!text.trim() || busy) return;
     setQuestion("");
@@ -57,7 +57,10 @@ export function ChatPanel({
       if (!response.ok) throw new Error(result.error);
       setMessages((m) => [...m, { role: "assistant", ...result }]);
       onSources?.(result.sources);
-      if (result.unknown) setLeadOpen(true);
+      if (result.unknown)
+        setLeadMode(
+          (mode) => mode ?? (result.prompt === "visit" ? "visit" : "email"),
+        );
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Your message could not be sent.",
@@ -83,6 +86,8 @@ export function ChatPanel({
             form.get("note") ||
             messages.filter((m) => m.role === "user").at(-1)?.content ||
             "",
+          when: form.get("when") || "",
+          kind: leadMode === "visit" ? "visit" : "email",
           consent: form.get("consent") === "on",
         }),
       });
@@ -130,7 +135,7 @@ export function ChatPanel({
           title="Start a new conversation"
           onClick={() => {
             setMessages([{ role: "assistant", content: shop.greeting }]);
-            setLeadOpen(false);
+            setLeadMode(null);
             setLeadSent(false);
             setError("");
             input.current?.focus();
@@ -202,17 +207,23 @@ export function ChatPanel({
             Finding the right page…
           </p>
         )}
-        {leadOpen && !leadSent && (
-          <form className="lead-form" onSubmit={leaveEmail}>
+        {leadMode && !leadSent && (
+          <form className="lead-form" key={leadMode} onSubmit={leaveEmail}>
             <h3>
-              {example
-                ? "Try leaving an email"
-                : "Let the shop get back to you"}
+              {leadMode === "visit"
+                ? "Ask the shop for a time"
+                : example
+                  ? "Try leaving an email"
+                  : "Let the shop get back to you"}
             </h3>
             <p>
-              {example
-                ? "This is a sample. Your email will not be sent to a real shop."
-                : "Leave your email for a reply from a person at the shop."}
+              {leadMode === "visit"
+                ? example
+                  ? "This is a sample request. It does not book a real visit."
+                  : "Share a preferred day. The shop confirms the time. Nothing is booked yet."
+                : example
+                  ? "This is a sample. Your email will not be sent to a real shop."
+                  : "Leave your email for a reply from a person at the shop."}
             </p>
             <label className="sr-only" htmlFor={`${id}-email`}>
               Your email
@@ -225,6 +236,21 @@ export function ChatPanel({
               required
               maxLength={254}
             />
+            {leadMode === "visit" && (
+              <>
+                <label className="sr-only" htmlFor={`${id}-when`}>
+                  Preferred day or time
+                </label>
+                <input
+                  id={`${id}-when`}
+                  name="when"
+                  type="text"
+                  placeholder="Preferred day or time"
+                  required
+                  maxLength={120}
+                />
+              </>
+            )}
             <label className="sr-only" htmlFor={`${id}-note`}>
               Your question (optional)
             </label>
@@ -239,7 +265,11 @@ export function ChatPanel({
               <span>I agree to be contacted about my question.</span>
             </label>
             <button className="btn" disabled={leadBusy}>
-              {leadBusy ? "Saving…" : "Leave my email"}
+              {leadBusy
+                ? "Saving…"
+                : leadMode === "visit"
+                  ? "Request a visit"
+                  : "Leave my email"}
               <Arrow />
             </button>
           </form>
@@ -247,12 +277,16 @@ export function ChatPanel({
         {leadSent && (
           <p className="lead-confirmation" role="status">
             {example
-              ? "Your sample email is saved. No email will be sent."
-              : "Your email is saved. The shop can follow up with you."}
+              ? leadMode === "visit"
+                ? "Your sample request is saved. No visit is booked."
+                : "Your sample email is saved. No email will be sent."
+              : leadMode === "visit"
+                ? "Your request is saved. The shop can confirm a time with you."
+                : "Your email is saved. The shop can follow up with you."}
           </p>
         )}
       </div>
-      {messages.length < 2 && !leadOpen && (
+      {messages.length < 2 && !leadMode && (
         <div className="suggestions">
           {["Do you ship to Canada?", "What are your opening hours?"].map(
             (q) => (
@@ -302,9 +336,26 @@ export function ChatPanel({
         </button>
       </form>
       <div className="chat-bottom">
-        <button onClick={() => setLeadOpen((v) => !v)} type="button">
-          {leadOpen ? "Back to chat" : "Leave an email"}
-        </button>
+        <div className="chat-actions">
+          <button
+            onClick={() =>
+              setLeadMode((mode) => (mode === "email" ? null : "email"))
+            }
+            type="button"
+          >
+            {leadMode === "email" ? "Back to chat" : "Leave an email"}
+          </button>
+          {shop.visits_enabled && (
+            <button
+              onClick={() =>
+                setLeadMode((mode) => (mode === "visit" ? null : "visit"))
+              }
+              type="button"
+            >
+              {leadMode === "visit" ? "Back to chat" : "Request a visit"}
+            </button>
+          )}
+        </div>
         <a href="/" target="_blank" rel="noopener noreferrer">
           Welcomed by <strong>Welcly</strong>
         </a>

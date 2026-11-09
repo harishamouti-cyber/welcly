@@ -30,11 +30,12 @@ export default function Terms() {
           <h2>What the clerk can do</h2>
           <p>
             Welcly answers using stored public website text and can collect a
-            visitor’s email and note for follow-up. It does not provide live
-            inventory, access orders, take payments, or make bookings in this
-            version. Sources are snapshots and may become out of date. Review
-            the preview before sharing the clerk and refresh your clerk when
-            your website changes.
+            visitor’s email and note for follow-up. When the shop turns it on,
+            it can also save a visit request with a preferred time. That request
+            does not confirm a booking, hold a calendar, or take payment. It
+            does not provide live inventory or access orders. Sources are
+            snapshots and may become out of date. Review the preview before
+            sharing the clerk and refresh your clerk when your website changes.
           </p>
           <h2>Use it responsibly</h2>
           <p>

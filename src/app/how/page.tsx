@@ -38,7 +38,7 @@ export default function How() {
             [
               "Have a conversation.",
               "Your clerk is ready to try at your counter. Ask about shipping or opening hours. Open the source link to see where its answer came from.",
-              "If a detail isn’t there, the clerk says so and offers to take an email. Add missing information to your website and create a fresh clerk.",
+              "If a detail isn’t there, the clerk says so and offers to take an email, or a visit request if you turn that on. Add missing information to your website and create a fresh clerk.",
             ],
             [
               "Let visitors say hello.",

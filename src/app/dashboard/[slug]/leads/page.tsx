@@ -30,9 +30,14 @@ export default async function Leads({
           {leads.map((lead) => (
             <article key={lead.id}>
               <div>
-                <a href={`mailto:${lead.email}`} className="lead-address">
-                  {lead.email}
-                </a>
+                <div className="lead-who">
+                  <a href={`mailto:${lead.email}`} className="lead-address">
+                    {lead.email}
+                  </a>
+                  <span className="lead-kind">
+                    {lead.kind === "visit" ? "Visit request" : "Email"}
+                  </span>
+                </div>
                 <time dateTime={lead.created_at}>
                   {new Date(lead.created_at).toLocaleDateString("en-GB", {
                     day: "numeric",

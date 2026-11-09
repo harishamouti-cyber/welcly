@@ -10,6 +10,7 @@ type Settings = Pick<
   | "unknown_reply"
   | "notify_email"
   | "brand_color"
+  | "visits_enabled"
 >;
 export function SettingsForm({ shop }: { shop: Settings }) {
   const [busy, setBusy] = useState(false),
@@ -81,6 +82,23 @@ export function SettingsForm({ shop }: { shop: Settings }) {
           type="color"
           defaultValue={shop.brand_color}
         />
+      </div>
+      <div className="field">
+        <input type="hidden" name="visits_enabled" value="false" />
+        <label className="consent" htmlFor="visits-enabled">
+          <input
+            id="visits-enabled"
+            name="visits_enabled"
+            type="checkbox"
+            value="true"
+            defaultChecked={shop.visits_enabled}
+          />
+          <span>Let visitors request a visit</span>
+        </label>
+        <p className="small muted">
+          Welcly saves their email and a preferred time. It does not hold a
+          calendar or confirm the booking.
+        </p>
       </div>
       <div className="field">
         <label htmlFor="notify-email">Send visitor emails to</label>

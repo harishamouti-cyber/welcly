@@ -25,6 +25,9 @@ export async function PATCH(
         unknown_reply: z.string().trim().min(1).max(300),
         brand_color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
         notify_email: z.union([z.email().max(254), z.literal("")]),
+        visits_enabled: z
+          .enum(["true", "false"])
+          .transform((value) => value === "true"),
       }),
     );
     await updateShop(shop.id, {

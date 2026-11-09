@@ -77,15 +77,29 @@ export async function answerQuestion(
   pages: SourcePage[],
   question: string,
 ): Promise<Answer> {
-  const unknown = () => ({
+  const unknown = (): Answer => ({
     content: shop.unknown_reply,
     sources: [],
     unknown: true,
   });
+  const decline = (): Answer => {
+    if (
+      shop.visits_enabled &&
+      /\b(book|booking|appointment|reservation)\b/i.test(question)
+    )
+      return {
+        content:
+          "I can’t confirm a time from the website. Share a preferred day and your email, and the shop can follow up.",
+        sources: [],
+        unknown: true,
+        prompt: "visit",
+      };
+    return unknown();
+  };
   if (/\b(human|person|owner|speak to|contact you|follow up)\b/i.test(question))
     return unknown();
   const matches = retrieve(question, pages);
-  if (!matches.length) return unknown();
+  if (!matches.length) return decline();
   let sources = matches
     .slice(0, 2)
     .map((m) => ({ title: m.page.title, url: m.page.url, quote: m.text }));
@@ -127,15 +141,15 @@ export async function answerQuestion(
           }),
         },
       );
-      if (!response.ok) return unknown();
+      if (!response.ok) return decline();
       const output = await response.json();
       sources = validateEvidence(
         JSON.parse(output.choices?.[0]?.message?.content || "{}"),
         pages,
       );
-      if (!sources.length) return unknown();
+      if (!sources.length) return decline();
     } catch {
-      return unknown();
+      return decline();
     }
   }
   // Only exact stored quotes are rendered, never unchecked model prose.
