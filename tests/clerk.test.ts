@@ -6,7 +6,7 @@ import { demoShop,demoPages } from '../src/lib/demo';
 
 test('crawl rejects private, reserved, encoded IP and unsafe URL forms',()=>{
   for(const ip of ['127.0.0.1','10.1.2.3','169.254.169.254','172.16.1.1','192.168.1.1','100.64.1.1','0.0.0.0','::1','::ffff:127.0.0.1','2001:db8::1','fe80::1'])assert.equal(isPublicAddress(ip),false,ip);
-  for(const url of ['http://127.1','http://2130706433','http://0x7f000001','http://localhost','http://site.local','file:///etc/passwd','https://user:pass@shop.com','https://shop.com:8080','http://[::1]'])assert.throws(()=>normalizeSite(url),undefined,url);
+  for(const url of ['http://127.1','http://2130706433','http://0x7f000001','http://localhost','http://site.local','file:///etc/passwd','https://user:pass@shop.com','https://shop.com:8080','http://[::1]'])assert.throws(()=>normalizeSite(url),url);
   assert.equal(normalizeSite('shop.example/about#top').href,'https://shop.example/about');
   assert.equal(isPublicAddress('8.8.8.8'),true);
   assert.equal(isPublicAddress('2606:4700:4700::1111'),true);

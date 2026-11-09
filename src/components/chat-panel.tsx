@@ -1,0 +1,43 @@
+'use client';
+import { useEffect,useId,useRef,useState } from 'react';
+import type { Answer,Citation,PublicShop } from '@/lib/types';
+import { Mark,Arrow } from './brand';
+type Message={role:'user'|'assistant';content:string;sources?:Citation[];unknown?:boolean};
+export function ChatPanel({shop,example=false,initialAnswer,onSources}:{shop:PublicShop;example?:boolean;initialAnswer?:Answer;onSources?:(sources:Citation[])=>void}) {
+  const initial:Message[]=initialAnswer?[{role:'assistant',content:shop.greeting},{role:'user',content:'Do you ship to Canada?'},{role:'assistant',...initialAnswer}]:[{role:'assistant',content:shop.greeting}];
+  const [messages,setMessages]=useState<Message[]>(initial),[question,setQuestion]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[leadOpen,setLeadOpen]=useState(false),[leadSent,setLeadSent]=useState(false),[leadBusy,setLeadBusy]=useState(false);
+  const log=useRef<HTMLDivElement>(null),input=useRef<HTMLInputElement>(null);const id=useId();
+  useEffect(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight;},[messages,busy,leadOpen]);
+  async function ask(text:string) {
+    if(!text.trim()||busy)return;setQuestion('');setError('');setBusy(true);setMessages(m=>[...m,{role:'user',content:text}]);
+    try {
+      const response=await fetch(`/api/shops/${shop.slug}/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});
+      const result=await response.json();if(!response.ok)throw new Error(result.error);
+      setMessages(m=>[...m,{role:'assistant',...result}]);onSources?.(result.sources);if(result.unknown)setLeadOpen(true);
+    } catch(e){setError(e instanceof Error?e.message:'Your message could not be sent.');setQuestion(text);}
+    finally{setBusy(false);input.current?.focus();}
+  }
+  async function leaveEmail(e:React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();setLeadBusy(true);setError('');const form=new FormData(e.currentTarget);
+    try {
+      const response=await fetch(`/api/shops/${shop.slug}/leads`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:form.get('email'),note:form.get('note')||messages.filter(m=>m.role==='user').at(-1)?.content||'',consent:form.get('consent')==='on'})});
+      const result=await response.json();if(!response.ok)throw new Error(result.error);setLeadSent(true);
+    }catch(e){setError(e instanceof Error?e.message:'Your email could not be saved.');}finally{setLeadBusy(false);}
+  }
+  const hex=shop.brand_color.replace('#',''),rgb=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4),luminance=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+  const shopStyle={'--shop-color':shop.brand_color,'--shop-ink':luminance>.3?'#202820':'#FFFFFF'} as React.CSSProperties;
+  return <section className="chat-panel" style={shopStyle} aria-label={`${shop.name} clerk`}>
+    <div className="chat-header"><div className="clerk-avatar"><Mark inverse={luminance<=.3}/></div><div><h2>{shop.name}</h2><p><span className="status-dot"/> Your shop clerk{example?' · Sample shop':''}</p></div><button className="reset-chat" type="button" aria-label="Start a new conversation" title="Start a new conversation" onClick={()=>{setMessages([{role:'assistant',content:shop.greeting}]);setLeadOpen(false);setLeadSent(false);setError('');input.current?.focus();}} disabled={busy}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></button></div>
+    <div className="chat-log" role="log" aria-live="polite" aria-relevant="additions" ref={log} data-lenis-prevent>
+      <div className="conversation-start">A little help from {shop.name}</div>
+      {messages.map((message,index)=><div className={`message ${message.role}`} key={index}><span className="sr-only">{message.role==='user'?'You':'Shop clerk'}: </span><p>{message.content}</p>{message.sources?.length?<div className="citations">{message.sources.map((source,i)=><a key={i} href={source.url} target="_blank" rel="noopener noreferrer" onClick={()=>onSources?.([source])}><svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 2h6l3 3v9H4V2Zm5 0v4h4M6 9h5M6 11h4" stroke="currentColor"/></svg>{source.title}<span aria-hidden="true">↗</span></a>)}</div>:null}</div>)}
+      {busy&&<p className="chat-thinking" role="status">Finding the right page…</p>}
+      {leadOpen&&!leadSent&&<form className="lead-form" onSubmit={leaveEmail}><h3>{example?'Try leaving an email':'Let the shop get back to you'}</h3><p>{example?'This is a sample. Your email will not be sent to a real shop.':'Leave your email for a reply from a person at the shop.'}</p><label className="sr-only" htmlFor={`${id}-email`}>Your email</label><input id={`${id}-email`} name="email" type="email" placeholder="you@example.com" required maxLength={254}/><label className="sr-only" htmlFor={`${id}-note`}>Your question (optional)</label><textarea id={`${id}-note`} name="note" placeholder="Your question (optional)" maxLength={1000}/><label className="consent"><input name="consent" type="checkbox" required/><span>I agree to be contacted about my question.</span></label><button className="btn" disabled={leadBusy}>{leadBusy?'Saving…':'Leave my email'}<Arrow/></button></form>}
+      {leadSent&&<p className="lead-confirmation" role="status">{example?'Your sample email is saved. No email will be sent.':'Your email is saved. The shop can follow up with you.'}</p>}
+    </div>
+    {messages.length<2&&!leadOpen&&<div className="suggestions">{['Do you ship to Canada?','What are your opening hours?'].map(q=><button key={q} type="button" onClick={()=>void ask(q)} disabled={busy}>{q}<span aria-hidden="true">↗</span></button>)}</div>}
+    {error&&<p className="error chat-error" role="alert">{error}</p>}
+    <form className="chat-composer" onSubmit={e=>{e.preventDefault();void ask(question);}}><label className="sr-only" htmlFor={`${id}-question`}>Ask the shop a question</label><input id={`${id}-question`} ref={input} placeholder="Ask a question…" value={question} maxLength={1000} onChange={e=>setQuestion(e.target.value)} disabled={busy}/><button aria-label="Send message" type="submit" disabled={busy||!question.trim()}><Arrow/></button></form>
+    <div className="chat-bottom"><button onClick={()=>setLeadOpen(v=>!v)} type="button">{leadOpen?'Back to chat':'Leave an email'}</button><a href="/" target="_blank" rel="noopener noreferrer">Welcomed by <strong>Welcly</strong></a></div>
+  </section>;
+}
