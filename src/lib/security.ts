@@ -37,7 +37,19 @@ export async function ownerAccess(shop: Shop) {
   const {
     data: { user },
   } = await client.auth.getUser();
-  return Boolean(user && shop.owner_id === user.id);
+  if (!user) return false;
+  if (shop.owner_id === user.id) return true;
+  // Team seats: invited members with matching email can access the counter.
+  if (user.email) {
+    try {
+      const { memberShopIdsForEmail } = await import("./feature-store");
+      const ids = await memberShopIdsForEmail(user.email);
+      if (ids.includes(shop.id)) return true;
+    } catch {
+      /* ignore member lookup failures */
+    }
+  }
+  return false;
 }
 export async function requireOwner(shop: Shop) {
   if (!(await ownerAccess(shop)))
