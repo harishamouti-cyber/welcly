@@ -3040,20 +3040,35 @@ body:has(.site-header)::before {
 }
 .arrival-rich {
   display: grid;
-  gap: 24px;
+  gap: 16px;
+}
+.arrival-rich > .small,
+.arrival-rich > h1,
+.arrival-rich > .arrival-host {
+  margin: 0;
+}
+.arrival-rich > h1 {
+  margin-top: 4px;
 }
 .arrival-rich .crawl-progress,
 .arrival-rich .arrival-link-card {
   background: color-mix(in srgb, var(--paper) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--paper) 28%, transparent);
   border-radius: 12px;
-  padding: 20px;
+  padding: 16px 18px;
 }
 .arrival-link-card .small {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
+}
+.arrival-link-card .copy-inline {
+  gap: 10px;
 }
 .arrival-link-meta {
-  margin-top: 14px;
+  margin-top: 10px;
+}
+.arrival-rich .copy-inline-input {
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  border-color: transparent;
 }
 .arrival-link-meta a {
   font-size: 14px;
