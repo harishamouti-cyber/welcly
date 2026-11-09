@@ -54,6 +54,9 @@ test("owner creates a clerk, visitor gets grounded answers, email reaches the ow
   ).toBeVisible();
   await page.getByRole("link", { name: "Settings", exact: true }).click();
   await page.getByLabel("Welcome message").fill("Hello from our test counter.");
+  await page
+    .getByRole("checkbox", { name: "Let visitors request a visit" })
+    .check();
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("status")).toContainText(
     "Your changes are saved.",
@@ -62,6 +65,32 @@ test("owner creates a clerk, visitor gets grounded answers, email reaches the ow
   await expect(page.getByRole("log")).toContainText(
     "Hello from our test counter.",
   );
+  await page
+    .getByRole("button", { name: "Request a visit", exact: true })
+    .click();
+  await page
+    .getByRole("textbox", { name: "Your email", exact: true })
+    .fill("welcly-visit-test@example.com");
+  await page
+    .getByRole("textbox", { name: "Preferred day or time" })
+    .fill("Tuesday afternoon");
+  await page
+    .getByRole("checkbox", {
+      name: "I agree to be contacted about my question.",
+    })
+    .check();
+  await page
+    .getByRole("button", { name: "Request a visit", exact: true })
+    .click();
+  await expect(page.getByRole("log")).toContainText("Your request is saved.");
+  await page.goto(`/dashboard/${slug}/leads`);
+  await expect(page.getByText("Visit request", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "welcly-visit-test@example.com" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Preferred time: Tuesday afternoon"),
+  ).toBeVisible();
   const visitor = await browser.newContext(),
     request = visitor.request;
   const privatePage = await request.get(`/dashboard/${slug}/leads`);
