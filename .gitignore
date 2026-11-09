@@ -10,3 +10,5 @@ playwright-report/
 *.tsbuildinfo
 .DS_Store
 .vercel/
+storage/
+crawlee_storage/

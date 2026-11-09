@@ -42,13 +42,21 @@ export default async function Preview({
   return (
     <DashboardShell shop={shop} active="">
       <section className="arrival">
-        <p className="small">Your clerk is ready</p>
+        <p className="small">
+          {shop.crawl_status === "running"
+            ? "Still reading your site…"
+            : "Your clerk is ready"}
+        </p>
         <h1>{shop.name}</h1>
         <p className="arrival-host">{host}</p>
         <dl>
           <div>
             <dt>Pages read</dt>
-            <dd>{pages.length}</dd>
+            <dd>
+              {shop.crawl_status === "running"
+                ? `${shop.crawl_pages_done || pages.length} / ${shop.crawl_pages_total || "…"}`
+                : pages.length}
+            </dd>
           </div>
           <div>
             <dt>Public link</dt>

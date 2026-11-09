@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
+import { after } from "next/server";
 import { z } from "zod";
 import {
   body,
@@ -10,25 +11,31 @@ import {
   sameOrigin,
   HttpError,
 } from "@/lib/security";
-import { crawlSite } from "@/lib/crawler";
-import { createShop, getShop, replacePages } from "@/lib/store";
+import { seedCrawl } from "@/lib/crawl/runner";
+import { indexPages } from "@/lib/crawl/index-pages";
+import { createShop, getShop, replacePages, updateShop } from "@/lib/store";
 import { demoPages } from "@/lib/demo";
 import { authClient } from "@/lib/supabase";
 import { appUrl } from "@/lib/config";
 import type { Shop } from "@/lib/types";
+
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-async function crawlOrDemo(url: string, shopId: string) {
+async function seedOrDemo(url: string, shopId: string) {
   if (url === "https://stillroom.example")
     return {
       name: "The Stillroom",
       url,
       pages: demoPages.map((p) => ({ ...p, id: randomUUID(), shop_id: shopId })),
+      queue: [] as string[],
+      done: 3,
+      total: 3,
       skipped: 0,
+      finished: true,
     };
   try {
-    return await crawlSite(url, shopId);
+    return await seedCrawl(url, shopId);
   } catch (error) {
     throw new HttpError(
       422,
@@ -37,6 +44,23 @@ async function crawlOrDemo(url: string, shopId: string) {
         : "We could not read that website.",
     );
   }
+}
+
+function scheduleContinue(slug: string, token: string) {
+  after(async () => {
+    try {
+      await fetch(`${appUrl}/api/shops/${slug}/crawl`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Origin: appUrl,
+        },
+        body: JSON.stringify({ token }),
+      });
+    } catch (error) {
+      console.error("Welcly background crawl failed:", error);
+    }
+  });
 }
 
 export async function POST(req: Request) {
@@ -57,21 +81,39 @@ export async function POST(req: Request) {
       const existing = await getShop(data.slug);
       if (!existing) throw new HttpError(404, "This clerk could not be found.");
       await requireOwner(existing);
-      const result = await crawlOrDemo(data.url || existing.site_url, existing.id);
+      const token = randomBytes(24).toString("hex");
+      const result = await seedOrDemo(data.url || existing.site_url, existing.id);
       await replacePages(existing.id, result.url, result.pages);
+      await indexPages(existing.id, result.pages, "replace");
+      await updateShop(existing.id, {
+        crawl_status: result.finished ? "ready" : "running",
+        crawl_pages_done: result.done,
+        crawl_pages_total: result.total,
+        crawl_queue: result.queue,
+        crawl_token: token,
+        crawl_error: null,
+        site_url: result.url,
+      });
+      if (!result.finished) scheduleContinue(existing.slug, token);
       return Response.json(
         {
           slug: existing.slug,
           pages: result.pages.length,
           skipped: result.skipped,
           refreshed: true,
+          crawl: {
+            status: result.finished ? "ready" : "running",
+            done: result.done,
+            total: result.total,
+          },
         },
         { status: 200 },
       );
     }
     const id = randomUUID();
-    const result = await crawlOrDemo(data.url, id);
-    const token = randomBytes(32).toString("hex");
+    const crawlToken = randomBytes(24).toString("hex");
+    const claimToken = randomBytes(32).toString("hex");
+    const result = await seedOrDemo(data.url, id);
     const auth = await authClient();
     const user = auth ? (await auth.auth.getUser()).data.user : null;
     const slug = `${
@@ -93,22 +135,39 @@ export async function POST(req: Request) {
       visits_enabled: false,
       notify_email: user?.email || null,
       owner_id: user?.id || null,
-      claim_hash: user ? null : hash(token),
+      claim_hash: user ? null : hash(claimToken),
       created_at: new Date().toISOString(),
       message_count: 0,
       message_period: new Date().toISOString().slice(0, 7),
+      crawl_status: result.finished ? "ready" : "running",
+      crawl_pages_done: result.done,
+      crawl_pages_total: result.total,
+      crawl_error: null,
+      crawl_token: crawlToken,
+      crawl_queue: result.queue,
     };
     await createShop(shop, result.pages);
+    await indexPages(id, result.pages, "replace");
     if (!user)
-      (await cookies()).set(`welcly-draft-${id}`, token, {
+      (await cookies()).set(`welcly-draft-${id}`, claimToken, {
         httpOnly: true,
         secure: appUrl.startsWith("https:"),
         sameSite: "lax",
         path: "/",
         maxAge: 7 * 86400,
       });
+    if (!result.finished) scheduleContinue(slug, crawlToken);
     return Response.json(
-      { slug, pages: result.pages.length, skipped: result.skipped },
+      {
+        slug,
+        pages: result.pages.length,
+        skipped: result.skipped,
+        crawl: {
+          status: result.finished ? "ready" : "running",
+          done: result.done,
+          total: result.total,
+        },
+      },
       { status: 201 },
     );
   } catch (error) {

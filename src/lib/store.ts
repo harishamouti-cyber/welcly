@@ -5,12 +5,14 @@ import { adminDb } from "./supabase";
 import { hasDatabase, requireStorage, MESSAGE_CAP } from "./config";
 import { demoShop, demoPages } from "./demo";
 import type { Shop, SourcePage, Lead, ChatMessage } from "./types";
+import type { TextChunk } from "./rag/chunk";
 
 type State = {
   shops: Shop[];
   pages: SourcePage[];
   leads: Lead[];
   messages: ChatMessage[];
+  chunks: TextChunk[];
   limits: Record<string, { count: number; until: number }>;
 };
 const file = path.join(process.cwd(), ".data", "welcly.json");
@@ -24,9 +26,17 @@ async function local<T>(
     let state: State;
     try {
       state = JSON.parse(await readFile(file, "utf8"));
+      if (!Array.isArray(state.chunks)) state.chunks = [];
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-      state = { shops: [], pages: [], leads: [], messages: [], limits: {} };
+      state = {
+        shops: [],
+        pages: [],
+        leads: [],
+        messages: [],
+        chunks: [],
+        limits: {},
+      };
     }
     const result = await fn(state);
     if (write) {
@@ -95,6 +105,7 @@ export async function replacePages(
   if (shopId === demoShop.id) return;
   if (hasDatabase) {
     const db = adminDb();
+    check((await db.from("page_chunks").delete().eq("shop_id", shopId)).error);
     check((await db.from("pages").delete().eq("shop_id", shopId)).error);
     check((await db.from("pages").insert(pages)).error);
     check(
@@ -104,11 +115,135 @@ export async function replacePages(
     return;
   }
   await local((s) => {
+    if (!s.chunks) s.chunks = [];
     const shop = s.shops.find((x) => x.id === shopId);
     if (!shop) throw new Error("Shop not found.");
     shop.site_url = siteUrl;
     s.pages = [...s.pages.filter((x) => x.shop_id !== shopId), ...pages];
+    s.chunks = s.chunks.filter((x) => x.shop_id !== shopId);
   }, true);
+}
+export async function appendPages(shopId: string, pages: SourcePage[]) {
+  if (!pages.length || shopId === demoShop.id) return;
+  if (hasDatabase) {
+    check((await adminDb().from("pages").insert(pages)).error);
+    return;
+  }
+  await local((s) => {
+    s.pages.push(...pages);
+  }, true);
+}
+export async function replaceChunks(shopId: string, chunks: TextChunk[]) {
+  if (shopId === demoShop.id) return;
+  if (hasDatabase) {
+    const db = adminDb();
+    check((await db.from("page_chunks").delete().eq("shop_id", shopId)).error);
+    if (!chunks.length) return;
+    const rows = chunks.map((c) => ({
+      id: c.id,
+      shop_id: c.shop_id,
+      page_id: c.page_id,
+      url: c.url,
+      title: c.title,
+      content: c.content,
+      token_estimate: c.token_estimate,
+      embedding: c.embedding || null,
+    }));
+    for (let i = 0; i < rows.length; i += 80) {
+      check((await db.from("page_chunks").insert(rows.slice(i, i + 80))).error);
+    }
+    return;
+  }
+  await local((s) => {
+    if (!s.chunks) s.chunks = [];
+    s.chunks = [
+      ...s.chunks.filter((x) => x.shop_id !== shopId),
+      ...chunks,
+    ];
+  }, true);
+}
+export async function appendChunks(shopId: string, chunks: TextChunk[]) {
+  if (!chunks.length || shopId === demoShop.id) return;
+  if (hasDatabase) {
+    const rows = chunks.map((c) => ({
+      id: c.id,
+      shop_id: c.shop_id,
+      page_id: c.page_id,
+      url: c.url,
+      title: c.title,
+      content: c.content,
+      token_estimate: c.token_estimate,
+      embedding: c.embedding || null,
+    }));
+    for (let i = 0; i < rows.length; i += 80) {
+      check(
+        (await adminDb().from("page_chunks").insert(rows.slice(i, i + 80)))
+          .error,
+      );
+    }
+    return;
+  }
+  await local((s) => {
+    if (!s.chunks) s.chunks = [];
+    s.chunks.push(...chunks);
+  }, true);
+}
+export async function getChunks(shopId: string): Promise<TextChunk[]> {
+  if (shopId === demoShop.id) return [];
+  if (hasDatabase) {
+    const { data, error } = await adminDb()
+      .from("page_chunks")
+      .select("id,shop_id,page_id,url,title,content,token_estimate")
+      .eq("shop_id", shopId)
+      .limit(4000);
+    check(error);
+    return (data || []) as TextChunk[];
+  }
+  return local((s) => {
+    if (!s.chunks) s.chunks = [];
+    return s.chunks.filter((x) => x.shop_id === shopId);
+  });
+}
+export async function matchChunks(
+  shopId: string,
+  embedding: number[],
+  matchCount = 8,
+): Promise<
+  {
+    id: string;
+    page_id: string;
+    url: string;
+    title: string;
+    content: string;
+    similarity: number;
+  }[]
+> {
+  if (!hasDatabase) {
+    const chunks = await getChunks(shopId);
+    const { cosine } = await import("./rag/embed");
+    return chunks
+      .filter((c) => c.embedding)
+      .map((c) => ({
+        id: c.id,
+        page_id: c.page_id,
+        url: c.url,
+        title: c.title,
+        content: c.content,
+        similarity: cosine(embedding, c.embedding as number[]),
+      }))
+      .sort((a, b) => b.similarity - a.similarity)
+      .slice(0, matchCount);
+  }
+  const { data, error } = await adminDb().rpc("match_page_chunks", {
+    target_shop: shopId,
+    query_embedding: embedding,
+    match_count: matchCount,
+  });
+  if (error) {
+    console.error("Welcly vector match failed:", error.message);
+    return [];
+  }
+  return data || [];
 }
 export async function updateShop(
   id: string,
@@ -123,6 +258,13 @@ export async function updateShop(
       | "notify_email"
       | "owner_id"
       | "claim_hash"
+      | "crawl_status"
+      | "crawl_pages_done"
+      | "crawl_pages_total"
+      | "crawl_error"
+      | "crawl_token"
+      | "crawl_queue"
+      | "site_url"
     >
   >,
 ) {

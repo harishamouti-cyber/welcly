@@ -6,6 +6,7 @@ export type SourcePage = {
   text: string;
   fetched_at: string;
 };
+export type CrawlStatus = "pending" | "running" | "ready" | "failed";
 export type Shop = {
   id: string;
   slug: string;
@@ -21,6 +22,12 @@ export type Shop = {
   created_at: string;
   message_count: number;
   message_period: string;
+  crawl_status?: CrawlStatus;
+  crawl_pages_done?: number;
+  crawl_pages_total?: number;
+  crawl_error?: string | null;
+  crawl_token?: string | null;
+  crawl_queue?: string[];
 };
 export type PublicShop = Pick<
   Shop,

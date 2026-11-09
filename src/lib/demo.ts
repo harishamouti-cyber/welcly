@@ -15,6 +15,12 @@ export const demoShop: Shop = {
   created_at: "2026-11-01T00:00:00.000Z",
   message_count: 0,
   message_period: "2026-11",
+  crawl_status: "ready",
+  crawl_pages_done: 3,
+  crawl_pages_total: 3,
+  crawl_error: null,
+  crawl_token: null,
+  crawl_queue: [],
 };
 export const demoPages: SourcePage[] = [
   {

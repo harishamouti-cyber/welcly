@@ -263,6 +263,8 @@ export function extractPage(html: string, url: string) {
       "",
   );
   const heading = ($("main h1").first().text() || $("h1").first().text())
+    .replace(/\.css-[a-z0-9_-]+\{[^}]*\}/gi, " ")
+    .replace(/\.css-[a-z0-9_-]+/gi, " ")
     .replace(/\s+/g, " ")
     .trim();
   // Collect links before chrome is removed. Shop menus usually live in header, nav, or footer.
@@ -401,7 +403,7 @@ async function getPinnedAgent(hostname: string): Promise<Agent> {
   return agent;
 }
 
-async function fetchPublicWithUrl(
+export async function fetchPublicWithUrl(
   url: URL,
   host: string,
   redirects = 0,
@@ -661,7 +663,26 @@ async function readCatalog(home: URL, collectionHrefs: string[] = []) {
   };
 }
 
-function buildCandidates(home: URL, linked: string[]): string[] {
+function looksLikeShopify(html: string, links: { href: string }[]) {
+  if (/cdn\.shopify\.com|Shopify\.theme|myshopify\.com/i.test(html)) return true;
+  return links.some((link) =>
+    /\/(products|collections|policies|pages)\//i.test(link.href),
+  );
+}
+
+function fingerprintText(text: string) {
+  return text
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/[^a-z0-9 ]/g, "")
+    .slice(0, 400);
+}
+
+function buildCandidates(
+  home: URL,
+  linked: string[],
+  shopifyLike: boolean,
+): string[] {
   const origin = new URL("/", home.origin);
   const out = [...linked];
   const add = (path: string) => {
@@ -669,10 +690,18 @@ function buildCandidates(home: URL, linked: string[]): string[] {
     if (href !== home.href && !out.includes(href)) out.push(href);
   };
   const joined = out.join(" ");
-  if (!/ship|deliver/i.test(joined)) add("/policies/shipping-policy");
-  if (!/return|refund|exchange/i.test(joined)) add("/policies/refund-policy");
-  if (!/faq|question|help/i.test(joined)) add("/pages/faq");
-  if (!/about|story/i.test(joined)) add("/pages/about");
+  // Shopify policy/page paths 404 or soft-redirect to promo shells on SFCC and similar platforms.
+  if (shopifyLike) {
+    if (!/ship|deliver/i.test(joined)) add("/policies/shipping-policy");
+    if (!/return|refund|exchange/i.test(joined)) add("/policies/refund-policy");
+    if (!/faq|question|help/i.test(joined)) add("/pages/faq");
+    if (!/about|story/i.test(joined)) add("/pages/about");
+  } else if (!out.length) {
+    for (const path of FALLBACK_PATHS.filter(
+      (p) => !p.startsWith("/policies/") && !p.startsWith("/pages/"),
+    ))
+      add(path);
+  }
   if (!out.length) {
     for (const path of FALLBACK_PATHS) add(path);
   }
@@ -693,10 +722,12 @@ export async function crawlSite(input: string, shopId: string) {
       throw new Error(
         "We could not find enough readable text. Try a public about, shipping, or FAQ page.",
       );
+    const shopifyLike = looksLikeShopify(firstFetch.body, first.links);
     const linked = selectShopPages(home, first.links);
-    const candidates = buildCandidates(home, linked);
+    const candidates = buildCandidates(home, linked, shopifyLike);
     const results = [{ ...first, url: home.href }];
     const crawledUrls = new Set<string>([home.href]);
+    const seenText = new Set<string>([fingerprintText(first.text)]);
     let skipped = 0;
 
     // Small batches keep the total crawl bounded and respect the origin server.
@@ -716,58 +747,64 @@ export async function crawlSite(input: string, shopId: string) {
         }),
       );
       for (const result of batch) {
-        if (
-          result.status === "fulfilled" &&
-          result.value.text.length > 40 &&
-          !crawledUrls.has(result.value.url)
-        ) {
-          results.push(result.value);
-          crawledUrls.add(result.value.url);
-        } else skipped++;
+        if (result.status !== "fulfilled" || result.value.text.length <= 40) {
+          skipped++;
+          continue;
+        }
+        const fp = fingerprintText(result.value.text);
+        if (crawledUrls.has(result.value.url) || seenText.has(fp)) {
+          skipped++;
+          continue;
+        }
+        results.push(result.value);
+        crawledUrls.add(result.value.url);
+        seenText.add(fp);
       }
     }
 
-    const collectionHrefs = candidates.filter((href) =>
-      COLLECTION_PATH.test(new URL(href).pathname),
-    );
-    const catalog = await readCatalog(home, collectionHrefs);
-    const catalogUrl = new URL("/products.json", home.origin).href;
-    if (catalog.text.length > 80 && !crawledUrls.has(catalogUrl)) {
-      results.push({
-        title: "Products",
-        siteName: first.siteName,
-        text: catalog.text,
-        links: [],
-        url: catalogUrl,
-      });
-      crawledUrls.add(catalogUrl);
-    }
-
-    const existingProducts = [...crawledUrls].filter((u) =>
-      PRODUCT_PATH.test(new URL(u).pathname),
-    ).length;
-    const detailTargets = catalog.productUrls
-      .filter((u) => !crawledUrls.has(u))
-      .slice(0, Math.max(0, 2 - existingProducts));
-    if (detailTargets.length && Date.now() - started < 48000) {
-      const detailBatch = await Promise.allSettled(
-        detailTargets.map(async (u) => {
-          const fetched = await fetchPublicWithUrl(new URL(u), home.hostname);
-          const finalHref = fetched.finalUrl.href;
-          return {
-            ...extractPage(fetched.body, finalHref),
-            url: finalHref,
-          };
-        }),
+    let catalog = { text: "", productUrls: [] as string[] };
+    if (shopifyLike) {
+      const collectionHrefs = candidates.filter((href) =>
+        COLLECTION_PATH.test(new URL(href).pathname),
       );
-      for (const result of detailBatch) {
-        if (
-          result.status === "fulfilled" &&
-          result.value.text.length > 40 &&
-          !crawledUrls.has(result.value.url)
-        ) {
+      catalog = await readCatalog(home, collectionHrefs);
+      const catalogUrl = new URL("/products.json", home.origin).href;
+      if (catalog.text.length > 80 && !crawledUrls.has(catalogUrl)) {
+        results.push({
+          title: "Products",
+          siteName: first.siteName,
+          text: catalog.text,
+          links: [],
+          url: catalogUrl,
+        });
+        crawledUrls.add(catalogUrl);
+      }
+
+      const existingProducts = [...crawledUrls].filter((u) =>
+        PRODUCT_PATH.test(new URL(u).pathname),
+      ).length;
+      const detailTargets = catalog.productUrls
+        .filter((u) => !crawledUrls.has(u))
+        .slice(0, Math.max(0, 2 - existingProducts));
+      if (detailTargets.length && Date.now() - started < 48000) {
+        const detailBatch = await Promise.allSettled(
+          detailTargets.map(async (u) => {
+            const fetched = await fetchPublicWithUrl(new URL(u), home.hostname);
+            const finalHref = fetched.finalUrl.href;
+            return {
+              ...extractPage(fetched.body, finalHref),
+              url: finalHref,
+            };
+          }),
+        );
+        for (const result of detailBatch) {
+          if (result.status !== "fulfilled" || result.value.text.length <= 40)
+            continue;
+          const fp = fingerprintText(result.value.text);
+          if (crawledUrls.has(result.value.url) || seenText.has(fp)) continue;
           results.push(result.value);
           crawledUrls.add(result.value.url);
+          seenText.add(fp);
         }
       }
     }
@@ -776,7 +813,7 @@ export async function crawlSite(input: string, shopId: string) {
       id: randomUUID(),
       shop_id: shopId,
       url: x.url,
-      title: x.title,
+      title: x.title.replace(/\.css-[a-z0-9_-]+/gi, " ").replace(/\s+/g, " ").trim(),
       text: x.text,
       fetched_at: new Date().toISOString(),
     }));

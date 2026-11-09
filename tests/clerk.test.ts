@@ -64,6 +64,12 @@ test("extracts readable source text, accordions, and JSON-LD while excluding scr
   );
   assert.doesNotMatch(page.text, /ignore|Private|credit/);
   assert.equal(page.title, "Shipping information");
+  const styled = extractPage(
+    '<title>Clinic</title><main><h1 class="x">.css-4zleql{display:block;}Curology Clinic</h1><p>Custom dermatology formulas for your skin.</p></main>',
+    "https://clinic.example",
+  );
+  assert.equal(styled.title, "Curology Clinic");
+  assert.doesNotMatch(styled.title, /css-4zleql/);
 });
 
 test("keeps navigation links, filters legal noise, and keeps page title separate from the shop name", () => {
