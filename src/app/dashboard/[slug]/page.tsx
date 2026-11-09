@@ -7,6 +7,7 @@ import { DashboardShell } from "@/components/dashboard-shell";
 import { ChatPanel } from "@/components/chat-panel";
 import { CopyBox } from "@/components/copy-box";
 import { CrawlProgress } from "@/components/crawl-progress";
+import { ResyncPanel } from "@/components/resync-panel";
 import { Arrow } from "@/components/brand";
 import { appUrl } from "@/lib/config";
 import { groupPages, starterQuestions } from "@/lib/page-kinds";
@@ -80,6 +81,11 @@ export default async function Preview({
           </div>
         </div>
       </section>
+
+      <ResyncPanel
+        slug={slug}
+        interval={shop.resync_interval || "off"}
+      />
 
       {prompts.length > 0 && (
         <section className="suggest-strip" aria-label="Suggested questions">

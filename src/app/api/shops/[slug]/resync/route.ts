@@ -1,0 +1,98 @@
+import { randomBytes } from "node:crypto";
+import { after } from "next/server";
+import { z } from "zod";
+import {
+  body,
+  failure,
+  HttpError,
+  requireOwner,
+  sameOrigin,
+} from "@/lib/security";
+import { getShop, replacePages, updateShop } from "@/lib/store";
+import { appUrl } from "@/lib/config";
+
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
+/** Full re-crawl: reseed pages then continue in background ticks. */
+export async function POST(
+  req: Request,
+  ctx: { params: Promise<{ slug: string }> },
+) {
+  try {
+    sameOrigin(req);
+    const { slug } = await ctx.params;
+    const shop = await getShop(slug);
+    if (!shop) throw new HttpError(404, "This clerk could not be found.");
+    await requireOwner(shop);
+    await body(req, z.object({}).optional().default({}));
+
+    if (shop.site_url === "https://stillroom.example") {
+      await updateShop(shop.id, {
+        crawl_status: "ready",
+        crawl_error: null,
+        crawl_pages_done: 3,
+        crawl_pages_total: 3,
+        crawl_queue: [],
+      });
+      return Response.json({ ok: true, status: "ready" });
+    }
+
+    const crawlToken = randomBytes(24).toString("hex");
+    const { seedCrawl } = await import("@/lib/crawl/runner");
+    const result = await seedCrawl(shop.site_url, shop.id);
+    await replacePages(shop.id, result.url, result.pages);
+    try {
+      const { indexPages } = await import("@/lib/crawl/index-pages");
+      await indexPages(shop.id, result.pages, "replace");
+    } catch (error) {
+      console.error("Welcly reindex skipped:", error);
+    }
+    const brandPatch =
+      result.brand && !shop.brand_locked
+        ? {
+            logo_url: result.brand.logo_url || shop.logo_url || null,
+            brand_color: result.brand.brand_color || shop.brand_color,
+            brand_font: result.brand.brand_font || shop.brand_font || null,
+          }
+        : {};
+    await updateShop(shop.id, {
+      crawl_status: result.finished ? "ready" : "running",
+      crawl_pages_done: result.done,
+      crawl_pages_total: result.total,
+      crawl_queue: result.queue,
+      crawl_token: crawlToken,
+      crawl_error: null,
+      site_url: result.url,
+      catalog: result.catalog || shop.catalog || [],
+      catalog_fetched_at: new Date().toISOString(),
+      ...brandPatch,
+    });
+
+    if (!result.finished) {
+      after(async () => {
+        try {
+          await fetch(`${appUrl}/api/shops/${slug}/crawl`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Origin: appUrl,
+            },
+            body: JSON.stringify({ token: crawlToken }),
+          });
+        } catch (error) {
+          console.error("Welcly resync continue failed:", error);
+        }
+      });
+    }
+
+    return Response.json({
+      ok: true,
+      status: result.finished ? "ready" : "running",
+      done: result.done,
+      total: result.total,
+    });
+  } catch (error) {
+    return failure(error);
+  }
+}
