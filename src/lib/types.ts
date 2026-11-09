@@ -7,6 +7,23 @@ export type SourcePage = {
   fetched_at: string;
 };
 export type CrawlStatus = "pending" | "running" | "ready" | "failed";
+export type CatalogItem = {
+  id: string;
+  kind: "product" | "service";
+  title: string;
+  url: string;
+  image: string | null;
+  price: string | null;
+  price_raw: string | null;
+  variant: string | null;
+  description: string | null;
+  fetched_at: string;
+};
+export type ShopBrand = {
+  logo_url: string | null;
+  brand_color: string | null;
+  brand_font: string | null;
+};
 export type Shop = {
   id: string;
   slug: string;
@@ -28,6 +45,11 @@ export type Shop = {
   crawl_error?: string | null;
   crawl_token?: string | null;
   crawl_queue?: string[];
+  logo_url?: string | null;
+  brand_font?: string | null;
+  brand_locked?: boolean;
+  catalog?: CatalogItem[];
+  catalog_fetched_at?: string | null;
 };
 export type PublicShop = Pick<
   Shop,
@@ -39,6 +61,8 @@ export type PublicShop = Pick<
   | "unknown_reply"
   | "brand_color"
   | "visits_enabled"
+  | "logo_url"
+  | "brand_font"
 >;
 export type Lead = {
   id: string;
@@ -55,6 +79,8 @@ export type Answer = {
   sources: Citation[];
   unknown: boolean;
   prompt?: "email" | "visit";
+  cards?: CatalogItem[];
+  chips?: string[];
 };
 export type ChatMessage = {
   id: string;
@@ -73,5 +99,7 @@ export function publicShop(s: Shop): PublicShop {
     unknown_reply: s.unknown_reply,
     brand_color: s.brand_color,
     visits_enabled: s.visits_enabled,
+    logo_url: s.logo_url || null,
+    brand_font: s.brand_font || null,
   };
 }

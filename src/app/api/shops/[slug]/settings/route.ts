@@ -28,11 +28,34 @@ export async function PATCH(
         visits_enabled: z
           .enum(["true", "false"])
           .transform((value) => value === "true"),
+        brand_locked: z
+          .enum(["true", "false"])
+          .optional()
+          .transform((value) => value === "true"),
+        logo_url: z
+          .string()
+          .trim()
+          .max(2000)
+          .optional()
+          .transform((value) => value || null),
+        brand_font: z
+          .string()
+          .trim()
+          .max(80)
+          .optional()
+          .transform((value) => value || null),
       }),
     );
     await updateShop(shop.id, {
-      ...data,
+      name: data.name,
+      greeting: data.greeting,
+      unknown_reply: data.unknown_reply,
+      brand_color: data.brand_color,
+      visits_enabled: data.visits_enabled,
       notify_email: data.notify_email || null,
+      brand_locked: data.brand_locked ?? shop.brand_locked ?? false,
+      logo_url: data.logo_url ?? shop.logo_url ?? null,
+      brand_font: data.brand_font ?? shop.brand_font ?? null,
     });
     return Response.json({ ok: true });
   } catch (error) {

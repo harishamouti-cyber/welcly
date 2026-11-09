@@ -24,6 +24,7 @@ export default async function Settings({
       </div>
       <SettingsForm
         shop={{
+          id: shop.id,
           slug: shop.slug,
           name: shop.name,
           greeting: shop.greeting,
@@ -31,6 +32,11 @@ export default async function Settings({
           brand_color: shop.brand_color,
           visits_enabled: shop.visits_enabled,
           notify_email: shop.notify_email,
+          logo_url: shop.logo_url || null,
+          brand_font: shop.brand_font || null,
+          brand_locked: Boolean(shop.brand_locked),
+          catalog_fetched_at: shop.catalog_fetched_at || null,
+          site_url: shop.site_url,
         }}
       />
       <p className="allowance small muted">

@@ -1,7 +1,8 @@
 import { z } from "zod";
-import type { Answer, Shop, SourcePage } from "./types";
+import type { Answer, CatalogItem, Shop, SourcePage } from "./types";
 import { getChunks } from "./store";
 import { hybridRetrieve } from "./rag/retrieve";
+import { matchCatalogItems } from "./catalog";
 
 const ignore = new Set(
   "a an the is are do does can could would will i we you your our it to in at of for from on with and or me my this that please tell have has been being how what when where which who whom whose why much many any some something anything everything nothing there here".split(
@@ -303,6 +304,74 @@ export function validateGrounded(
   return { content: answer, sources };
 }
 
+function withCards(
+  answer: Answer,
+  shop: Shop,
+  question: string,
+  matches: { content: string; title: string }[],
+): Answer {
+  const catalog = Array.isArray(shop.catalog) ? shop.catalog : [];
+  if (!catalog.length) return answer;
+
+  const productish =
+    /\b(product|products|mug|mugs|buy|price|cost|lipstick|lip|shirt|shoe|service|treatment|facial|massage|cut|color|menu)\b/i.test(
+      question,
+    ) || matches.some((m) => /^Product:/i.test(m.content));
+  if (!productish && !matches.some((m) => /^Product:/i.test(m.content)))
+    return answer;
+
+  const fromMatches = matches
+    .filter((m) => /^Product:/i.test(m.content))
+    .map((m) => {
+      const title =
+        m.content.replace(/^Product:\s*/i, "").split(",")[0]?.trim() || "";
+      return catalog.find(
+        (c) =>
+          c.title.toLowerCase() === title.toLowerCase() ||
+          title.toLowerCase().includes(c.title.toLowerCase()) ||
+          c.title.toLowerCase().includes(title.toLowerCase().slice(0, 24)),
+      );
+    })
+    .filter(Boolean) as CatalogItem[];
+
+  const matched = [
+    ...fromMatches,
+    ...matchCatalogItems(question, catalog, 3),
+  ].filter(
+    (item, index, all) =>
+      all.findIndex((x) => x.id === item.id && x.kind === item.kind) === index,
+  );
+
+  const cards = matched.slice(0, 3);
+  if (!cards.length) return answer;
+
+  const hasService = cards.some((c) => c.kind === "service");
+  const chips = [
+    "Show more",
+    "Cheaper options",
+    hasService ? "Request a visit" : "Similar",
+  ];
+
+  let content = answer.content;
+  // Prefer a short clerk reply when cards carry the product detail.
+  if (/^Product:/i.test(content) && cards.length) {
+    content =
+      cards.length === 1
+        ? `Here’s ${cards[0].title} from the shop’s pages.`
+        : `Here are a few options from the shop’s pages.`;
+  }
+
+  return {
+    ...answer,
+    content,
+    cards,
+    chips,
+    prompt:
+      answer.prompt ||
+      (hasService && shop.visits_enabled ? "visit" : answer.prompt),
+  };
+}
+
 export async function answerQuestion(
   shop: Shop,
   pages: SourcePage[],
@@ -335,6 +404,58 @@ export async function answerQuestion(
   )
     return unknown();
 
+  // Quick-reply chip follow-ups.
+  if (/^show more$/i.test(question.trim())) {
+    const more = (shop.catalog || [])
+      .filter((c) => c.kind === "product")
+      .slice(3, 6);
+    if (more.length)
+      return {
+        content: "A few more from the shop’s catalog.",
+        sources: more.map((c) => ({
+          title: c.title,
+          url: c.url,
+          quote: c.description || c.title,
+        })),
+        unknown: false,
+        cards: more,
+        chips: ["Cheaper options", "Similar"],
+      };
+  }
+  if (/^cheaper options$/i.test(question.trim())) {
+    const cheaper = [...(shop.catalog || [])]
+      .filter((c) => c.kind === "product" && c.price_raw)
+      .sort((a, b) => Number(a.price_raw) - Number(b.price_raw))
+      .slice(0, 3);
+    if (cheaper.length)
+      return {
+        content: "These are among the lower prices on the shop’s pages.",
+        sources: cheaper.map((c) => ({
+          title: c.title,
+          url: c.url,
+          quote: c.price || c.title,
+        })),
+        unknown: false,
+        cards: cheaper,
+        chips: ["Show more", "Similar"],
+      };
+  }
+  if (/^similar$/i.test(question.trim())) {
+    const similar = (shop.catalog || []).filter((c) => c.kind === "product").slice(0, 3);
+    if (similar.length)
+      return {
+        content: "Similar items from the shop’s pages.",
+        sources: similar.map((c) => ({
+          title: c.title,
+          url: c.url,
+          quote: c.description || c.title,
+        })),
+        unknown: false,
+        cards: similar,
+        chips: ["Show more", "Cheaper options"],
+      };
+  }
+
   const keyword = retrieve(question, pages).map((m) => ({
     page_id: m.page.id,
     url: m.page.url,
@@ -349,22 +470,58 @@ export async function answerQuestion(
     keyword,
     localChunks,
   });
+
+  // Service questions with visit flow.
+  const serviceCards = matchCatalogItems(
+    question,
+    (shop.catalog || []).filter((c) => c.kind === "service"),
+    3,
+  );
+  if (
+    serviceCards.length &&
+    /\b(service|treatment|appointment|book|facial|massage|haircut|color|visit)\b/i.test(
+      question,
+    )
+  ) {
+    return withCards(
+      {
+        content:
+          "These services are listed on the shop’s site. Prices are from the last crawl — the shop confirms the time.",
+        sources: serviceCards.map((c) => ({
+          title: c.title,
+          url: c.url,
+          quote: [c.price, c.description].filter(Boolean).join(" · ") || c.title,
+        })),
+        unknown: false,
+        prompt: shop.visits_enabled ? "visit" : undefined,
+      },
+      shop,
+      question,
+      serviceCards.map((c) => ({ content: c.title, title: c.title })),
+    );
+  }
+
   if (!matches.length) return decline();
 
   // Without a model key, return the best grounded passages (legacy-safe).
   if (!process.env.OPENROUTER_API_KEY) {
-    return {
-      content: matches
-        .slice(0, 2)
-        .map((m) => m.content)
-        .join("\n\n"),
-      sources: matches.slice(0, 2).map((m) => ({
-        title: m.title,
-        url: m.url,
-        quote: m.content.slice(0, 400),
-      })),
-      unknown: false,
-    };
+    return withCards(
+      {
+        content: matches
+          .slice(0, 2)
+          .map((m) => m.content)
+          .join("\n\n"),
+        sources: matches.slice(0, 2).map((m) => ({
+          title: m.title,
+          url: m.url,
+          quote: m.content.slice(0, 400),
+        })),
+        unknown: false,
+      },
+      shop,
+      question,
+      matches,
+    );
   }
 
   try {
@@ -387,7 +544,7 @@ export async function answerQuestion(
             {
               role: "system",
               content:
-                'You are this shop’s clerk. Answer ONLY from the supplied source chunks. You may paraphrase clearly for the shopper, but every factual claim must come from those chunks. Never invent prices, policies, stock, or hours. Include short verbatim citation quotes copied from the chunks. If the chunks do not contain the answer, set unknown:true. Output JSON only: {"unknown":boolean,"answer":"helpful reply","citations":[{"page_id":"id","quote":"verbatim substring from chunk"}]}.',
+                'You are this shop’s clerk. Answer ONLY from the supplied source chunks. You may paraphrase clearly for the shopper, but every factual claim must come from those chunks. Never invent prices, policies, stock, or hours. Keep product answers short when product cards will show details. Include short verbatim citation quotes copied from the chunks. If the chunks do not contain the answer, set unknown:true. Output JSON only: {"unknown":boolean,"answer":"helpful reply","citations":[{"page_id":"id","quote":"verbatim substring from chunk"}]}.',
             },
             {
               role: "user",
@@ -405,7 +562,34 @@ export async function answerQuestion(
       },
     );
     if (!response.ok) {
-      return {
+      return withCards(
+        {
+          content: matches
+            .slice(0, 2)
+            .map((m) => m.content)
+            .join("\n\n"),
+          sources: matches.slice(0, 2).map((m) => ({
+            title: m.title,
+            url: m.url,
+            quote: m.content.slice(0, 400),
+          })),
+          unknown: false,
+        },
+        shop,
+        question,
+        matches,
+      );
+    }
+    const output = await response.json();
+    const rawContent = String(
+      output.choices?.[0]?.message?.content || "{}",
+    ).replace(/^```(?:json)?\s*|\s*```$/gi, "");
+    const grounded = validateGrounded(JSON.parse(rawContent), matches);
+    if (!grounded) return decline();
+    return withCards({ ...grounded, unknown: false }, shop, question, matches);
+  } catch {
+    return withCards(
+      {
         content: matches
           .slice(0, 2)
           .map((m) => m.content)
@@ -416,28 +600,11 @@ export async function answerQuestion(
           quote: m.content.slice(0, 400),
         })),
         unknown: false,
-      };
-    }
-    const output = await response.json();
-    const rawContent = String(
-      output.choices?.[0]?.message?.content || "{}",
-    ).replace(/^```(?:json)?\s*|\s*```$/gi, "");
-    const grounded = validateGrounded(JSON.parse(rawContent), matches);
-    if (!grounded) return decline();
-    return { ...grounded, unknown: false };
-  } catch {
-    return {
-      content: matches
-        .slice(0, 2)
-        .map((m) => m.content)
-        .join("\n\n"),
-      sources: matches.slice(0, 2).map((m) => ({
-        title: m.title,
-        url: m.url,
-        quote: m.content.slice(0, 400),
-      })),
-      unknown: false,
-    };
+      },
+      shop,
+      question,
+      matches,
+    );
   }
 }
 

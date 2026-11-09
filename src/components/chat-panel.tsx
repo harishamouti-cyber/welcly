@@ -1,12 +1,16 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import type { Answer, Citation, PublicShop } from "@/lib/types";
+import type { Answer, CatalogItem, Citation, PublicShop } from "@/lib/types";
 import { Mark, Arrow } from "./brand";
+import { CatalogCards } from "./catalog-cards";
 type Message = {
   role: "user" | "assistant";
   content: string;
   sources?: Citation[];
   unknown?: boolean;
+  cards?: CatalogItem[];
+  chips?: string[];
+  prompt?: "email" | "visit";
 };
 export function ChatPanel({
   shop,
@@ -126,6 +130,9 @@ export function ChatPanel({
   const shopStyle = {
     "--shop-color": shop.brand_color,
     "--shop-ink": luminance > 0.3 ? "#202820" : "#FFFFFF",
+    ...(shop.brand_font
+      ? { "--shop-font": `"${shop.brand_font}", var(--display)` }
+      : {}),
   } as React.CSSProperties;
   return (
     <section
@@ -135,7 +142,12 @@ export function ChatPanel({
     >
       <div className="chat-header">
         <div className="clerk-avatar">
-          <Mark inverse={luminance <= 0.3} />
+          {shop.logo_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={shop.logo_url} alt="" width={40} height={40} />
+          ) : (
+            <Mark inverse={luminance <= 0.3} />
+          )}
         </div>
         <div>
           <h2>{shop.name}</h2>
@@ -188,6 +200,15 @@ export function ChatPanel({
               {message.role === "user" ? "You" : "Shop clerk"}:{" "}
             </span>
             <p>{message.content}</p>
+            {message.cards?.length ? (
+              <CatalogCards
+                cards={message.cards}
+                chips={message.chips}
+                visitsEnabled={shop.visits_enabled}
+                onChip={(text) => void ask(text)}
+                onRequestVisit={() => setLeadMode("visit")}
+              />
+            ) : null}
             {message.sources?.length ? (
               <div className="citations">
                 {message.sources.map((source, i) => (

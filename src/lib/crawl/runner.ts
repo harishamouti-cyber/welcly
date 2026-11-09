@@ -2,10 +2,17 @@ import { randomUUID } from "node:crypto";
 import {
   fetchPublicWithUrl,
   normalizeSite,
-  productLine,
   shopNameFrom,
 } from "@/lib/crawler";
-import type { SourcePage } from "@/lib/types";
+import type { CatalogItem, ShopBrand, SourcePage } from "@/lib/types";
+import {
+  catalogTextFromItems,
+  extractBrandTheme,
+  extractJsonLdCatalog,
+  extractOpenGraphProduct,
+  mergeCatalog,
+  parseShopifyProductsJson,
+} from "@/lib/catalog";
 import { extractReadable } from "./extract";
 import { discoverSiteUrls, CRAWL_BATCH_SIZE, CRAWL_PAGE_CAP } from "./discover";
 import { readViaJina } from "./jina";
@@ -19,6 +26,8 @@ export type CrawlBatchResult = {
   total: number;
   skipped: number;
   finished: boolean;
+  catalog?: CatalogItem[];
+  brand?: ShopBrand;
 };
 
 function fingerprint(text: string) {
@@ -29,10 +38,11 @@ function fingerprint(text: string) {
     .slice(0, 360);
 }
 
-async function readShopifyCatalog(home: URL, host: string) {
-  const lines: string[] = [];
+async function readShopifyCatalogItems(home: URL, host: string) {
+  const items: CatalogItem[] = [];
   const seen = new Set<string>();
-  for (let page = 1; page <= 6 && lines.length < 200; page++) {
+  const fetchedAt = new Date().toISOString();
+  for (let page = 1; page <= 6 && items.length < 200; page++) {
     try {
       const payload = JSON.parse(
         (
@@ -43,31 +53,27 @@ async function readShopifyCatalog(home: URL, host: string) {
             "application/json",
           )
         ).body,
-      ) as {
-        products?: Parameters<typeof productLine>[0][];
-      };
-      const products = payload.products || [];
-      if (!products.length) break;
-      for (const product of products) {
-        const key = String(product.handle || product.id || product.title || "");
-        if (!key || seen.has(key)) continue;
-        const line = productLine(product);
-        if (!line) continue;
+      );
+      const batch = parseShopifyProductsJson(payload, home.origin, fetchedAt);
+      if (!batch.length) break;
+      for (const item of batch) {
+        const key = item.id.toLowerCase();
+        if (seen.has(key)) continue;
         seen.add(key);
-        lines.push(line);
+        items.push(item);
       }
     } catch {
       break;
     }
   }
-  return lines.join("\n").slice(0, 48000);
+  return items;
 }
 
 async function fetchPage(
   href: string,
   host: string,
   shopId: string,
-): Promise<SourcePage | null> {
+): Promise<{ page: SourcePage; catalog: CatalogItem[] } | null> {
   try {
     const fetched = await fetchPublicWithUrl(new URL(href), host);
     let page = extractReadable(fetched.body, fetched.finalUrl.href);
@@ -77,13 +83,28 @@ async function fetchPage(
         page = { ...page, text: jina };
     }
     if (page.text.length < 40) return null;
+    const fetchedAt = new Date().toISOString();
+    const catalog = mergeCatalog(
+      extractJsonLdCatalog(fetched.body, fetched.finalUrl.href, fetchedAt),
+      (() => {
+        const og = extractOpenGraphProduct(
+          fetched.body,
+          fetched.finalUrl.href,
+          fetchedAt,
+        );
+        return og ? [og] : [];
+      })(),
+    );
     return {
-      id: randomUUID(),
-      shop_id: shopId,
-      url: fetched.finalUrl.href,
-      title: page.title || fetched.finalUrl.pathname,
-      text: page.text,
-      fetched_at: new Date().toISOString(),
+      page: {
+        id: randomUUID(),
+        shop_id: shopId,
+        url: fetched.finalUrl.href,
+        title: page.title || fetched.finalUrl.pathname,
+        text: page.text,
+        fetched_at: fetchedAt,
+      },
+      catalog,
     };
   } catch {
     return null;
@@ -106,6 +127,13 @@ export async function seedCrawl(input: string, shopId: string): Promise<CrawlBat
       "We could not find enough readable text. Try a public about, shipping, or FAQ page.",
     );
 
+  const fetchedAt = new Date().toISOString();
+  const brand = extractBrandTheme(first.body, home.href);
+  let catalog = mergeCatalog(
+    extractJsonLdCatalog(first.body, home.href, fetchedAt),
+    [],
+  );
+
   const pages: SourcePage[] = [
     {
       id: randomUUID(),
@@ -113,12 +141,11 @@ export async function seedCrawl(input: string, shopId: string): Promise<CrawlBat
       url: home.href,
       title: extracted.title,
       text: extracted.text,
-      fetched_at: new Date().toISOString(),
+      fetched_at: fetchedAt,
     },
   ];
 
-  // Catalog in parallel with a short discovery timeout so create stays snappy.
-  const catalogPromise = readShopifyCatalog(home, host);
+  const shopifyPromise = readShopifyCatalogItems(home, host);
   const discoverPromise = Promise.race([
     discoverSiteUrls(home, first.body, extracted.links),
     new Promise<string[]>((resolve) =>
@@ -135,28 +162,30 @@ export async function seedCrawl(input: string, shopId: string): Promise<CrawlBat
     ),
   ]);
 
-  const [catalog, discovered] = await Promise.all([
-    catalogPromise,
+  const [shopifyItems, discovered] = await Promise.all([
+    shopifyPromise,
     discoverPromise,
   ]);
+  catalog = mergeCatalog(catalog, shopifyItems);
 
-  if (catalog.length > 80) {
+  if (catalog.some((item) => item.kind === "product")) {
     pages.push({
       id: randomUUID(),
       shop_id: shopId,
       url: new URL("/products.json", home.origin).href,
       title: "Products",
-      text: catalog,
-      fetched_at: new Date().toISOString(),
+      text: catalogTextFromItems(catalog),
+      fetched_at: fetchedAt,
     });
   }
 
   const remaining = discovered.filter(
     (u) => !pages.some((p) => p.url === u) && u !== home.href,
   );
-  // Prefer a few high-signal pages first so the clerk has answers early.
   const priority = remaining.filter((u) =>
-    /shipping|return|refund|faq|about|policy|contact|hours|delivery/i.test(u),
+    /shipping|return|refund|faq|about|policy|contact|hours|delivery|service|menu|treatment/i.test(
+      u,
+    ),
   );
   const rest = remaining.filter((u) => !priority.includes(u));
   const queue = [...priority, ...rest].slice(0, CRAWL_PAGE_CAP);
@@ -170,6 +199,8 @@ export async function seedCrawl(input: string, shopId: string): Promise<CrawlBat
     total: Math.min(CRAWL_PAGE_CAP, pages.length + queue.length),
     skipped: 0,
     finished: queue.length === 0,
+    catalog,
+    brand,
   };
 }
 
@@ -180,13 +211,14 @@ export async function continueCrawl(opts: {
   queue: string[];
   existingUrls: string[];
   existingFingerprints: string[];
-}): Promise<CrawlBatchResult> {
+}): Promise<CrawlBatchResult & { newCatalog: CatalogItem[] }> {
   const home = normalizeSite(opts.siteUrl);
   const host = home.hostname;
   const fps = new Set(opts.existingFingerprints);
   const have = new Set(opts.existingUrls);
   const queue = [...opts.queue];
   const pages: SourcePage[] = [];
+  const newCatalog: CatalogItem[] = [];
   let skipped = 0;
   const batch = queue.splice(0, CRAWL_BATCH_SIZE);
 
@@ -195,33 +227,58 @@ export async function continueCrawl(opts: {
     const results = await Promise.all(
       slice.map((u) => fetchPage(u, host, opts.shopId)),
     );
-    for (const page of results) {
-      if (!page) {
+    for (const result of results) {
+      if (!result) {
         skipped++;
         continue;
       }
-      const fp = fingerprint(page.text);
-      if (have.has(page.url) || fps.has(fp)) {
+      const fp = fingerprint(result.page.text);
+      if (fps.has(fp) || have.has(result.page.url)) {
         skipped++;
         continue;
       }
-      have.add(page.url);
       fps.add(fp);
-      pages.push(page);
+      have.add(result.page.url);
+      pages.push(result.page);
+      newCatalog.push(...result.catalog);
     }
   }
 
-  const done = opts.existingUrls.length + pages.length;
   return {
-    name: shopNameFrom(home.hostname),
-    url: new URL("/", home.origin).href,
+    name: "",
+    url: home.href,
     pages,
-    queue: queue.slice(0, Math.max(0, CRAWL_PAGE_CAP - done)),
-    done,
-    total: Math.min(CRAWL_PAGE_CAP, done + queue.length),
+    queue,
+    done: opts.existingUrls.length + pages.length,
+    total: Math.min(
+      CRAWL_PAGE_CAP,
+      opts.existingUrls.length + pages.length + queue.length,
+    ),
     skipped,
-    finished: queue.length === 0 || done >= CRAWL_PAGE_CAP,
+    finished: queue.length === 0,
+    newCatalog,
   };
 }
 
 export { fingerprint };
+
+/** Refresh Shopify/JSON-LD product catalog without a full site re-crawl. */
+export async function refreshCatalog(siteUrl: string): Promise<{
+  catalog: CatalogItem[];
+  brand: ShopBrand;
+}> {
+  const home = normalizeSite(siteUrl);
+  const first = await fetchPublicWithUrl(home, home.hostname);
+  const brand = extractBrandTheme(first.body, first.finalUrl.href);
+  const fetchedAt = new Date().toISOString();
+  const fromHtml = extractJsonLdCatalog(
+    first.body,
+    first.finalUrl.href,
+    fetchedAt,
+  );
+  const shopify = await readShopifyCatalogItems(first.finalUrl, home.hostname);
+  return {
+    catalog: mergeCatalog(fromHtml, shopify),
+    brand,
+  };
+}

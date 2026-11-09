@@ -21,7 +21,8 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 async function seedOrDemo(url: string, shopId: string) {
-  if (url === "https://stillroom.example")
+  if (url === "https://stillroom.example") {
+    const { demoCatalog, demoBrand } = await import("@/lib/demo");
     return {
       name: "The Stillroom",
       url,
@@ -31,7 +32,10 @@ async function seedOrDemo(url: string, shopId: string) {
       total: 3,
       skipped: 0,
       finished: true,
+      catalog: demoCatalog,
+      brand: demoBrand,
     };
+  }
   try {
     // Lazy-load Crawlee-backed crawler so the demo path never pays that import cost.
     const { seedCrawl } = await import("@/lib/crawl/runner");
@@ -94,6 +98,14 @@ export async function POST(req: Request) {
       const result = await seedOrDemo(data.url || existing.site_url, existing.id);
       await replacePages(existing.id, result.url, result.pages);
       await indexSeed(existing.id, result.pages);
+      const brandPatch =
+        result.brand && !existing.brand_locked
+          ? {
+              logo_url: result.brand.logo_url || existing.logo_url || null,
+              brand_color: result.brand.brand_color || existing.brand_color,
+              brand_font: result.brand.brand_font || existing.brand_font || null,
+            }
+          : {};
       await updateShop(existing.id, {
         crawl_status: result.finished ? "ready" : "running",
         crawl_pages_done: result.done,
@@ -102,6 +114,9 @@ export async function POST(req: Request) {
         crawl_token: crawlToken,
         crawl_error: null,
         site_url: result.url,
+        catalog: result.catalog || existing.catalog || [],
+        catalog_fetched_at: new Date().toISOString(),
+        ...brandPatch,
       });
       if (!result.finished) scheduleContinue(existing.slug, crawlToken);
       return Response.json(
@@ -141,7 +156,7 @@ export async function POST(req: Request) {
       greeting: `Hello, welcome to ${result.name}. What can I help you with?`,
       unknown_reply:
         "I don’t know from our website. Leave your email and the shop can follow up.",
-      brand_color: "#3C5946",
+      brand_color: result.brand?.brand_color || "#3C5946",
       visits_enabled: false,
       notify_email: user?.email || null,
       owner_id: user?.id || null,
@@ -155,6 +170,11 @@ export async function POST(req: Request) {
       crawl_error: null,
       crawl_token: crawlToken,
       crawl_queue: result.queue,
+      logo_url: result.brand?.logo_url || null,
+      brand_font: result.brand?.brand_font || null,
+      brand_locked: false,
+      catalog: result.catalog || [],
+      catalog_fetched_at: new Date().toISOString(),
     };
     await createShop(shop, result.pages);
     await indexSeed(id, result.pages);

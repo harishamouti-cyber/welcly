@@ -265,6 +265,11 @@ export async function updateShop(
       | "crawl_token"
       | "crawl_queue"
       | "site_url"
+      | "logo_url"
+      | "brand_font"
+      | "brand_locked"
+      | "catalog"
+      | "catalog_fetched_at"
     >
   >,
 ) {

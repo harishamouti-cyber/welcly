@@ -14,6 +14,7 @@ import {
   updateShop,
 } from "@/lib/store";
 import { continueCrawl, fingerprint } from "@/lib/crawl/runner";
+import { mergeCatalog } from "@/lib/catalog";
 import { indexPages } from "@/lib/crawl/index-pages";
 import { pageKind } from "@/lib/page-kinds";
 import { appUrl } from "@/lib/config";
@@ -52,12 +53,16 @@ async function runTick(slug: string, token?: string | null) {
     await appendPages(shop.id, batch.pages);
     await indexPages(shop.id, batch.pages, "append");
   }
+  const catalog = mergeCatalog(shop.catalog || [], batch.newCatalog || []);
   await updateShop(shop.id, {
     crawl_status: batch.finished ? "ready" : "running",
     crawl_pages_done: batch.done,
     crawl_pages_total: batch.total,
     crawl_queue: batch.queue,
     crawl_error: null,
+    ...(batch.newCatalog?.length
+      ? { catalog, catalog_fetched_at: new Date().toISOString() }
+      : {}),
   });
 
   if (!batch.finished && shop.crawl_token) {

@@ -3540,3 +3540,137 @@ body:has(.site-header)::before {
     flex-direction: column;
   }
 }
+
+/* —— Product / service catalog cards —— */
+.catalog-block {
+  margin-top: 12px;
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+.catalog-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.catalog-card {
+  flex: 0 0 min(220px, 78%);
+  scroll-snap-align: start;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--shop-color, var(--accent)) 18%, var(--line));
+  border-radius: 12px;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: 120px auto;
+}
+.catalog-card-media {
+  background: color-mix(in srgb, var(--shop-color, var(--accent)) 12%, var(--raised));
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.catalog-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.catalog-card-fallback {
+  font-family: var(--shop-font, var(--display));
+  font-size: 2rem;
+  color: var(--shop-color, var(--accent));
+}
+.catalog-card-body {
+  padding: 12px;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.catalog-card-body h3 {
+  font-family: var(--shop-font, var(--display));
+  font-size: 1rem;
+  line-height: 1.2;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+.catalog-variant {
+  margin: 0;
+  font-size: 12px;
+  color: var(--mute);
+}
+.catalog-price {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.catalog-price > span {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--mute);
+}
+.catalog-card-btn {
+  margin-top: 6px;
+  min-height: 36px;
+  padding: 8px 12px;
+  font-size: 12px;
+  width: 100%;
+  justify-content: center;
+  background: var(--shop-color, var(--accent));
+  color: var(--shop-ink, var(--paper));
+}
+.catalog-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.catalog-chips button {
+  border: 1px solid var(--line);
+  background: var(--raised);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--ink);
+}
+.catalog-chips button:hover {
+  border-color: var(--shop-color, var(--accent));
+}
+.chat-panel .clerk-avatar img {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.chat-panel h2 {
+  font-family: var(--shop-font, var(--display));
+}
+.settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.9fr);
+  gap: 48px;
+  align-items: start;
+}
+.settings-preview {
+  position: sticky;
+  top: 24px;
+}
+.settings-preview .chat-panel {
+  max-height: 640px;
+}
+.catalog-refresh {
+  display: grid;
+  gap: 10px;
+}
+@media (max-width: 900px) {
+  .settings-layout {
+    grid-template-columns: 1fr;
+  }
+  .settings-preview {
+    position: relative;
+    top: auto;
+  }
+}

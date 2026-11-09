@@ -1,4 +1,50 @@
-import type { Shop, SourcePage } from "./types";
+import type { CatalogItem, Shop, ShopBrand, SourcePage } from "./types";
+
+export const demoBrand: ShopBrand = {
+  logo_url: null,
+  brand_color: "#3C5946",
+  brand_font: "Newsreader",
+};
+
+export const demoCatalog: CatalogItem[] = [
+  {
+    id: "stillroom-mug",
+    kind: "product",
+    title: "Stoneware mug",
+    url: "/demo-shop",
+    image: null,
+    price: "$28.00",
+    price_raw: "28.00",
+    variant: "Speckled · 350ml",
+    description: "Hand-thrown stoneware mug. Dishwasher safe.",
+    fetched_at: "2026-11-01T00:00:00.000Z",
+  },
+  {
+    id: "stillroom-linen",
+    kind: "product",
+    title: "Linen napkin set",
+    url: "/demo-shop",
+    image: null,
+    price: "$42.00",
+    price_raw: "42.00",
+    variant: "Set of 4 · Natural",
+    description: "Soft linen napkins for everyday table settings.",
+    fetched_at: "2026-11-01T00:00:00.000Z",
+  },
+  {
+    id: "stillroom-visit",
+    kind: "service",
+    title: "Tableware consultation",
+    url: "/demo-shop/visit",
+    image: null,
+    price: null,
+    price_raw: null,
+    variant: "In shop · 30 min",
+    description: "Visit the shop to choose pieces with a member of staff.",
+    fetched_at: "2026-11-01T00:00:00.000Z",
+  },
+];
+
 export const demoShop: Shop = {
   id: "00000000-0000-4000-8000-000000000001",
   slug: "the-stillroom",
@@ -21,6 +67,11 @@ export const demoShop: Shop = {
   crawl_error: null,
   crawl_token: null,
   crawl_queue: [],
+  logo_url: null,
+  brand_font: "Newsreader",
+  brand_locked: false,
+  catalog: demoCatalog,
+  catalog_fetched_at: "2026-11-01T00:00:00.000Z",
 };
 export const demoPages: SourcePage[] = [
   {

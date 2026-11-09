@@ -240,3 +240,42 @@ test("model citations cannot introduce invented quotes or pages from another sho
     1,
   );
 });
+
+test("catalog cards attach grounded product and service items without inventing prices", async () => {
+  const { matchCatalogItems, parseShopifyProductsJson } = await import(
+    "../src/lib/catalog"
+  );
+  const { demoCatalog, demoShop } = await import("../src/lib/demo");
+  const mugs = matchCatalogItems("Do you sell mugs?", demoCatalog, 3);
+  assert.ok(mugs.some((item) => /mug/i.test(item.title)));
+  assert.ok(mugs.every((item) => item.price === null || item.price_raw));
+
+  const parsed = parseShopifyProductsJson(
+    {
+      products: [
+        {
+          id: 1,
+          title: "Lip Kit",
+          handle: "lip-kit",
+          featured_image: "https://cdn.example/lip.jpg",
+          variants: [{ price: "29.00" }],
+          options: [{ values: ["Default Title"] }],
+        },
+      ],
+    },
+    "https://shop.example",
+  );
+  assert.equal(parsed.length, 1);
+  assert.equal(parsed[0].image, "https://cdn.example/lip.jpg");
+  assert.equal(parsed[0].price, "$29.00");
+  assert.equal(parsed[0].url, "https://shop.example/products/lip-kit");
+
+  const answer = await answerQuestion(
+    { ...demoShop, catalog: demoCatalog },
+    demoPages,
+    "What mugs do you sell?",
+  );
+  assert.ok(answer.cards?.length);
+  assert.ok(answer.cards?.every((card) => card.kind === "product"));
+  assert.ok(answer.chips?.includes("Show more"));
+});

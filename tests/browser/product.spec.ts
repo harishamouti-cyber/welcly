@@ -15,6 +15,21 @@ test("owner creates a clerk, visitor gets grounded answers, email reaches the ow
   ).toBeVisible();
   await page
     .getByRole("textbox", { name: "Ask the shop a question" })
+    .fill("What mugs do you sell?");
+  await page.getByRole("button", { name: "Send message", exact: true }).click();
+  await expect(page.locator(".catalog-card").first()).toBeVisible();
+  await expect(page.locator(".catalog-card").first()).toContainText(
+    "Stoneware mug",
+  );
+  await expect(page.locator(".catalog-price").first()).toContainText("$28.00");
+  await expect(page.locator(".catalog-price").first()).toContainText(
+    "from the site",
+  );
+  await expect(
+    page.getByRole("button", { name: "Show more", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("textbox", { name: "Ask the shop a question" })
     .fill("Do you ship to Canada?");
   await page.getByRole("button", { name: "Send message", exact: true }).click();
   await expect(page.getByRole("log")).toContainText(
