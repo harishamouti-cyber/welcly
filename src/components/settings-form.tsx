@@ -20,6 +20,11 @@ type Settings = Pick<
   | "catalog_fetched_at"
   | "site_url"
   | "id"
+  | "starter_questions"
+  | "launcher_position"
+  | "show_powered_by"
+  | "auto_language"
+  | "plan"
 >;
 
 export function SettingsForm({ shop }: { shop: Settings }) {
@@ -72,10 +77,23 @@ export function SettingsForm({ shop }: { shop: Settings }) {
               method: "PATCH",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                ...Object.fromEntries(form),
+                name: form.get("name"),
+                greeting: form.get("greeting"),
+                unknown_reply: form.get("unknown_reply"),
+                brand_color: form.get("brand_color"),
+                notify_email: form.get("notify_email") || "",
+                visits_enabled: visits ? "true" : "false",
                 brand_locked: locked ? "true" : "false",
                 logo_url: logo,
                 brand_font: font,
+                starter_questions: String(form.get("starter_questions") || ""),
+                launcher_position: form.get("launcher_position") || "right",
+                auto_language: form.getAll("auto_language").includes("true")
+                  ? "true"
+                  : "false",
+                show_powered_by: form.getAll("show_powered_by").includes("true")
+                  ? "true"
+                  : "false",
               }),
             });
             const result = await response.json();
@@ -193,6 +211,53 @@ export function SettingsForm({ shop }: { shop: Settings }) {
             placeholder="you@your-shop.com"
             maxLength={254}
           />
+        </div>
+        <div className="field">
+          <label htmlFor="starter-questions">Starter questions</label>
+          <textarea
+            id="starter-questions"
+            name="starter_questions"
+            defaultValue={shop.starter_questions?.join("\n") || ""}
+            placeholder={"Do you ship to Canada?\nWhat are your opening hours?"}
+            maxLength={800}
+            rows={4}
+          />
+          <p className="small muted">One question per line. Shown under the chat.</p>
+        </div>
+        <div className="field">
+          <label htmlFor="launcher-position">Launcher position</label>
+          <select
+            id="launcher-position"
+            name="launcher_position"
+            defaultValue={shop.launcher_position || "right"}
+          >
+            <option value="right">Bottom right</option>
+            <option value="left">Bottom left</option>
+          </select>
+        </div>
+        <div className="field">
+          <label className="consent" htmlFor="auto-language">
+            <input
+              id="auto-language"
+              name="auto_language"
+              type="checkbox"
+              value="true"
+              defaultChecked={shop.auto_language !== false}
+            />
+            <span>Reply in the visitor’s language (still grounded in your pages)</span>
+          </label>
+        </div>
+        <div className="field">
+          <label className="consent" htmlFor="show-powered">
+            <input
+              id="show-powered"
+              name="show_powered_by"
+              type="checkbox"
+              value="true"
+              defaultChecked={shop.show_powered_by !== false}
+            />
+            <span>Show “Powered by Welcly” (can hide on the paid plan)</span>
+          </label>
         </div>
         <div className="field catalog-refresh">
           <p className="small muted">

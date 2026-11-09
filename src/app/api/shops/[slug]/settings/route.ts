@@ -7,6 +7,12 @@ import {
   requireOwner,
   sameOrigin,
 } from "@/lib/security";
+import { isPro } from "@/lib/types";
+
+const boolish = z
+  .union([z.boolean(), z.enum(["true", "false"])])
+  .transform((v) => v === true || v === "true");
+
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ slug: string }> },
@@ -19,44 +25,81 @@ export async function PATCH(
     await requireOwner(shop);
     const data = await body(
       req,
-      z.object({
-        name: z.string().trim().min(1).max(80),
-        greeting: z.string().trim().min(1).max(300),
-        unknown_reply: z.string().trim().min(1).max(300),
-        brand_color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-        notify_email: z.union([z.email().max(254), z.literal("")]),
-        visits_enabled: z
-          .enum(["true", "false"])
-          .transform((value) => value === "true"),
-        brand_locked: z
-          .enum(["true", "false"])
-          .optional()
-          .transform((value) => value === "true"),
-        logo_url: z
-          .string()
-          .trim()
-          .max(2000)
-          .optional()
-          .transform((value) => value || null),
-        brand_font: z
-          .string()
-          .trim()
-          .max(80)
-          .optional()
-          .transform((value) => value || null),
-      }),
+      z
+        .object({
+          name: z.string().trim().min(1).max(80).optional(),
+          greeting: z.string().trim().min(1).max(300).optional(),
+          unknown_reply: z.string().trim().min(1).max(300).optional(),
+          brand_color: z
+            .string()
+            .regex(/^#[0-9a-fA-F]{6}$/)
+            .optional(),
+          notify_email: z.union([z.email().max(254), z.literal("")]).optional(),
+          visits_enabled: boolish.optional(),
+          brand_locked: boolish.optional(),
+          logo_url: z
+            .string()
+            .trim()
+            .max(2000)
+            .optional()
+            .transform((value) => (value === undefined ? undefined : value || null)),
+          brand_font: z
+            .string()
+            .trim()
+            .max(80)
+            .optional()
+            .transform((value) => (value === undefined ? undefined : value || null)),
+          resync_interval: z.enum(["off", "daily", "weekly"]).optional(),
+          starter_questions: z
+            .union([
+              z.array(z.string().trim().min(1).max(120)).max(6),
+              z.string(),
+            ])
+            .optional()
+            .transform((value) => {
+              if (value === undefined) return undefined;
+              if (Array.isArray(value)) return value;
+              return value
+                .split("\n")
+                .map((s) => s.trim())
+                .filter(Boolean)
+                .slice(0, 6);
+            }),
+          launcher_position: z.enum(["left", "right"]).optional(),
+          show_powered_by: boolish.optional(),
+          auto_language: boolish.optional(),
+        })
+        .refine((obj) => Object.keys(obj).length > 0, {
+          message: "No changes submitted.",
+        }),
     );
-    await updateShop(shop.id, {
-      name: data.name,
-      greeting: data.greeting,
-      unknown_reply: data.unknown_reply,
-      brand_color: data.brand_color,
-      visits_enabled: data.visits_enabled,
-      notify_email: data.notify_email || null,
-      brand_locked: data.brand_locked ?? shop.brand_locked ?? false,
-      logo_url: data.logo_url ?? shop.logo_url ?? null,
-      brand_font: data.brand_font ?? shop.brand_font ?? null,
-    });
+
+    const patch: Parameters<typeof updateShop>[1] = {};
+    if (data.name !== undefined) patch.name = data.name;
+    if (data.greeting !== undefined) patch.greeting = data.greeting;
+    if (data.unknown_reply !== undefined) patch.unknown_reply = data.unknown_reply;
+    if (data.brand_color !== undefined) patch.brand_color = data.brand_color;
+    if (data.notify_email !== undefined)
+      patch.notify_email = data.notify_email || null;
+    if (data.visits_enabled !== undefined)
+      patch.visits_enabled = data.visits_enabled;
+    if (data.brand_locked !== undefined) patch.brand_locked = data.brand_locked;
+    if (data.logo_url !== undefined) patch.logo_url = data.logo_url;
+    if (data.brand_font !== undefined) patch.brand_font = data.brand_font;
+    if (data.resync_interval !== undefined)
+      patch.resync_interval = data.resync_interval;
+    if (data.starter_questions !== undefined)
+      patch.starter_questions = data.starter_questions;
+    if (data.launcher_position !== undefined)
+      patch.launcher_position = data.launcher_position;
+    if (data.auto_language !== undefined)
+      patch.auto_language = data.auto_language;
+    if (data.show_powered_by !== undefined) {
+      // Paid plan can hide the badge; drafts always show it.
+      patch.show_powered_by = isPro(shop) ? data.show_powered_by : true;
+    }
+
+    await updateShop(shop.id, patch);
     return Response.json({ ok: true });
   } catch (error) {
     return failure(error);

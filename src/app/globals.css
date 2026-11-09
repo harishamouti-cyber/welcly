@@ -3674,3 +3674,143 @@ body:has(.site-header)::before {
     top: auto;
   }
 }
+
+/* —— Feature gap: conversations, knowledge, team, billing —— */
+.resync-panel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: end;
+  padding: 20px 0 28px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 24px;
+}
+.resync-panel h2 {
+  font-family: var(--body);
+  font-size: 16px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.resync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.resync-schedule {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--mute);
+}
+.resync-schedule select {
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: var(--raised);
+  color: var(--ink);
+}
+.stats-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.stat-num {
+  font-family: var(--display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.day-bars {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 4px;
+  max-height: 140px;
+  overflow: auto;
+  font-size: 12px;
+}
+.day-bars li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.top-questions ol,
+.conversation-list ul,
+.knowledge-list ul,
+.team-list,
+.unanswered-report ul {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 32px;
+  display: grid;
+  gap: 10px;
+}
+.top-questions li,
+.conversation-list a,
+.knowledge-list li,
+.team-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: start;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.conversation-list a {
+  text-decoration: none;
+  color: inherit;
+  width: 100%;
+}
+.conversation-thread {
+  display: grid;
+  gap: 16px;
+  max-width: 720px;
+}
+.thread-user,
+.thread-assistant {
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+}
+.thread-user {
+  background: color-mix(in srgb, var(--accent) 8%, var(--paper));
+}
+.unanswered-report textarea {
+  width: 100%;
+  min-height: 80px;
+  margin: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.billing-panel {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 32px;
+  align-items: center;
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+}
+.billing-panel ul {
+  margin: 16px 0;
+  padding-left: 18px;
+  color: var(--mute);
+  display: grid;
+  gap: 8px;
+}
+@media (max-width: 900px) {
+  .stats-strip,
+  .billing-panel {
+    grid-template-columns: 1fr;
+  }
+}

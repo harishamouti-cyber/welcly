@@ -1,5 +1,6 @@
 import { getShop } from "@/lib/store";
 import { appUrl } from "@/lib/config";
+import { isPro } from "@/lib/types";
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ slug: string }> },
@@ -12,7 +13,14 @@ export async function GET(
   if (!origin || !allowed.includes(origin))
     return Response.json({ error: "Origin not enabled" }, { status: 403 });
   return Response.json(
-    { name: shop.name },
+    {
+      name: shop.name,
+      brand_color: shop.brand_color,
+      logo_url: shop.logo_url || null,
+      launcher_position: shop.launcher_position || "right",
+      show_powered_by: isPro(shop) ? shop.show_powered_by !== false : true,
+      greeting: shop.greeting,
+    },
     {
       headers: {
         "Access-Control-Allow-Origin": origin,

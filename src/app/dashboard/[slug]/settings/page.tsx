@@ -37,6 +37,11 @@ export default async function Settings({
           brand_locked: Boolean(shop.brand_locked),
           catalog_fetched_at: shop.catalog_fetched_at || null,
           site_url: shop.site_url,
+          starter_questions: shop.starter_questions || [],
+          launcher_position: shop.launcher_position || "right",
+          show_powered_by: shop.show_powered_by !== false,
+          auto_language: shop.auto_language !== false,
+          plan: shop.plan || "draft",
         }}
       />
       <p className="allowance small muted">
