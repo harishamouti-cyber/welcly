@@ -45,11 +45,16 @@ export default async function Preview({
   return (
     <DashboardShell shop={shop} active="">
       <section className="arrival arrival-rich">
-        <p className="small">
-          {running ? "Still reading your site…" : "Mae is ready"}
-        </p>
+        <div className="arrival-mae-status">
+          <span className="status-dot" />
+          <p className="small">
+            {running ? "Mae is still reading…" : "Mae is ready"}
+          </p>
+        </div>
         <h1>{shop.name}</h1>
-        <p className="arrival-host">{host}</p>
+        <p className="arrival-host">
+          Mae for {host}
+        </p>
 
         <CrawlProgress
           slug={slug}
@@ -102,7 +107,7 @@ export default async function Preview({
 
       <div className="dashboard-heading">
         <div>
-          <h2>Meet your new helping hand.</h2>
+          <h2>Meet Mae.</h2>
           <p>
             Ask a question you hear often. Every answer should come from your
             pages.
@@ -161,7 +166,7 @@ export default async function Preview({
               <h3>If something is missing</h3>
               <p>
                 Add it to a public page on your website. Mae keeps reading
-                while the crawl is open; a fresh Mae picks up new pages later.
+                while the crawl is open; a later re-crawl picks up new pages.
               </p>
             </div>
           </section>

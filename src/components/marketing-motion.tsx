@@ -8,6 +8,9 @@ import { Flip } from "gsap/Flip";
 import Lenis from "lenis";
 import { usePathname, useRouter } from "next/navigation";
 import { Mark } from "./brand";
+import { CustomCursor } from "./custom-cursor";
+import { UiSounds } from "./ui-sounds";
+import { EasterEgg } from "./easter-egg";
 gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger, Flip);
 export function MarketingMotion() {
   const pathname = usePathname(),
@@ -114,6 +117,7 @@ export function MarketingMotion() {
                 "/example",
                 "/privacy",
                 "/terms",
+                "/changelog",
               ].includes(url.pathname) ||
               !curtain
             )
@@ -258,9 +262,13 @@ export function MarketingMotion() {
         </div>
         <p>
           <span ref={count}>00</span>
-          Opening the counter
+          Opening the counter for Mae
         </p>
       </div>
+      <CustomCursor />
+      <UiSounds />
+      <EasterEgg />
+      <div className="paper-grain" aria-hidden="true" />
     </>
   );
 }

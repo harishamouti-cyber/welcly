@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: "%s | Welcly",
   },
   description:
-    "Paste your website. Get a welcoming Mae that answers from your pages and takes an email when it should not guess.",
+    "Paste your website. Meet Mae — she answers from your pages and takes an email when she should not guess.",
   alternates: { canonical: "./" },
   openGraph: {
     title: "Your shop, ready to answer.",
@@ -51,7 +51,7 @@ export default function RootLayout({
     operatingSystem: "Web",
     url: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
     description:
-      "Mae that answers from a shop’s public website pages.",
+      "Mae answers from a shop’s public website pages — grounded and embeddable.",
   };
   return (
     <html lang="en" className={`${newsreader.variable} ${inter.variable}`}>

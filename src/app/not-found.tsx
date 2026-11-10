@@ -14,7 +14,14 @@ export default function NotFound() {
           <br />
           this counter.
         </h1>
-        <p>The page may have moved, or this Mae isn’t here anymore.</p>
+        <p>
+          The page may have moved, or Mae isn’t behind this counter anymore.
+        </p>
+        <p className="not-found-hint small muted">
+          Type <kbd>M</kbd>
+          <kbd>A</kbd>
+          <kbd>E</kbd> on the homepage if you need a quiet wink.
+        </p>
         <Link className="btn" href="/">
           Back to Welcly
           <Arrow />

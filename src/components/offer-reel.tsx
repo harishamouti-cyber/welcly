@@ -139,7 +139,7 @@ export function OfferReel() {
           <div>
             <strong>The Stillroom</strong>
             <p>
-              <i /> Your Mae · Sample shop
+              <i /> Mae · Sample shop
             </p>
           </div>
         </div>

@@ -11,7 +11,7 @@ test("owner creates Mae, visitor gets grounded answers, email reaches the owner 
   await expect(page).toHaveURL(/\/dashboard\/the-stillroom-/);
   const slug = new URL(page.url()).pathname.split("/")[2];
   await expect(
-    page.getByRole("heading", { name: "Meet your new helping hand." }),
+    page.getByRole("heading", { name: "Meet Mae." }),
   ).toBeVisible();
   await page
     .getByRole("textbox", { name: "Ask the shop a question" })
@@ -189,7 +189,7 @@ test("sample sources stay paired with their exact answers and marketing navigati
   page,
 }) => {
   mkdirSync(".shots/interaction", { recursive: true });
-  await page.goto("/");
+  await page.goto("/example");
   const tabs = page.getByRole("navigation", {
     name: "Sample shop source pages",
   });

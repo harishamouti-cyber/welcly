@@ -13,6 +13,16 @@ function hostFrom(value: string) {
   }
 }
 
+function nicheFrom(host: string) {
+  const h = host.toLowerCase();
+  if (/salon|hair|beauty|spa/.test(h)) return "salon";
+  if (/clinic|dental|health|physio|care/.test(h)) return "clinic";
+  if (/cafe|coffee|bakery|kitchen|restaurant/.test(h)) return "cafe";
+  if (/studio|atelier|workshop|maker|gallery/.test(h)) return "studio";
+  if (/shop|store|boutique|wear|fashion|goods/.test(h)) return "boutique";
+  return "shop";
+}
+
 export function CreateMae({ compact = false }: { compact?: boolean }) {
   const [url, setUrl] = useState(""),
     [allowed, setAllowed] = useState(false),
@@ -23,6 +33,7 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
     [pagesTotal, setPagesTotal] = useState(0);
   const router = useRouter();
   const host = useMemo(() => hostFrom(url || "your-shop.com"), [url]);
+  const niche = useMemo(() => nicheFrom(host), [host]);
 
   async function create(site: string, permission: boolean) {
     setPending(true);
@@ -75,9 +86,17 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <div className={`create-mae ${compact ? "compact" : ""}`}>
+    <div
+      className={`create-mae niche-${niche} ${compact ? "compact" : ""}`}
+      data-niche={niche}
+    >
       {!pending ? (
         <>
+          <p className="create-niche small muted" aria-live="polite">
+            {url
+              ? `Mae will greet this like a ${niche}.`
+              : "Paste a URL — Mae adapts to the kind of shop."}
+          </p>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -138,13 +157,15 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
               </p>
             )}
           </form>
-          <button
-            className="sample-link"
-            type="button"
-            onClick={() => void create("https://stillroom.example", true)}
-          >
-            Just looking? Start with our sample shop <Arrow diagonal />
-          </button>
+          {!compact ? (
+            <button
+              className="sample-link"
+              type="button"
+              onClick={() => void create("https://stillroom.example", true)}
+            >
+              Just looking? Start with our sample shop <Arrow diagonal />
+            </button>
+          ) : null}
         </>
       ) : (
         <OpeningCounter

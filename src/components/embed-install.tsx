@@ -215,12 +215,12 @@ export function EmbedInstall({
             style={{ ["--bubble" as string]: color }}
           >
             <button type="button" className="welcly-fab" aria-hidden="true">
-              ?
+              Mae
             </button>
             <div className="welcly-panel">
-              <header style={{ background: color }}>Ask {host}</header>
+              <header style={{ background: color }}>Mae · {host}</header>
               <p>{hello}</p>
-              <div className="welcly-panel-input">Ask a question…</div>
+              <div className="welcly-panel-input">Ask Mae…</div>
             </div>
           </div>
         </div>

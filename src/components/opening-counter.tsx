@@ -5,16 +5,13 @@ import { useGSAP } from "@gsap/react";
 
 gsap.registerPlugin(useGSAP);
 
-type Stage = {
-  label: string;
-  detail?: string;
-};
+type Stage = { label: string; hint: string };
 
 const STAGES: Stage[] = [
-  { label: "Finding your shop" },
-  { label: "Reading the front page" },
-  { label: "Looking for products and policies" },
-  { label: "Opening your counter" },
+  { label: "Reading pages", hint: "Public URLs only — nothing behind a login." },
+  { label: "Finding products", hint: "Prices come from your catalog, never invented." },
+  { label: "Learning answers", hint: "Policies, hours, FAQs — chunked for Mae." },
+  { label: "Mae is ready", hint: "Your counter is open." },
 ];
 
 export function OpeningCounter({
@@ -40,7 +37,7 @@ export function OpeningCounter({
     const id = window.setInterval(() => {
       setStageIndex((n) => Math.min(n + 1, STAGES.length - 1));
       setTick((n) => n + 1);
-    }, 900);
+    }, 1100);
     return () => window.clearInterval(id);
   }, [visible]);
 
@@ -60,15 +57,22 @@ export function OpeningCounter({
       if (reduce) return;
       gsap.to(paths, {
         strokeDashoffset: 0,
-        duration: 1.1,
+        duration: 1.2,
         ease: "power2.out",
-        stagger: 0.12,
+        stagger: 0.14,
       });
       gsap.fromTo(
         root.current,
-        { autoAlpha: 0, y: 12 },
-        { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" },
+        { autoAlpha: 0, y: 16 },
+        { autoAlpha: 1, y: 0, duration: 0.4, ease: "power2.out" },
       );
+      gsap.from(".opening-live-step", {
+        opacity: 0,
+        x: -8,
+        stagger: 0.08,
+        duration: 0.45,
+        ease: "power2.out",
+      });
     },
     { dependencies: [visible], scope: root },
   );
@@ -81,13 +85,13 @@ export function OpeningCounter({
   const pct = Math.min(100, Math.round((pagesDone / total) * 100));
 
   return (
-    <div className="opening-counter" ref={root} role="status" aria-live="polite">
+    <div className="opening-counter mae-opening" ref={root} role="status" aria-live="polite">
       <div className="opening-counter-mark">
         <svg
           ref={mark}
           viewBox="0 0 512 512"
-          width="56"
-          height="56"
+          width="64"
+          height="64"
           aria-hidden="true"
         >
           <path
@@ -107,11 +111,25 @@ export function OpeningCounter({
           />
         </svg>
       </div>
-      <p className="opening-kicker">Opening your counter</p>
+      <p className="opening-kicker">Welcly is setting Mae up</p>
       <h2>{host || "your shop"}</h2>
+      <ol className="opening-live-steps">
+        {STAGES.map((s, i) => (
+          <li
+            key={s.label}
+            className={`opening-live-step ${i <= stageIndex ? "is-on" : ""} ${i === stageIndex ? "is-current" : ""}`}
+          >
+            <span className="opening-live-n">0{i + 1}</span>
+            <span>
+              <strong>{s.label}</strong>
+              <em>{s.hint}</em>
+            </span>
+          </li>
+        ))}
+      </ol>
       <p className="opening-stage">{stage.label}</p>
       <div className="opening-meter" aria-hidden="true">
-        <span style={{ width: `${Math.max(pct, 8 + tick * 4)}%` }} />
+        <span style={{ width: `${Math.max(pct, 10 + tick * 5)}%` }} />
       </div>
       <dl className="opening-stats">
         <div>
@@ -133,9 +151,7 @@ export function OpeningCounter({
           ))}
         </ul>
       )}
-      <p className="small muted">
-        You can keep browsing — Mae keeps reading in the background.
-      </p>
+      <p className="small muted">Mae keeps reading. You can stay here.</p>
     </div>
   );
 }
