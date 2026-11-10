@@ -7,16 +7,14 @@ import { MarketingMotion } from "@/components/marketing-motion";
 import { Arrow } from "@/components/brand";
 import { TypingHeadline } from "@/components/home/typing-headline";
 import { MaeCarousel } from "@/components/home/mae-carousel";
+import { MaeWalkStory } from "@/components/home/mae-walk-story";
 import { ExpandingShops } from "@/components/home/expanding-shops";
 import { HorizontalSteps } from "@/components/home/horizontal-steps";
-import { ScrollStory } from "@/components/home/scroll-story";
-import { MaskReveal } from "@/components/home/mask-reveal";
 import { BeforeAfter } from "@/components/home/before-after";
 import { StatsCountup } from "@/components/home/stats-countup";
 import { ShopMarquee } from "@/components/home/shop-marquee";
 import { DeviceMockups } from "@/components/home/device-mockups";
 import { ThemeSwap } from "@/components/home/theme-swap";
-import { CounterOpen } from "@/components/home/counter-open";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -56,24 +54,24 @@ export default function Home() {
               from your own words — products, policies, hours — and takes an
               email when she should not guess.
             </p>
-            <div className="hero-form-row" data-hero-form>
-              <CreateMae />
-            </div>
+            <CreateMae />
           </div>
           <MaeCarousel />
         </section>
 
         <ShopMarquee />
-        <CounterOpen />
+        <MaeWalkStory />
         <ExpandingShops />
         <HorizontalSteps />
-        <ScrollStory />
-        <MaskReveal />
         <BeforeAfter />
         <StatsCountup />
         <DeviceMockups />
 
-        <section className="limits wrap" aria-labelledby="limits-heading" data-reveal>
+        <section
+          className="limits wrap"
+          aria-labelledby="limits-heading"
+          data-reveal
+        >
           <h2 id="limits-heading">
             Mae will
             <br />
@@ -82,15 +80,21 @@ export default function Home() {
           <ul>
             <li>
               <h3>No invented hours or prices.</h3>
-              <p>If the sentence is not on your site, it is not in the answer.</p>
+              <p>
+                If the sentence is not on your site, it is not in the answer.
+              </p>
             </li>
             <li>
               <h3>No live stock.</h3>
-              <p>Mae knows the pages she read, not the shelf in this minute.</p>
+              <p>
+                Mae knows the pages she read, not the shelf in this minute.
+              </p>
             </li>
             <li>
               <h3>No order lookup.</h3>
-              <p>She cannot see a parcel. She can take an email so you can.</p>
+              <p>
+                She cannot see a parcel. She can take an email so you can.
+              </p>
             </li>
           </ul>
         </section>
@@ -99,7 +103,9 @@ export default function Home() {
           <div>
             <p className="small muted">Simple pricing</p>
             <h2>$24 / month</h2>
-            <p>One shop. Up to 1,000 messages. Hide “Powered by Welcly” on paid.</p>
+            <p>
+              One shop. Up to 1,000 messages. Hide “Powered by Welcly” on paid.
+            </p>
           </div>
           <Link className="btn" href="/pricing">
             See the plan
@@ -107,7 +113,11 @@ export default function Home() {
           </Link>
         </section>
 
-        <section className="home-faq wrap" aria-labelledby="faq-heading" data-reveal>
+        <section
+          className="home-faq wrap"
+          aria-labelledby="faq-heading"
+          data-reveal
+        >
           <h2 id="faq-heading">Questions, answered.</h2>
           <div className="faq-list">
             {FAQ.map((item) => (

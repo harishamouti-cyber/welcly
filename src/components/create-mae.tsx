@@ -45,7 +45,10 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
     try {
       const response = await fetch("/api/shops", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-Welcly-Client": "create-mae",
+        },
         body: JSON.stringify({ url: site, allowed: permission }),
       });
       const result = await response.json();

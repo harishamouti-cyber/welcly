@@ -23,8 +23,8 @@ const CARDS = [
   },
   {
     kind: "ship",
-    title: "We ship to Lahore",
-    body: "Quoted from your shipping page — never invented.",
+    title: "Do you ship to Canada?",
+    body: "Yes — quoted from your shipping page, never invented.",
     meta: "Grounded answer",
   },
 ] as const;

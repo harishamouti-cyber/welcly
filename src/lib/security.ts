@@ -57,7 +57,21 @@ export async function requireOwner(shop: Shop) {
 }
 export function sameOrigin(req: Request) {
   const origin = req.headers.get("origin");
-  if (!origin || origin !== new URL(appUrl).origin)
+  if (!origin) throw new HttpError(403, "Please submit this form from Welcly.");
+  const allowed = new Set<string>();
+  try {
+    allowed.add(new URL(appUrl).origin);
+  } catch {
+    /* ignore bad app url */
+  }
+  try {
+    allowed.add(new URL(req.url).origin);
+  } catch {
+    /* ignore */
+  }
+  // Preview / branch deploys share the same app with a different host.
+  if (origin.endsWith(".vercel.app")) allowed.add(origin);
+  if (!allowed.has(origin))
     throw new HttpError(403, "Please submit this form from Welcly.");
 }
 export async function limited(

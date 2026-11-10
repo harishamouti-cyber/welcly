@@ -46,15 +46,13 @@ export default async function Preview({
     <DashboardShell shop={shop} active="">
       <section className="arrival arrival-rich">
         <div className="arrival-mae-status">
-          <span className="status-dot" />
+          <span className="status-dot" aria-hidden="true" />
           <p className="small">
             {running ? "Mae is still reading…" : "Mae is ready"}
           </p>
         </div>
         <h1>{shop.name}</h1>
-        <p className="arrival-host">
-          Mae for {host}
-        </p>
+        <p className="arrival-host">Mae for {host}</p>
 
         <CrawlProgress
           slug={slug}
@@ -70,21 +68,45 @@ export default async function Preview({
           }}
         />
 
-        <div className="arrival-link-card">
-          <p className="small">Public link</p>
-          <CopyBox
-            text={publicLink}
-            label="Copy public link"
-            openHref={`/a/${slug}`}
-            variant="inline"
-          />
-          <div className="arrival-link-meta">
-            <Link href={`/dashboard/${slug}/embed`}>
-              Put it on your site
-              <Arrow />
-            </Link>
-          </div>
-        </div>
+        <ol className="mae-next-steps" aria-label="Next steps with Mae">
+          <li>
+            <span className="mae-step-n">1</span>
+            <div>
+              <h2>Preview Mae</h2>
+              <p>Ask a question below. Every answer should come from your pages.</p>
+              <a className="btn" href="#mae-preview">
+                Jump to preview
+                <Arrow />
+              </a>
+            </div>
+          </li>
+          <li>
+            <span className="mae-step-n">2</span>
+            <div>
+              <h2>Copy your link</h2>
+              <p>Share Mae anywhere — email, bio, or social.</p>
+              <div className="arrival-link-card">
+                <CopyBox
+                  text={publicLink}
+                  label="Copy public link"
+                  openHref={`/a/${slug}`}
+                  variant="inline"
+                />
+              </div>
+            </div>
+          </li>
+          <li>
+            <span className="mae-step-n">3</span>
+            <div>
+              <h2>Add Mae to your site</h2>
+              <p>One script for Shopify, Wix, WordPress, or plain HTML.</p>
+              <Link className="btn secondary" href={`/dashboard/${slug}/embed`}>
+                Open install steps
+                <Arrow />
+              </Link>
+            </div>
+          </li>
+        </ol>
       </section>
 
       <ResyncPanel
@@ -105,7 +127,7 @@ export default async function Preview({
         </section>
       )}
 
-      <div className="dashboard-heading">
+      <div className="dashboard-heading" id="mae-preview">
         <div>
           <h2>Meet Mae.</h2>
           <p>
@@ -117,11 +139,25 @@ export default async function Preview({
 
       <div className="preview-grid">
         <div>
-          <ChatPanel
-            shop={publicShop(shop)}
-            prompts={prompts}
-            autoAsk={prompts[0]}
-          />
+          {pages.length === 0 && !running ? (
+            <div className="empty-state" role="status">
+              <h3>No pages yet</h3>
+              <p>
+                Mae needs at least one public page. Re-crawl your site, or add
+                a note under Knowledge.
+              </p>
+              <Link className="btn" href={`/dashboard/${slug}/knowledge`}>
+                Add knowledge
+                <Arrow />
+              </Link>
+            </div>
+          ) : (
+            <ChatPanel
+              shop={publicShop(shop)}
+              prompts={prompts}
+              autoAsk={prompts[0]}
+            />
+          )}
         </div>
 
         <div className="dashboard-side">

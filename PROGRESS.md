@@ -19,7 +19,7 @@ Built on top of the competitor feature-gap branch (PR #5) so nothing is lost.
 
 ### Homepage (Awwwards-aimed)
 - Typing headline + live URL create for Mae
-- Moss-panel Mae card carousel (product, booked, email saved, Lahore shipping)
+- Moss-panel Mae card carousel (product, booked, email saved, Canada shipping)
 - Expanding shop panels (boutique / salon / clinic / cafe / studio) with B&W → moss tint + Q&A bubble
 - Counter opens on scroll revealing Mae’s greeting (one big idea)
 - Horizontal scroll steps, chapter story 01/02/03, counter-mask image reveal
