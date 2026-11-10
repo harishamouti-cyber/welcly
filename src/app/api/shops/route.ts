@@ -175,6 +175,13 @@ export async function POST(req: Request) {
       brand_locked: false,
       catalog: result.catalog || [],
       catalog_fetched_at: new Date().toISOString(),
+      resync_interval: "off",
+      starter_questions: [],
+      launcher_position: "right",
+      show_powered_by: true,
+      auto_language: true,
+      plan: "draft",
+      plan_status: "inactive",
     };
     await createShop(shop, result.pages);
     await indexSeed(id, result.pages);
@@ -193,6 +200,7 @@ export async function POST(req: Request) {
         pages: result.pages.length,
         skipped: result.skipped,
         titles: result.pages.map((p) => p.title).slice(0, 8),
+        notice: "notice" in result ? result.notice : undefined,
         crawl: {
           status: result.finished ? "ready" : "running",
           done: result.done,

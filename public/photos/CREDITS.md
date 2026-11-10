@@ -12,5 +12,6 @@ Warm natural light; people and places in shops. Used with Unsplash License.
 | `studio.jpg` | Maker studio / workshop | Clark Young | https://unsplash.com/photos/fQxMGkYXqFU (photo-1452860606245-08befc0ff44b) |
 | `counter.jpg` | Open shop floor | Clark Young / store aisle | https://unsplash.com/photos/fCFID4G4ZjU (photo-1441986300917-64674bd600d8) |
 | `shopfront.jpg` | Clothing shop interior | Christian Wiediger | https://unsplash.com/photos/WNc-fpc2kdI (photo-1441984904996-e0b6ba687e04) |
+| `premium-shop.jpg` | Premium clothing boutique interior | Charles Deluvio | https://unsplash.com/photos/3BeCP00IFD0 (photo-1462392246754-28dfa2df8e6b) |
 
 Processed in-app as next/image with AVIF/WebP where supported. B&W + moss tint applied in CSS for expanding panels.

@@ -28,6 +28,8 @@ export type CrawlBatchResult = {
   finished: boolean;
   catalog?: CatalogItem[];
   brand?: ShopBrand;
+  /** Soft notice when the site blocked some reads but Mae still started. */
+  notice?: string;
 };
 
 function fingerprint(text: string) {
@@ -118,55 +120,63 @@ async function fetchPage(
  */
 export async function seedCrawl(input: string, shopId: string): Promise<CrawlBatchResult> {
   const initial = normalizeSite(input);
-  const first = await fetchPublicWithUrl(initial, initial.hostname);
-  const home = first.finalUrl;
-  const host = home.hostname;
-  const extracted = extractReadable(first.body, home.href);
-  if (extracted.text.length < 60)
-    throw new Error(
-      "We could not find enough readable text. Try a public about, shipping, or FAQ page.",
-    );
+  let home = initial;
+  let host = initial.hostname;
+  let html = "";
+  let brand: ShopBrand = {
+    logo_url: null,
+    brand_color: null,
+    brand_font: null,
+  };
+  let extracted = {
+    title: host,
+    text: "",
+    siteName: "",
+    links: [] as { href: string; text: string }[],
+  };
+  let blocked = false;
+
+  try {
+    const first = await fetchPublicWithUrl(initial, initial.hostname);
+    home = first.finalUrl;
+    host = home.hostname;
+    html = first.body;
+    brand = extractBrandTheme(first.body, home.href);
+    extracted = extractReadable(first.body, home.href);
+  } catch {
+    blocked = true;
+  }
+
+  if (extracted.text.length < 60) {
+    const jina = await readViaJina(home.href);
+    if (jina && jina.length > extracted.text.length) {
+      extracted = {
+        ...extracted,
+        text: jina,
+        title: extracted.title || host,
+      };
+    }
+  }
 
   const fetchedAt = new Date().toISOString();
-  const brand = extractBrandTheme(first.body, home.href);
-  let catalog = mergeCatalog(
-    extractJsonLdCatalog(first.body, home.href, fetchedAt),
-    [],
-  );
+  let catalog = html
+    ? mergeCatalog(extractJsonLdCatalog(html, home.href, fetchedAt), [])
+    : [];
 
-  const pages: SourcePage[] = [
-    {
+  const shopifyItems = await readShopifyCatalogItems(home, host);
+  catalog = mergeCatalog(catalog, shopifyItems);
+
+  const pages: SourcePage[] = [];
+  if (extracted.text.length >= 40) {
+    pages.push({
       id: randomUUID(),
       shop_id: shopId,
       url: home.href,
-      title: extracted.title,
+      title: extracted.title || host,
       text: extracted.text,
       fetched_at: fetchedAt,
-    },
-  ];
-
-  const shopifyPromise = readShopifyCatalogItems(home, host);
-  const discoverPromise = Promise.race([
-    discoverSiteUrls(home, first.body, extracted.links),
-    new Promise<string[]>((resolve) =>
-      setTimeout(
-        () =>
-          resolve(
-            extracted.links
-              .map((link) => link.href)
-              .filter(Boolean)
-              .slice(0, 40),
-          ),
-        2500,
-      ),
-    ),
-  ]);
-
-  const [shopifyItems, discovered] = await Promise.all([
-    shopifyPromise,
-    discoverPromise,
-  ]);
-  catalog = mergeCatalog(catalog, shopifyItems);
+    });
+  }
 
   if (catalog.some((item) => item.kind === "product")) {
     pages.push({
@@ -177,6 +187,24 @@ export async function seedCrawl(input: string, shopId: string): Promise<CrawlBat
       text: catalogTextFromItems(catalog),
       fetched_at: fetchedAt,
     });
+  }
+
+  if (!pages.length) {
+    throw new Error(
+      blocked
+        ? "That site blocked our first read. Try a public shipping or FAQ page, or our sample shop."
+        : "We could not find enough readable text. Try a public about, shipping, or FAQ page.",
+    );
+  }
+
+  let discovered: string[] = extracted.links.map((l) => l.href).filter(Boolean);
+  if (html) {
+    discovered = await Promise.race([
+      discoverSiteUrls(home, html, extracted.links),
+      new Promise<string[]>((resolve) =>
+        setTimeout(() => resolve(discovered.slice(0, 40)), 2500),
+      ),
+    ]);
   }
 
   const remaining = discovered.filter(
@@ -190,8 +218,14 @@ export async function seedCrawl(input: string, shopId: string): Promise<CrawlBat
   const rest = remaining.filter((u) => !priority.includes(u));
   const queue = [...priority, ...rest].slice(0, CRAWL_PAGE_CAP);
 
+  const notice = blocked
+    ? "Some pages were blocked. Mae started from what was public — products and reachable pages."
+    : extracted.text.length < 120 && catalog.length
+      ? "Homepage text was thin. Mae leaned on the product catalog and will keep reading."
+      : undefined;
+
   return {
-    name: shopNameFrom(extracted.siteName || extracted.title),
+    name: shopNameFrom(extracted.siteName || extracted.title || host),
     url: new URL("/", home.origin).href,
     pages,
     queue,
@@ -201,6 +235,7 @@ export async function seedCrawl(input: string, shopId: string): Promise<CrawlBat
     finished: queue.length === 0,
     catalog,
     brand,
+    notice,
   };
 }
 

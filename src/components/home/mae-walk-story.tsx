@@ -17,7 +17,7 @@ const CHAPTERS = [
 ] as const;
 
 const PLACES = [
-  { id: "counter", src: "/photos/counter.jpg", label: "Boutique" },
+  { id: "counter", src: "/photos/premium-shop.jpg", label: "Boutique" },
   { id: "salon", src: "/photos/salon.jpg", label: "Salon" },
   { id: "clinic", src: "/photos/clinic.jpg", label: "Clinic" },
   { id: "cafe", src: "/photos/cafe.jpg", label: "Cafe" },
@@ -53,7 +53,8 @@ export function MaeWalkStory() {
           const headline = el.querySelector(".mae-walk-headline");
           const navItems = gsap.utils.toArray<HTMLElement>(".mae-walk-nav button");
 
-          gsap.set(browser, { yPercent: -120, autoAlpha: 0, scale: 0.92 });
+          // Rise from the counter — never drop over the headline
+          gsap.set(browser, { yPercent: 40, autoAlpha: 0, scale: 0.92 });
           gsap.set(cards, { autoAlpha: 0, y: -24, scale: 0.9 });
           gsap.set([bubble, product], { autoAlpha: 0, y: 20 });
           gsap.set(places.slice(1), { autoAlpha: 0 });

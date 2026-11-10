@@ -6,7 +6,9 @@ import { OpeningCounter } from "./opening-counter";
 
 function hostFrom(value: string) {
   try {
-    const withProtocol = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+    const withProtocol = /^https?:\/\//i.test(value)
+      ? value
+      : `https://${value}`;
     return new URL(withProtocol).hostname.replace(/^www\./, "");
   } catch {
     return value.replace(/^https?:\/\//i, "").split("/")[0] || "your shop";
@@ -28,6 +30,7 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
     [allowed, setAllowed] = useState(false),
     [pending, setPending] = useState(false),
     [error, setError] = useState(""),
+    [canRetry, setCanRetry] = useState(false),
     [titles, setTitles] = useState<string[]>([]),
     [pagesDone, setPagesDone] = useState(0),
     [pagesTotal, setPagesTotal] = useState(0);
@@ -38,6 +41,7 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
   async function create(site: string, permission: boolean) {
     setPending(true);
     setError("");
+    setCanRetry(false);
     setTitles([]);
     setPagesDone(0);
     setPagesTotal(0);
@@ -52,7 +56,7 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
         body: JSON.stringify({ url: site, allowed: permission }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error);
+      if (!response.ok) throw new Error(result.error || "Create failed.");
 
       const pageTitles: string[] = Array.isArray(result.titles)
         ? result.titles
@@ -67,6 +71,7 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
           JSON.stringify({
             slug: result.slug,
             titles: pageTitles,
+            notice: typeof result.notice === "string" ? result.notice : null,
             at: Date.now(),
           }),
         );
@@ -74,23 +79,23 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
         /* private mode */
       }
 
-      // Keep the opening stage visible briefly so the mark and titles settle.
-      const wait = Math.max(0, 700 - (Date.now() - started));
+      const wait = Math.max(0, 900 - (Date.now() - started));
       await new Promise((r) => setTimeout(r, wait));
       router.push(`/dashboard/${result.slug}`);
-    } catch (error) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : "We could not read that website.",
-      );
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "We could not read that website.";
+      setError(message);
+      setCanRetry(true);
       setPending(false);
     }
   }
 
   return (
     <div
-      className={`create-mae niche-${niche} ${compact ? "compact" : ""}`}
+      className={`create-mae niche-${niche} ${compact ? "compact" : ""} ${pending ? "is-pending" : ""}`}
       data-niche={niche}
     >
       {!pending ? (
@@ -155,9 +160,21 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
               <span>This is my website, or I have permission to use it.</span>
             </label>
             {error && (
-              <p className="error" role="alert">
-                {error}
-              </p>
+              <div className="create-error" role="alert">
+                <p>{error}</p>
+                {canRetry ? (
+                  <button
+                    className="btn secondary"
+                    type="button"
+                    onClick={() =>
+                      void create(url || "https://stillroom.example", true)
+                    }
+                  >
+                    Try again
+                    <Arrow />
+                  </button>
+                ) : null}
+              </div>
             )}
           </form>
           {!compact ? (

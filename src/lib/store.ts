@@ -53,7 +53,10 @@ async function local<T>(
 function check(error: { message: string } | null) {
   if (error) {
     console.error("Welcly database operation failed:", error.message);
-    throw new Error("Mae service is temporarily unavailable.");
+    // Surface a retryable user message — never raw Postgres/Supabase text.
+    throw new Error(
+      "We could not save Mae just now. Please try again in a moment.",
+    );
   }
 }
 export async function getShop(slug: string): Promise<Shop | null> {

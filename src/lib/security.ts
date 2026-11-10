@@ -129,12 +129,23 @@ export async function body<T>(req: Request, schema: z.ZodType<T>): Promise<T> {
 export function failure(error: unknown) {
   if (error instanceof HttpError)
     return Response.json({ error: error.message }, { status: error.status });
-  console.error(
-    "Welcly request failed:",
-    error instanceof Error ? error.message : "Unknown error",
-  );
+  const message =
+    error instanceof Error ? error.message : "Unknown error";
+  console.error("Welcly request failed:", message);
+  // Pass through short, human messages (e.g. createShop / crawl) so the UI
+  // can show a specific retry instead of a generic dark failure.
+  const userFacing =
+    message.length > 0 &&
+    message.length < 220 &&
+    !/null value|violates|postgres|supabase|ECONN|stack|at\s+\//i.test(
+      message,
+    );
   return Response.json(
-    { error: "We could not finish that just now. Please try again." },
+    {
+      error: userFacing
+        ? message
+        : "We could not finish that just now. Please try again.",
+    },
     { status: 503 },
   );
 }
