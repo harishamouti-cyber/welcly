@@ -4555,11 +4555,12 @@ html.mae-egg .brand img {
   grid-template-columns: auto 1fr;
   gap: 12px;
   align-items: start;
-  opacity: 0.55;
+  opacity: 0.62;
   transition: opacity 0.3s ease;
+  color: var(--ink);
 }
 .opening-live-step.is-on {
-  opacity: 0.82;
+  opacity: 0.88;
 }
 .opening-live-step.is-current {
   opacity: 1;
@@ -4928,7 +4929,7 @@ h3 {
   position: absolute;
   z-index: 3;
   width: min(420px, 70vw);
-  height: 260px;
+  height: 240px;
   border-radius: 14px;
   background: #f3f5f2;
   color: var(--ink);
@@ -4936,7 +4937,7 @@ h3 {
   overflow: visible;
   /* Sit on the counter — never overlap the headline */
   top: auto;
-  bottom: 28%;
+  bottom: 22%;
   left: 50%;
   transform: translateX(-50%);
 }
@@ -4985,9 +4986,9 @@ h3 {
   width: 110px;
   padding: 12px;
   border-radius: 10px;
-  background: var(--paper);
-  color: var(--ink);
-  border: 1px solid var(--line);
+  background: #f3f5f2;
+  color: #202820;
+  border: 1px solid #d5dad4;
   font-size: 13px;
   font-family: var(--display);
   box-shadow: 0 12px 30px #0004;
@@ -5198,10 +5199,41 @@ h3 {
 }
 
 /* ——— Create loader + error + walk polish ——— */
-.create-mae.is-pending {
+/* Pending: full-viewport branded loader scene */
+html.mae-creating .home-awwwards .hero-split,
+.home-awwwards .hero-split:has(.create-mae.is-pending) {
+  grid-template-columns: 1fr !important;
+  align-items: center !important;
+  justify-items: center;
+  min-height: min(88vh, 920px);
+  padding-block: var(--space-5);
+}
+html.mae-creating .home-awwwards .hero-note,
+html.mae-creating .home-awwwards .hero-type,
+html.mae-creating .home-awwwards .hero-lead,
+html.mae-creating .home-awwwards .mae-carousel,
+.home-awwwards .hero-split:has(.create-mae.is-pending) .hero-note,
+.home-awwwards .hero-split:has(.create-mae.is-pending) .hero-type,
+.home-awwwards .hero-split:has(.create-mae.is-pending) .hero-lead,
+.home-awwwards .hero-split:has(.create-mae.is-pending) .mae-carousel {
+  display: none !important;
+}
+html.mae-creating .home-awwwards .hero-left,
+.home-awwwards .hero-split:has(.create-mae.is-pending) .hero-left {
+  width: 100% !important;
   max-width: none !important;
-  width: 100%;
-  grid-column: 1 / -1;
+  display: flex !important;
+  justify-content: center;
+  align-items: center;
+}
+.create-mae.is-pending {
+  position: relative;
+  z-index: 5;
+  max-width: none !important;
+  width: min(100%, 1040px) !important;
+  margin-inline: auto;
+  display: flex;
+  justify-content: center;
 }
 .mae-loader-scene {
   display: grid;
@@ -5210,33 +5242,42 @@ h3 {
   width: min(100%, 980px);
   margin-inline: auto;
   align-items: stretch;
-  padding: var(--space-2);
+  justify-self: center;
+  padding: var(--space-3);
 }
 .mae-loader-card {
+  container-type: inline-size;
   background: var(--raised);
   border: 1px solid var(--line);
   border-radius: 18px;
-  padding: var(--space-4);
+  padding: clamp(20px, 3vw, 36px);
   box-shadow: 0 18px 50px rgb(32 40 32 / 0.06);
   min-width: 0;
+  overflow: hidden;
 }
 .mae-loader-host {
   font-family: var(--display);
-  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem);
-  line-height: 1.1;
+  font-size: clamp(1.2rem, 0.55rem + 5.2cqi, 2.2rem);
+  line-height: 1.12;
   letter-spacing: -0.03em;
   margin: 4px 0 16px;
   overflow-wrap: anywhere;
   word-break: break-word;
+  hyphens: auto;
   max-width: 100%;
+  white-space: normal;
 }
-.opening-live-step {
-  opacity: 0.55 !important;
+.mae-loader-scene .opening-live-step {
+  opacity: 0.7 !important;
+  color: var(--ink);
 }
-.opening-live-step.is-on {
-  opacity: 0.82 !important;
+.mae-loader-scene .opening-live-step em {
+  color: color-mix(in srgb, var(--ink) 70%, var(--mute)) !important;
 }
-.opening-live-step.is-current {
+.mae-loader-scene .opening-live-step.is-on {
+  opacity: 0.92 !important;
+}
+.mae-loader-scene .opening-live-step.is-current {
   opacity: 1 !important;
 }
 .mae-loader-preview {

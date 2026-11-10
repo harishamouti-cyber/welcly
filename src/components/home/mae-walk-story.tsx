@@ -17,7 +17,7 @@ const CHAPTERS = [
 ] as const;
 
 const PLACES = [
-  { id: "counter", src: "/photos/premium-shop.jpg", label: "Boutique" },
+  { id: "counter", src: "/photos/boutique-clean.jpg", label: "Boutique" },
   { id: "salon", src: "/photos/salon.jpg", label: "Salon" },
   { id: "clinic", src: "/photos/clinic.jpg", label: "Clinic" },
   { id: "cafe", src: "/photos/cafe.jpg", label: "Cafe" },
@@ -86,14 +86,19 @@ export function MaeWalkStory() {
             },
           });
 
-          // 1 — quiet shop + giant headline
-          tl.to(headline, { y: -40, ease: "none" }, 0);
+          // 1 — quiet shop + giant headline (then clear for the browser)
+          tl.to(headline, { y: -24, ease: "none" }, 0);
+          tl.to(
+            headline,
+            { autoAlpha: 0, y: -90, duration: 0.1, ease: "none" },
+            0.16,
+          );
 
-          // 2 — browser slides onto the counter
+          // 2 — browser rises onto the counter (never over the headline)
           tl.to(
             browser,
             { yPercent: 0, autoAlpha: 1, scale: 1, duration: 0.18, ease: "none" },
-            0.12,
+            0.18,
           );
 
           // 3 — URL types, page cards fly into the counter

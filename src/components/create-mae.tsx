@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Arrow } from "./brand";
 import { OpeningCounter } from "./opening-counter";
@@ -37,6 +37,11 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
   const host = useMemo(() => hostFrom(url || "your-shop.com"), [url]);
   const niche = useMemo(() => nicheFrom(host), [host]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("mae-creating", pending);
+    return () => document.documentElement.classList.remove("mae-creating");
+  }, [pending]);
 
   async function create(site: string, permission: boolean) {
     setPending(true);
