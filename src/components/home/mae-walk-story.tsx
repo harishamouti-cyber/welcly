@@ -17,7 +17,7 @@ const CHAPTERS = [
 ] as const;
 
 const PLACES = [
-  { id: "boutique", src: "/photos/boutique.jpg", label: "Boutique" },
+  { id: "counter", src: "/photos/counter.jpg", label: "Boutique" },
   { id: "salon", src: "/photos/salon.jpg", label: "Salon" },
   { id: "clinic", src: "/photos/clinic.jpg", label: "Clinic" },
   { id: "cafe", src: "/photos/cafe.jpg", label: "Cafe" },

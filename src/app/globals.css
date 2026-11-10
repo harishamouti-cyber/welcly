@@ -4734,37 +4734,50 @@ h3 {
 
 /* Hero form: never squeeze the URL field */
 .home-awwwards .hero-split {
-  display: grid;
-  grid-template-columns: minmax(480px, 1.15fr) minmax(280px, 0.85fr);
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr) !important;
   gap: var(--space-5);
-  align-items: end;
+  align-items: start;
   padding-block: var(--space-6) var(--space-5);
   min-height: min(88vh, 900px);
 }
-.hero-left {
-  display: grid;
+.home-awwwards .hero-left {
+  display: flex !important;
+  flex-direction: column;
   gap: var(--space-3);
-  max-width: none;
+  max-width: none !important;
   min-width: 0;
   width: 100%;
+  grid-column: 1;
 }
-.hero-lead {
+.home-awwwards .hero-lead {
   font-size: var(--text-base);
   color: var(--mute);
-  max-width: var(--measure);
+  max-width: 36em; /* ~55–70ch at body size */
+  width: 100%;
   line-height: 1.55;
   text-wrap: pretty;
 }
-.hero-left > .create-mae,
+.home-awwwards .mae-carousel {
+  grid-column: 2;
+  align-self: stretch;
+  min-width: 0;
+}
+.home-awwwards .hero-left > .create-mae,
 .home-awwwards .create-mae {
-  max-width: none;
+  max-width: none !important;
+  width: 100% !important;
+  min-width: 0;
+}
+.home-awwwards .create-mae form {
   width: 100%;
-  min-width: min(100%, 480px);
 }
 .home-awwwards .url-row {
-  display: flex;
+  display: flex !important;
+  flex-wrap: nowrap;
   align-items: stretch;
-  width: 100%;
+  width: 100% !important;
+  min-width: min(100%, 480px);
   min-height: 64px;
   padding: 8px;
   padding-left: 18px;
@@ -4774,15 +4787,19 @@ h3 {
   border-radius: 14px;
   box-shadow: 0 10px 30px rgb(32 40 32 / 0.04);
 }
+.home-awwwards .url-row .url-icon {
+  flex: 0 0 auto;
+  align-self: center;
+}
 .home-awwwards .url-row input {
-  flex: 1 1 auto;
-  min-width: 12rem;
-  width: auto;
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  width: 100% !important;
   font-size: var(--text-base);
   padding: 14px 4px;
 }
 .home-awwwards .url-row .btn {
-  flex: 0 0 auto;
+  flex: 0 0 auto !important;
   white-space: nowrap;
   padding-inline: 22px;
   min-height: 48px;
@@ -4793,13 +4810,18 @@ h3 {
 
 @media (max-width: 980px) {
   .home-awwwards .hero-split {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr !important;
     min-height: 0;
-    align-items: start;
   }
-  .hero-left > .create-mae,
-  .home-awwwards .create-mae {
+  .home-awwwards .mae-carousel {
+    grid-column: 1;
+  }
+  .home-awwwards .url-row {
     min-width: 0;
+    flex-wrap: wrap;
+  }
+  .home-awwwards .url-row .btn {
+    width: 100%;
   }
 }
 
