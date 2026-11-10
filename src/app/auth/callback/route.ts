@@ -3,13 +3,23 @@ import { NextResponse } from "next/server";
 import { authClient, adminDb } from "@/lib/supabase";
 import { getShop } from "@/lib/store";
 import { validClaim, hash } from "@/lib/security";
-import { appUrl } from "@/lib/config";
+
+function safeNext(raw: string | null) {
+  const value = raw || "/dashboard";
+  return /^\/dashboard(?:\/[a-z0-9-]+)?$/.test(value) ? value : "/dashboard";
+}
+
+/** Stay on the host that received the callback — never bounce to localhost. */
+function redirectOn(req: Request, path: string) {
+  return NextResponse.redirect(new URL(path, req.url));
+}
+
 export async function GET(req: Request) {
-  const url = new URL(req.url),
-    code = url.searchParams.get("code"),
-    raw = url.searchParams.get("next") || "/dashboard";
-  const next = /^\/dashboard(?:\/[a-z0-9-]+)?$/.test(raw) ? raw : "/dashboard";
+  const url = new URL(req.url);
+  const code = url.searchParams.get("code");
+  const next = safeNext(url.searchParams.get("next"));
   const client = await authClient();
+
   if (code && client) {
     const { data, error } = await client.auth.exchangeCodeForSession(code);
     if (!error && data.user) {
@@ -17,12 +27,12 @@ export async function GET(req: Request) {
       const profile = await adminDb()
         .from("profiles")
         .upsert({ id: user.id, email: user.email });
-      if (profile.error)
-        return NextResponse.redirect(`${appUrl}/login?error=service`);
+      if (profile.error) return redirectOn(req, "/login?error=service");
+
       const slug = next.split("/")[2];
       if (slug) {
-        const shop = await getShop(slug),
-          jar = await cookies();
+        const shop = await getShop(slug);
+        const jar = await cookies();
         const token = shop
           ? jar.get(`welcly-draft-${shop.id}`)?.value
           : undefined;
@@ -42,13 +52,12 @@ export async function GET(req: Request) {
             .eq("id", shop.id)
             .is("owner_id", null)
             .eq("claim_hash", hash(token!));
-          if (result.error)
-            return NextResponse.redirect(`${appUrl}/login?error=service`);
+          if (result.error) return redirectOn(req, "/login?error=service");
           jar.delete(`welcly-draft-${shop.id}`);
         }
       }
-      return NextResponse.redirect(`${appUrl}${next}`);
+      return redirectOn(req, next);
     }
   }
-  return NextResponse.redirect(`${appUrl}/login?error=expired`);
+  return redirectOn(req, "/login?error=expired");
 }

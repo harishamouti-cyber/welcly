@@ -1,7 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getShop } from "@/lib/store";
 import { createServerClient } from "@supabase/ssr";
+
 export async function proxy(req: NextRequest) {
+  // Magic links that land on /?code=… (Site URL fallback) → auth callback.
+  if (
+    req.nextUrl.pathname === "/" &&
+    (req.nextUrl.searchParams.has("code") ||
+      req.nextUrl.searchParams.has("token_hash"))
+  ) {
+    const target = req.nextUrl.clone();
+    target.pathname = "/auth/callback";
+    if (!target.searchParams.get("next")) {
+      target.searchParams.set("next", "/dashboard");
+    }
+    return NextResponse.redirect(target);
+  }
+
   let response = NextResponse.next();
   if (req.nextUrl.pathname.startsWith("/dashboard")) {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -37,4 +52,6 @@ export async function proxy(req: NextRequest) {
   );
   return response;
 }
-export const config = { matcher: ["/a/:path*", "/dashboard/:path*"] };
+export const config = {
+  matcher: ["/", "/a/:path*", "/dashboard/:path*"],
+};
