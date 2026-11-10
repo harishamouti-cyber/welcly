@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { CreateClerk } from "@/components/create-clerk";
+import { CreateMae } from "@/components/create-mae";
 import { LiveDemo } from "@/components/live-demo";
 import { OfferReel } from "@/components/offer-reel";
 import { PlaceSwitch } from "@/components/place-switch";
@@ -18,14 +18,14 @@ const FAQ = [
   },
   {
     q: "Will it invent prices or shipping rules?",
-    a: "No. If a fact is not on your site, the clerk says it does not know and can take an email instead.",
+    a: "No. If a fact is not on your site, Mae says it does not know and can take an email instead.",
   },
   {
     q: "Can I try it before paying?",
-    a: "Yes. Create a draft clerk with no card. Claim it with your email when you want to keep it.",
+    a: "Yes. Meet Mae with no card. Claim her with your email when you want to keep her.",
   },
   {
-    q: "Where does the clerk appear?",
+    q: "Where does Mae appear?",
     a: "On your site with one script tag, or as a public link you can share anywhere.",
   },
 ];
@@ -48,7 +48,7 @@ export default function Home() {
                 For the people behind the shop
               </span>
               <p>
-                Paste your website. Welcly reads those pages and becomes a clerk
+                Paste your website. Welcly reads those pages and becomes Mae
                 that can greet visitors, answer from your own words, and take an
                 email when it should not guess.
               </p>
@@ -58,7 +58,7 @@ export default function Home() {
             <span />
           </div>
           <div className="hero-form-row" data-hero-form>
-            <CreateClerk />
+            <CreateMae />
             <p className="hero-reassurance">
               <span aria-hidden="true">↳</span>Your website already knows the
               answers.
@@ -76,7 +76,7 @@ export default function Home() {
           <ul>
             <li>Answers grounded in your pages</li>
             <li>One line to embed, or a shareable link</li>
-            <li>Emails when the clerk should not guess</li>
+            <li>Emails when Mae should not guess</li>
           </ul>
         </section>
 
@@ -97,7 +97,7 @@ export default function Home() {
 
         <section className="limits wrap" aria-labelledby="limits-heading" data-reveal>
           <h2 id="limits-heading">
-            A clerk that will
+            Mae that will
             <br />
             not pretend.
           </h2>
@@ -111,7 +111,7 @@ export default function Home() {
             <li>
               <h3>No live stock.</h3>
               <p>
-                The clerk knows the pages it read, not the shelf in this minute.
+                Mae knows the pages it read, not the shelf in this minute.
               </p>
             </li>
             <li>
@@ -130,7 +130,7 @@ export default function Home() {
             </li>
             <li>
               <h3>No second product.</h3>
-              <p>One shop, one clerk, one link, one line of code.</p>
+              <p>One shop, one Mae, one link, one line of code.</p>
             </li>
           </ul>
         </section>
@@ -175,7 +175,7 @@ export default function Home() {
             <li>
               <span className="step-index">02</span>
               <div>
-                <h3>Say hello to your clerk.</h3>
+                <h3>Say hello to Mae.</h3>
                 <p>
                   Ask the questions your visitors ask. Every answer comes with
                   the page it came from.
@@ -214,7 +214,7 @@ export default function Home() {
             <Mark />
           </div>
           <h2>
-            A good clerk knows
+            A good Mae knows
             <br />
             when to ask the owner.
           </h2>
@@ -242,7 +242,7 @@ export default function Home() {
               <br />A lighter day.
             </h2>
             <p>
-              Answers from your website, a clerk on your site,
+              Answers from your website, Mae on your site,
               <br />
               and visitor emails waiting at your counter.
             </p>
@@ -286,7 +286,7 @@ export default function Home() {
             We’ll mind the questions.
           </h2>
           <a href="#shop-url" className="btn">
-            Create my clerk
+            Meet Mae
             <Arrow />
           </a>
           <p>No card needed to make a draft.</p>

@@ -18,7 +18,7 @@ export async function generateMetadata({
   return {
     title: `${p?.title || "Sample shop"} | Demo`,
     description:
-      "A fictional homeware shop, with real source pages for the Welcly example clerk.",
+      "A fictional homeware shop, with real source pages for the Welcly example Mae.",
     robots: { index: false, follow: false },
   };
 }
@@ -73,7 +73,7 @@ export default async function DemoShop({
       </main>
       <footer className="sample-footer wrap">
         <p>Small things, made with care.</p>
-        <Link href="/a/the-stillroom">Ask our shop clerk ↗</Link>
+        <Link href="/a/the-stillroom">Ask our Mae ↗</Link>
       </footer>
       <Script
         src="/embed.js"

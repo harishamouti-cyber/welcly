@@ -13,7 +13,7 @@ export async function POST(
     sameOrigin(req);
     const { slug } = await params;
     const shop = await getShop(slug);
-    if (!shop) throw new HttpError(404, "This clerk could not be found.");
+    if (!shop) throw new HttpError(404, "This Mae could not be found.");
     await limited(req, `lead:${shop.id}`, 5, 3600);
     const { email, note, when, kind, conversation_id } = await body(
       req,

@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-test("owner creates a clerk, visitor gets grounded answers, email reaches the owner list, and embed is restricted", async ({
+test("owner creates Mae, visitor gets grounded answers, email reaches the owner list, and embed is restricted", async ({
   page,
   browser,
 }) => {
@@ -138,7 +138,7 @@ test("owner creates a clerk, visitor gets grounded answers, email reaches the ow
   await visitor.close();
   await page.goto("/demo-shop");
   await page.getByRole("button", { name: "Ask the shop", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Close clerk" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Close Mae" })).toBeVisible();
   await expect(
     page
       .frameLocator("iframe")

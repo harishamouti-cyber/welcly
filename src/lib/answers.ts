@@ -353,7 +353,7 @@ function withCards(
   ];
 
   let content = answer.content;
-  // Prefer a short clerk reply when cards carry the product detail.
+  // Prefer a short Mae reply when cards carry the product detail.
   if (/^Product:/i.test(content) && cards.length) {
     content =
       cards.length === 1
@@ -571,7 +571,7 @@ export async function answerQuestion(
             {
               role: "system",
               content:
-                `You are this shop’s clerk. Answer ONLY from the supplied source chunks. You may paraphrase clearly for the shopper, but every factual claim must come from those chunks. Never invent prices, policies, stock, or hours. Keep product answers short when product cards will show details. Include short verbatim citation quotes copied from the chunks. If the chunks do not contain the answer, set unknown:true.${langHint ? ` Reply in ${langHint}, still grounded only in the chunks.` : ""} Output JSON only: {"unknown":boolean,"answer":"helpful reply","citations":[{"page_id":"id","quote":"verbatim substring from chunk"}]}.`,
+                `You are this shop’s Mae. Answer ONLY from the supplied source chunks. You may paraphrase clearly for the shopper, but every factual claim must come from those chunks. Never invent prices, policies, stock, or hours. Keep product answers short when product cards will show details. Include short verbatim citation quotes copied from the chunks. If the chunks do not contain the answer, set unknown:true.${langHint ? ` Reply in ${langHint}, still grounded only in the chunks.` : ""} Output JSON only: {"unknown":boolean,"answer":"helpful reply","citations":[{"page_id":"id","quote":"verbatim substring from chunk"}]}.`,
             },
             {
               role: "user",

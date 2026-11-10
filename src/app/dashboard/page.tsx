@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { authClient } from "@/lib/supabase";
 import { listShops } from "@/lib/store";
 import { SiteHeader } from "@/components/site-header";
-import { CreateClerk } from "@/components/create-clerk";
+import { CreateMae } from "@/components/create-mae";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Your shops",
@@ -31,11 +31,11 @@ export default async function Dashboard() {
           </div>
         ) : (
           <p className="muted">
-            Your claimed shops will live here. Start by creating a clerk.
+            Your claimed shops will live here. Start by creating Mae.
           </p>
         )}
         <div className="dashboard-create">
-          <CreateClerk />
+          <CreateMae />
         </div>
       </main>
     </>

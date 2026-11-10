@@ -17,7 +17,7 @@ export async function GET(
   try {
     const { slug } = await ctx.params;
     const shop = await getShop(slug);
-    if (!shop) throw new HttpError(404, "This clerk could not be found.");
+    if (!shop) throw new HttpError(404, "This Mae could not be found.");
     await requireOwner(shop);
     return Response.json({ members: await listMembers(shop.id) });
   } catch (error) {
@@ -33,7 +33,7 @@ export async function POST(
     sameOrigin(req);
     const { slug } = await ctx.params;
     const shop = await getShop(slug);
-    if (!shop) throw new HttpError(404, "This clerk could not be found.");
+    if (!shop) throw new HttpError(404, "This Mae could not be found.");
     await requireOwner(shop);
     const data = await body(
       req,
@@ -55,7 +55,7 @@ export async function DELETE(
     sameOrigin(req);
     const { slug } = await ctx.params;
     const shop = await getShop(slug);
-    if (!shop) throw new HttpError(404, "This clerk could not be found.");
+    if (!shop) throw new HttpError(404, "This Mae could not be found.");
     await requireOwner(shop);
     const data = await body(req, z.object({ id: z.string().uuid() }));
     await removeMember(shop.id, data.id);

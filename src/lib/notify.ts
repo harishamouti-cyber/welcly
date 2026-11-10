@@ -16,7 +16,7 @@ export async function notifyInvite(shop: Shop, email: string) {
         from: process.env.EMAIL_FROM,
         to: [email],
         subject: `You’re invited to ${shop.name} on Welcly`,
-        text: `You’ve been invited to help with the Welcly clerk for ${shop.name}.\n\nSign in with this email to open the counter:\n${appUrl}/login?next=${encodeURIComponent(`/dashboard/${shop.slug}`)}\n`,
+        text: `You’ve been invited to help with the Welcly Mae for ${shop.name}.\n\nSign in with this email to open the counter:\n${appUrl}/login?next=${encodeURIComponent(`/dashboard/${shop.slug}`)}\n`,
       }),
     });
   } catch {

@@ -53,7 +53,7 @@ async function local<T>(
 function check(error: { message: string } | null) {
   if (error) {
     console.error("Welcly database operation failed:", error.message);
-    throw new Error("The clerk service is temporarily unavailable.");
+    throw new Error("Mae service is temporarily unavailable.");
   }
 }
 export async function getShop(slug: string): Promise<Shop | null> {

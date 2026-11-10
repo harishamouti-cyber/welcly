@@ -24,7 +24,7 @@ export default async function TeamPage({
         <p className="small muted">Share the counter</p>
         <h1>Team seats</h1>
         <p>
-          Invite another email to this clerk. They sign in with that address to
+          Invite another email to this Mae. They sign in with that address to
           open the dashboard.
         </p>
       </div>

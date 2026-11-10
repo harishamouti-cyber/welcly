@@ -14,7 +14,7 @@ export default function NotFound() {
           <br />
           this counter.
         </h1>
-        <p>The page may have moved, or this clerk isn’t here anymore.</p>
+        <p>The page may have moved, or this Mae isn’t here anymore.</p>
         <Link className="btn" href="/">
           Back to Welcly
           <Arrow />

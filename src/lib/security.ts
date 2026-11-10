@@ -53,7 +53,7 @@ export async function ownerAccess(shop: Shop) {
 }
 export async function requireOwner(shop: Shop) {
   if (!(await ownerAccess(shop)))
-    throw new HttpError(403, "Sign in with the email that owns this clerk.");
+    throw new HttpError(403, "Sign in with the email that owns this Mae.");
 }
 export function sameOrigin(req: Request) {
   const origin = req.headers.get("origin");

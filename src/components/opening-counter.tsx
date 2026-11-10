@@ -134,7 +134,7 @@ export function OpeningCounter({
         </ul>
       )}
       <p className="small muted">
-        You can keep browsing — the clerk keeps reading in the background.
+        You can keep browsing — Mae keeps reading in the background.
       </p>
     </div>
   );

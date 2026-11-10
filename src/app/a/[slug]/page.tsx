@@ -14,7 +14,7 @@ export async function generateMetadata({
     shop = await getShop(slug);
   return {
     title: shop ? `Ask ${shop.name}` : "Clerk not found",
-    description: "A welcoming clerk that answers from this shop’s own pages.",
+    description: "A welcoming Mae that answers from this shop’s own pages.",
     robots: { index: false, follow: false },
   };
 }
@@ -30,7 +30,7 @@ export default async function PublicClerk({
   if (!shop) notFound();
   const embedded = (await searchParams).embed === "1";
   return (
-    <div className={embedded ? "public-clerk embedded" : "public-clerk"}>
+    <div className={embedded ? "public-mae embedded" : "public-mae"}>
       {!embedded && (
         <header className="public-header">
           <Brand />

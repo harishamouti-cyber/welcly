@@ -17,7 +17,7 @@ export async function POST(req: Request) {
       z.object({ slug: z.string().trim().min(1).max(90) }),
     );
     const shop = await getShop(data.slug);
-    if (!shop) throw new HttpError(404, "This clerk could not be found.");
+    if (!shop) throw new HttpError(404, "This Mae could not be found.");
     await requireOwner(shop);
     const checkout = await createCheckoutUrl(shop, shop.notify_email);
     return Response.json(checkout);

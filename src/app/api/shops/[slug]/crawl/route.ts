@@ -24,7 +24,7 @@ export const maxDuration = 60;
 
 async function runTick(slug: string, token?: string | null) {
   const shop = await getShop(slug);
-  if (!shop) throw new HttpError(404, "This clerk could not be found.");
+  if (!shop) throw new HttpError(404, "This Mae could not be found.");
   if (token) {
     if (!shop.crawl_token || shop.crawl_token !== token)
       throw new HttpError(403, "Crawl token mismatch.");
@@ -99,7 +99,7 @@ export async function GET(
   try {
     const { slug } = await ctx.params;
     const shop = await getShop(slug);
-    if (!shop) throw new HttpError(404, "This clerk could not be found.");
+    if (!shop) throw new HttpError(404, "This Mae could not be found.");
     const pages = await getPages(shop.id);
     const kinds = { products: 0, policies: 0, pages: 0 };
     for (const page of pages) {

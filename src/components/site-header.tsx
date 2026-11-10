@@ -7,7 +7,7 @@ import { Brand, Arrow } from "./brand";
 const links = [
   ["/how", "How it works"],
   ["/pricing", "Pricing"],
-  ["/example", "Try a clerk"],
+  ["/example", "Try Mae"],
 ];
 
 export function SiteHeader() {

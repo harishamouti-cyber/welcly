@@ -46,7 +46,7 @@ export default async function Preview({
     <DashboardShell shop={shop} active="">
       <section className="arrival arrival-rich">
         <p className="small">
-          {running ? "Still reading your site…" : "Your clerk is ready"}
+          {running ? "Still reading your site…" : "Mae is ready"}
         </p>
         <h1>{shop.name}</h1>
         <p className="arrival-host">{host}</p>
@@ -121,7 +121,7 @@ export default async function Preview({
 
         <div className="dashboard-side">
           <section className="source-groups">
-            <h2>What your clerk has read</h2>
+            <h2>What Mae has read</h2>
             <p className="small muted">
               {pages.length} public {pages.length === 1 ? "page" : "pages"} from
               your website
@@ -160,8 +160,8 @@ export default async function Preview({
             <div className="source-note">
               <h3>If something is missing</h3>
               <p>
-                Add it to a public page on your website. The clerk keeps reading
-                while the crawl is open; a fresh clerk picks up new pages later.
+                Add it to a public page on your website. Mae keeps reading
+                while the crawl is open; a fresh Mae picks up new pages later.
               </p>
             </div>
           </section>

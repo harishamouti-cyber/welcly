@@ -99,7 +99,7 @@ export function LiveDemo() {
           </div>
         </div>
         <p>
-          A fictional shop. A real, working clerk.
+          A fictional shop. A real, working Mae.
           <br />
           Go on, ask it something.
         </p>

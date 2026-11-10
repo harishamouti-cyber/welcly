@@ -7,9 +7,9 @@ import { MarketingMotion } from "@/components/marketing-motion";
 import { Arrow } from "@/components/brand";
 export const metadata: Metadata = {
   alternates: { canonical: "/how" },
-  title: "How your clerk works",
+  title: "How Mae works",
   description:
-    "From your shop website to a welcoming clerk in three simple steps. Every answer points back to your own pages.",
+    "From your shop website to a welcoming Mae in three simple steps. Every answer points back to your own pages.",
 };
 export default function How() {
   return (
@@ -23,7 +23,7 @@ export default function How() {
             <br />a place to help.
           </h1>
           <p>
-            Welcly turns your public website into a welcoming clerk.
+            Welcly turns your public website into a welcoming Mae.
             <br />
             No conversation trees. No new handbook to write.
           </p>
@@ -37,13 +37,13 @@ export default function How() {
             ],
             [
               "Have a conversation.",
-              "Your clerk is ready to try at your counter. Ask about shipping or opening hours. Open the source link to see where its answer came from.",
-              "If a detail isn’t there, the clerk says so and offers to take an email, or a visit request if you turn that on. Add missing information to your website and create a fresh clerk.",
+              "Mae is ready to try at your counter. Ask about shipping or opening hours. Open the source link to see where its answer came from.",
+              "If a detail isn’t there, Mae says so and offers to take an email, or a visit request if you turn that on. Add missing information to your website and create a fresh Mae.",
             ],
             [
               "Let visitors say hello.",
-              "Put the small embed snippet on your website, or share the public link. Change your clerk’s greeting and color to make it feel at home.",
-              "Claim your clerk with an email link. Visitor emails stay together at your counter.",
+              "Put the small embed snippet on your website, or share the public link. Change Mae’s greeting and color to make it feel at home.",
+              "Claim Mae with an email link. Visitor emails stay together at your counter.",
             ],
           ].map(([heading, p1, p2], i) => (
             <article key={heading}>
@@ -60,7 +60,7 @@ export default function How() {
         <section className="closing-section wrap">
           <h2>Ready when you are.</h2>
           <Link className="btn" href="/#shop-url">
-            Create my clerk
+            Meet Mae
             <Arrow />
           </Link>
         </section>

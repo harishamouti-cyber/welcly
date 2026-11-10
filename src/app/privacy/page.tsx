@@ -21,7 +21,7 @@ export default function Privacy() {
           </p>
           <h2>What we read</h2>
           <p>
-            When an owner creates a clerk, Welcly reads the public website page
+            When an owner creates Mae, Welcly reads the public website page
             they provide and a limited set of linked pages on the same host. We
             save readable text, page titles, source URLs, and the time they were
             fetched. We do not read pages behind a login.
@@ -50,7 +50,7 @@ export default function Privacy() {
             an unclaimed draft for up to seven days. We hash request IP
             addresses for short-lived rate limiting. This version does not
             install advertising trackers or marketing analytics. The embedded
-            clerk runs in a separate frame on the Welcly origin.
+            Mae runs in a separate frame on the Welcly origin.
           </p>
           <h2>Keeping and removing data</h2>
           <p>

@@ -92,7 +92,7 @@ export async function POST(req: Request) {
     );
     if (data.slug) {
       const existing = await getShop(data.slug);
-      if (!existing) throw new HttpError(404, "This clerk could not be found.");
+      if (!existing) throw new HttpError(404, "This Mae could not be found.");
       await requireOwner(existing);
       const crawlToken = randomBytes(24).toString("hex");
       const result = await seedOrDemo(data.url || existing.site_url, existing.id);

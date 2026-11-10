@@ -24,7 +24,7 @@ export function DashboardShell({
             target="_blank"
             rel="noopener noreferrer"
           >
-            Open your clerk
+            Open Mae
             <Arrow diagonal />
           </Link>
         </div>
@@ -40,7 +40,7 @@ export function DashboardShell({
               {new URL(shop.site_url).hostname}
             </span>
           </div>
-          <nav aria-label="Your clerk">
+          <nav aria-label="Mae">
             {[
               ["", "Preview"],
               ["/conversations", "Conversations"],
@@ -62,7 +62,7 @@ export function DashboardShell({
             ))}
           </nav>
           <Link className="sidebar-new" href="/">
-            Create another clerk
+            Create another Mae
             <Arrow />
           </Link>
           <p className="sidebar-note">
@@ -80,7 +80,7 @@ export function DashboardShell({
               <Link
                 href={`/login?next=${encodeURIComponent(`/dashboard/${shop.slug}`)}`}
               >
-                Claim my clerk
+                Claim Mae
                 <Arrow />
               </Link>
             </div>

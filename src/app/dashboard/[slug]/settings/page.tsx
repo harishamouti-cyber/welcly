@@ -20,7 +20,7 @@ export default async function Settings({
       <div className="dashboard-heading">
         <p className="small muted">A welcome in your own words</p>
         <h1>Make yourself at home.</h1>
-        <p>A few small touches to make the clerk yours.</p>
+        <p>A few small touches to make Mae yours.</p>
       </div>
       <SettingsForm
         shop={{

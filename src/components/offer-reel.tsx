@@ -14,7 +14,7 @@ const steps = [
   },
   {
     title: "The answer is a passage.",
-    text: "The clerk quotes your page and names it. It does not write a policy you never published.",
+    text: "Mae quotes your page and names it. It does not write a policy you never published.",
   },
   {
     title: "It says when it does not know.",
@@ -139,7 +139,7 @@ export function OfferReel() {
           <div>
             <strong>The Stillroom</strong>
             <p>
-              <i /> Your shop clerk · Sample shop
+              <i /> Your Mae · Sample shop
             </p>
           </div>
         </div>

@@ -29,7 +29,7 @@ export default async function Login({
             to your counter.
           </h1>
           <p>
-            Sign in, or claim the clerk you just made.
+            Sign in, or claim Mae you just made.
             <br />
             We’ll send a link straight to your inbox.
           </p>

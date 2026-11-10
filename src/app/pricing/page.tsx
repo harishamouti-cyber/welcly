@@ -23,7 +23,7 @@ export default function Pricing() {
               <br />A simple price.
             </h1>
             <p>
-              One clerk for your shop.
+              One Mae for your shop.
               <br />
               All the everyday questions it can answer from your pages.
             </p>
@@ -46,13 +46,13 @@ export default function Pricing() {
             <p className="muted small">One shop. A helping hand, every day.</p>
             <ul>
               {[
-                "A clerk that answers from your website",
+                "Mae that answers from your website",
                 "Up to 1,000 messages per calendar month",
                 "A widget for your website",
-                "Your own shareable clerk link",
+                "Your own shareable Mae link",
                 "Visitor email capture and a follow-up list",
                 "Visit requests, when you turn them on",
-                "Your greeting and clerk color",
+                "Your greeting and Mae color",
                 "Source links with every answer",
               ].map((item) => (
                 <li key={item}>
@@ -62,7 +62,7 @@ export default function Pricing() {
               ))}
             </ul>
             <Link className="btn" href="/#shop-url">
-              Create my clerk
+              Meet Mae
               <Arrow />
             </Link>
             <p className="small muted">
@@ -79,7 +79,7 @@ export default function Pricing() {
             ],
             [
               "Will it make up an answer?",
-              "The clerk replies with evidence from the pages it has read. When it cannot find an answer, it says so and offers to take the visitor’s email.",
+              "Mae replies with evidence from the pages it has read. When it cannot find an answer, it says so and offers to take the visitor’s email.",
             ],
             [
               "Can it check orders or take payments?",
@@ -87,7 +87,7 @@ export default function Pricing() {
             ],
             [
               "What happens when the message allowance is used?",
-              "The clerk stops accepting questions for the rest of that calendar month and directs visitors to contact the shop through its website. The allowance resets at the start of the next month.",
+              "Mae stops accepting questions for the rest of that calendar month and directs visitors to contact the shop through its website. The allowance resets at the start of the next month.",
             ],
           ].map(([q, a]) => (
             <details key={q}>

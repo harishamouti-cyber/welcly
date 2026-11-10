@@ -11,7 +11,7 @@ export function SiteFooter() {
             <br />A lot off your plate.
           </p>
           <p className="footer-lead-copy">
-            Welcly turns the pages you already published into a quiet clerk for
+            Welcly turns the pages you already published into a quiet Mae for
             your shop — grounded answers, one embed, emails when a person should
             take over.
           </p>
@@ -21,7 +21,7 @@ export function SiteFooter() {
             <p className="small muted">Product</p>
             <Link href="/how">How it works</Link>
             <Link href="/pricing">Pricing</Link>
-            <Link href="/example">Try a clerk</Link>
+            <Link href="/example">Try Mae</Link>
           </div>
           <div>
             <p className="small muted">Company</p>

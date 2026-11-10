@@ -18,12 +18,12 @@ export async function GET() {
     frame.id='welcly-frame';frame.title='Chat with '+data.name;frame.src=base+'/a/'+shop+'?embed=1';frame.hidden=true;frame.referrerPolicy='strict-origin';
     button.type='button';button.textContent='Ask the shop';button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls','welcly-frame');
     function close(){frame.hidden=true;button.textContent='Ask the shop';button.setAttribute('aria-expanded','false');button.focus();}
-    button.onclick=function(){if(!frame.hidden){close();return;}frame.hidden=false;button.textContent='Close clerk';button.setAttribute('aria-expanded','true');frame.focus();};
+    button.onclick=function(){if(!frame.hidden){close();return;}frame.hidden=false;button.textContent='Close Mae';button.setAttribute('aria-expanded','true');frame.focus();};
     section.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
     section.appendChild(frame);section.appendChild(button);
     if(data.show_powered_by!==false){var powered=document.createElement('a');powered.className='powered';powered.href=base;powered.target='_blank';powered.rel='noopener';powered.textContent='Powered by Welcly';section.appendChild(powered);}
     root.appendChild(section);
-  }).catch(function(){console.warn('Welcly: this clerk is not available on this website.');});
+  }).catch(function(){console.warn('Welcly: this Mae is not available on this website.');});
 })();`;
   return new Response(script, {
     headers: {

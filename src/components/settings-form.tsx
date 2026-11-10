@@ -315,7 +315,7 @@ export function SettingsForm({ shop }: { shop: Settings }) {
           </p>
         )}
       </form>
-      <aside className="settings-preview" aria-label="Live clerk preview">
+      <aside className="settings-preview" aria-label="Live Mae preview">
         <p className="small muted">Live preview</p>
         <ChatPanel shop={previewShop} prompts={["Do you ship to Canada?"]} />
       </aside>

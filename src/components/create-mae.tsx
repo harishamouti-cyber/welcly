@@ -13,7 +13,7 @@ function hostFrom(value: string) {
   }
 }
 
-export function CreateClerk({ compact = false }: { compact?: boolean }) {
+export function CreateMae({ compact = false }: { compact?: boolean }) {
   const [url, setUrl] = useState(""),
     [allowed, setAllowed] = useState(false),
     [pending, setPending] = useState(false),
@@ -75,7 +75,7 @@ export function CreateClerk({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <div className={`create-clerk ${compact ? "compact" : ""}`}>
+    <div className={`create-mae ${compact ? "compact" : ""}`}>
       {!pending ? (
         <>
           <form
@@ -119,7 +119,7 @@ export function CreateClerk({ compact = false }: { compact?: boolean }) {
                 maxLength={2000}
               />
               <button className="btn" type="submit">
-                Create my clerk
+                Meet Mae
                 <Arrow />
               </button>
             </div>

@@ -37,7 +37,7 @@ export function KnowledgePanel({
             });
             const result = await response.json();
             if (!response.ok) throw new Error(result.error);
-            setStatus("Added to your clerk’s knowledge.");
+            setStatus("Added to Mae’s knowledge.");
             e.currentTarget.reset();
             router.refresh();
           } catch (err) {

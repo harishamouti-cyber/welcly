@@ -55,7 +55,7 @@ export function CrawlProgress({
     <div className="crawl-progress">
       <div className="crawl-progress-head">
         <p className="small">
-          {running ? "Still reading your site…" : "Your clerk is ready"}
+          {running ? "Still reading your site…" : "Mae is ready"}
         </p>
         <p className="crawl-progress-count">
           {state.done}

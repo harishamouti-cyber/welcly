@@ -6,7 +6,7 @@ import { appUrl } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Put your clerk on your site",
+  title: "Put Mae on your site",
   robots: { index: false, follow: false },
 };
 

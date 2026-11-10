@@ -47,7 +47,7 @@ const PLATFORMS = [
     steps: [
       "Open the HTML template that wraps your storefront.",
       "Paste the embed snippet just before </body>.",
-      "Deploy or refresh — the clerk bubble appears bottom-right.",
+      "Deploy or refresh — Mae bubble appears bottom-right.",
     ],
   },
 ] as const;
@@ -97,7 +97,7 @@ export function EmbedInstall({
 
         <section className="embed-card">
           <span className="step-number">1</span>
-          <h2>Add the clerk to your site</h2>
+          <h2>Add Mae to your site</h2>
           <div className="platform-tabs" role="tablist" aria-label="Platform">
             {PLATFORMS.map((p) => (
               <button

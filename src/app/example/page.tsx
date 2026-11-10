@@ -7,9 +7,9 @@ import { MarketingMotion } from "@/components/marketing-motion";
 import { Arrow } from "@/components/brand";
 export const metadata: Metadata = {
   alternates: { canonical: "/example" },
-  title: "Meet The Stillroom’s clerk",
+  title: "Meet Mae at The Stillroom",
   description:
-    "Try a real Welcly clerk for a fictional homeware shop. Ask about Canadian shipping, returns, or opening hours and see its sources.",
+    "Try a real Welcly Mae for a fictional homeware shop. Ask about Canadian shipping, returns, or opening hours and see its sources.",
 };
 export default function Example() {
   return (
@@ -24,14 +24,14 @@ export default function Example() {
             The Stillroom.
           </h1>
           <p>
-            A fictional shop for ceramics and everyday objects. Its clerk knows
+            A fictional shop for ceramics and everyday objects. Its Mae knows
             the
             <br />
             public pages we wrote for it. Try shipping, returns, or opening
             hours.
           </p>
           <Link href="/a/the-stillroom" className="text-link">
-            Open the standalone clerk
+            Open Mae standalone
             <Arrow diagonal />
           </Link>
         </section>
@@ -49,7 +49,7 @@ export default function Example() {
               “Do you have the blue vase in stock?”
             </p>
             <p>
-              Those details aren’t on the sample website. The clerk should say
+              Those details aren’t on the sample website. Mae should say
               it doesn’t know and offer to take an email.
             </p>
             <p>

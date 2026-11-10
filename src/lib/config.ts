@@ -14,6 +14,6 @@ export const MESSAGE_CAP = 1000;
 export function requireStorage() {
   if (!hasDatabase && !localMode)
     throw new Error(
-      "The clerk service is not configured yet. Please try again later.",
+      "Mae service is not configured yet. Please try again later.",
     );
 }
