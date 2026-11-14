@@ -4,6 +4,8 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CreateClerk } from "@/components/create-clerk";
 import { ScrollStory } from "@/components/scroll-story";
+import { QuestionMarquee } from "@/components/question-marquee";
+import { Statements } from "@/components/statements";
 import { OfferReel } from "@/components/offer-reel";
 import { PlaceSwitch } from "@/components/place-switch";
 import { MarketingMotion } from "@/components/marketing-motion";
@@ -47,6 +49,7 @@ export default function Home() {
           </div>
         </section>
         <ScrollStory />
+        <QuestionMarquee />
         <OfferReel />
         <section className="places wrap" aria-labelledby="places-heading">
           <div>
@@ -195,6 +198,7 @@ export default function Home() {
             </Link>
           </div>
         </section>
+        <Statements />
         <section className="home-pricing wrap">
           <div>
             <p className="small muted">One shop. One simple plan.</p>

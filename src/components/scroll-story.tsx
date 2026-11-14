@@ -27,6 +27,7 @@ export function ScrollStory() {
             stage.querySelector<T>(s)!;
           const pin = q<HTMLElement>(".story-pin");
           const stageInner = q<HTMLElement>(".story-stage");
+          const moss = q<HTMLElement>(".story-moss");
           const shop = q<HTMLElement>(".story-shop");
           const tabs = gsap.utils.toArray<HTMLElement>(".story-tab", stage);
           const highlight = q<HTMLElement>(".story-highlight");
@@ -51,6 +52,11 @@ export function ScrollStory() {
             gsap.set(card, { opacity: 0, xPercent: -8 });
           };
           hide();
+
+          // C5 (F34): the page background shifts paper -> moss behind the
+          // panels. Opacity only. Driven from each branch's own scroll so the
+          // pin spacer never skews it.
+          gsap.set(moss, { opacity: 0 });
 
           if (ctx.conditions!.mobile) {
             // Mobile: no pin. Each beat reveals on scroll, once.
@@ -80,6 +86,18 @@ export function ScrollStory() {
             reveal(answer);
             reveal(unknown);
             reveal(card);
+            gsap
+              .timeline({
+                scrollTrigger: {
+                  trigger: stage,
+                  start: "top 60%",
+                  end: "bottom 40%",
+                  scrub: true,
+                },
+              })
+              .to(moss, { opacity: 1, duration: 0.2 })
+              .to(moss, { opacity: 1, duration: 0.6 })
+              .to(moss, { opacity: 0, duration: 0.2 });
             return;
           }
 
@@ -123,8 +141,10 @@ export function ScrollStory() {
           ScrollTrigger.addEventListener("refreshInit", measure);
           measure();
 
+          // C5: moss fades in with B1 and back out after the last beat.
+          tl.to(moss, { opacity: 1, duration: 1 }, 0);
           // B1 shop slides in
-          tl.to(shop, { xPercent: 0, opacity: 1, duration: 1.4 });
+          tl.to(shop, { xPercent: 0, opacity: 1, duration: 1.4 }, 0);
           // B2 clerk reads the pages — tabs light in sequence
           tl.to(tabs, { opacity: 1, duration: 0.6, stagger: 0.6 }, ">");
           // B3 visitor asks
@@ -139,6 +159,8 @@ export function ScrollStory() {
           // B6 unknown question, then the email card slides to the owner inbox
           tl.to(unknown, { opacity: 1, y: 0, duration: 1 }, ">+=0.3");
           tl.to(card, { opacity: 1, xPercent: 0, duration: 1.4 }, ">");
+          // Moss fades back to paper as the demo finishes.
+          tl.to(moss, { opacity: 0, duration: 1 }, ">+=0.2");
 
           return () => {
             ScrollTrigger.removeEventListener("refreshInit", measure);
@@ -157,6 +179,7 @@ export function ScrollStory() {
       aria-labelledby="story-heading"
       ref={root}
     >
+      <div className="story-moss" aria-hidden="true" />
       <div className="story-intro">
         <p className="small muted">
           <span className="status-dot" />

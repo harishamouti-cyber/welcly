@@ -3194,3 +3194,132 @@ body:has(.site-header)::before {
     align-items: flex-start;
   }
 }
+
+/* --- C5 paper -> moss behind the demo (F34) --------------------------- */
+.story-moss {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+.story {
+  position: relative;
+  z-index: 1;
+}
+
+/* --- C2 decoding status in the URL form (F12 + F31) ------------------- */
+.decoding {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+.decoding-caret {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: decoding-pulse 0.9s ease-in-out infinite;
+}
+.decoding-path {
+  display: inline-block;
+  color: var(--ink);
+  animation: decoding-in 0.3s ease;
+}
+@keyframes decoding-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.3;
+    transform: scale(0.7);
+  }
+}
+@keyframes decoding-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- C3 shopper-question marquee (F11) -------------------------------- */
+.marquee {
+  overflow: hidden;
+  padding-block: clamp(32px, 6vh, 56px);
+  border-block: 1px solid var(--line);
+}
+.marquee-label {
+  display: block;
+  margin: 0 var(--margin) 20px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.marquee-track {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+  will-change: transform;
+}
+.marquee-chip {
+  white-space: nowrap;
+  padding: 12px 22px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: clamp(14px, 1.4vw, 18px);
+  color: var(--ink);
+  background: var(--raised);
+}
+
+/* --- C4 statement counters (F14) ------------------------------------- */
+.statements {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(24px, 4vw, 64px);
+  padding-block: clamp(64px, 12vh, 128px);
+}
+.statement {
+  text-align: left;
+}
+.statement-figure {
+  display: block;
+  font-family: var(--display);
+  font-size: clamp(3rem, 7vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+.statement-label {
+  display: block;
+  margin-top: 12px;
+  color: var(--mute);
+  max-width: 24ch;
+}
+@media (max-width: 700px) {
+  .statements {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .decoding-caret,
+  .decoding-path {
+    animation: none;
+  }
+  .marquee-track {
+    flex-wrap: wrap;
+    width: auto;
+    margin: 0 var(--margin);
+  }
+}

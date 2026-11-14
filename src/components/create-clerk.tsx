@@ -1,15 +1,29 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Arrow } from "./brand";
+// F12 + F31: the clerk "reads" the site. Cosmetic reassurance while the
+// real crawl runs; the paths are the kind of pages Welcly looks for.
+const readPaths = ["/", "/shipping", "/returns", "/faq", "/about", "/contact"];
 export function CreateClerk({ compact = false }: { compact?: boolean }) {
   const [url, setUrl] = useState(""),
     [allowed, setAllowed] = useState(false),
     [pending, setPending] = useState(false),
+    [step, setStep] = useState(0),
     [error, setError] = useState("");
   const router = useRouter();
+  useEffect(() => {
+    if (!pending) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(
+      () => setStep((s) => (s + 1) % readPaths.length),
+      700,
+    );
+    return () => window.clearInterval(id);
+  }, [pending]);
   async function create(site: string, permission: boolean) {
     setPending(true);
+    setStep(0);
     setError("");
     try {
       const response = await fetch("/api/shops", {
@@ -88,8 +102,15 @@ export function CreateClerk({ compact = false }: { compact?: boolean }) {
           <span>This is my website, or I have permission to use it.</span>
         </label>
         {pending && (
-          <p className="small muted" role="status">
-            Opening your counter. This can take up to half a minute.
+          <p className="decoding" role="status">
+            <span className="decoding-caret" aria-hidden="true" />
+            Reading{" "}
+            <span className="decoding-path" key={step}>
+              {readPaths[step]}
+            </span>
+            <span className="sr-only">
+              Opening your counter. This can take up to half a minute.
+            </span>
           </p>
         )}
         {error && (
