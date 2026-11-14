@@ -51,13 +51,13 @@ export function WebglHero() {
           {enabled ? <WebglScene progress={progress} /> : <div className="webgl-fallback" />}
         </div>
         <div className="webgl-copy">
-          <p className="small muted">Spike · WebGL</p>
+          <p className="small muted">Open for questions</p>
           <h2>
-            A counter that
+            Open the counter.
             <br />
-            settles into place.
+            Someone’s there.
           </h2>
-          <p>Scroll to watch it dock. Three.js, scrubbed to your scroll.</p>
+          <p>Scroll, and your clerk steps up to answer.</p>
         </div>
       </div>
     </section>

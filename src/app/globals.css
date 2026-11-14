@@ -3369,7 +3369,7 @@ body:has(.site-header)::before {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding-top: 12vh;
+  padding-top: 6vh;
 }
 .webgl-canvas {
   position: absolute;
@@ -3396,8 +3396,8 @@ body:has(.site-header)::before {
   pointer-events: none;
 }
 .webgl-copy h2 {
-  font-size: clamp(2rem, 5vw, 4.5rem);
-  line-height: 0.95;
+  font-size: clamp(2rem, 4.2vw, 3.75rem);
+  line-height: 0.98;
   letter-spacing: -0.03em;
   margin: 12px 0;
 }
