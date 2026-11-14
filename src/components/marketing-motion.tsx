@@ -49,7 +49,7 @@ export function MarketingMotion() {
             const lift = gsap.timeline({ onComplete: finishOpening });
             lift.to(proxy, {
               n: 100,
-              duration: 0.9,
+              duration: 0.6,
               ease: "power2.out",
               onUpdate: () => {
                 if (count.current)
@@ -62,10 +62,10 @@ export function MarketingMotion() {
               opening,
               {
                 clipPath: "inset(0 0 100% 0)",
-                duration: 0.7,
+                duration: 0.5,
                 ease: "power4.inOut",
               },
-              "-=0.2",
+              "-=0.15",
             );
             skip?.addEventListener("click", () => {
               lift.progress(1);
@@ -139,6 +139,36 @@ export function MarketingMotion() {
           const tick = (time: number) => lenis.raf(time * 1000);
           gsap.ticker.add(tick);
           lenis.on("scroll", ScrollTrigger.update);
+          // F20 smart header: hide on scroll down, show on scroll up.
+          const header = document.querySelector<HTMLElement>(".site-header");
+          let lastScroll = 0;
+          let headerHidden = false;
+          const onHeaderScroll = () => {
+            if (!header) return;
+            const scroll = lenis.scroll;
+            // Hairline fades in once scrolled past the top.
+            if (scroll > 80) header.dataset.scrolled = "";
+            else delete header.dataset.scrolled;
+            // Never hide while the mobile menu overlay is open.
+            const menuOpen = !!header.querySelector("nav[data-open]");
+            const down = scroll > lastScroll;
+            if (!menuOpen && down && scroll > 80 && !headerHidden) {
+              headerHidden = true;
+              gsap.to(header, {
+                yPercent: -100,
+                duration: 0.5,
+                ease: "power3.out",
+              });
+            } else if ((!down || scroll <= 80 || menuOpen) && headerHidden) {
+              headerHidden = false;
+              gsap.to(header, { yPercent: 0, duration: 0.5, ease: "power3.out" });
+            }
+            lastScroll = scroll;
+          };
+          if (header) {
+            gsap.set(header, { willChange: "transform" });
+            lenis.on("scroll", onHeaderScroll);
+          }
           const heading = document.querySelector("[data-hero]");
           let split: SplitText | undefined;
           if (heading) {
@@ -214,6 +244,10 @@ export function MarketingMotion() {
             document.removeEventListener("click", navigate, true);
             split?.revert();
             heading?.removeAttribute("aria-label");
+            if (header) {
+              gsap.set(header, { clearProps: "transform,willChange" });
+              delete header.dataset.scrolled;
+            }
             cleanups.forEach((fn) => fn());
             gsap.ticker.remove(tick);
             lenis.destroy();

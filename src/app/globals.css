@@ -119,7 +119,33 @@ img {
   justify-content: space-between;
   gap: 24px;
   min-height: 112px;
-  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--paper);
+}
+/* Borderless at the top; a hairline fades in once scrolled (opacity only). */
+.site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--line);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.site-header[data-scrolled]::after {
+  opacity: 1;
+}
+/* Reduced motion skips the scroll JS, so keep the hairline permanently. */
+@media (prefers-reduced-motion: reduce) {
+  .site-header::after {
+    opacity: 1;
+    transition: none;
+  }
 }
 .brand {
   display: block;
