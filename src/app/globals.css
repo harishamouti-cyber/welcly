@@ -3357,3 +3357,50 @@ body:has(.site-header)::before {
     margin: 0 var(--margin);
   }
 }
+
+/* --- WebGL spike (explore/webgl-3d) ---------------------------------- */
+.webgl {
+  position: relative;
+}
+.webgl-pin {
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12vh;
+}
+.webgl-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.webgl-fallback {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: min(320px, 60vw);
+  height: 190px;
+  transform: translate(-50%, -50%) rotate(-6deg);
+  background: var(--accent);
+  border-radius: 22px;
+  box-shadow: 0 40px 80px rgba(32, 40, 32, 0.25);
+}
+.webgl-copy {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  max-width: 42ch;
+  margin: 0 auto;
+  pointer-events: none;
+}
+.webgl-copy h2 {
+  font-size: clamp(2rem, 5vw, 4.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  margin: 12px 0;
+}
+.webgl-copy > p:last-child {
+  color: var(--mute);
+}

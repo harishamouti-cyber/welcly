@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CreateClerk } from "@/components/create-clerk";
 import { ScrollStory } from "@/components/scroll-story";
+import { WebglHero } from "@/components/webgl-hero";
 import { QuestionMarquee } from "@/components/question-marquee";
 import { Statements } from "@/components/statements";
 import { OfferReel } from "@/components/offer-reel";
@@ -48,6 +49,7 @@ export default function Home() {
             </p>
           </div>
         </section>
+        <WebglHero />
         <ScrollStory />
         <QuestionMarquee />
         <OfferReel />
