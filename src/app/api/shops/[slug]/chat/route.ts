@@ -33,6 +33,7 @@ export async function POST(
         role: "user",
         content: message,
         created_at: new Date().toISOString(),
+        unknown: answer.unknown,
       },
       {
         id: randomUUID(),
@@ -40,6 +41,7 @@ export async function POST(
         role: "assistant",
         content: answer.content,
         created_at: new Date().toISOString(),
+        unknown: answer.unknown,
       },
     ]);
     return Response.json(answer, { headers: { "Cache-Control": "no-store" } });

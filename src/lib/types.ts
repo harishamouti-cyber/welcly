@@ -55,6 +55,8 @@ export type ChatMessage = {
   role: "user" | "assistant";
   content: string;
   created_at: string;
+  // true when the clerk could not answer this (the question and its decline)
+  unknown: boolean;
 };
 export function publicShop(s: Shop): PublicShop {
   return {

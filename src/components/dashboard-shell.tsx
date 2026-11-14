@@ -45,6 +45,7 @@ export function DashboardShell({
               ["", "Preview"],
               ["/embed", "Put it on your site"],
               ["/leads", "Visitor emails"],
+              ["/questions", "Unanswered questions"],
               ["/settings", "Settings"],
             ].map(([suffix, label]) => (
               <Link

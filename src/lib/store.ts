@@ -210,6 +210,29 @@ export async function setLeadStatus(
     if (lead) lead.notification_status = status;
   }, true);
 }
+export async function getUnansweredQuestions(
+  id: string,
+): Promise<ChatMessage[]> {
+  if (id === demoShop.id) return [];
+  if (hasDatabase) {
+    const { data, error } = await adminDb()
+      .from("messages")
+      .select("*")
+      .eq("shop_id", id)
+      .eq("role", "user")
+      .eq("unknown", true)
+      .order("created_at", { ascending: false })
+      .limit(200);
+    check(error);
+    return data || [];
+  }
+  return local((s) =>
+    s.messages
+      .filter((x) => x.shop_id === id && x.role === "user" && x.unknown)
+      .reverse()
+      .slice(0, 200),
+  );
+}
 export async function saveMessages(messages: ChatMessage[]) {
   if (hasDatabase) {
     const { error } = await adminDb().from("messages").insert(messages);
