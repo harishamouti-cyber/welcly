@@ -6,12 +6,15 @@ import {
   normalizeSite,
   extractPage,
   productLine,
+  detectCurrency,
+  formatPrice,
   selectInfoPages,
   selectShopPages,
   shopNameFrom,
 } from "../src/lib/crawler";
 import { answerQuestion, retrieve, validateEvidence } from "../src/lib/answers";
 import { demoShop, demoPages } from "../src/lib/demo";
+import { shopOrigins } from "../src/lib/origins";
 
 test("crawl rejects private, reserved, encoded IP and unsafe URL forms", () => {
   for (const ip of [
@@ -111,7 +114,7 @@ test("productLine formats catalog entries with type, options, price and tags whi
     variants: [{ price: "36.00" }],
     tags: ["Brand_Principles:vegan", "benefit:smudge-resistant", "new"],
     body_html: "<p>Our iconic matte liquid lipstick and lip liner.</p>",
-  });
+  }, "USD");
   assert.match(line, /Winter Kissed Matte Lip Kit/);
   assert.match(line, /type Lip Kit/);
   assert.match(line, /options Winter Kissed, Candy K/);
@@ -233,4 +236,75 @@ test("model citations cannot introduce invented quotes or pages from another sho
     ).length,
     1,
   );
+});
+
+test("prices use the currency the store publishes and never guess dollars", () => {
+  assert.equal(
+    detectCurrency('<script>Shopify.currency = {"active":"GBP","rate":"1.0"};</script>'),
+    "GBP",
+  );
+  assert.equal(
+    detectCurrency('<meta property="og:price:currency" content="EUR">'),
+    "EUR",
+  );
+  assert.equal(detectCurrency("<p>No currency here</p>"), null);
+  assert.equal(formatPrice("24.00", "GBP"), "£24.00");
+  assert.equal(formatPrice("24.00", "PKR"), "PKR 24.00");
+  assert.equal(formatPrice("24.00", null), "24.00");
+  const line = productLine({ title: "Linen Apron", variants: [{ price: "24.00" }] });
+  assert.match(line, /price 24\.00/);
+  assert.doesNotMatch(line, /\$/);
+});
+
+test("ordinary shopping questions are not mistaken for order tracking or hand-off", async () => {
+  const pages = [
+    {
+      ...demoPages[0],
+      text: "Product: Trail Tent, type 2-person tent, price $120.00.\nYou can order mugs in sets of 2 or 4 from our studio.",
+    },
+  ];
+  for (const question of ["Can I order 2 mugs?", "Do you have a 2-person tent?"]) {
+    const answer = await answerQuestion(demoShop, pages, question);
+    assert.equal(answer.unknown, false, question);
+  }
+  for (const question of ["Can I speak to a human?", "order #4512 status"]) {
+    const answer = await answerQuestion(demoShop, pages, question);
+    assert.equal(answer.unknown, true, question);
+  }
+});
+
+test("if the model service fails, the clerk still answers with exact stored quotes", async () => {
+  const realFetch = globalThis.fetch;
+  const realKey = process.env.OPENROUTER_API_KEY;
+  process.env.OPENROUTER_API_KEY = "test-key";
+  globalThis.fetch = (async () =>
+    new Response("upstream down", { status: 503 })) as typeof fetch;
+  try {
+    const answer = await answerQuestion(demoShop, demoPages, "Do you ship to Canada?");
+    assert.equal(answer.unknown, false);
+    for (const source of answer.sources)
+      assert.ok(demoPages.some((p) => p.text.includes(source.quote)));
+    globalThis.fetch = (async () =>
+      Response.json({
+        choices: [{ message: { content: '{"unknown":true,"quotes":[]}' } }],
+      })) as typeof fetch;
+    const declined = await answerQuestion(demoShop, demoPages, "Do you ship to Canada?");
+    assert.equal(declined.unknown, true);
+  } finally {
+    globalThis.fetch = realFetch;
+    if (realKey === undefined) delete process.env.OPENROUTER_API_KEY;
+    else process.env.OPENROUTER_API_KEY = realKey;
+  }
+});
+
+test("the widget is allowed on both the www and bare domain of the shop", () => {
+  assert.deepEqual(shopOrigins("https://www.glossier.com/"), [
+    "https://www.glossier.com",
+    "https://glossier.com",
+  ]);
+  assert.deepEqual(shopOrigins("https://glossier.com/"), [
+    "https://glossier.com",
+    "https://www.glossier.com",
+  ]);
+  assert.deepEqual(shopOrigins("not a url"), []);
 });

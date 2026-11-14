@@ -94,9 +94,24 @@ export async function replacePages(
 ) {
   if (shopId === demoShop.id) return;
   if (hasDatabase) {
+    if (!pages.length) throw new Error("A re-crawl returned no pages.");
     const db = adminDb();
-    check((await db.from("pages").delete().eq("shop_id", shopId)).error);
-    check((await db.from("pages").insert(pages)).error);
+    // Write the fresh pages first, so a failed write never leaves the clerk
+    // with nothing to answer from. Then remove pages that are no longer found.
+    check(
+      (await db.from("pages").upsert(pages, { onConflict: "shop_id,url" }))
+        .error,
+    );
+    const keep = pages.map((p) => p.id);
+    check(
+      (
+        await db
+          .from("pages")
+          .delete()
+          .eq("shop_id", shopId)
+          .not("id", "in", `(${keep.join(",")})`)
+      ).error,
+    );
     check(
       (await db.from("shops").update({ site_url: siteUrl }).eq("id", shopId))
         .error,
@@ -106,6 +121,7 @@ export async function replacePages(
   await local((s) => {
     const shop = s.shops.find((x) => x.id === shopId);
     if (!shop) throw new Error("Shop not found.");
+    if (!pages.length) throw new Error("A re-crawl returned no pages.");
     shop.site_url = siteUrl;
     s.pages = [...s.pages.filter((x) => x.shop_id !== shopId), ...pages];
   }, true);

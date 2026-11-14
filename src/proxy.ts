@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getShop } from "@/lib/store";
+import { shopOrigins } from "@/lib/origins";
 import { createServerClient } from "@supabase/ssr";
 export async function proxy(req: NextRequest) {
   let response = NextResponse.next();
@@ -26,8 +27,8 @@ export async function proxy(req: NextRequest) {
   const slug = req.nextUrl.pathname.split("/")[2];
   let ancestors = "'self'";
   try {
-    const shop = await getShop(slug);
-    if (shop) ancestors += ` ${new URL(shop.site_url).origin}`;
+    const shop = slug ? await getShop(slug) : null;
+    if (shop) ancestors += ` ${shopOrigins(shop.site_url).join(" ")}`;
   } catch {
     /* Fail closed to same-origin framing. */
   }

@@ -3,7 +3,10 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CreateClerk } from "@/components/create-clerk";
-import { LiveDemo } from "@/components/live-demo";
+import { ScrollStory } from "@/components/scroll-story";
+import { WebglHero } from "@/components/webgl-hero";
+import { QuestionMarquee } from "@/components/question-marquee";
+import { Statements } from "@/components/statements";
 import { OfferReel } from "@/components/offer-reel";
 import { PlaceSwitch } from "@/components/place-switch";
 import { MarketingMotion } from "@/components/marketing-motion";
@@ -46,7 +49,53 @@ export default function Home() {
             </p>
           </div>
         </section>
-        <LiveDemo />
+        <WebglHero />
+        <section className="stance wrap" data-reveal aria-labelledby="stance-heading">
+          <p className="small muted">Not another AI chatbot</p>
+          <h2 id="stance-heading">
+            Not a chatbot builder.
+            <br />
+            A clerk for your shop.
+          </h2>
+          <div className="stance-points">
+            <div>
+              <h3>From your pages, not the web.</h3>
+              <p>
+                It answers from the words you already wrote — not a model
+                guessing to fill the silence.
+              </p>
+            </div>
+            <div>
+              <h3>One shop, one clerk.</h3>
+              <p>
+                Paste a link and it’s ready. No flows to build, no models to
+                pick, no credits to count down.
+              </p>
+            </div>
+            <div>
+              <h3>It knows its limits.</h3>
+              <p>
+                No invented stock, no fake tracking. When it can’t answer, it
+                takes an email and hands it to you.
+              </p>
+            </div>
+          </div>
+        </section>
+        <ScrollStory />
+        <section className="vow wrap" data-reveal>
+          <p className="small muted">The promise</p>
+          <h2>
+            If it isn’t on your page,
+            <br />
+            it isn’t in the answer.
+          </h2>
+          <p>
+            Most bots fill the gaps by inventing. Welcly stops, says it doesn’t
+            know, and passes the question to you. That restraint is the whole
+            product.
+          </p>
+        </section>
+        <QuestionMarquee />
         <OfferReel />
         <section className="places wrap" aria-labelledby="places-heading">
           <div>
@@ -68,9 +117,7 @@ export default function Home() {
           <ul>
             <li>
               <h3>No invented hours or prices.</h3>
-              <p>
-                If the sentence is not on your site, it is not in the answer.
-              </p>
+              <p>It quotes your page, word for word, or it says nothing.</p>
             </li>
             <li>
               <h3>No live stock.</h3>
@@ -195,9 +242,56 @@ export default function Home() {
             </Link>
           </div>
         </section>
+        <Statements />
+        <section className="versus wrap" data-reveal aria-labelledby="versus-heading">
+          <div className="versus-intro">
+            <p className="small muted">The difference</p>
+            <h2 id="versus-heading">A clerk, not a chatbot.</h2>
+          </div>
+          <div className="versus-grid">
+            <div className="versus-head" aria-hidden="true">
+              <span />
+              <span>A generic AI chatbot</span>
+              <span className="versus-us-label">Welcly</span>
+            </div>
+            {[
+              {
+                dim: "Where answers come from",
+                them: "A model guessing to fill the gaps",
+                us: "Only the pages you published",
+              },
+              {
+                dim: "When it isn’t sure",
+                them: "Invents a plausible-sounding answer",
+                us: "Says “I don’t know” and takes an email",
+              },
+              {
+                dim: "Setup",
+                them: "Pick models, build flows, tune prompts",
+                us: "Paste your link. About a minute.",
+              },
+              {
+                dim: "Pricing",
+                them: "Tiers plus message credits to count",
+                us: "One flat price",
+              },
+              {
+                dim: "Built for",
+                them: "Any business, every channel",
+                us: "Your shop, your counter",
+              },
+            ].map((row) => (
+              <div className="versus-row" key={row.dim}>
+                <span className="versus-dim">{row.dim}</span>
+                <span className="versus-them">{row.them}</span>
+                <span className="versus-us">{row.us}</span>
+              </div>
+            ))}
+          </div>
+        </section>
         <section className="home-pricing wrap">
           <div>
-            <p className="small muted">One shop. One simple plan.</p>
+            <p className="small muted">One honest price</p>
             <h2>
               A small addition.
               <br />A lighter day.
@@ -213,9 +307,8 @@ export default function Home() {
               <span>$24</span> / month
             </p>
             <p>
-              One shop, up to 1,000 messages a month.
-              <br />
-              Try a draft before committing to anything.
+              One shop, up to 1,000 messages a month. No credits to count
+              down, no surprise overage, no per-channel add-ons.
             </p>
             <Link className="text-link" href="/pricing">
               See what’s included

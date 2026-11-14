@@ -407,9 +407,14 @@ async function fetchPublicWithUrl(
   redirects = 0,
   accept: "text/html" | "application/json" = "text/html",
   browserUa = false,
+  deadline = Infinity,
 ): Promise<{ body: string; finalUrl: URL }> {
   if (!sameSiteHost(url.hostname, host) || redirects > 5)
     throw new Error("A page redirected away from the shop website.");
+  // Never start or wait on a request past the crawl's overall time budget,
+  // so the create-clerk request finishes inside the hosting time limit.
+  const remaining = deadline - Date.now();
+  if (remaining < 1500) throw new Error("The website took too long to read.");
   normalizeSite(url.href);
   const hostname = url.hostname.replace(/^\[|\]$/g, "");
   const agent = await getPinnedAgent(hostname);
@@ -422,7 +427,7 @@ async function fetchPublicWithUrl(
     response = await secureFetch(url, {
       dispatcher: agent,
       redirect: "manual",
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(Math.min(10000, remaining)),
       headers: {
         "user-agent": ua,
         accept,
@@ -431,7 +436,7 @@ async function fetchPublicWithUrl(
     });
   } catch (error) {
     if (!browserUa && accept === "text/html")
-      return fetchPublicWithUrl(url, host, redirects, accept, true);
+      return fetchPublicWithUrl(url, host, redirects, accept, true, deadline);
     throw error;
   }
   if (response.status >= 300 && response.status < 400) {
@@ -444,6 +449,7 @@ async function fetchPublicWithUrl(
       redirects + 1,
       accept,
       browserUa,
+      deadline,
     );
   }
   if (
@@ -453,12 +459,19 @@ async function fetchPublicWithUrl(
     (response.status === 403 || response.status === 406)
   ) {
     await response.body?.cancel();
-    return fetchPublicWithUrl(url, host, redirects, accept, true);
+    return fetchPublicWithUrl(url, host, redirects, accept, true, deadline);
   }
   if (response.status === 429 && redirects === 0 && !browserUa) {
     await response.body?.cancel();
     await new Promise((r) => setTimeout(r, 1200));
-    return fetchPublicWithUrl(url, host, redirects + 1, accept, browserUa);
+    return fetchPublicWithUrl(
+      url,
+      host,
+      redirects + 1,
+      accept,
+      browserUa,
+      deadline,
+    );
   }
   if (!response.ok) {
     await response.body?.cancel();
@@ -506,8 +519,10 @@ async function fetchPublic(
   host: string,
   redirects = 0,
   accept: "text/html" | "application/json" = "text/html",
+  deadline = Infinity,
 ): Promise<string> {
-  return (await fetchPublicWithUrl(url, host, redirects, accept)).body;
+  return (await fetchPublicWithUrl(url, host, redirects, accept, false, deadline))
+    .body;
 }
 
 type CatalogProduct = {
@@ -554,7 +569,48 @@ function cleanTags(rawTags?: string[] | string): string[] {
   return out;
 }
 
-export function productLine(product: CatalogProduct) {
+const CURRENCY_SYMBOL: Record<string, string> = {
+  USD: "$",
+  GBP: "£",
+  EUR: "€",
+  CAD: "CA$",
+  AUD: "A$",
+  NZD: "NZ$",
+  JPY: "¥",
+  INR: "₹",
+};
+
+/** Reads the store's display currency from its homepage, if it says so. */
+export function detectCurrency(html: string): string | null {
+  const patterns = [
+    /Shopify\.currency\s*=\s*\{[^}]*"active"\s*:\s*"([A-Z]{3})"/,
+    /<meta[^>]+property=["']og:price:currency["'][^>]+content=["']([A-Z]{3})["']/i,
+    /<meta[^>]+content=["']([A-Z]{3})["'][^>]+property=["']og:price:currency["']/i,
+    /"priceCurrency"\s*:\s*"([A-Z]{3})"/,
+    /"currencyCode"\s*:\s*"([A-Z]{3})"/,
+  ];
+  for (const pattern of patterns) {
+    const match = html.match(pattern);
+    if (match?.[1]) return match[1].toUpperCase();
+  }
+  return null;
+}
+
+/**
+ * Formats a catalog price. Shopify's products.json has no currency, so the
+ * symbol only appears when the store's own pages named the currency. An
+ * unknown currency is left as a bare number rather than guessed as dollars.
+ */
+export function formatPrice(price: string, currency: string | null) {
+  if (!currency) return price;
+  const symbol = CURRENCY_SYMBOL[currency];
+  return symbol ? `${symbol}${price}` : `${currency} ${price}`;
+}
+
+export function productLine(
+  product: CatalogProduct,
+  currency: string | null = null,
+) {
   if (!product.title) return "";
   const rawTagText = Array.isArray(product.tags)
     ? product.tags.join(" ")
@@ -583,7 +639,7 @@ export function productLine(product: CatalogProduct) {
     product.title.trim(),
     typeText ? `type ${typeText}` : "",
     options.length ? `options ${options.join(", ")}` : "",
-    price ? `price $${price}` : "",
+    price ? `price ${formatPrice(price, currency)}` : "",
     tags.length ? `tags ${tags.join(", ")}` : "",
     plain,
   ]
@@ -592,7 +648,12 @@ export function productLine(product: CatalogProduct) {
   return `Product: ${detail}.`;
 }
 
-async function readCatalog(home: URL, collectionHrefs: string[] = []) {
+async function readCatalog(
+  home: URL,
+  collectionHrefs: string[] = [],
+  currency: string | null = null,
+  deadline = Infinity,
+) {
   const origin = new URL("/", home.origin);
   const collectionHandles = new Set<string>();
   for (const href of collectionHrefs) {
@@ -619,10 +680,12 @@ async function readCatalog(home: URL, collectionHrefs: string[] = []) {
   const extraHandles: string[] = [];
 
   for (let i = 0; i < urls.length; i += 2) {
-    if (lines.length >= 120) break;
+    if (lines.length >= 120 || deadline - Date.now() < 4000) break;
     const batch = await Promise.allSettled(
       urls.slice(i, i + 2).map(async (u) =>
-        JSON.parse(await fetchPublic(u, home.hostname, 0, "application/json")) as {
+        JSON.parse(
+          await fetchPublic(u, home.hostname, 0, "application/json", deadline),
+        ) as {
           products?: CatalogProduct[];
         },
       ),
@@ -634,7 +697,7 @@ async function readCatalog(home: URL, collectionHrefs: string[] = []) {
           product.handle || product.id || product.title || "",
         ).toLowerCase();
         if (!key || seenKeys.has(key)) continue;
-        const line = productLine(product);
+        const line = productLine(product, currency);
         if (!line) continue;
         seenKeys.add(key);
         lines.push(line);
@@ -681,14 +744,21 @@ function buildCandidates(home: URL, linked: string[]): string[] {
 
 export async function crawlSite(input: string, shopId: string) {
   const initialHome = normalizeSite(input),
-    started = Date.now();
+    started = Date.now(),
+    // Vercel stops the create request at 60 seconds; leave room to save.
+    deadline = started + 50000;
   try {
     const firstFetch = await fetchPublicWithUrl(
       initialHome,
       initialHome.hostname,
+      0,
+      "text/html",
+      false,
+      deadline,
     );
     const home = firstFetch.finalUrl;
     const first = extractPage(firstFetch.body, home.href);
+    const currency = detectCurrency(firstFetch.body);
     if (first.text.length < 60)
       throw new Error(
         "We could not find enough readable text. Try a public about, shipping, or FAQ page.",
@@ -707,7 +777,14 @@ export async function crawlSite(input: string, shopId: string) {
       }
       const batch = await Promise.allSettled(
         candidates.slice(i, i + 3).map(async (u) => {
-          const fetched = await fetchPublicWithUrl(new URL(u), home.hostname);
+          const fetched = await fetchPublicWithUrl(
+            new URL(u),
+            home.hostname,
+            0,
+            "text/html",
+            false,
+            deadline,
+          );
           const finalHref = fetched.finalUrl.href;
           return {
             ...extractPage(fetched.body, finalHref),
@@ -730,7 +807,12 @@ export async function crawlSite(input: string, shopId: string) {
     const collectionHrefs = candidates.filter((href) =>
       COLLECTION_PATH.test(new URL(href).pathname),
     );
-    const catalog = await readCatalog(home, collectionHrefs);
+    const catalog = await readCatalog(
+      home,
+      collectionHrefs,
+      currency,
+      deadline,
+    );
     const catalogUrl = new URL("/products.json", home.origin).href;
     if (catalog.text.length > 80 && !crawledUrls.has(catalogUrl)) {
       results.push({
@@ -749,10 +831,17 @@ export async function crawlSite(input: string, shopId: string) {
     const detailTargets = catalog.productUrls
       .filter((u) => !crawledUrls.has(u))
       .slice(0, Math.max(0, 2 - existingProducts));
-    if (detailTargets.length && Date.now() - started < 48000) {
+    if (detailTargets.length && deadline - Date.now() > 6000) {
       const detailBatch = await Promise.allSettled(
         detailTargets.map(async (u) => {
-          const fetched = await fetchPublicWithUrl(new URL(u), home.hostname);
+          const fetched = await fetchPublicWithUrl(
+            new URL(u),
+            home.hostname,
+            0,
+            "text/html",
+            false,
+            deadline,
+          );
           const finalHref = fetched.finalUrl.href;
           return {
             ...extractPage(fetched.body, finalHref),
