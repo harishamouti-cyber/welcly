@@ -2340,6 +2340,40 @@ button:hover > .arrow {
 .not-found > .btn {
   margin-top: 32px;
 }
+/* F35: a quiet on-brand entrance. Opacity + transform only, staggered. */
+@keyframes notfound-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.not-found > * {
+  animation: notfound-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.not-found > *:nth-child(1) {
+  animation-delay: 0.05s;
+}
+.not-found > *:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.not-found > *:nth-child(3) {
+  animation-delay: 0.19s;
+}
+.not-found > *:nth-child(4) {
+  animation-delay: 0.26s;
+}
+.not-found > *:nth-child(5) {
+  animation-delay: 0.33s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .not-found > * {
+    animation: none;
+  }
+}
 .error-actions {
   display: flex;
   gap: 24px;

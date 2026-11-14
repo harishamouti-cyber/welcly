@@ -213,9 +213,10 @@ export function MarketingMotion() {
               scrollTrigger: { trigger: demo, start: "top 95%", once: true },
             });
           const cleanups: (() => void)[] = [];
+          // F16: magnetic on the main CTA only (the hero's Create button).
           if (fine)
             document
-              .querySelectorAll<HTMLElement>(".hero .btn,.pricing-plan .btn")
+              .querySelectorAll<HTMLElement>(".hero .btn")
               .forEach((button) => {
                 const move = (e: PointerEvent) => {
                   const box = button.getBoundingClientRect();
