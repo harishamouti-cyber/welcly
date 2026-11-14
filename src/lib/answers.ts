@@ -335,9 +335,14 @@ export async function answerQuestion(
       };
     return unknown();
   };
+  // Hand-off and personal order questions go to the owner. The patterns are
+  // narrow on purpose: "a 2-person tent" or "can I order 2 mugs?" must still
+  // be answered from the shop's pages.
   if (
-    /\b(human|person|owner|speak to|contact you|follow up)\b/i.test(question) ||
-    /\b(where is my order|order status|status of my order|track my order|my package|order\s*#?\s*\d+)\b/i.test(
+    /\b(speak|talk|chat)\s+(to|with)\s+(a|an|the)?\s*(human|person|someone|owner|agent|real)\b|\breal person\b|\bcontact you\b|\bfollow up\b/i.test(
+      question,
+    ) ||
+    /\b(where is my order|where's my order|my order status|order status|status of my order|track my order|tracking number|my package|my parcel|order\s*(#|no\.?|number)\s*\d+|#\s*\d{3,})/i.test(
       question,
     )
   )
@@ -348,6 +353,11 @@ export async function answerQuestion(
     .slice(0, 2)
     .map((m) => ({ title: m.page.title, url: m.page.url, quote: m.text }));
   if (process.env.OPENROUTER_API_KEY) {
+    // Keyword matches are already exact stored quotes. If the model service is
+    // down, slow, or returns malformed JSON, keep those rather than telling the
+    // visitor "I don't know". Only an explicit model "unknown" or quotes that
+    // fail verification lead to a decline.
+    const keywordSources = sources;
     try {
       const response = await fetch(
         "https://openrouter.ai/api/v1/chat/completions",
@@ -385,15 +395,20 @@ export async function answerQuestion(
           }),
         },
       );
-      if (!response.ok) return decline();
+      if (!response.ok) throw new Error(`Model service ${response.status}`);
       const output = await response.json();
       const rawContent = String(
-        output.choices?.[0]?.message?.content || "{}",
+        output.choices?.[0]?.message?.content || "",
       ).replace(/^```(?:json)?\s*|\s*```$/gi, "");
+      if (!rawContent.trim()) throw new Error("Empty model reply");
       sources = validateEvidence(JSON.parse(rawContent), pages);
       if (!sources.length) return decline();
-    } catch {
-      return decline();
+    } catch (error) {
+      console.error(
+        "Welcly model selection failed, using keyword quotes:",
+        error instanceof Error ? error.message : "Unknown error",
+      );
+      sources = keywordSources;
     }
   }
   // Only exact stored quotes are rendered, never unchecked model prose.

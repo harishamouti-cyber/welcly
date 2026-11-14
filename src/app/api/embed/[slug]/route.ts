@@ -1,5 +1,6 @@
 import { getShop } from "@/lib/store";
 import { appUrl } from "@/lib/config";
+import { shopOrigins } from "@/lib/origins";
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ slug: string }> },
@@ -8,7 +9,7 @@ export async function GET(
     shop = await getShop(slug);
   if (!shop) return Response.json({ error: "Not found" }, { status: 404 });
   const origin = new URL(req.url).searchParams.get("origin");
-  const allowed = [new URL(appUrl).origin, new URL(shop.site_url).origin];
+  const allowed = [new URL(appUrl).origin, ...shopOrigins(shop.site_url)];
   if (!origin || !allowed.includes(origin))
     return Response.json({ error: "Origin not enabled" }, { status: 403 });
   return Response.json(
