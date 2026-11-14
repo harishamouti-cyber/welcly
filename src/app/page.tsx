@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CreateClerk } from "@/components/create-clerk";
-import { LiveDemo } from "@/components/live-demo";
+import { ScrollStory } from "@/components/scroll-story";
 import { OfferReel } from "@/components/offer-reel";
 import { PlaceSwitch } from "@/components/place-switch";
 import { MarketingMotion } from "@/components/marketing-motion";
@@ -46,7 +46,7 @@ export default function Home() {
             </p>
           </div>
         </section>
-        <LiveDemo />
+        <ScrollStory />
         <OfferReel />
         <section className="places wrap" aria-labelledby="places-heading">
           <div>
