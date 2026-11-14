@@ -193,7 +193,11 @@ export function ChatPanel({
                 {message.sources.map((source, i) => (
                   <a
                     key={i}
-                    href={source.url}
+                    href={
+                      source.url.startsWith("welcly:")
+                        ? shop.site_url
+                        : source.url
+                    }
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => onSources?.([source])}

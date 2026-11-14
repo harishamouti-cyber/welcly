@@ -5,6 +5,7 @@ import { adminDb } from "./supabase";
 import { hasDatabase, requireStorage, MESSAGE_CAP } from "./config";
 import { demoShop, demoPages } from "./demo";
 import type { Shop, SourcePage, Lead, ChatMessage } from "./types";
+import { OWNER_NOTES_URL, OWNER_NOTES_TITLE } from "./types";
 
 type State = {
   shops: Shop[];
@@ -110,6 +111,8 @@ export async function replacePages(
           .delete()
           .eq("shop_id", shopId)
           .not("id", "in", `(${keep.join(",")})`)
+          // Owner notes are not part of the crawl; never delete them here.
+          .neq("url", OWNER_NOTES_URL)
       ).error,
     );
     check(
@@ -123,7 +126,98 @@ export async function replacePages(
     if (!shop) throw new Error("Shop not found.");
     if (!pages.length) throw new Error("A re-crawl returned no pages.");
     shop.site_url = siteUrl;
-    s.pages = [...s.pages.filter((x) => x.shop_id !== shopId), ...pages];
+    s.pages = [
+      // Keep other shops' pages and this shop's owner notes; replace the rest.
+      ...s.pages.filter(
+        (x) => x.shop_id !== shopId || x.url === OWNER_NOTES_URL,
+      ),
+      ...pages,
+    ];
+  }, true);
+}
+export async function getOwnerNotes(shopId: string): Promise<string> {
+  if (shopId === demoShop.id) return "";
+  if (hasDatabase) {
+    const { data, error } = await adminDb()
+      .from("pages")
+      .select("text")
+      .eq("shop_id", shopId)
+      .eq("url", OWNER_NOTES_URL)
+      .maybeSingle();
+    check(error);
+    return data?.text ?? "";
+  }
+  return local(
+    (s) =>
+      s.pages.find((x) => x.shop_id === shopId && x.url === OWNER_NOTES_URL)
+        ?.text ?? "",
+  );
+}
+export async function saveOwnerNotes(shopId: string, text: string) {
+  if (shopId === demoShop.id) return;
+  const trimmed = text.trim();
+  const now = new Date().toISOString();
+  if (hasDatabase) {
+    const db = adminDb();
+    const { data: existing, error: findError } = await db
+      .from("pages")
+      .select("id")
+      .eq("shop_id", shopId)
+      .eq("url", OWNER_NOTES_URL)
+      .maybeSingle();
+    check(findError);
+    if (!trimmed) {
+      if (existing)
+        check((await db.from("pages").delete().eq("id", existing.id)).error);
+      return;
+    }
+    if (existing)
+      check(
+        (
+          await db
+            .from("pages")
+            .update({ text: trimmed, fetched_at: now })
+            .eq("id", existing.id)
+        ).error,
+      );
+    else
+      check(
+        (
+          await db.from("pages").insert({
+            id: randomUUID(),
+            shop_id: shopId,
+            url: OWNER_NOTES_URL,
+            title: OWNER_NOTES_TITLE,
+            text: trimmed,
+            fetched_at: now,
+          })
+        ).error,
+      );
+    return;
+  }
+  await local((s) => {
+    const page = s.pages.find(
+      (x) => x.shop_id === shopId && x.url === OWNER_NOTES_URL,
+    );
+    if (!trimmed) {
+      s.pages = s.pages.filter(
+        (x) => !(x.shop_id === shopId && x.url === OWNER_NOTES_URL),
+      );
+      return;
+    }
+    if (page) {
+      page.text = trimmed;
+      page.fetched_at = now;
+    } else {
+      s.pages.push({
+        id: randomUUID(),
+        shop_id: shopId,
+        url: OWNER_NOTES_URL,
+        title: OWNER_NOTES_TITLE,
+        text: trimmed,
+        fetched_at: now,
+      });
+    }
   }, true);
 }
 export async function updateShop(
