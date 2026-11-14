@@ -117,9 +117,7 @@ export default function Home() {
           <ul>
             <li>
               <h3>No invented hours or prices.</h3>
-              <p>
-                If the sentence is not on your site, it is not in the answer.
-              </p>
+              <p>It quotes your page, word for word, or it says nothing.</p>
             </li>
             <li>
               <h3>No live stock.</h3>
