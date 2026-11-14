@@ -50,7 +50,51 @@ export default function Home() {
           </div>
         </section>
         <WebglHero />
+        <section className="stance wrap" data-reveal aria-labelledby="stance-heading">
+          <p className="small muted">Not another AI chatbot</p>
+          <h2 id="stance-heading">
+            Not a chatbot builder.
+            <br />
+            A clerk for your shop.
+          </h2>
+          <div className="stance-points">
+            <div>
+              <h3>From your pages, not the web.</h3>
+              <p>
+                It answers from the words you already wrote — not a model
+                guessing to fill the silence.
+              </p>
+            </div>
+            <div>
+              <h3>One shop, one clerk.</h3>
+              <p>
+                Paste a link and it’s ready. No flows to build, no models to
+                pick, no credits to count down.
+              </p>
+            </div>
+            <div>
+              <h3>It knows its limits.</h3>
+              <p>
+                No invented stock, no fake tracking. When it can’t answer, it
+                takes an email and hands it to you.
+              </p>
+            </div>
+          </div>
+        </section>
         <ScrollStory />
+        <section className="vow wrap" data-reveal>
+          <p className="small muted">The promise</p>
+          <h2>
+            If it isn’t on your page,
+            <br />
+            it isn’t in the answer.
+          </h2>
+          <p>
+            Most bots fill the gaps by inventing. Welcly stops, says it doesn’t
+            know, and passes the question to you. That restraint is the whole
+            product.
+          </p>
+        </section>
         <QuestionMarquee />
         <OfferReel />
         <section className="places wrap" aria-labelledby="places-heading">

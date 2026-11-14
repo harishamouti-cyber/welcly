@@ -6,14 +6,16 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-// Loaded only in the browser, and only after the gate below enables it — so
-// the ~150KB three/R3F bundle never touches first paint or mobile/reduced.
+// The ~150KB three/R3F bundle is a lazy chunk, and the scene mounts only when
+// the section is near the viewport (and unmounts when it leaves) — so it never
+// touches first paint, mobile, reduced-motion, or burns GPU while off screen.
 const WebglScene = dynamic(() => import("./webgl-scene"), { ssr: false });
 
 export function WebglHero() {
   const root = useRef<HTMLElement>(null);
   const progress = useRef(0);
-  const [enabled, setEnabled] = useState(false);
+  const [allowed, setAllowed] = useState(false); // desktop + no reduced motion
+  const [near, setNear] = useState(false); // within ~1.5 viewports
 
   useGSAP(
     () => {
@@ -21,7 +23,7 @@ export function WebglHero() {
       media.add(
         "(min-width: 701px) and (prefers-reduced-motion: no-preference)",
         () => {
-          setEnabled(true);
+          setAllowed(true);
           const pin = root.current!.querySelector<HTMLElement>(".webgl-pin")!;
           const st = ScrollTrigger.create({
             trigger: pin,
@@ -33,9 +35,16 @@ export function WebglHero() {
               progress.current = self.progress;
             },
           });
+          const io = new IntersectionObserver(
+            ([entry]) => setNear(entry.isIntersecting),
+            { rootMargin: "150% 0px" },
+          );
+          io.observe(root.current!);
           return () => {
             st.kill();
-            setEnabled(false);
+            io.disconnect();
+            setAllowed(false);
+            setNear(false);
           };
         },
       );
@@ -45,10 +54,22 @@ export function WebglHero() {
   );
 
   return (
-    <section className="webgl" ref={root} aria-label="A counter that docks (visual demo)">
+    <section
+      className="webgl"
+      ref={root}
+      aria-label="Your clerk steps up to the counter (visual)"
+    >
       <div className="webgl-pin">
         <div className="webgl-canvas" aria-hidden="true">
-          {enabled ? <WebglScene progress={progress} /> : <div className="webgl-fallback" />}
+          {allowed && near ? (
+            <WebglScene progress={progress} />
+          ) : (
+            <div className="webgl-fallback" aria-hidden="true">
+              <span className="webgl-fallback-bubble" />
+              <span className="webgl-fallback-top" />
+              <span className="webgl-fallback-front" />
+            </div>
+          )}
         </div>
         <div className="webgl-copy">
           <p className="small muted">Open for questions</p>

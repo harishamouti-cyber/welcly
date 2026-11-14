@@ -212,6 +212,18 @@ export function MarketingMotion() {
               ease: "expo.out",
               scrollTrigger: { trigger: demo, start: "top 95%", once: true },
             });
+          // Gentle fade-up for any section opted in with [data-reveal].
+          gsap.utils
+            .toArray<HTMLElement>("[data-reveal]")
+            .forEach((el) =>
+              gsap.from(el, {
+                opacity: 0,
+                y: 24,
+                duration: 0.9,
+                ease: "expo.out",
+                scrollTrigger: { trigger: el, start: "top 85%", once: true },
+              }),
+            );
           const cleanups: (() => void)[] = [];
           // F16: magnetic on the main CTA only (the hero's Create button).
           if (fine)

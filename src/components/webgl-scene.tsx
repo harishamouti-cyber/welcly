@@ -91,6 +91,11 @@ function CounterScene({ progress }: { progress: RefObject<number> }) {
         >
           <meshStandardMaterial color="#3c5946" roughness={0.6} metalness={0.1} />
         </RoundedBox>
+        {/* the counter line from the Welcly mark, as a quiet brand detail */}
+        <mesh position={[0, -0.55, 0.6]}>
+          <planeGeometry args={[2.3, 0.045]} />
+          <meshStandardMaterial color="#e7e3d9" roughness={0.9} />
+        </mesh>
       </group>
 
       <ContactShadows
@@ -118,14 +123,17 @@ export default function WebglScene({
       gl={{ antialias: true, alpha: true }}
       style={{ position: "absolute", inset: 0 }}
     >
-      <ambientLight intensity={0.65} />
+      {/* soft paper-sky / moss-ground ambient for a calm, premium look */}
+      <hemisphereLight args={["#f6f7f4", "#2f4637", 0.55]} />
+      <ambientLight intensity={0.35} />
       <directionalLight
         position={[4, 7, 5]}
-        intensity={1.6}
+        intensity={1.5}
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0004}
       />
-      <directionalLight position={[-5, 3, -2]} intensity={0.45} color="#f3f5f2" />
+      <directionalLight position={[-5, 3, -2]} intensity={0.4} color="#f3f5f2" />
       <CounterScene progress={progress} />
     </Canvas>
   );

@@ -3378,14 +3378,40 @@ body:has(.site-header)::before {
 }
 .webgl-fallback {
   position: absolute;
+  inset: 0;
+}
+.webgl-fallback-front {
+  position: absolute;
   left: 50%;
-  top: 56%;
-  width: min(320px, 60vw);
-  height: 190px;
-  transform: translate(-50%, -50%) rotate(-6deg);
+  bottom: 14%;
+  transform: translateX(-50%);
+  width: min(360px, 56vw);
+  height: 150px;
   background: var(--accent);
-  border-radius: 22px;
-  box-shadow: 0 40px 80px rgba(32, 40, 32, 0.25);
+  border-radius: 10px;
+}
+.webgl-fallback-top {
+  position: absolute;
+  left: 50%;
+  bottom: calc(14% + 138px);
+  transform: translateX(-50%);
+  width: min(400px, 62vw);
+  height: 34px;
+  background: #e7e3d9;
+  border-radius: 10px;
+  box-shadow: 0 30px 60px rgba(32, 40, 32, 0.18);
+}
+.webgl-fallback-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(14% + 214px);
+  transform: translateX(-50%);
+  width: 180px;
+  height: 108px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 20px 40px rgba(32, 40, 32, 0.12);
 }
 .webgl-copy {
   position: relative;
@@ -3403,4 +3429,52 @@ body:has(.site-header)::before {
 }
 .webgl-copy > p:last-child {
   color: var(--mute);
+}
+
+/* --- Positioning sections (anti-Chatbase, editorial restraint) -------- */
+.stance {
+  padding-block: clamp(80px, 14vh, 160px);
+}
+.stance h2 {
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  margin-top: 16px;
+  max-width: 18ch;
+}
+.stance-points {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  margin-top: clamp(48px, 8vh, 96px);
+}
+.stance-points h3 {
+  font-size: 1.125rem;
+  margin-bottom: 8px;
+}
+.stance-points p {
+  color: var(--mute);
+}
+.vow {
+  padding-block: clamp(80px, 14vh, 160px);
+  text-align: center;
+}
+.vow h2 {
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  margin: 16px auto;
+  max-width: 16ch;
+}
+.vow > p:last-child {
+  color: var(--mute);
+  max-width: 52ch;
+  margin: 0 auto;
+  font-size: 1.0625rem;
+}
+@media (max-width: 700px) {
+  .stance-points {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
 }
