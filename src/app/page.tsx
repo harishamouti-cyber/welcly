@@ -245,9 +245,55 @@ export default function Home() {
           </div>
         </section>
         <Statements />
+        <section className="versus wrap" data-reveal aria-labelledby="versus-heading">
+          <div className="versus-intro">
+            <p className="small muted">The difference</p>
+            <h2 id="versus-heading">A clerk, not a chatbot.</h2>
+          </div>
+          <div className="versus-grid">
+            <div className="versus-head" aria-hidden="true">
+              <span />
+              <span>A generic AI chatbot</span>
+              <span className="versus-us-label">Welcly</span>
+            </div>
+            {[
+              {
+                dim: "Where answers come from",
+                them: "A model guessing to fill the gaps",
+                us: "Only the pages you published",
+              },
+              {
+                dim: "When it isn’t sure",
+                them: "Invents a plausible-sounding answer",
+                us: "Says “I don’t know” and takes an email",
+              },
+              {
+                dim: "Setup",
+                them: "Pick models, build flows, tune prompts",
+                us: "Paste your link. About a minute.",
+              },
+              {
+                dim: "Pricing",
+                them: "Tiers plus message credits to count",
+                us: "One flat price",
+              },
+              {
+                dim: "Built for",
+                them: "Any business, every channel",
+                us: "Your shop, your counter",
+              },
+            ].map((row) => (
+              <div className="versus-row" key={row.dim}>
+                <span className="versus-dim">{row.dim}</span>
+                <span className="versus-them">{row.them}</span>
+                <span className="versus-us">{row.us}</span>
+              </div>
+            ))}
+          </div>
+        </section>
         <section className="home-pricing wrap">
           <div>
-            <p className="small muted">One shop. One simple plan.</p>
+            <p className="small muted">One honest price</p>
             <h2>
               A small addition.
               <br />A lighter day.
@@ -263,9 +309,8 @@ export default function Home() {
               <span>$24</span> / month
             </p>
             <p>
-              One shop, up to 1,000 messages a month.
-              <br />
-              Try a draft before committing to anything.
+              One shop, up to 1,000 messages a month. No credits to count
+              down, no surprise overage, no per-channel add-ons.
             </p>
             <Link className="text-link" href="/pricing">
               See what’s included

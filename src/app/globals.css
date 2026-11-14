@@ -3478,3 +3478,77 @@ body:has(.site-header)::before {
     gap: 32px;
   }
 }
+.versus {
+  padding-block: clamp(64px, 12vh, 128px);
+}
+.versus-intro {
+  margin-bottom: clamp(32px, 6vh, 56px);
+}
+.versus-intro h2 {
+  font-size: clamp(2rem, 4vw, 4rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  margin-top: 12px;
+}
+.versus-grid {
+  border-top: 1px solid var(--line);
+}
+.versus-head,
+.versus-row {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr;
+  gap: clamp(16px, 3vw, 48px);
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: baseline;
+}
+.versus-head {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.versus-us-label {
+  color: var(--accent);
+}
+.versus-dim {
+  font-weight: 500;
+}
+.versus-them {
+  color: var(--mute);
+}
+.versus-us {
+  color: var(--ink);
+  font-weight: 500;
+  position: relative;
+}
+.versus-us::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+@media (max-width: 700px) {
+  .versus-head {
+    display: none;
+  }
+  .versus-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 18px 0;
+  }
+  .versus-them::before {
+    content: "Generic bot — ";
+    color: var(--mute);
+  }
+  .versus-us {
+    padding-left: 16px;
+  }
+  .versus-us::before {
+    left: 0;
+  }
+}
