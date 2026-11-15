@@ -3,14 +3,11 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CreateClerk } from "@/components/create-clerk";
-import { PagesStory } from "@/components/pages-story";
-import { BellHero } from "@/components/bell-hero";
+import { ChapterStory } from "@/components/chapter-story";
 import { QuestionMarquee } from "@/components/question-marquee";
-import { Statements } from "@/components/statements";
-import { OfferReel } from "@/components/offer-reel";
 import { PlaceSwitch } from "@/components/place-switch";
 import { MarketingMotion } from "@/components/marketing-motion";
-import { HeroSheets } from "@/components/hero-sheets";
+import { HeroChat } from "@/components/hero-chat";
 import { Arrow, Mark } from "@/components/brand";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 export default function Home() {
@@ -45,42 +42,10 @@ export default function Home() {
                 </p>
               </div>
             </div>
-            <HeroSheets />
+            <HeroChat />
           </div>
         </section>
-        <BellHero />
-        <PagesStory />
-        <section className="stance wrap" data-reveal aria-labelledby="stance-heading">
-          <p className="small muted">Not another AI chatbot</p>
-          <h2 id="stance-heading" data-heading-reveal>
-            Not a chatbot builder.
-            <br />
-            A clerk for your shop.
-          </h2>
-          <div className="stance-points">
-            <div>
-              <h3>From your pages, not the web.</h3>
-              <p>
-                It answers from the words you already wrote — not a model
-                guessing to fill the silence.
-              </p>
-            </div>
-            <div>
-              <h3>One shop, one clerk.</h3>
-              <p>
-                Paste a link and it’s ready. No flows to build, no models to
-                pick, no credits to count down.
-              </p>
-            </div>
-            <div>
-              <h3>It knows its limits.</h3>
-              <p>
-                No invented stock, no fake tracking. When it can’t answer, it
-                takes an email and hands it to you.
-              </p>
-            </div>
-          </div>
-        </section>
+        <ChapterStory />
         <section className="day wrap" aria-labelledby="day-heading">
           <div className="day-intro" data-reveal>
             <p className="small muted">A day at the counter</p>
@@ -138,7 +103,6 @@ export default function Home() {
           </ol>
         </section>
         <QuestionMarquee />
-        <OfferReel />
         <section className="places wrap" aria-labelledby="places-heading">
           <div>
             <p className="small muted">Any shop with a public website.</p>
@@ -149,43 +113,6 @@ export default function Home() {
             </h2>
           </div>
           <PlaceSwitch />
-        </section>
-        <section className="limits wrap" aria-labelledby="limits-heading">
-          <h2 id="limits-heading" data-heading-reveal>
-            A clerk that will
-            <br />
-            not pretend.
-          </h2>
-          <ul>
-            <li>
-              <h3>No invented hours or prices.</h3>
-              <p>It quotes your page, word for word, or it says nothing.</p>
-            </li>
-            <li>
-              <h3>No live stock.</h3>
-              <p>
-                The clerk knows the pages it read, not the shelf in this minute.
-              </p>
-            </li>
-            <li>
-              <h3>No order lookup.</h3>
-              <p>It cannot see a parcel. It can take an email so you can.</p>
-            </li>
-            <li>
-              <h3>No payment.</h3>
-              <p>
-                Visitors still buy on your site. Welcly does not take a card.
-              </p>
-            </li>
-            <li>
-              <h3>No confirmed booking.</h3>
-              <p>A visit request is a note. The time is yours to accept.</p>
-            </li>
-            <li>
-              <h3>No second product.</h3>
-              <p>One shop, one clerk, one link, one line of code.</p>
-            </li>
-          </ul>
         </section>
         <section className="oneline wrap" aria-labelledby="oneline-heading">
           <div className="oneline-copy" data-reveal>
@@ -236,7 +163,6 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <Statements />
         <section className="versus wrap" data-reveal aria-labelledby="versus-heading">
           <div className="versus-intro">
             <p className="small muted">The difference</p>
