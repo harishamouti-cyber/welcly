@@ -3610,3 +3610,31 @@ body:has(.site-header)::before {
     align-items: flex-start;
   }
 }
+
+/* --- Website content tools (refresh + paste) ------------------------- */
+.content-tools {
+  display: grid;
+  gap: 24px;
+  margin-top: 48px;
+}
+.content-tool {
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: clamp(20px, 3vw, 32px);
+}
+.content-tool h2 {
+  font-size: 1.25rem;
+}
+.content-tool > p {
+  margin-top: 6px;
+  margin-bottom: 16px;
+  max-width: 60ch;
+}
+.content-tool.owner-notes > p {
+  margin-bottom: 0;
+}
+.content-tool .success,
+.content-tool .error {
+  margin-top: 12px;
+}
