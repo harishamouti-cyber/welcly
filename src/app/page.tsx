@@ -3,8 +3,7 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CreateClerk } from "@/components/create-clerk";
-import { ScrollStory } from "@/components/scroll-story";
-import { WebglHero } from "@/components/webgl-hero";
+import { PagesStory } from "@/components/pages-story";
 import { QuestionMarquee } from "@/components/question-marquee";
 import { Statements } from "@/components/statements";
 import { OfferReel } from "@/components/offer-reel";
@@ -49,7 +48,7 @@ export default function Home() {
             </p>
           </div>
         </section>
-        <WebglHero />
+        <PagesStory />
         <section className="stance wrap" data-reveal aria-labelledby="stance-heading">
           <p className="small muted">Not another AI chatbot</p>
           <h2 id="stance-heading">
@@ -81,7 +80,6 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <ScrollStory />
         <section className="vow wrap" data-reveal>
           <p className="small muted">The promise</p>
           <h2>
