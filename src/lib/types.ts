@@ -11,6 +11,10 @@ export type SourcePage = {
 export const OWNER_NOTES_URL = "welcly:owner-notes";
 export const OWNER_NOTES_TITLE = "Owner notes";
 export const OWNER_NOTES_MAX = 4000;
+// Pasted content: a fallback source for sites the crawler can't read.
+export const PASTED_URL = "welcly:pasted-content";
+export const PASTED_TITLE = "From your website";
+export const PASTED_MAX = 20000;
 export type Shop = {
   id: string;
   slug: string;

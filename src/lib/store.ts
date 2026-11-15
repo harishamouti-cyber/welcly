@@ -5,7 +5,12 @@ import { adminDb } from "./supabase";
 import { hasDatabase, requireStorage, MESSAGE_CAP } from "./config";
 import { demoShop, demoPages } from "./demo";
 import type { Shop, SourcePage, Lead, ChatMessage } from "./types";
-import { OWNER_NOTES_URL, OWNER_NOTES_TITLE } from "./types";
+import {
+  OWNER_NOTES_URL,
+  OWNER_NOTES_TITLE,
+  PASTED_URL,
+  PASTED_TITLE,
+} from "./types";
 
 type State = {
   shops: Shop[];
@@ -111,8 +116,9 @@ export async function replacePages(
           .delete()
           .eq("shop_id", shopId)
           .not("id", "in", `(${keep.join(",")})`)
-          // Owner notes are not part of the crawl; never delete them here.
-          .neq("url", OWNER_NOTES_URL)
+          // Manually added pages (owner notes, pasted content) use the welcly:
+          // URL scheme and are never part of a crawl; never delete them here.
+          .not("url", "like", "welcly:%")
       ).error,
     );
     check(
@@ -127,33 +133,41 @@ export async function replacePages(
     if (!pages.length) throw new Error("A re-crawl returned no pages.");
     shop.site_url = siteUrl;
     s.pages = [
-      // Keep other shops' pages and this shop's owner notes; replace the rest.
+      // Keep other shops' pages and this shop's manual (welcly:) pages.
       ...s.pages.filter(
-        (x) => x.shop_id !== shopId || x.url === OWNER_NOTES_URL,
+        (x) => x.shop_id !== shopId || x.url.startsWith("welcly:"),
       ),
       ...pages,
     ];
   }, true);
 }
-export async function getOwnerNotes(shopId: string): Promise<string> {
+// A manually added source page (owner notes, pasted content) keyed by a
+// reserved welcly: URL. Empty text removes it.
+export async function getManualSource(
+  shopId: string,
+  url: string,
+): Promise<string> {
   if (shopId === demoShop.id) return "";
   if (hasDatabase) {
     const { data, error } = await adminDb()
       .from("pages")
       .select("text")
       .eq("shop_id", shopId)
-      .eq("url", OWNER_NOTES_URL)
+      .eq("url", url)
       .maybeSingle();
     check(error);
     return data?.text ?? "";
   }
   return local(
-    (s) =>
-      s.pages.find((x) => x.shop_id === shopId && x.url === OWNER_NOTES_URL)
-        ?.text ?? "",
+    (s) => s.pages.find((x) => x.shop_id === shopId && x.url === url)?.text ?? "",
   );
 }
-export async function saveOwnerNotes(shopId: string, text: string) {
+export async function saveManualSource(
+  shopId: string,
+  url: string,
+  title: string,
+  text: string,
+) {
   if (shopId === demoShop.id) return;
   const trimmed = text.trim();
   const now = new Date().toISOString();
@@ -163,7 +177,7 @@ export async function saveOwnerNotes(shopId: string, text: string) {
       .from("pages")
       .select("id")
       .eq("shop_id", shopId)
-      .eq("url", OWNER_NOTES_URL)
+      .eq("url", url)
       .maybeSingle();
     check(findError);
     if (!trimmed) {
@@ -176,7 +190,7 @@ export async function saveOwnerNotes(shopId: string, text: string) {
         (
           await db
             .from("pages")
-            .update({ text: trimmed, fetched_at: now })
+            .update({ text: trimmed, title, fetched_at: now })
             .eq("id", existing.id)
         ).error,
       );
@@ -186,8 +200,8 @@ export async function saveOwnerNotes(shopId: string, text: string) {
           await db.from("pages").insert({
             id: randomUUID(),
             shop_id: shopId,
-            url: OWNER_NOTES_URL,
-            title: OWNER_NOTES_TITLE,
+            url,
+            title,
             text: trimmed,
             fetched_at: now,
           })
@@ -196,30 +210,37 @@ export async function saveOwnerNotes(shopId: string, text: string) {
     return;
   }
   await local((s) => {
-    const page = s.pages.find(
-      (x) => x.shop_id === shopId && x.url === OWNER_NOTES_URL,
-    );
+    const page = s.pages.find((x) => x.shop_id === shopId && x.url === url);
     if (!trimmed) {
       s.pages = s.pages.filter(
-        (x) => !(x.shop_id === shopId && x.url === OWNER_NOTES_URL),
+        (x) => !(x.shop_id === shopId && x.url === url),
       );
       return;
     }
     if (page) {
       page.text = trimmed;
+      page.title = title;
       page.fetched_at = now;
     } else {
       s.pages.push({
         id: randomUUID(),
         shop_id: shopId,
-        url: OWNER_NOTES_URL,
-        title: OWNER_NOTES_TITLE,
+        url,
+        title,
         text: trimmed,
         fetched_at: now,
       });
     }
   }, true);
 }
+export const getOwnerNotes = (shopId: string) =>
+  getManualSource(shopId, OWNER_NOTES_URL);
+export const saveOwnerNotes = (shopId: string, text: string) =>
+  saveManualSource(shopId, OWNER_NOTES_URL, OWNER_NOTES_TITLE, text);
+export const getPastedContent = (shopId: string) =>
+  getManualSource(shopId, PASTED_URL);
+export const savePastedContent = (shopId: string, text: string) =>
+  saveManualSource(shopId, PASTED_URL, PASTED_TITLE, text);
 export async function updateShop(
   id: string,
   patch: Partial<
