@@ -742,11 +742,115 @@ function buildCandidates(home: URL, linked: string[]): string[] {
   return out.slice(0, 12);
 }
 
-export async function crawlSite(input: string, shopId: string) {
+// Reading room (WELCLY-READING-ROOM-SPEC.md §3): what the crawl reports
+// while it runs. Every field comes from a page that was actually fetched.
+export type CrawlEvent =
+  | { type: "open"; host: string }
+  | { type: "plan"; total: number }
+  | {
+      type: "page";
+      n: number;
+      path: string;
+      title: string;
+      found: string | null;
+    }
+  | { type: "skip"; path: string }
+  | { type: "catalog"; count: number }
+  | { type: "suggest"; question: string }
+  | { type: "done"; slug: string; pages: number; skipped: number }
+  | { type: "error"; message: string };
+
+const ASKED_ABOUT =
+  /\b(ship|ships|shipping|shipped|deliver|delivers|delivery|return|returns|refund|refunds|exchange|exchanges|price|prices|days|open|opening|hours|size|sizes|sizing|fits|handmade|dishwasher|warranty)\b|[£$€]/i;
+
+// One sentence a shopper would ask about, copied word for word from the
+// stored page text. Never rewritten; null when nothing fits.
+export function pickFound(text: string): string | null {
+  const sentences = text.match(/[^.!?\n]+[.!?]/g) || [];
+  for (const raw of sentences) {
+    const s = raw.trim();
+    if (
+      s.length >= 40 &&
+      s.length <= 140 &&
+      !s.startsWith("Product:") &&
+      ASKED_ABOUT.test(s)
+    )
+      return s;
+  }
+  return null;
+}
+
+// A question a shopper would type, not a page heading like "How can we help?".
+const SHOPPER_QUESTION =
+  /^(do|does|can|could|is|are|will|when|where|which|what|how (long|much|many|do|does|can i|soon))\b/i;
+
+// A first question the clerk can answer from the pages it just read.
+// Rule-based: a FAQ question verbatim, otherwise a fixed question for the
+// first page type that was actually read.
+export function suggestQuestion(
+  pages: { url: string; title: string; text: string }[],
+): string | null {
+  const label = (p: { url: string; title: string }) => {
+    try {
+      return `${new URL(p.url, "https://x.invalid").pathname} ${p.title}`;
+    } catch {
+      return p.title;
+    }
+  };
+  const faq = pages.find((p) => /faq|question|help/i.test(label(p)));
+  if (faq) {
+    const q = (faq.text.match(/[^.!?\n]+\?/g) || [])
+      .map((s) => s.trim())
+      .find(
+        (s) =>
+          s.length >= 12 &&
+          s.length <= 90 &&
+          SHOPPER_QUESTION.test(s) &&
+          !/\b(we|us)\s+help\b/i.test(s),
+      );
+    if (q) return q;
+  }
+  if (pages.some((p) => /ship|deliver/i.test(label(p))))
+    return "How much is delivery?";
+  if (pages.some((p) => /return|refund|exchange/i.test(label(p))))
+    return "Can I return something?";
+  if (pages.some((p) => p.title === "Products")) return "What do you sell?";
+  return null;
+}
+
+function pathOf(href: string) {
+  try {
+    return new URL(href).pathname;
+  } catch {
+    return href;
+  }
+}
+
+export async function crawlSite(
+  input: string,
+  shopId: string,
+  {
+    onProgress,
+    signal,
+  }: { onProgress?: (event: CrawlEvent) => void; signal?: AbortSignal } = {},
+) {
   const initialHome = normalizeSite(input),
     started = Date.now(),
     // Vercel stops the create request at 60 seconds; leave room to save.
     deadline = started + 50000;
+  let n = 0;
+  const emit = onProgress ?? (() => {});
+  const stopIfCancelled = () => {
+    if (signal?.aborted) throw new Error("The reading was cancelled.");
+  };
+  const reportPage = (page: { url: string; title: string; text: string }) =>
+    emit({
+      type: "page",
+      n: ++n,
+      path: pathOf(page.url),
+      title: page.title,
+      found: pickFound(page.text),
+    });
   try {
     const firstFetch = await fetchPublicWithUrl(
       initialHome,
@@ -768,11 +872,18 @@ export async function crawlSite(input: string, shopId: string) {
     const results = [{ ...first, url: home.href }];
     const crawledUrls = new Set<string>([home.href]);
     let skipped = 0;
+    emit({ type: "open", host: home.hostname });
+    // Home page + every candidate + the catalog step.
+    emit({ type: "plan", total: candidates.length + 2 });
+    reportPage(results[0]);
 
     // Small batches keep the total crawl bounded and respect the origin server.
     for (let i = 0; i < candidates.length; i += 3) {
+      stopIfCancelled();
       if (Date.now() - started > 38000) {
         skipped += candidates.length - i;
+        for (const href of candidates.slice(i))
+          emit({ type: "skip", path: pathOf(href) });
         break;
       }
       const batch = await Promise.allSettled(
@@ -792,7 +903,7 @@ export async function crawlSite(input: string, shopId: string) {
           };
         }),
       );
-      for (const result of batch) {
+      batch.forEach((result, j) => {
         if (
           result.status === "fulfilled" &&
           result.value.text.length > 40 &&
@@ -800,9 +911,14 @@ export async function crawlSite(input: string, shopId: string) {
         ) {
           results.push(result.value);
           crawledUrls.add(result.value.url);
-        } else skipped++;
-      }
+          reportPage(result.value);
+        } else {
+          skipped++;
+          emit({ type: "skip", path: pathOf(candidates[i + j]) });
+        }
+      });
     }
+    stopIfCancelled();
 
     const collectionHrefs = candidates.filter((href) =>
       COLLECTION_PATH.test(new URL(href).pathname),
@@ -823,7 +939,9 @@ export async function crawlSite(input: string, shopId: string) {
         url: catalogUrl,
       });
       crawledUrls.add(catalogUrl);
-    }
+      emit({ type: "catalog", count: catalog.text.split("\n").length });
+    } else emit({ type: "skip", path: "/products.json" });
+    stopIfCancelled();
 
     const existingProducts = [...crawledUrls].filter((u) =>
       PRODUCT_PATH.test(new URL(u).pathname),
@@ -857,6 +975,7 @@ export async function crawlSite(input: string, shopId: string) {
         ) {
           results.push(result.value);
           crawledUrls.add(result.value.url);
+          reportPage(result.value);
         }
       }
     }

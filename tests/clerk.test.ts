@@ -11,6 +11,8 @@ import {
   selectInfoPages,
   selectShopPages,
   shopNameFrom,
+  pickFound,
+  suggestQuestion,
 } from "../src/lib/crawler";
 import { answerQuestion, retrieve, validateEvidence } from "../src/lib/answers";
 import { demoShop, demoPages } from "../src/lib/demo";
@@ -307,4 +309,49 @@ test("the widget is allowed on both the www and bare domain of the shop", () => 
     "https://www.glossier.com",
   ]);
   assert.deepEqual(shopOrigins("not a url"), []);
+});
+
+test("reading room: the found sentence is copied word for word, or nothing", () => {
+  const text =
+    "Welcome in. We ship across the United Kingdom and to Canada. UK delivery costs £4.50.";
+  const found = pickFound(text);
+  assert.equal(found, "We ship across the United Kingdom and to Canada.");
+  assert.ok(text.includes(found!));
+  assert.equal(pickFound("Hello there. Nice to meet you."), null);
+  assert.equal(
+    pickFound("Product: Mug, type Ceramics, price £18, made by hand in our studio."),
+    null,
+  );
+  for (const page of demoPages) {
+    const f = pickFound(page.text);
+    if (f) assert.ok(page.text.includes(f));
+  }
+});
+
+test("reading room: the suggested question comes only from pages that were read", () => {
+  assert.equal(
+    suggestQuestion([
+      {
+        url: "https://shop.example/pages/faq",
+        title: "FAQ",
+        text: "Do you offer gift wrapping? Yes, for £3. How long does delivery take? Two days.",
+      },
+    ]),
+    "Do you offer gift wrapping?",
+  );
+  assert.equal(
+    suggestQuestion([
+      {
+        url: "https://shop.example/pages/help",
+        title: "Help",
+        text: "How Can We Help? Find answers below. Can I change my order? Email us within an hour.",
+      },
+    ]),
+    "Can I change my order?",
+  );
+  assert.equal(suggestQuestion(demoPages), "How much is delivery?");
+  assert.equal(
+    suggestQuestion([{ url: "https://shop.example/", title: "Home", text: "Hello." }]),
+    null,
+  );
 });

@@ -112,3 +112,11 @@ Eases are only from the existing set: reveals `expo.out`, swaps `power4.inOut`, 
 2. **In place or full screen?** Default: in place (the form grows into the room). Alternative: a full-screen layer, which is more dramatic but hides the page.
 3. **On done: wait for a click or go to the dashboard by itself?** Default: wait for **Meet your clerk**, so the owner can read what was found.
 4. **Paste fallback:** merge PR #11 first, or ship the reading room now with "sample shop / retry" only and add paste later? Default: ship now, add paste after #11.
+
+## 8. As built (approved with the defaults: in place, wait for a click, paste after PR #11)
+
+- `crawler.ts`: `crawlSite(url, id, { onProgress, signal })` reports `open`, `plan` (home + candidates + catalog), `page`, `skip` and `catalog`. `pickFound` and `suggestQuestion` are pure and unit-tested. Suggested questions must start like a shopper's question (Do / Can / How much…), so page headings such as "How can we help?" are skipped.
+- `api/shops/route.ts`: NDJSON when the request sends `Accept: application/x-ndjson`; the old JSON answer otherwise (checked with curl). The draft cookie is on the response headers before streaming. Errors arrive as an `error` line.
+- `reading-room.tsx` + `create-clerk.tsx`: as in §2 and §4. Every reveal uses `gsap.fromTo`, because React's development double-run leaves `gsap.from` stuck at its start values.
+- Deviations: closing on error or Cancel is instant, not a reverse Flip. **Meet your clerk** is a normal link to the dashboard, without the page curtain (the curtain only covers marketing pages). Desktop shows up to 6 rows, phones 4.
+- Checked: sample shop at 1440 and 375, Esc to cancel, a blocked address returning an `error` line, and a real public Shopify shop streaming 13 pages and 97 products in 7 seconds. Not checked: the error message in the browser UI (only the stream), reduced motion in a browser, a real phone.

@@ -38,6 +38,15 @@ Last updated: 2026-11-15 · Branch: `design/world-class` (local, not pushed)
 - `globals.css`: `.place-stage p` narrowed to `> p`, which fixes the Places question rendering at body size. The leftover sage `#c3cac2` and the bell rule are removed.
 - Checked at 1440 and 390. Reduced motion is checked by reading the code only.
 
+### Reading room (spec approved and built)
+
+- `WELCLY-READING-ROOM-SPEC.md` §8 has what was built and checked.
+- `src/lib/crawler.ts`: crawl progress events, `pickFound`, `suggestQuestion`.
+- `src/app/api/shops/route.ts`: streams NDJSON when asked (`Accept: application/x-ndjson`), old JSON otherwise.
+- `src/components/reading-room.tsx` (new) and `src/components/create-clerk.tsx`: the form grows into the room; pages appear one every 0.6s with a real sentence; odometer; suggested question; **Meet your clerk**; Cancel and Esc.
+- `globals.css`: `/* --- Reading room */` replaces the old decoding line.
+- `tests/clerk.test.ts`: 2 new tests (14 total).
+
 ### Footer (fuller)
 
 - `src/components/site-footer.tsx`: the footer now has the tagline, the clerk's three promises (answers only from your pages, says "I don't know", passes the email to you), a "Paste your shop link" link, four link columns (Product, On the counter, Your shop, The small print, linking existing pages and homepage sections), a full-width wordmark and a "Back to top" link. No new pages were added and there's no motion.
@@ -61,12 +70,13 @@ Last updated: 2026-11-15 · Branch: `design/world-class` (local, not pushed)
 
 - Reduced motion was checked only by reading the code: it uses the same CSS path as phones, which was checked at 390. It was not emulated in a browser.
 - Not checked on a real phone, and not at window widths between 901 and 1200px.
-- The reading room (crawl progress during the 60-second wait) and the dashboard screens.
+- The dashboard screens.
+- Reading room: the error message in the browser UI (checked only as a stream line), reduced motion in a browser, and a real phone.
 
 ## Next 3 steps
 
 1. **Push and open a PR** for `design/world-class`, then check the Vercel preview on a real phone and with reduced motion on.
-2. **Reading room**: spec written in `WELCLY-READING-ROOM-SPEC.md` (waiting for approval). Once approved: stream crawl progress from `POST /api/shops` (NDJSON), show each page read with its title and a sentence found, suggest a first question, and fall back to paste.
+2. **Reading room follow-ups**: check it on a real phone and with reduced motion; add "Paste your content instead" once PR #11 merges.
 3. **Dashboard**: Home and Conversations (WELCLY-DESIGN-V2.md §3), after PRs #10 and #11 merge.
 
 ## Decisions you still need to make
