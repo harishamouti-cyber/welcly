@@ -23,6 +23,11 @@ Last updated: 2026-11-15 · Branch: `design/world-class` (local, not pushed)
 - Lighthouse on the production build: mobile 95 / 100 / 100 / 100 with CLS 0; desktop 91 with LCP 0.6s.
 - Mobile LCP: Lighthouse's simulated mode reports 2.9s, but that is a modelling artifact (it counts async scripts against the headline). Measured with applied mobile throttling, LCP is 1.6s and performance 98–99, so it is within budget. To re-check: `npx lighthouse <url> --throttling-method=devtools`. After deploy, confirm with real-user data (Vercel Speed Insights).
 
+### Fixes and cleanup (latest)
+
+- `chapter-scene.tsx`: the scene's frame callback runs at priority −1, so the camera and objects are posed before drei `<Html>` places the screens. Before this, the screens trailed the 3D bodies by one frame while moving and covered the top edges of the phone and the laptop.
+- `globals.css`: dead rules removed (4,645 → 3,464 lines). Only selectors whose classes appear in no source file were removed, plus `.limits`, which was checked by hand. `.counter*` stays because `/how` uses it.
+
 ### Earlier on this branch
 
 - A day at the counter timeline, the one-line install section, the black/white palette, and removal of the opening counter.
@@ -35,17 +40,17 @@ Last updated: 2026-11-15 · Branch: `design/world-class` (local, not pushed)
 
 - Reduced motion was checked only by reading the code: it uses the same CSS path as phones, which was checked at 390. It was not emulated in a browser.
 - Not checked on a real phone, and not at window widths between 901 and 1200px.
-- Dead CSS left from removed sections: `.stance*`, `.limits*`, `.statement*`, `.offer-reel`/`.reel-*`, `.pages-story`/`.ps-*`, `.bell*`, `.counter*`, `.story-*`. Remove it in a cleanup pass.
 - The reading room (crawl progress during the 60-second wait) and the dashboard screens.
 
 ## Next 3 steps
 
-1. **CSS cleanup**: delete the dead blocks listed above and re-check every homepage section at 1440 and 390.
+1. **Section motion**: once `WELCLY-CHAPTERS-SPEC.md` §8 is approved, build it (Day, Marquee hover, Places, One line, Versus, Pricing odometer, Closing panel). Check at 1440 and 390.
 2. **Reading room**: stream crawl progress from `POST /api/shops`, show each page read with its title and a sentence found, suggest a first question, and fall back to paste.
-3. **Push and open a PR** for `design/world-class` so Vercel builds a preview, then check it on a real phone with reduced motion on.
+3. **Push and open a PR** for `design/world-class`, then check the Vercel preview on a real phone with reduced motion on.
 
 ## Decisions you still need to make
 
+- Approve the section motion plan, `WELCLY-CHAPTERS-SPEC.md` §8.
 - Sign off the black and white hex values (#ffffff / #000000 / #5c5c5c / #d9d9d9 / #262626); WELCLY-DESIGN.md still lists the moss palette.
 - Should existing shops get brand_color #000000? That needs a one-off database update.
 - Push `design/world-class` and open a PR? (Not pushed yet.)

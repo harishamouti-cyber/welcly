@@ -208,7 +208,9 @@ function Stage({ progress }: { progress: RefObject<number> }) {
       mesh.scale.setScalar(1 + t * 1.9);
       mesh.material.opacity = t > 0 && t < 1 ? (1 - t) * 0.35 : 0;
     });
-  });
+    // Priority -1: pose the camera and objects before drei's <Html> reads
+    // them, or the DOM screens trail the 3D bodies by a frame while moving.
+  }, -1);
 
   return (
     <>

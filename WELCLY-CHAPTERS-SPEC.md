@@ -71,3 +71,30 @@ One canvas, lazy chunk, mounted only near the section and unmounted after. DPR c
 2. Hero right column: live chat demo instead of the paper sheets just built. Default: yes, per your plan.
 3. Cut the seven repeating sections listed in §1. Default: cut Stance, Statements, Limits, Offer reel; keep Day at the counter, Marquee and Places, since you asked for more content.
 4. Colours: sign off #ffffff / #000000 / #5c5c5c / #d9d9d9 / #262626.
+
+## 8. Motion for the sections after the chapters (for approval)
+
+Goal: every section after the story moves with the same care, without more 3D objects. The chapters stay the one signature moment, so nothing below is pinned. DOM only, transform and opacity only. Reveals use `expo.out`, swaps use `power4.inOut`, scrubbed beats use `ease: none`. Each runs once on enter unless marked *scrub*.
+
+| Section | Element | Trigger | From → To | Duration / stagger | Ease |
+|---|---|---|---|---|---|
+| Day at the counter | Timeline rule | *scrub*, section top 80% → 30% | scaleX 0 → 1 (exists) | — | none |
+| | Each stop (time, line, card) | *scrub*, lands as the rule reaches it | time: masked yPercent 100 → 0; card: y 40 → 0, rotate −2° → 0, opacity 0 → 1 | stop i at rule share i/4 | none |
+| | 18:05 note | when its card lands | "We engrave mugs for £6 each." types in, characters' opacity 0 → 1 | 0.02s per character | none |
+| | 09:03 answer | after the note | highlight behind the answer scaleX 0 → 1 | 0.6s | power4.inOut |
+| Questions marquee | Track | scroll velocity (exists) | speeds up to 6× and settles back | 0.8s settle | default |
+| | Hover (fine pointers only) | pointer enter / leave | timeScale → 0 / → 1 | 0.6s | power3.out |
+| Places | Tab indicator | tab change | underline moves to the new tab (GSAP Flip) | 0.6s | power4.inOut |
+| | Exchange | tab change | old question and answer y 0 → −12, opacity 1 → 0; new ones y 12 → 0, opacity 0 → 1; answer after question | 0.35s + 0.45s, 0.12s apart | power4.inOut / expo.out |
+| One line install | Code line | enters view | characters' opacity 0 → 1, as if pasted | 0.012s per character | none |
+| | Mini shop page | after the line | launcher scale 0.9 → 1, opacity 0 → 1; then one "Do you ship to Canada?" bubble y 8 → 0 | 0.6s, then 0.5s | expo.out |
+| Clerk vs chatbot | Rows | *scrub*, table top 85% → 40% | each row y 24 → 0, opacity 0 → 1 | row i at share i/5 | none |
+| | "Generic chatbot" column | after its row lands | a strike line draws through the text, scaleX 0 → 1 | 0.5s | power4.inOut |
+| Pricing | $24 | enters view | odometer: each digit column translateY from a random digit to its value | 1.2s, digits 0.08s apart | expo.out |
+| Closing | Background | *scrub*, section top 100% → 40% | a black panel rises behind the section, scaleY 0 → 1 from the bottom; text turns white at the end | — | none |
+| | Headline | enters view | masked line reveal (exists) | 1.1s, 0.09s | expo.out |
+| | Button | fine pointers | magnetic pull, like the hero button | 0.6s | power3.out |
+
+**Phones (≤ 900px):** no scrub. Each section uses its "enters view" version once (fade and rise, 0.9s `expo.out`). Typing, odometer and Places swaps stay because they are cheap. No magnetic button.
+**Reduced motion:** final states only, nothing moves. Places still switches content instantly.
+**Budget:** no new libraries and no new chunks. Every effect sits in `marketing-motion.tsx`, keyed by `data-` attributes, or in its own component (Places, marquee).
