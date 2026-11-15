@@ -38,6 +38,12 @@ Last updated: 2026-11-15 · Branch: `design/world-class` (local, not pushed)
 - `globals.css`: `.place-stage p` narrowed to `> p`, which fixes the Places question rendering at body size. The leftover sage `#c3cac2` and the bell rule are removed.
 - Checked at 1440 and 390. Reduced motion is checked by reading the code only.
 
+### Footer (fuller)
+
+- `src/components/site-footer.tsx`: the footer now has the tagline, the clerk's three promises (answers only from your pages, says "I don't know", passes the email to you), a "Paste your shop link" link, four link columns (Product, On the counter, Your shop, The small print, linking existing pages and homepage sections), a full-width wordmark and a "Back to top" link. No new pages were added and there's no motion.
+- `globals.css`: footer styles. Below 1100px the intro sits above the columns; below 700px the columns are two across.
+- Checked at 1440, 1024 and 375 (no sideways scroll).
+
 ### Fixes and cleanup (earlier)
 
 - `chapter-scene.tsx`: the scene's frame callback runs at priority −1, so the camera and objects are posed before drei `<Html>` places the screens. Before this, the screens trailed the 3D bodies by one frame while moving and covered the top edges of the phone and the laptop.

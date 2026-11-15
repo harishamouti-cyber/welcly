@@ -263,39 +263,91 @@ button:hover > .arrow {
   border-top: 1px solid var(--line);
 }
 .footer-top {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   align-items: start;
-  justify-content: space-between;
   gap: 48px;
 }
-.footer-top p {
-  font-family: var(--display);
-  font-size: 32px;
-  line-height: 1.1;
-}
-.footer-top nav {
+.footer-intro {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px 48px;
+  gap: 32px;
+  justify-items: start;
+}
+.footer-line {
+  font-family: var(--display);
+  font-size: clamp(2rem, 3vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.footer-promises {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--mute);
+}
+.footer-promises li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.footer-cols {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+}
+.footer-k {
+  font-family: var(--body);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--mute);
+  margin-bottom: 16px;
+}
+.footer-cols ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
   font-size: 14px;
 }
-.footer-top a {
+.footer-cols a {
+  display: inline-block;
   padding: 4px 0;
 }
-.footer-top a:hover {
+.footer-cols a:hover,
+.footer-top-link:hover {
   text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .brand-large {
-  width: min(100%, 640px);
-  margin-block: 48px 32px;
+  width: 100%;
+  margin-block: 64px 32px;
+}
+@media (max-width: 1100px) {
+  .footer-top {
+    grid-template-columns: 1fr;
+  }
 }
 .footer-bottom {
   border-top: 1px solid var(--line);
   padding: 24px 0;
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 24px;
   color: var(--mute);
   font-size: 12px;
+}
+.footer-top-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 12px;
+  color: var(--ink);
 }
 .simple-main {
   padding-block: 96px;
@@ -419,15 +471,21 @@ button:hover > .arrow {
     font-size: 12px;
   }
   .footer-top {
-    flex-direction: column;
-    gap: 32px;
+    grid-template-columns: 1fr;
+    gap: 48px;
   }
-  .footer-top nav {
-    gap: 12px 32px;
+  .footer-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 24px;
+  }
+  .brand.brand-large {
+    width: 100%;
+    margin-block: 64px 24px;
   }
   .footer-bottom {
-    gap: 16px;
+    gap: 8px;
     flex-direction: column;
+    align-items: start;
   }
   .simple-main {
     padding-block: 64px;
