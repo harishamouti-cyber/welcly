@@ -23,7 +23,22 @@ Last updated: 2026-11-15 · Branch: `design/world-class` (local, not pushed)
 - Lighthouse on the production build: mobile 95 / 100 / 100 / 100 with CLS 0; desktop 91 with LCP 0.6s.
 - Mobile LCP: Lighthouse's simulated mode reports 2.9s, but that is a modelling artifact (it counts async scripts against the headline). Measured with applied mobile throttling, LCP is 1.6s and performance 98–99, so it is within budget. To re-check: `npx lighthouse <url> --throttling-method=devtools`. After deploy, confirm with real-user data (Vercel Speed Insights).
 
-### Fixes and cleanup (latest)
+### Section motion (spec §8, approved and built)
+
+- `src/components/section-motion.ts` (called from `marketing-motion.tsx`):
+  - Day at the counter: on desktop the stops are scrubbed to the drawing rule, the 18:05 note types itself in, and the 09:03 answer gets highlighted.
+  - One line: the snippet types in, then the launcher and a question bubble appear.
+  - Clerk vs chatbot: rows are scrubbed in, and each generic answer is struck through line by line.
+  - Pricing: an odometer rolls the $24.
+  - Closing: a black panel rises behind the section. Its headline uses `mix-blend-mode: difference`, and the button flips to white.
+  - Phones (≤ 900px) get the same effects without scroll-scrubbing; reduced motion gets the final states.
+- `src/components/place-switch.tsx`: text tabs with a moving underline (transform only), and the question and answer swap out and in.
+- `src/components/question-marquee.tsx`: the marquee pauses on hover (fine pointers only).
+- `src/app/page.tsx`: motion hooks (`data-day`, `data-versus`, `data-odo`, `data-closing`), a typed code snippet, the launcher bubble, and the closing panel. The closing section now goes full-bleed with an inner `.wrap`.
+- `globals.css`: `.place-stage p` narrowed to `> p`, which fixes the Places question rendering at body size. The leftover sage `#c3cac2` and the bell rule are removed.
+- Checked at 1440 and 390. Reduced motion is checked by reading the code only.
+
+### Fixes and cleanup (earlier)
 
 - `chapter-scene.tsx`: the scene's frame callback runs at priority −1, so the camera and objects are posed before drei `<Html>` places the screens. Before this, the screens trailed the 3D bodies by one frame while moving and covered the top edges of the phone and the laptop.
 - `globals.css`: dead rules removed (4,645 → 3,464 lines). Only selectors whose classes appear in no source file were removed, plus `.limits`, which was checked by hand. `.counter*` stays because `/how` uses it.
@@ -44,13 +59,12 @@ Last updated: 2026-11-15 · Branch: `design/world-class` (local, not pushed)
 
 ## Next 3 steps
 
-1. **Section motion**: once `WELCLY-CHAPTERS-SPEC.md` §8 is approved, build it (Day, Marquee hover, Places, One line, Versus, Pricing odometer, Closing panel). Check at 1440 and 390.
+1. **Push and open a PR** for `design/world-class`, then check the Vercel preview on a real phone and with reduced motion on.
 2. **Reading room**: stream crawl progress from `POST /api/shops`, show each page read with its title and a sentence found, suggest a first question, and fall back to paste.
-3. **Push and open a PR** for `design/world-class`, then check the Vercel preview on a real phone with reduced motion on.
+3. **Dashboard**: Home and Conversations (WELCLY-DESIGN-V2.md §3), after PRs #10 and #11 merge.
 
 ## Decisions you still need to make
 
-- Approve the section motion plan, `WELCLY-CHAPTERS-SPEC.md` §8.
 - Sign off the black and white hex values (#ffffff / #000000 / #5c5c5c / #d9d9d9 / #262626); WELCLY-DESIGN.md still lists the moss palette.
 - Should existing shops get brand_color #000000? That needs a one-off database update.
 - Push `design/world-class` and open a PR? (Not pushed yet.)

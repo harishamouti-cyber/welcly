@@ -35,22 +35,41 @@ export function QuestionMarquee() {
           repeat: -1,
         });
         let decay: number | undefined;
+        let hovered = false;
         const st = ScrollTrigger.create({
           trigger: root.current,
           start: "top bottom",
           end: "bottom top",
           onUpdate: (self) => {
+            if (hovered) return;
             const v = Math.abs(self.getVelocity());
             const target = 1 + gsap.utils.clamp(0, 5, v / 220);
             gsap.to(loop, { timeScale: target, duration: 0.2, overwrite: true });
             if (decay) window.clearTimeout(decay);
             decay = window.setTimeout(
-              () => gsap.to(loop, { timeScale: 1, duration: 0.8 }),
+              () => !hovered && gsap.to(loop, { timeScale: 1, duration: 0.8 }),
               160,
             );
           },
         });
+        // Fine pointers can stop the line to read a question.
+        const el = root.current!;
+        const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+        const pause = () => {
+          hovered = true;
+          gsap.to(loop, { timeScale: 0, duration: 0.6, ease: "power3.out", overwrite: true });
+        };
+        const resume = () => {
+          hovered = false;
+          gsap.to(loop, { timeScale: 1, duration: 0.6, ease: "power3.out", overwrite: true });
+        };
+        if (fine) {
+          el.addEventListener("pointerenter", pause);
+          el.addEventListener("pointerleave", resume);
+        }
         return () => {
+          el.removeEventListener("pointerenter", pause);
+          el.removeEventListener("pointerleave", resume);
           if (decay) window.clearTimeout(decay);
           st.kill();
           loop.kill();

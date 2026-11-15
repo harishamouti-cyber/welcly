@@ -10,6 +10,19 @@ import { MarketingMotion } from "@/components/marketing-motion";
 import { HeroChat } from "@/components/hero-chat";
 import { Arrow, Mark } from "@/components/brand";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
+const CODE: [string, string][] = [
+  ["c-tag", "<script"],
+  ["", " "],
+  ["c-attr", "src"],
+  ["", "="],
+  ["c-str", '"https://welcly.com/embed.js"'],
+  ["", "\n        "],
+  ["c-attr", "data-shop"],
+  ["", "="],
+  ["c-str", '"your-shop"'],
+  ["c-tag", "></script>"],
+];
+const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 export default function Home() {
   return (
     <>
@@ -46,7 +59,7 @@ export default function Home() {
           </div>
         </section>
         <ChapterStory />
-        <section className="day wrap" aria-labelledby="day-heading">
+        <section className="day wrap" data-day aria-labelledby="day-heading">
           <div className="day-intro" data-reveal>
             <p className="small muted">A day at the counter</p>
             <h2 id="day-heading" data-heading-reveal>
@@ -56,11 +69,13 @@ export default function Home() {
             </h2>
           </div>
           <div className="day-line" aria-hidden="true">
-            <span data-draw />
+            <span />
           </div>
-          <ol className="day-track" data-stagger>
+          <ol className="day-track">
             <li>
-              <time>09:12</time>
+              <time>
+                <span>09:12</span>
+              </time>
               <p className="day-what">A visitor asks. Your page answers.</p>
               <div className="day-card">
                 <p className="day-q">Do you ship to Canada?</p>
@@ -71,7 +86,9 @@ export default function Home() {
               </div>
             </li>
             <li>
-              <time>13:40</time>
+              <time>
+                <span>13:40</span>
+              </time>
               <p className="day-what">It doesn’t know, so it says so.</p>
               <div className="day-card">
                 <p className="day-q">Can you engrave a mug?</p>
@@ -82,7 +99,9 @@ export default function Home() {
               </div>
             </li>
             <li>
-              <time>18:05</time>
+              <time>
+                <span>18:05</span>
+              </time>
               <p className="day-what">You add the answer in a line.</p>
               <div className="day-card day-note">
                 <p className="day-label">Add an answer</p>
@@ -90,11 +109,14 @@ export default function Home() {
               </div>
             </li>
             <li>
-              <time>09:03</time>
+              <time>
+                <span>09:03</span>
+              </time>
               <p className="day-what">Next morning, it knows.</p>
               <div className="day-card">
                 <p className="day-q">Can you engrave a mug?</p>
                 <p className="day-a">
+                  <i className="day-hl" aria-hidden="true" />
                   We engrave mugs for £6 each.
                   <span>Owner notes</span>
                 </p>
@@ -134,13 +156,15 @@ export default function Home() {
           <div className="oneline-demo" data-reveal>
             <pre className="oneline-code">
               <code>
-                <span className="c-tag">&lt;script</span>{" "}
-                <span className="c-attr">src</span>=
-                <span className="c-str">&quot;https://welcly.com/embed.js&quot;</span>
-                {"\n        "}
-                <span className="c-attr">data-shop</span>=
-                <span className="c-str">&quot;your-shop&quot;</span>
-                <span className="c-tag">&gt;&lt;/script&gt;</span>
+                {CODE.map(([cls, text], i) => (
+                  <span className={cls || undefined} key={i}>
+                    {[...text].map((c, j) => (
+                      <span className="oc" key={j}>
+                        {c}
+                      </span>
+                    ))}
+                  </span>
+                ))}
               </code>
             </pre>
             <div className="oneline-site" aria-hidden="true">
@@ -155,6 +179,7 @@ export default function Home() {
                 <span className="l l2" />
                 <span className="l l3" />
                 <span className="l l4" />
+                <p className="oneline-bubble">Do you ship to Canada?</p>
                 <div className="oneline-launcher">
                   <Mark inverse />
                   Ask the shop
@@ -163,7 +188,7 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <section className="versus wrap" data-reveal aria-labelledby="versus-heading">
+        <section className="versus wrap" data-versus aria-labelledby="versus-heading">
           <div className="versus-intro">
             <p className="small muted">The difference</p>
             <h2 id="versus-heading" data-heading-reveal>A clerk, not a chatbot.</h2>
@@ -203,7 +228,9 @@ export default function Home() {
             ].map((row) => (
               <div className="versus-row" key={row.dim}>
                 <span className="versus-dim">{row.dim}</span>
-                <span className="versus-them">{row.them}</span>
+                <span className="versus-them">
+                  <span className="versus-struck">{row.them}</span>
+                </span>
                 <span className="versus-us">{row.us}</span>
               </div>
             ))}
@@ -224,7 +251,22 @@ export default function Home() {
           </div>
           <div className="home-price">
             <p>
-              <span>$24</span> / month
+              <span className="odo" data-odo>
+                <span className="sr-only">$24</span>
+                <span className="odo-vis" aria-hidden="true">
+                  $
+                  {[2, 4].map((d, i) => (
+                    <span className="odo-digit" key={i}>
+                      <span className="odo-col" style={{ "--d": d } as React.CSSProperties}>
+                        {DIGITS.map((n) => (
+                          <span key={n}>{n}</span>
+                        ))}
+                      </span>
+                    </span>
+                  ))}
+                </span>
+              </span>{" "}
+              / month
             </p>
             <p>
               One shop, up to 1,000 messages a month. No credits to count
@@ -236,17 +278,20 @@ export default function Home() {
             </Link>
           </div>
         </section>
-        <section className="closing-section wrap">
-          <h2 data-heading-reveal>
-            You tend the shop.
-            <br />
-            We’ll mind the questions.
-          </h2>
-          <a href="#shop-url" className="btn">
-            Create my clerk
-            <Arrow />
-          </a>
-          <p>No card needed to make a draft.</p>
+        <section className="closing-section is-dark" data-closing>
+          <div className="closing-panel" aria-hidden="true" />
+          <div className="closing-inner wrap">
+            <h2 data-heading-reveal>
+              You tend the shop.
+              <br />
+              We’ll mind the questions.
+            </h2>
+            <a href="#shop-url" className="btn">
+              Create my clerk
+              <Arrow />
+            </a>
+            <p>No card needed to make a draft.</p>
+          </div>
         </section>
       </main>
       <SiteFooter />

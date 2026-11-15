@@ -1707,23 +1707,32 @@ button:hover > .arrow {
   gap: 24px;
 }
 .place-tabs {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px 24px;
 }
 .place-tabs button {
-  border: 1px solid var(--line);
-  background: transparent;
-  border-radius: 8px;
-  padding: 12px 16px;
+  border: 0;
+  background: none;
+  padding: 8px 0;
   font-size: 14px;
+  color: var(--mute);
 }
 .place-tabs button[aria-selected="true"] {
-  background: var(--accent);
-  color: var(--paper);
-  border-color: var(--accent);
+  color: var(--ink);
 }
-.place-stage p {
+.place-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100px;
+  height: 1px;
+  background: var(--ink);
+  transform-origin: left;
+  pointer-events: none;
+}
+.place-stage > p {
   color: var(--mute);
   font-size: 16px;
   max-width: 460px;
@@ -1798,17 +1807,49 @@ button:hover > .arrow {
   margin-top: 24px;
 }
 .closing-section {
+  position: relative;
   text-align: center;
-  padding-block: 64px;
+  padding-block: 96px;
   border-top: 1px solid var(--line);
+}
+/* No z-index here: the headline blends against the page and the panel. */
+.closing-panel {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform-origin: bottom;
+}
+.closing-inner {
+  position: relative;
+}
+.closing-section h2,
+.closing-inner > p {
+  color: var(--paper);
+  mix-blend-mode: difference;
+}
+.closing-inner > p {
+  opacity: 0.6;
+}
+.closing-section .btn {
+  transition:
+    background-color 0.4s,
+    color 0.4s,
+    border-color 0.4s;
+}
+.closing-section.is-dark .btn {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--paper);
+}
+.closing-section.is-dark .btn:focus-visible {
+  outline-color: var(--paper);
 }
 .closing-section h2 {
   font-size: clamp(2rem, 5vw, 5rem);
   margin-bottom: 32px;
 }
-.closing-section > p {
+.closing-inner > p {
   font-size: 12px;
-  color: var(--mute);
   margin-top: 16px;
 }
 .how-hero > p:first-child,
@@ -2708,15 +2749,6 @@ body:has(.site-header)::before {
   }
 }
 
-/* --- Signature moment: the pages come alive (design v2) --------------- */
-
-/* --- The service bell (3D signature object) --------------------------- */
-.bell {
-  background: var(--accent-hover);
-  color: var(--paper);
-  margin-top: clamp(48px, 8vh, 96px);
-}
-
 /* --- A day at the counter --------------------------------------------- */
 .day {
   padding-block: clamp(80px, 14vh, 160px);
@@ -2760,6 +2792,7 @@ body:has(.site-header)::before {
 }
 .day-track time {
   display: block;
+  overflow: hidden;
   font-family: var(--display);
   font-size: clamp(2rem, 3.4vw, 3.25rem);
   line-height: 1;
@@ -2789,6 +2822,8 @@ body:has(.site-header)::before {
   border-radius: 10px;
 }
 .day-a {
+  position: relative;
+  isolation: isolate;
   background: var(--paper);
   padding: 8px 12px;
   border-radius: 10px;
@@ -2903,7 +2938,8 @@ body:has(.site-header)::before {
 .oneline-page .l1 {
   width: 46%;
   height: 22px;
-  background: #c3cac2;
+  background: var(--mute);
+  opacity: 0.3;
 }
 .oneline-page .l2 {
   width: 82%;
@@ -2926,7 +2962,7 @@ body:has(.site-header)::before {
   padding: 10px 16px 10px 10px;
   border-radius: 999px;
   font-size: 13px;
-  box-shadow: 0 10px 24px rgba(32, 40, 32, 0.25);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
 }
 .oneline-launcher img {
   width: 20px;
@@ -3461,4 +3497,74 @@ body:has(.site-header)::before {
   .ch-still-card {
     max-width: none;
   }
+}
+
+/* Section motion hooks (WELCLY-CHAPTERS-SPEC.md §8) */
+.day-track time > span {
+  display: block;
+}
+.day-hl {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(0, 0, 0, 0.08);
+  transform-origin: left;
+  z-index: -1;
+}
+.oneline-bubble {
+  position: absolute;
+  right: 16px;
+  bottom: 68px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+.versus-struck {
+  display: block;
+}
+.vs-line {
+  position: relative;
+  width: fit-content;
+}
+.vs-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 55%;
+  height: 1px;
+  background: var(--mute);
+  transform: scaleX(var(--s, 1));
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: reduce) {
+  .versus-struck {
+    text-decoration: line-through;
+    text-decoration-color: var(--mute);
+  }
+}
+.odo {
+  font-variant-numeric: tabular-nums;
+}
+.odo-vis {
+  display: inline-flex;
+  align-items: flex-start;
+}
+.odo-digit {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+}
+.odo-col {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--d) * -10%));
+}
+.odo-col > span {
+  display: block;
+  height: 1em;
+  line-height: 1;
 }

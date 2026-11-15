@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Flip } from "gsap/Flip";
 import Lenis from "lenis";
 import { usePathname, useRouter } from "next/navigation";
+import { sectionMotion } from "./section-motion";
 gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger, Flip);
 export function MarketingMotion() {
   const pathname = usePathname(),
@@ -18,10 +19,11 @@ export function MarketingMotion() {
           motion: "(prefers-reduced-motion: no-preference)",
           reduce: "(prefers-reduced-motion: reduce)",
           desktop: "(min-width: 701px)",
+          wide: "(min-width: 901px)",
           fine: "(hover: hover) and (pointer: fine)",
         },
         (context) => {
-          const { motion, desktop, fine } = context.conditions!;
+          const { motion, desktop, wide, fine } = context.conditions!;
           if (!motion) return;
           const curtain = document.getElementById("page-curtain");
           let leaving = false;
@@ -163,34 +165,7 @@ export function MarketingMotion() {
               ease: "expo.out",
               scrollTrigger: { trigger: demo, start: "top 95%", once: true },
             });
-          // A rule that draws itself as its section scrolls in.
-          gsap.utils.toArray<HTMLElement>("[data-draw]").forEach((el) =>
-            gsap.fromTo(
-              el,
-              { scaleX: 0 },
-              {
-                scaleX: 1,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: el,
-                  start: "top 85%",
-                  end: "top 35%",
-                  scrub: true,
-                },
-              },
-            ),
-          );
-          // Children of [data-stagger] arrive one after another.
-          gsap.utils.toArray<HTMLElement>("[data-stagger]").forEach((el) =>
-            gsap.from(el.children, {
-              opacity: 0,
-              y: 28,
-              duration: 0.9,
-              ease: "expo.out",
-              stagger: 0.14,
-              scrollTrigger: { trigger: el, start: "top 80%", once: true },
-            }),
-          );
+          const stopSections = sectionMotion({ wide: Boolean(wide) });
           // Gentle fade-up for any section opted in with [data-reveal].
           gsap.utils
             .toArray<HTMLElement>("[data-reveal]")
@@ -237,10 +212,10 @@ export function MarketingMotion() {
               headingSplits.push(sp);
             });
           const cleanups: (() => void)[] = [];
-          // F16: magnetic on the main CTA only (the hero's Create button).
+          // F16: magnetic on the two Create buttons (hero and closing).
           if (fine)
             document
-              .querySelectorAll<HTMLElement>(".hero .btn")
+              .querySelectorAll<HTMLElement>(".hero .btn, .closing-section .btn")
               .forEach((button) => {
                 const move = (e: PointerEvent) => {
                   const box = button.getBoundingClientRect();
@@ -266,6 +241,7 @@ export function MarketingMotion() {
                 });
               });
           return () => {
+            stopSections();
             document.removeEventListener("click", navigate, true);
             split?.revert();
             heading?.removeAttribute("aria-label");
