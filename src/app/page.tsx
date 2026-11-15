@@ -3,104 +3,132 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CreateClerk } from "@/components/create-clerk";
-import { ScrollStory } from "@/components/scroll-story";
-import { WebglHero } from "@/components/webgl-hero";
+import { ChapterStory } from "@/components/chapter-story";
 import { QuestionMarquee } from "@/components/question-marquee";
-import { Statements } from "@/components/statements";
-import { OfferReel } from "@/components/offer-reel";
 import { PlaceSwitch } from "@/components/place-switch";
 import { MarketingMotion } from "@/components/marketing-motion";
+import { HeroChat } from "@/components/hero-chat";
 import { Arrow, Mark } from "@/components/brand";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
+const CODE: [string, string][] = [
+  ["c-tag", "<script"],
+  ["", " "],
+  ["c-attr", "src"],
+  ["", "="],
+  ["c-str", '"https://welcly.com/embed.js"'],
+  ["", "\n        "],
+  ["c-attr", "data-shop"],
+  ["", "="],
+  ["c-str", '"your-shop"'],
+  ["c-tag", "></script>"],
+];
+const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 export default function Home() {
   return (
     <>
       <SiteHeader />
       <main id="main">
         <section className="hero wrap">
-          <div className="hero-heading-row">
-            <h1 data-hero>
-              Your shop,
-              <br />
-              ready to answer.
-            </h1>
-            <div className="hero-copy">
-              <span className="hero-note">
-                <span className="status-dot" />
-                For the people behind the shop
-              </span>
-              <p>
-                Paste your website. Welcly reads those pages and becomes a clerk
-                that can greet visitors, answer from your own words, and take an
-                email when it should not guess.
-              </p>
+          <div className="hero-top">
+            <div className="hero-left">
+              <h1 data-hero>
+                Your shop,
+                <br />
+                ready to answer.
+              </h1>
+              <div className="hero-copy">
+                <span className="hero-note">
+                  <span className="status-dot" />
+                  For the people behind the shop
+                </span>
+                <p>
+                  Paste your website. Welcly reads those pages and becomes a
+                  clerk that can greet visitors, answer from your own words, and
+                  take an email when it should not guess.
+                </p>
+              </div>
+              <div className="hero-form" data-hero-form>
+                <CreateClerk />
+                <p className="hero-reassurance">
+                  <span aria-hidden="true">↳</span>Your website already knows
+                  the answers.
+                </p>
+              </div>
             </div>
+            <HeroChat />
           </div>
-          <div className="hero-shelf" aria-hidden="true">
+        </section>
+        <ChapterStory />
+        <section className="day wrap" data-day aria-labelledby="day-heading">
+          <div className="day-intro" data-reveal>
+            <p className="small muted">A day at the counter</p>
+            <h2 id="day-heading" data-heading-reveal>
+              It gets better
+              <br />
+              every time you answer.
+            </h2>
+          </div>
+          <div className="day-line" aria-hidden="true">
             <span />
           </div>
-          <div className="hero-form-row" data-hero-form>
-            <CreateClerk />
-            <p className="hero-reassurance">
-              <span aria-hidden="true">↳</span>Your website already knows the
-              answers.
-              <br />
-              Give it someone to welcome the questions.
-            </p>
-          </div>
-        </section>
-        <WebglHero />
-        <section className="stance wrap" data-reveal aria-labelledby="stance-heading">
-          <p className="small muted">Not another AI chatbot</p>
-          <h2 id="stance-heading">
-            Not a chatbot builder.
-            <br />
-            A clerk for your shop.
-          </h2>
-          <div className="stance-points">
-            <div>
-              <h3>From your pages, not the web.</h3>
-              <p>
-                It answers from the words you already wrote — not a model
-                guessing to fill the silence.
-              </p>
-            </div>
-            <div>
-              <h3>One shop, one clerk.</h3>
-              <p>
-                Paste a link and it’s ready. No flows to build, no models to
-                pick, no credits to count down.
-              </p>
-            </div>
-            <div>
-              <h3>It knows its limits.</h3>
-              <p>
-                No invented stock, no fake tracking. When it can’t answer, it
-                takes an email and hands it to you.
-              </p>
-            </div>
-          </div>
-        </section>
-        <ScrollStory />
-        <section className="vow wrap" data-reveal>
-          <p className="small muted">The promise</p>
-          <h2>
-            If it isn’t on your page,
-            <br />
-            it isn’t in the answer.
-          </h2>
-          <p>
-            Most bots fill the gaps by inventing. Welcly stops, says it doesn’t
-            know, and passes the question to you. That restraint is the whole
-            product.
-          </p>
+          <ol className="day-track">
+            <li>
+              <time>
+                <span>09:12</span>
+              </time>
+              <p className="day-what">A visitor asks. Your page answers.</p>
+              <div className="day-card">
+                <p className="day-q">Do you ship to Canada?</p>
+                <p className="day-a">
+                  We ship across the United Kingdom and to Canada.
+                  <span>Shipping</span>
+                </p>
+              </div>
+            </li>
+            <li>
+              <time>
+                <span>13:40</span>
+              </time>
+              <p className="day-what">It doesn’t know, so it says so.</p>
+              <div className="day-card">
+                <p className="day-q">Can you engrave a mug?</p>
+                <p className="day-a">
+                  I don’t know from the shop’s pages.
+                  <span>Email left: visitor@example.com</span>
+                </p>
+              </div>
+            </li>
+            <li>
+              <time>
+                <span>18:05</span>
+              </time>
+              <p className="day-what">You add the answer in a line.</p>
+              <div className="day-card day-note">
+                <p className="day-label">Add an answer</p>
+                <p className="day-typed">We engrave mugs for £6 each.</p>
+              </div>
+            </li>
+            <li>
+              <time>
+                <span>09:03</span>
+              </time>
+              <p className="day-what">Next morning, it knows.</p>
+              <div className="day-card">
+                <p className="day-q">Can you engrave a mug?</p>
+                <p className="day-a">
+                  <i className="day-hl" aria-hidden="true" />
+                  We engrave mugs for £6 each.
+                  <span>Owner notes</span>
+                </p>
+              </div>
+            </li>
+          </ol>
         </section>
         <QuestionMarquee />
-        <OfferReel />
         <section className="places wrap" aria-labelledby="places-heading">
           <div>
             <p className="small muted">Any shop with a public website.</p>
-            <h2 id="places-heading">
+            <h2 id="places-heading" data-heading-reveal>
               It already knows
               <br />
               who it is for.
@@ -108,145 +136,62 @@ export default function Home() {
           </div>
           <PlaceSwitch />
         </section>
-        <section className="limits wrap" aria-labelledby="limits-heading">
-          <h2 id="limits-heading">
-            A clerk that will
-            <br />
-            not pretend.
-          </h2>
-          <ul>
-            <li>
-              <h3>No invented hours or prices.</h3>
-              <p>It quotes your page, word for word, or it says nothing.</p>
-            </li>
-            <li>
-              <h3>No live stock.</h3>
-              <p>
-                The clerk knows the pages it read, not the shelf in this minute.
-              </p>
-            </li>
-            <li>
-              <h3>No order lookup.</h3>
-              <p>It cannot see a parcel. It can take an email so you can.</p>
-            </li>
-            <li>
-              <h3>No payment.</h3>
-              <p>
-                Visitors still buy on your site. Welcly does not take a card.
-              </p>
-            </li>
-            <li>
-              <h3>No confirmed booking.</h3>
-              <p>A visit request is a note. The time is yours to accept.</p>
-            </li>
-            <li>
-              <h3>No second product.</h3>
-              <p>One shop, one clerk, one link, one line of code.</p>
-            </li>
-          </ul>
-        </section>
-        <section className="how-section wrap" aria-labelledby="how-heading">
-          <div className="section-intro">
-            <p className="small muted">From your website to your welcome.</p>
-            <h2 id="how-heading">
-              A helping hand.
+        <section className="oneline wrap" aria-labelledby="oneline-heading">
+          <div className="oneline-copy" data-reveal>
+            <p className="small muted">Putting it on your site</p>
+            <h2 id="oneline-heading" data-heading-reveal>
+              One line.
               <br />
-              Without the homework.
+              That’s the install.
             </h2>
+            <p>
+              Paste it before the closing body tag, or just share the link. No
+              plugin, no app store, no developer.
+            </p>
             <Link className="text-link" href="/how">
               A closer look
               <Arrow diagonal />
             </Link>
           </div>
-          <ol className="steps-list">
-            <li>
-              <span className="step-index">01</span>
-              <div>
-                <h3>Paste your site.</h3>
-                <p>
-                  Your hours, your shipping, your story. Welcly reads the public
-                  pages you already wrote.
-                </p>
+          <div className="oneline-demo" data-reveal>
+            <pre className="oneline-code">
+              <code>
+                {CODE.map(([cls, text], i) => (
+                  <span className={cls || undefined} key={i}>
+                    {[...text].map((c, j) => (
+                      <span className="oc" key={j}>
+                        {c}
+                      </span>
+                    ))}
+                  </span>
+                ))}
+              </code>
+            </pre>
+            <div className="oneline-site" aria-hidden="true">
+              <div className="oneline-bar">
+                <i />
+                <i />
+                <i />
+                <span>your-shop.com</span>
               </div>
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="m9 15 6-6M8 9 6 11a4 4 0 0 0 6 6l2-2m2-6 2-2a4 4 0 0 0-6-6l-2 2"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                />
-              </svg>
-            </li>
-            <li>
-              <span className="step-index">02</span>
-              <div>
-                <h3>Say hello to your clerk.</h3>
-                <p>
-                  Ask the questions your visitors ask. Every answer comes with
-                  the page it came from.
-                </p>
+              <div className="oneline-page">
+                <span className="l l1" />
+                <span className="l l2" />
+                <span className="l l3" />
+                <span className="l l4" />
+                <p className="oneline-bubble">Do you ship to Canada?</p>
+                <div className="oneline-launcher">
+                  <Mark inverse />
+                  Ask the shop
+                </div>
               </div>
-              <Mark />
-            </li>
-            <li>
-              <span className="step-index">03</span>
-              <div>
-                <h3>Open your counter.</h3>
-                <p>
-                  Paste one line onto your site, or share a link. Your next
-                  visitor has someone to ask.
-                </p>
-              </div>
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                />
-              </svg>
-            </li>
-          </ol>
-        </section>
-        <section className="promise-section wrap">
-          <div className="promise-icon">
-            <Mark />
-          </div>
-          <h2>
-            A good clerk knows
-            <br />
-            when to ask the owner.
-          </h2>
-          <div className="promise-copy">
-            <p>
-              Some answers need a person. If it isn’t on your website, Welcly
-              won’t make it up.
-            </p>
-            <p>
-              Instead, it takes an email. You pick up the conversation when
-              you’re ready.
-            </p>
-            <Link className="text-link" href="/example">
-              Ask it something it doesn’t know
-              <Arrow diagonal />
-            </Link>
+            </div>
           </div>
         </section>
-        <Statements />
-        <section className="versus wrap" data-reveal aria-labelledby="versus-heading">
+        <section className="versus wrap" data-versus aria-labelledby="versus-heading">
           <div className="versus-intro">
             <p className="small muted">The difference</p>
-            <h2 id="versus-heading">A clerk, not a chatbot.</h2>
+            <h2 id="versus-heading" data-heading-reveal>A clerk, not a chatbot.</h2>
           </div>
           <div className="versus-grid">
             <div className="versus-head" aria-hidden="true">
@@ -283,7 +228,9 @@ export default function Home() {
             ].map((row) => (
               <div className="versus-row" key={row.dim}>
                 <span className="versus-dim">{row.dim}</span>
-                <span className="versus-them">{row.them}</span>
+                <span className="versus-them">
+                  <span className="versus-struck">{row.them}</span>
+                </span>
                 <span className="versus-us">{row.us}</span>
               </div>
             ))}
@@ -292,7 +239,7 @@ export default function Home() {
         <section className="home-pricing wrap">
           <div>
             <p className="small muted">One honest price</p>
-            <h2>
+            <h2 data-heading-reveal>
               A small addition.
               <br />A lighter day.
             </h2>
@@ -304,7 +251,22 @@ export default function Home() {
           </div>
           <div className="home-price">
             <p>
-              <span>$24</span> / month
+              <span className="odo" data-odo>
+                <span className="sr-only">$24</span>
+                <span className="odo-vis" aria-hidden="true">
+                  $
+                  {[2, 4].map((d, i) => (
+                    <span className="odo-digit" key={i}>
+                      <span className="odo-col" style={{ "--d": d } as React.CSSProperties}>
+                        {DIGITS.map((n) => (
+                          <span key={n}>{n}</span>
+                        ))}
+                      </span>
+                    </span>
+                  ))}
+                </span>
+              </span>{" "}
+              / month
             </p>
             <p>
               One shop, up to 1,000 messages a month. No credits to count
@@ -316,17 +278,20 @@ export default function Home() {
             </Link>
           </div>
         </section>
-        <section className="closing-section wrap">
-          <h2>
-            You tend the shop.
-            <br />
-            We’ll mind the questions.
-          </h2>
-          <a href="#shop-url" className="btn">
-            Create my clerk
-            <Arrow />
-          </a>
-          <p>No card needed to make a draft.</p>
+        <section className="closing-section is-dark" data-closing>
+          <div className="closing-panel" aria-hidden="true" />
+          <div className="closing-inner wrap">
+            <h2 data-heading-reveal>
+              You tend the shop.
+              <br />
+              We’ll mind the questions.
+            </h2>
+            <a href="#shop-url" className="btn">
+              Create my clerk
+              <Arrow />
+            </a>
+            <p>No card needed to make a draft.</p>
+          </div>
         </section>
       </main>
       <SiteFooter />

@@ -1,5 +1,4 @@
 "use client";
-import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
@@ -7,12 +6,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Flip } from "gsap/Flip";
 import Lenis from "lenis";
 import { usePathname, useRouter } from "next/navigation";
-import { Mark } from "./brand";
+import { sectionMotion } from "./section-motion";
 gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger, Flip);
 export function MarketingMotion() {
   const pathname = usePathname(),
     router = useRouter();
-  const count = useRef<HTMLSpanElement>(null);
   useGSAP(
     () => {
       const media = gsap.matchMedia();
@@ -21,56 +19,11 @@ export function MarketingMotion() {
           motion: "(prefers-reduced-motion: no-preference)",
           reduce: "(prefers-reduced-motion: reduce)",
           desktop: "(min-width: 701px)",
+          wide: "(min-width: 901px)",
           fine: "(hover: hover) and (pointer: fine)",
         },
         (context) => {
-          const { motion, desktop, fine } = context.conditions!;
-          const opening = document.getElementById("opening");
-          let seen = false;
-          try {
-            seen = sessionStorage.getItem("welcly-opened") === "1";
-          } catch {
-            seen = false;
-          }
-          const finishOpening = () => {
-            try {
-              sessionStorage.setItem("welcly-opened", "1");
-            } catch {
-              /* Private mode can block storage. The overlay still closes. */
-            }
-            opening?.classList.add("is-gone");
-            document.documentElement.classList.remove("is-opening");
-          };
-          if (!motion || !opening || seen) finishOpening();
-          else {
-            document.documentElement.classList.add("is-opening");
-            const proxy = { n: 0 };
-            const skip = opening.querySelector("button");
-            const lift = gsap.timeline({ onComplete: finishOpening });
-            lift.to(proxy, {
-              n: 100,
-              duration: 0.6,
-              ease: "power2.out",
-              onUpdate: () => {
-                if (count.current)
-                  count.current.textContent = String(
-                    Math.round(proxy.n),
-                  ).padStart(2, "0");
-              },
-            });
-            lift.to(
-              opening,
-              {
-                clipPath: "inset(0 0 100% 0)",
-                duration: 0.5,
-                ease: "power4.inOut",
-              },
-              "-=0.15",
-            );
-            skip?.addEventListener("click", () => {
-              lift.progress(1);
-            });
-          }
+          const { motion, desktop, wide, fine } = context.conditions!;
           if (!motion) return;
           const curtain = document.getElementById("page-curtain");
           let leaving = false;
@@ -212,6 +165,7 @@ export function MarketingMotion() {
               ease: "expo.out",
               scrollTrigger: { trigger: demo, start: "top 95%", once: true },
             });
+          const stopSections = sectionMotion({ wide: Boolean(wide) });
           // Gentle fade-up for any section opted in with [data-reveal].
           gsap.utils
             .toArray<HTMLElement>("[data-reveal]")
@@ -224,11 +178,44 @@ export function MarketingMotion() {
                 scrollTrigger: { trigger: el, start: "top 85%", once: true },
               }),
             );
+          // Section heading line reveals via SplitText.
+          const headingSplits: SplitText[] = [];
+          gsap.utils
+            .toArray<HTMLElement>("[data-heading-reveal]")
+            .forEach((heading) => {
+              const label = heading.innerText.replace(/\s+/g, " ").trim();
+              heading.setAttribute("aria-label", label);
+              const sp = SplitText.create(heading, {
+                type: "lines",
+                mask: "lines",
+                autoSplit: true,
+                aria: "none",
+                onSplit: (self) => {
+                  self.lines.forEach((l) =>
+                    l.setAttribute("aria-hidden", "true"),
+                  );
+                  gsap.set(self.lines, { yPercent: 110 });
+                  gsap.to(self.lines, {
+                    yPercent: 0,
+                    duration: 1.1,
+                    ease: "expo.out",
+                    stagger: 0.09,
+                    scrollTrigger: {
+                      trigger: heading,
+                      start: "top 85%",
+                      once: true,
+                    },
+                  });
+                  return undefined;
+                },
+              });
+              headingSplits.push(sp);
+            });
           const cleanups: (() => void)[] = [];
-          // F16: magnetic on the main CTA only (the hero's Create button).
+          // F16: magnetic on the two Create buttons (hero and closing).
           if (fine)
             document
-              .querySelectorAll<HTMLElement>(".hero .btn")
+              .querySelectorAll<HTMLElement>(".hero .btn, .closing-section .btn")
               .forEach((button) => {
                 const move = (e: PointerEvent) => {
                   const box = button.getBoundingClientRect();
@@ -254,9 +241,14 @@ export function MarketingMotion() {
                 });
               });
           return () => {
+            stopSections();
             document.removeEventListener("click", navigate, true);
             split?.revert();
             heading?.removeAttribute("aria-label");
+            headingSplits.forEach((sp) => sp.revert());
+            gsap.utils
+              .toArray<HTMLElement>("[data-heading-reveal]")
+              .forEach((h) => h.removeAttribute("aria-label"));
             if (header) {
               gsap.set(header, { clearProps: "transform,willChange" });
               delete header.dataset.scrolled;
@@ -271,18 +263,5 @@ export function MarketingMotion() {
     },
     { dependencies: [pathname], revertOnUpdate: true },
   );
-  return (
-    <>
-      <div id="opening" aria-hidden="true">
-        <button type="button">Skip</button>
-        <div className="opening-mark">
-          <Mark inverse />
-        </div>
-        <p>
-          <span ref={count}>00</span>
-          Opening the counter
-        </p>
-      </div>
-    </>
-  );
+  return null;
 }
