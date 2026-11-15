@@ -66,7 +66,7 @@ Last updated: 2026-11-15 · Branch: `design/world-class` (local, not pushed)
 ## Next 3 steps
 
 1. **Push and open a PR** for `design/world-class`, then check the Vercel preview on a real phone and with reduced motion on.
-2. **Reading room**: stream crawl progress from `POST /api/shops`, show each page read with its title and a sentence found, suggest a first question, and fall back to paste.
+2. **Reading room**: spec written in `WELCLY-READING-ROOM-SPEC.md` (waiting for approval). Once approved: stream crawl progress from `POST /api/shops` (NDJSON), show each page read with its title and a sentence found, suggest a first question, and fall back to paste.
 3. **Dashboard**: Home and Conversations (WELCLY-DESIGN-V2.md §3), after PRs #10 and #11 merge.
 
 ## Decisions you still need to make
