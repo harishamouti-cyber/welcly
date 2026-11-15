@@ -82,18 +82,61 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <section className="vow wrap" data-reveal>
-          <p className="small muted">The promise</p>
-          <h2>
-            If it isn’t on your page,
-            <br />
-            it isn’t in the answer.
-          </h2>
-          <p>
-            Most bots fill the gaps by inventing. Welcly stops, says it doesn’t
-            know, and passes the question to you. That restraint is the whole
-            product.
-          </p>
+        <section className="day wrap" aria-labelledby="day-heading">
+          <div className="day-intro" data-reveal>
+            <p className="small muted">A day at the counter</p>
+            <h2 id="day-heading">
+              It gets better
+              <br />
+              every time you answer.
+            </h2>
+          </div>
+          <div className="day-line" aria-hidden="true">
+            <span data-draw />
+          </div>
+          <ol className="day-track" data-stagger>
+            <li>
+              <time>09:12</time>
+              <p className="day-what">A visitor asks. Your page answers.</p>
+              <div className="day-card">
+                <p className="day-q">Do you ship to Canada?</p>
+                <p className="day-a">
+                  We ship across the United Kingdom and to Canada.
+                  <span>Shipping</span>
+                </p>
+              </div>
+            </li>
+            <li>
+              <time>13:40</time>
+              <p className="day-what">It doesn’t know, so it says so.</p>
+              <div className="day-card">
+                <p className="day-q">Can you engrave a mug?</p>
+                <p className="day-a">
+                  I don’t know from the shop’s pages.
+                  <span>Email left: visitor@example.com</span>
+                </p>
+              </div>
+            </li>
+            <li>
+              <time>18:05</time>
+              <p className="day-what">You add the answer in a line.</p>
+              <div className="day-card day-note">
+                <p className="day-label">Add an answer</p>
+                <p className="day-typed">We engrave mugs for £6 each.</p>
+              </div>
+            </li>
+            <li>
+              <time>09:03</time>
+              <p className="day-what">Next morning, it knows.</p>
+              <div className="day-card">
+                <p className="day-q">Can you engrave a mug?</p>
+                <p className="day-a">
+                  We engrave mugs for £6 each.
+                  <span>Owner notes</span>
+                </p>
+              </div>
+            </li>
+          </ol>
         </section>
         <QuestionMarquee />
         <OfferReel />
@@ -145,101 +188,53 @@ export default function Home() {
             </li>
           </ul>
         </section>
-        <section className="how-section wrap" aria-labelledby="how-heading">
-          <div className="section-intro">
-            <p className="small muted">From your website to your welcome.</p>
-            <h2 id="how-heading">
-              A helping hand.
+        <section className="oneline wrap" aria-labelledby="oneline-heading">
+          <div className="oneline-copy" data-reveal>
+            <p className="small muted">Putting it on your site</p>
+            <h2 id="oneline-heading">
+              One line.
               <br />
-              Without the homework.
+              That’s the install.
             </h2>
+            <p>
+              Paste it before the closing body tag, or just share the link. No
+              plugin, no app store, no developer.
+            </p>
             <Link className="text-link" href="/how">
               A closer look
               <Arrow diagonal />
             </Link>
           </div>
-          <ol className="steps-list">
-            <li>
-              <span className="step-index">01</span>
-              <div>
-                <h3>Paste your site.</h3>
-                <p>
-                  Your hours, your shipping, your story. Welcly reads the public
-                  pages you already wrote.
-                </p>
+          <div className="oneline-demo" data-reveal>
+            <pre className="oneline-code">
+              <code>
+                <span className="c-tag">&lt;script</span>{" "}
+                <span className="c-attr">src</span>=
+                <span className="c-str">&quot;https://welcly.com/embed.js&quot;</span>
+                {"\n        "}
+                <span className="c-attr">data-shop</span>=
+                <span className="c-str">&quot;your-shop&quot;</span>
+                <span className="c-tag">&gt;&lt;/script&gt;</span>
+              </code>
+            </pre>
+            <div className="oneline-site" aria-hidden="true">
+              <div className="oneline-bar">
+                <i />
+                <i />
+                <i />
+                <span>your-shop.com</span>
               </div>
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="m9 15 6-6M8 9 6 11a4 4 0 0 0 6 6l2-2m2-6 2-2a4 4 0 0 0-6-6l-2 2"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                />
-              </svg>
-            </li>
-            <li>
-              <span className="step-index">02</span>
-              <div>
-                <h3>Say hello to your clerk.</h3>
-                <p>
-                  Ask the questions your visitors ask. Every answer comes with
-                  the page it came from.
-                </p>
+              <div className="oneline-page">
+                <span className="l l1" />
+                <span className="l l2" />
+                <span className="l l3" />
+                <span className="l l4" />
+                <div className="oneline-launcher">
+                  <Mark inverse />
+                  Ask the shop
+                </div>
               </div>
-              <Mark />
-            </li>
-            <li>
-              <span className="step-index">03</span>
-              <div>
-                <h3>Open your counter.</h3>
-                <p>
-                  Paste one line onto your site, or share a link. Your next
-                  visitor has someone to ask.
-                </p>
-              </div>
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                />
-              </svg>
-            </li>
-          </ol>
-        </section>
-        <section className="promise-section wrap">
-          <div className="promise-icon">
-            <Mark />
-          </div>
-          <h2>
-            A good clerk knows
-            <br />
-            when to ask the owner.
-          </h2>
-          <div className="promise-copy">
-            <p>
-              Some answers need a person. If it isn’t on your website, Welcly
-              won’t make it up.
-            </p>
-            <p>
-              Instead, it takes an email. You pick up the conversation when
-              you’re ready.
-            </p>
-            <Link className="text-link" href="/example">
-              Ask it something it doesn’t know
-              <Arrow diagonal />
-            </Link>
+            </div>
           </div>
         </section>
         <Statements />

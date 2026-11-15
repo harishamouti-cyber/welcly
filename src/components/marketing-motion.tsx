@@ -212,6 +212,34 @@ export function MarketingMotion() {
               ease: "expo.out",
               scrollTrigger: { trigger: demo, start: "top 95%", once: true },
             });
+          // A rule that draws itself as its section scrolls in.
+          gsap.utils.toArray<HTMLElement>("[data-draw]").forEach((el) =>
+            gsap.fromTo(
+              el,
+              { scaleX: 0 },
+              {
+                scaleX: 1,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: el,
+                  start: "top 85%",
+                  end: "top 35%",
+                  scrub: true,
+                },
+              },
+            ),
+          );
+          // Children of [data-stagger] arrive one after another.
+          gsap.utils.toArray<HTMLElement>("[data-stagger]").forEach((el) =>
+            gsap.from(el.children, {
+              opacity: 0,
+              y: 28,
+              duration: 0.9,
+              ease: "expo.out",
+              stagger: 0.14,
+              scrollTrigger: { trigger: el, start: "top 80%", once: true },
+            }),
+          );
           // Gentle fade-up for any section opted in with [data-reveal].
           gsap.utils
             .toArray<HTMLElement>("[data-reveal]")
