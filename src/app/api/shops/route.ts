@@ -89,7 +89,7 @@ export async function POST(req: Request) {
       greeting: `Hello, welcome to ${result.name}. What can I help you with?`,
       unknown_reply:
         "I don’t know from our website. Leave your email and the shop can follow up.",
-      brand_color: "#3C5946",
+      brand_color: "#000000",
       visits_enabled: false,
       notify_email: user?.email || null,
       owner_id: user?.id || null,

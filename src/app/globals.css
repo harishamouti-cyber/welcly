@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f3f5f2;
-  --ink: #202820;
-  --mute: #5c655d;
-  --line: #d5dad4;
+  --paper: #ffffff;
+  --ink: #000000;
+  --mute: #5c5c5c;
+  --line: #d9d9d9;
   --raised: #ffffff;
-  --accent: #3c5946;
-  --accent-hover: #2f4637;
+  --accent: #000000;
+  --accent-hover: #262626;
   --margin: clamp(16px, 4vw, 64px);
   --display: var(--font-newsreader), Georgia, serif;
   --body: var(--font-inter), Arial, sans-serif;
@@ -3074,8 +3074,8 @@ body:has(.site-header)::before {
   display: inline-block;
 }
 .story-highlight {
-  background: rgba(60, 89, 70, 0.16);
-  box-shadow: 0 0 0 3px rgba(60, 89, 70, 0.16);
+  background: rgba(0, 0, 0, 0.1);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
   border-radius: 3px;
 }
 .story-fly {
@@ -3657,8 +3657,8 @@ body:has(.site-header)::before {
   margin-bottom: 8px;
 }
 .ps-hl {
-  background: rgba(60, 89, 70, calc(0.22 * var(--hl, 1)));
-  box-shadow: 0 0 0 2px rgba(60, 89, 70, calc(0.22 * var(--hl, 1)));
+  background: rgba(0, 0, 0, calc(0.12 * var(--hl, 1)));
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, calc(0.12 * var(--hl, 1)));
   border-radius: 2px;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;

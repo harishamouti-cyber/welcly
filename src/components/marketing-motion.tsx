@@ -1,5 +1,4 @@
 "use client";
-import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
@@ -7,12 +6,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Flip } from "gsap/Flip";
 import Lenis from "lenis";
 import { usePathname, useRouter } from "next/navigation";
-import { Mark } from "./brand";
 gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger, Flip);
 export function MarketingMotion() {
   const pathname = usePathname(),
     router = useRouter();
-  const count = useRef<HTMLSpanElement>(null);
   useGSAP(
     () => {
       const media = gsap.matchMedia();
@@ -25,52 +22,6 @@ export function MarketingMotion() {
         },
         (context) => {
           const { motion, desktop, fine } = context.conditions!;
-          const opening = document.getElementById("opening");
-          let seen = false;
-          try {
-            seen = sessionStorage.getItem("welcly-opened") === "1";
-          } catch {
-            seen = false;
-          }
-          const finishOpening = () => {
-            try {
-              sessionStorage.setItem("welcly-opened", "1");
-            } catch {
-              /* Private mode can block storage. The overlay still closes. */
-            }
-            opening?.classList.add("is-gone");
-            document.documentElement.classList.remove("is-opening");
-          };
-          if (!motion || !opening || seen) finishOpening();
-          else {
-            document.documentElement.classList.add("is-opening");
-            const proxy = { n: 0 };
-            const skip = opening.querySelector("button");
-            const lift = gsap.timeline({ onComplete: finishOpening });
-            lift.to(proxy, {
-              n: 100,
-              duration: 0.6,
-              ease: "power2.out",
-              onUpdate: () => {
-                if (count.current)
-                  count.current.textContent = String(
-                    Math.round(proxy.n),
-                  ).padStart(2, "0");
-              },
-            });
-            lift.to(
-              opening,
-              {
-                clipPath: "inset(0 0 100% 0)",
-                duration: 0.5,
-                ease: "power4.inOut",
-              },
-              "-=0.15",
-            );
-            skip?.addEventListener("click", () => {
-              lift.progress(1);
-            });
-          }
           if (!motion) return;
           const curtain = document.getElementById("page-curtain");
           let leaving = false;
@@ -299,18 +250,5 @@ export function MarketingMotion() {
     },
     { dependencies: [pathname], revertOnUpdate: true },
   );
-  return (
-    <>
-      <div id="opening" aria-hidden="true">
-        <button type="button">Skip</button>
-        <div className="opening-mark">
-          <Mark inverse />
-        </div>
-        <p>
-          <span ref={count}>00</span>
-          Opening the counter
-        </p>
-      </div>
-    </>
-  );
+  return null;
 }

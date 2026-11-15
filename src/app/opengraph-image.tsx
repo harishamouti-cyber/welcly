@@ -16,8 +16,8 @@ export default async function OpenGraph() {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        background: "#F3F5F2",
-        color: "#202820",
+        background: "#FFFFFF",
+        color: "#000000",
         padding: 64,
         fontFamily: "Newsreader",
       }}
@@ -35,7 +35,7 @@ export default async function OpenGraph() {
         <br />
         ready to answer.
       </div>
-      <div style={{ fontSize: 24, display: "flex", color: "#3C5946" }}>
+      <div style={{ fontSize: 24, display: "flex", color: "#5C5C5C" }}>
         Your words. A warm welcome.
       </div>
     </div>,

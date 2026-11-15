@@ -7,7 +7,7 @@ export const demoShop: Shop = {
   greeting: "Hello, welcome to The Stillroom. What can I help you find?",
   unknown_reply:
     "I don’t know from our website. Leave your email and the shop can follow up.",
-  brand_color: "#3C5946",
+  brand_color: "#000000",
   visits_enabled: false,
   notify_email: null,
   owner_id: null,
