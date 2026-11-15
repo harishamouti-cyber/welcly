@@ -44,7 +44,7 @@ Last updated: 2026-11-15 · Branch: `design/world-class`
 
 ## What is NOT built or tested
 
-- New direction proposed in `~/Desktop/setup_seo_scope.py/WELCLY-NEXT-STEPS.md` (four chapters, left chapter index, 3D laptop + phone + browser + bell). Not started; waiting on your decision.
+- Four-chapter homepage (from `~/Desktop/setup_seo_scope.py/WELCLY-NEXT-STEPS.md`): chosen; motion spec written in `WELCLY-CHAPTERS-SPEC.md`, waiting for approval. No code yet.
 - Merged "Honest limits" typographic list
 - Closing rework (full-bleed moss, sheets settle)
 - **Reading room** (streaming crawl progress for the 60-second wait)
@@ -55,7 +55,7 @@ Last updated: 2026-11-15 · Branch: `design/world-class`
 
 ## Next 3 steps
 
-1. **Decide the homepage direction**: keep the current one (bell + paper sheets) or switch to the four-chapter plan in WELCLY-NEXT-STEPS.md. Write the motion spec for whichever is chosen and get approval before any animation code.
+1. **Four-chapter homepage, phase A** (direction chosen 2026-11-15): once `WELCLY-CHAPTERS-SPEC.md` is approved, build the chapter index, pinned shell, 3D phone and laptop, chapters I–IV (bell reused in IV), and the mobile/reduced-motion stacked stills. Check at 1440 and 390.
 2. **Merged "Honest limits" + closing rework**: combine the limits and promise copy into one typographic list with strike-through reveals, and rework the closing section.
 3. **Reading room**: stream crawl progress from POST /api/shops, show pages dropping in as sheets with real titles and sentences found, suggest a first question, fall back to paste.
 
@@ -65,7 +65,7 @@ Last updated: 2026-11-15 · Branch: `design/world-class`
 - Reading room or dashboard first? (Plan says reading room, step 5)
 - Sign off the black and white hex values (#ffffff / #000000 / #5c5c5c / #d9d9d9 / #262626); WELCLY-DESIGN.md still lists the moss palette.
 - Should existing shops get brand_color #000000? That needs a one-off database update.
-- Four chapters plus laptop/phone/browser/bell, or keep the bell + paper sheets?
+- Approve `WELCLY-CHAPTERS-SPEC.md` (motion spec), plus its decisions: hero chat demo vs paper sheets, which repeating sections to cut.
 
 ## Test & build commands
 
