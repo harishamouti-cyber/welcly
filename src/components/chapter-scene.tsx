@@ -85,6 +85,7 @@ function useBellShapes() {
 function Stage({ progress }: { progress: RefObject<number> }) {
   const bellShapes = useBellShapes();
   const laptop = useRef<THREE.Group>(null);
+  const browser = useRef<THREE.Group>(null);
   const lid = useRef<THREE.Group>(null);
   const phone = useRef<THREE.Group>(null);
   const bell = useRef<THREE.Group>(null);
@@ -131,29 +132,42 @@ function Stage({ progress }: { progress: RefObject<number> }) {
     fade(d.phoneScreen, span(p, 0.04, 0.1), 0);
     typeInto(d.q1, span(p, 0.08, 0.2));
 
-    // II — the laptop rises and opens on the shop's Shipping page.
-    const lapIn = ease(span(p, 0.25, 0.33));
-    const lp = laptop.current;
-    if (lp) {
-      lp.visible = lapIn > 0.001;
-      // It slides out of frame while the camera is close on the phone (III).
-      lp.position.set(-1 - 3.6 * kB, lerp(-0.8, 0, lapIn), 0);
-      lp.scale.setScalar(lerp(0.7, 1, lapIn));
+    // II — the shop's own website rises as a browser window. It slides out
+    // of frame for the phone close-up (III) and sinks away in IV.
+    const winIn = ease(span(p, 0.25, 0.33));
+    const winOut = ease(span(p, 0.84, 0.87));
+    const bw = browser.current;
+    if (bw) {
+      bw.visible = winIn > 0.001 && winOut < 0.999;
+      bw.position.set(
+        -1 - 3.6 * kB,
+        lerp(-0.4, 1.3, winIn) - winOut * 2.2 + Math.sin(clock.elapsedTime * 0.8) * 0.02,
+        -0.2,
+      );
+      bw.scale.setScalar(lerp(0.7, 1, winIn) * lerp(1, 0.8, winOut));
     }
-    if (lid.current) lid.current.rotation.x = -lerp(0, 1.83, ease(span(p, 0.29, 0.38)));
-    const toDash = span(p, 0.86, 0.89);
-    fade(d.shop, span(p, 0.34, 0.38) * (1 - toDash), 0);
-    fade(d.dash, toDash, 0);
-    const sweep = Math.max(span(p, 0.38, 0.44), span(p, 0.8, 0.85));
+    fade(d.shop, span(p, 0.3, 0.34) * (1 - span(p, 0.84, 0.86)), 0);
+    const sweep = Math.max(span(p, 0.36, 0.42), span(p, 0.8, 0.84));
     if (d.sweep) {
-      const on = (p > 0.38 && p < 0.44) || (p > 0.8 && p < 0.85);
+      const on = (p > 0.36 && p < 0.42) || (p > 0.8 && p < 0.84);
       d.sweep.style.opacity = on ? "1" : "0";
       d.sweep.style.transform = `translateX(${-120 + 560 * sweep}%)`;
     }
     if (d.mark)
-      d.mark.style.transform = `scaleX(${span(p, 0.44, 0.5) * (1 - span(p, 0.64, 0.68))})`;
+      d.mark.style.transform = `scaleX(${span(p, 0.42, 0.5) * (1 - span(p, 0.64, 0.68))})`;
 
-    // III — the sentence leaves the laptop and lands in the phone.
+    // IV — the owner's laptop takes the window's place and opens on the dashboard.
+    const lapIn = ease(span(p, 0.85, 0.89));
+    const lp = laptop.current;
+    if (lp) {
+      lp.visible = lapIn > 0.001;
+      lp.position.set(-1, lerp(-0.8, 0, lapIn), 0);
+      lp.scale.setScalar(lerp(0.7, 1, lapIn));
+    }
+    if (lid.current) lid.current.rotation.x = -lerp(0, 1.83, ease(span(p, 0.86, 0.91)));
+    fade(d.dash, span(p, 0.89, 0.91), 0);
+
+    // III — the sentence leaves the shop's page and lands in the phone.
     const flyEl = d.fly;
     if (flyEl && d.hl && d.slot) {
       const inFlight = p > 0.5 && p < 0.62;
@@ -162,7 +176,7 @@ function Stage({ progress }: { progress: RefObject<number> }) {
       if (inFlight) {
         const t = ease(span(p, 0.5, 0.62));
         const s = (flyEl.offsetParent as HTMLElement).getBoundingClientRect();
-        // First-line boxes: the phone wraps the sentence, the laptop does not.
+        // First-line boxes: the phone wraps the sentence, the page does not.
         const a = d.hl.getClientRects()[0];
         const b = d.slot.getClientRects()[0];
         const scale = lerp(a.height, b.height, t) / flyEl.offsetHeight;
@@ -176,12 +190,12 @@ function Stage({ progress }: { progress: RefObject<number> }) {
       d.log.style.transform = `translateY(${-ease(span(p, 0.73, 0.78)) * Math.max(0, d.q2.offsetTop - 40)}px)`;
     typeInto(d.q2, span(p, 0.75, 0.8));
     fade(d.decline, span(p, 0.8, 0.86));
-    fade(d.row, span(p, 0.89, 0.94), 16);
+    fade(d.row, span(p, 0.91, 0.95), 16);
 
     // IV — the bell drops in beside the laptop and rings once.
-    const bellIn = ease(span(p, 0.84, 0.88));
-    const press = Math.sin(span(p, 0.88, 0.91) * Math.PI);
-    const ring = span(p, 0.88, 0.95);
+    const bellIn = ease(span(p, 0.88, 0.91));
+    const press = Math.sin(span(p, 0.91, 0.94) * Math.PI);
+    const ring = span(p, 0.91, 0.97);
     const bl = bell.current;
     if (bl) {
       bl.visible = bellIn > 0.001;
@@ -198,7 +212,7 @@ function Stage({ progress }: { progress: RefObject<number> }) {
 
   return (
     <>
-      {/* Laptop: 3.0 × 2.05 base, lid hinged at the back edge. */}
+      {/* Laptop (the owner): 3.0 × 2.05 base, lid hinged at the back edge. */}
       <group ref={laptop} visible={false}>
         <RoundedBox args={[3, 0.08, 2.05]} radius={0.03} smoothness={4} position={[0, 0.04, 0]}>
           <meshPhysicalMaterial color="#d9d9d9" metalness={0.65} roughness={0.32} clearcoat={0.3} />
@@ -228,27 +242,6 @@ function Stage({ progress }: { progress: RefObject<number> }) {
             style={{ pointerEvents: "none" }}
           >
             <div className="ch-laptop-screen" aria-hidden="true">
-              <div className="ch-screen" data-ch="shop" style={{ opacity: 0 }}>
-                <div className="ch-bar">
-                  <i />
-                  <i />
-                  <i />
-                  <span>stillroom.example/shipping</span>
-                </div>
-                <div className="ch-shop-body">
-                  <p className="ch-shop-brand">The Stillroom</p>
-                  <h4>Shipping</h4>
-                  <p>
-                    <span className="ch-hl" data-ch="hl">
-                      <span className="ch-hl-mark" data-ch="mark" />
-                      {QUOTE}
-                    </span>
-                  </p>
-                  <p>UK delivery costs £4.50 and is free on orders over £60.</p>
-                  <p>Delivery to Canada costs £12 and usually takes 7 to 10 working days.</p>
-                </div>
-                <span className="ch-sweep" data-ch="sweep" />
-              </div>
               <div className="ch-screen" data-ch="dash" style={{ opacity: 0 }}>
                 <div className="ch-bar">
                   <i />
@@ -294,6 +287,38 @@ function Stage({ progress }: { progress: RefObject<number> }) {
             </div>
           </Html>
         </group>
+      </group>
+
+      {/* Browser window: the shop's own site, 2.92 × 1.92, floating. */}
+      <group ref={browser} visible={false} rotation={[0, 0.12, 0]}>
+        <RoundedBox args={[2.92, 1.92, 0.06]} radius={0.05} smoothness={4}>
+          <meshPhysicalMaterial color="#ffffff" roughness={0.4} clearcoat={0.4} />
+        </RoundedBox>
+        <Html transform distanceFactor={2} position={[0, 0, 0.032]} zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
+          <div className="ch-laptop-screen" aria-hidden="true">
+            <div className="ch-screen" data-ch="shop" style={{ opacity: 0 }}>
+              <div className="ch-bar">
+                <i />
+                <i />
+                <i />
+                <span>stillroom.example/shipping</span>
+              </div>
+              <div className="ch-shop-body">
+                <p className="ch-shop-brand">The Stillroom</p>
+                <h4>Shipping</h4>
+                <p>
+                  <span className="ch-hl" data-ch="hl">
+                    <span className="ch-hl-mark" data-ch="mark" />
+                    {QUOTE}
+                  </span>
+                </p>
+                <p>UK delivery costs £4.50 and is free on orders over £60.</p>
+                <p>Delivery to Canada costs £12 and usually takes 7 to 10 working days.</p>
+              </div>
+              <span className="ch-sweep" data-ch="sweep" />
+            </div>
+          </div>
+        </Html>
       </group>
 
       {/* Phone: 1.15 × 2.35, screen 210 × 440 CSS px. */}

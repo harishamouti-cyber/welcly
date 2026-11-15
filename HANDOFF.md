@@ -16,6 +16,12 @@ Last updated: 2026-11-15 · Branch: `design/world-class` (local, not pushed)
 - `src/components/marketing-motion.tsx`: `h2[data-heading-reveal]` gets masked SplitText line reveals.
 - `src/app/globals.css`: black and white palette, plus the `/* Hero chat demo */` and `/* Four chapters */` blocks at the end.
 
+### Four-chapter homepage, phase B
+
+- `src/components/chapter-scene.tsx`: a browser-window object (the shop's site) takes over chapter II from the laptop. The laptop is now the owner object and rises in IV with the dashboard. The beat timings are in `WELCLY-CHAPTERS-SPEC.md` §6b.
+- Checked at 1440×900, 1024×768 and 390 (phone stills).
+- Lighthouse on the production build: mobile 95 / 100 / 100 / 100 with LCP 2.9s and CLS 0; desktop 91 with LCP 0.6s.
+
 ### Earlier on this branch
 
 - A day at the counter timeline, the one-line install section, the black/white palette, and removal of the opening counter.
@@ -26,7 +32,7 @@ Last updated: 2026-11-15 · Branch: `design/world-class` (local, not pushed)
 
 ## What is not built or tested
 
-- Phase B: the browser-window 3D object (it should take over the shop page from the laptop screen in chapter II), and the Lighthouse pass.
+- Mobile LCP is 2.9s against a 2.5s target. The LCP element is the hero headline (render delay, probably the Newsreader font swap). Skipping the headline reveal on phones gained only 0.1s, so that change was reverted.
 - Reduced motion was checked only by reading the code: it uses the same CSS path as phones, which was checked at 390. It was not emulated in a browser.
 - Not checked on a real phone, and not at window widths between 901 and 1200px.
 - Dead CSS left from removed sections: `.stance*`, `.limits*`, `.statement*`, `.offer-reel`/`.reel-*`, `.pages-story`/`.ps-*`, `.bell*`, `.counter*`, `.story-*`. Remove it in a cleanup pass.
@@ -34,8 +40,8 @@ Last updated: 2026-11-15 · Branch: `design/world-class` (local, not pushed)
 
 ## Next 3 steps
 
-1. **Phase B**: add the browser-window object for chapter II, then a Lighthouse pass (mobile ≥ 85, LCP < 2.5s, CLS < 0.1). Check widths 901–1200 and reduced motion.
-2. **CSS cleanup**: delete the dead blocks listed above and re-check every homepage section at 1440 and 390.
+1. **CSS cleanup**: delete the dead blocks listed above and re-check every homepage section at 1440 and 390.
+2. **Mobile LCP**: try preloading the Newsreader weight used by the headline, or `display: "optional"` for it (a design trade-off, so ask first). Re-run Lighthouse mobile until LCP < 2.5s.
 3. **Reading room**: stream crawl progress from `POST /api/shops`, show each page read with its title and a sentence found, suggest a first question, and fall back to paste.
 
 ## Decisions you still need to make
