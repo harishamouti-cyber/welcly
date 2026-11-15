@@ -3552,3 +3552,61 @@ body:has(.site-header)::before {
     left: 0;
   }
 }
+
+/* --- Owner notes / "Add an answer" ----------------------------------- */
+.owner-notes-card {
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: clamp(20px, 3vw, 32px);
+  margin-bottom: 48px;
+}
+.owner-notes-card h2 {
+  font-size: 1.25rem;
+}
+.owner-notes-card > p {
+  margin-top: 6px;
+  max-width: 60ch;
+}
+.owner-notes {
+  margin-top: 20px;
+}
+.owner-notes-label {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.owner-notes textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  resize: vertical;
+}
+.owner-notes textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.owner-notes-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.owner-notes-ok {
+  color: var(--accent);
+  margin-top: 12px;
+}
+@media (max-width: 700px) {
+  .owner-notes-foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

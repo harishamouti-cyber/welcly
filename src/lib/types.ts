@@ -6,6 +6,11 @@ export type SourcePage = {
   text: string;
   fetched_at: string;
 };
+// Owner notes are stored as a source page under a reserved URL that cannot
+// collide with a crawled page and is preserved across re-crawls.
+export const OWNER_NOTES_URL = "welcly:owner-notes";
+export const OWNER_NOTES_TITLE = "Owner notes";
+export const OWNER_NOTES_MAX = 4000;
 export type Shop = {
   id: string;
   slug: string;
@@ -55,6 +60,8 @@ export type ChatMessage = {
   role: "user" | "assistant";
   content: string;
   created_at: string;
+  // true when the clerk could not answer this (the question and its decline)
+  unknown: boolean;
 };
 export function publicShop(s: Shop): PublicShop {
   return {
