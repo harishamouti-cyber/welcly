@@ -3837,3 +3837,105 @@ body:has(.site-header)::before {
     align-items: flex-start;
   }
 }
+
+/* --- The service bell (3D signature object) --------------------------- */
+.bell {
+  background: var(--accent-hover);
+  color: var(--paper);
+  margin-top: clamp(48px, 8vh, 96px);
+}
+.bell-pin {
+  position: relative;
+  overflow: hidden;
+}
+.bell-canvas {
+  position: relative;
+  height: 56vh;
+  min-height: 360px;
+}
+.bell-copy {
+  position: relative;
+  z-index: 1;
+  padding-block: 32px 64px;
+}
+.bell-caps {
+  display: grid;
+  gap: 40px;
+}
+.bell-kicker {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.bell-line {
+  font-family: var(--display);
+  font-size: clamp(2.25rem, 5.4vw, 5rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  margin: 14px 0 16px;
+}
+.bell-sub {
+  max-width: 34ch;
+  opacity: 0.75;
+  font-size: 1.0625rem;
+}
+.bell-talk {
+  display: grid;
+  gap: 10px;
+  margin-top: 40px;
+  max-width: 320px;
+}
+.bell-ask,
+.bell-reply {
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.bell-ask {
+  justify-self: end;
+  background: var(--paper);
+  color: var(--ink);
+}
+.bell-reply {
+  background: rgba(243, 245, 242, 0.12);
+  border: 1px solid rgba(243, 245, 242, 0.22);
+}
+.bell-reply span {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  opacity: 0.65;
+}
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .bell-pin {
+    height: 100vh;
+  }
+  .bell-canvas {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
+  .bell-copy {
+    height: 100%;
+    padding-block: 0;
+    display: grid;
+    align-items: center;
+    pointer-events: none;
+  }
+  .bell-caps {
+    gap: 0;
+    max-width: 46%;
+  }
+  .bell-cap {
+    grid-area: 1 / 1;
+  }
+  .bell-talk {
+    position: absolute;
+    right: var(--margin);
+    top: 14vh;
+    margin: 0;
+    width: 300px;
+  }
+}

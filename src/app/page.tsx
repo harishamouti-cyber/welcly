@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CreateClerk } from "@/components/create-clerk";
 import { PagesStory } from "@/components/pages-story";
+import { BellHero } from "@/components/bell-hero";
 import { QuestionMarquee } from "@/components/question-marquee";
 import { Statements } from "@/components/statements";
 import { OfferReel } from "@/components/offer-reel";
@@ -48,6 +49,7 @@ export default function Home() {
             </p>
           </div>
         </section>
+        <BellHero />
         <PagesStory />
         <section className="stance wrap" data-reveal aria-labelledby="stance-heading">
           <p className="small muted">Not another AI chatbot</p>
