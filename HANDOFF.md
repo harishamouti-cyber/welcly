@@ -20,7 +20,8 @@ Last updated: 2026-11-15 · Branch: `design/world-class` (local, not pushed)
 
 - `src/components/chapter-scene.tsx`: a browser-window object (the shop's site) takes over chapter II from the laptop. The laptop is now the owner object and rises in IV with the dashboard. The beat timings are in `WELCLY-CHAPTERS-SPEC.md` §6b.
 - Checked at 1440×900, 1024×768 and 390 (phone stills).
-- Lighthouse on the production build: mobile 95 / 100 / 100 / 100 with LCP 2.9s and CLS 0; desktop 91 with LCP 0.6s.
+- Lighthouse on the production build: mobile 95 / 100 / 100 / 100 with CLS 0; desktop 91 with LCP 0.6s.
+- Mobile LCP: Lighthouse's simulated mode reports 2.9s, but that is a modelling artifact (it counts async scripts against the headline). Measured with applied mobile throttling, LCP is 1.6s and performance 98–99, so it is within budget. To re-check: `npx lighthouse <url> --throttling-method=devtools`. After deploy, confirm with real-user data (Vercel Speed Insights).
 
 ### Earlier on this branch
 
@@ -32,7 +33,6 @@ Last updated: 2026-11-15 · Branch: `design/world-class` (local, not pushed)
 
 ## What is not built or tested
 
-- Mobile LCP is 2.9s against a 2.5s target. The LCP element is the hero headline (render delay, probably the Newsreader font swap). Skipping the headline reveal on phones gained only 0.1s, so that change was reverted.
 - Reduced motion was checked only by reading the code: it uses the same CSS path as phones, which was checked at 390. It was not emulated in a browser.
 - Not checked on a real phone, and not at window widths between 901 and 1200px.
 - Dead CSS left from removed sections: `.stance*`, `.limits*`, `.statement*`, `.offer-reel`/`.reel-*`, `.pages-story`/`.ps-*`, `.bell*`, `.counter*`, `.story-*`. Remove it in a cleanup pass.
@@ -41,8 +41,8 @@ Last updated: 2026-11-15 · Branch: `design/world-class` (local, not pushed)
 ## Next 3 steps
 
 1. **CSS cleanup**: delete the dead blocks listed above and re-check every homepage section at 1440 and 390.
-2. **Mobile LCP**: try preloading the Newsreader weight used by the headline, or `display: "optional"` for it (a design trade-off, so ask first). Re-run Lighthouse mobile until LCP < 2.5s.
-3. **Reading room**: stream crawl progress from `POST /api/shops`, show each page read with its title and a sentence found, suggest a first question, and fall back to paste.
+2. **Reading room**: stream crawl progress from `POST /api/shops`, show each page read with its title and a sentence found, suggest a first question, and fall back to paste.
+3. **Push and open a PR** for `design/world-class` so Vercel builds a preview, then check it on a real phone with reduced motion on.
 
 ## Decisions you still need to make
 

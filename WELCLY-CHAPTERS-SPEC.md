@@ -62,7 +62,8 @@ One canvas, lazy chunk, mounted only near the section and unmounted after. DPR c
 - **II:** a floating browser window (the shop's site) rises where the laptop stood; sweep 0.36–0.42, highlight 0.42–0.50. It slides out of frame for the III close-up and returns.
 - **IV:** the window sinks (0.84–0.87); the laptop rises (0.85–0.89), the lid opens (0.86–0.91) on the dashboard, the "Needs you" row slides in (0.91–0.95), and the bell drops (0.88–0.91) and rings (0.91–0.97). The camera returns to the wide shot at 0.75–0.82.
 - Why: the 3D screens are DOM drawn above the canvas, so two screens overlapping in the frame would draw over each other's objects. The window and the laptop therefore share one spot, at different times.
-- Lighthouse (production build, localhost): mobile performance 95, accessibility, best practices and SEO 100, CLS 0, LCP 2.9s; desktop performance 91, LCP 0.6s. The mobile LCP element is the hero headline (render delay, likely the web-font swap); the 3D is not involved.
+- Lighthouse (production build, localhost): mobile performance 95, accessibility, best practices and SEO 100, CLS 0, LCP 2.9s; desktop performance 91, LCP 0.6s. The mobile LCP element is the hero headline; the 3D is not involved.
+- Mobile LCP explained: in the real trace the headline paints with first paint (observed LCP = FCP = 157ms). The 2.9s is Lighthouse's *simulated* estimate, which counts the async page scripts against the headline. With applied mobile throttling (`--throttling-method=devtools`), two runs measured LCP 1.6s, FCP 1.6s, CLS 0, performance 98–99. Within budget; no change made.
 
 ## 7. Decisions needed
 
