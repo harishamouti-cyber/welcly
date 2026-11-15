@@ -10,6 +10,7 @@ import { Statements } from "@/components/statements";
 import { OfferReel } from "@/components/offer-reel";
 import { PlaceSwitch } from "@/components/place-switch";
 import { MarketingMotion } from "@/components/marketing-motion";
+import { HeroSheets } from "@/components/hero-sheets";
 import { Arrow, Mark } from "@/components/brand";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 export default function Home() {
@@ -18,42 +19,40 @@ export default function Home() {
       <SiteHeader />
       <main id="main">
         <section className="hero wrap">
-          <div className="hero-heading-row">
-            <h1 data-hero>
-              Your shop,
-              <br />
-              ready to answer.
-            </h1>
-            <div className="hero-copy">
-              <span className="hero-note">
-                <span className="status-dot" />
-                For the people behind the shop
-              </span>
-              <p>
-                Paste your website. Welcly reads those pages and becomes a clerk
-                that can greet visitors, answer from your own words, and take an
-                email when it should not guess.
-              </p>
+          <div className="hero-top">
+            <div className="hero-left">
+              <h1 data-hero>
+                Your shop,
+                <br />
+                ready to answer.
+              </h1>
+              <div className="hero-copy">
+                <span className="hero-note">
+                  <span className="status-dot" />
+                  For the people behind the shop
+                </span>
+                <p>
+                  Paste your website. Welcly reads those pages and becomes a
+                  clerk that can greet visitors, answer from your own words, and
+                  take an email when it should not guess.
+                </p>
+              </div>
+              <div className="hero-form" data-hero-form>
+                <CreateClerk />
+                <p className="hero-reassurance">
+                  <span aria-hidden="true">↳</span>Your website already knows
+                  the answers.
+                </p>
+              </div>
             </div>
-          </div>
-          <div className="hero-shelf" aria-hidden="true">
-            <span />
-          </div>
-          <div className="hero-form-row" data-hero-form>
-            <CreateClerk />
-            <p className="hero-reassurance">
-              <span aria-hidden="true">↳</span>Your website already knows the
-              answers.
-              <br />
-              Give it someone to welcome the questions.
-            </p>
+            <HeroSheets />
           </div>
         </section>
         <BellHero />
         <PagesStory />
         <section className="stance wrap" data-reveal aria-labelledby="stance-heading">
           <p className="small muted">Not another AI chatbot</p>
-          <h2 id="stance-heading">
+          <h2 id="stance-heading" data-heading-reveal>
             Not a chatbot builder.
             <br />
             A clerk for your shop.
@@ -85,7 +84,7 @@ export default function Home() {
         <section className="day wrap" aria-labelledby="day-heading">
           <div className="day-intro" data-reveal>
             <p className="small muted">A day at the counter</p>
-            <h2 id="day-heading">
+            <h2 id="day-heading" data-heading-reveal>
               It gets better
               <br />
               every time you answer.
@@ -143,7 +142,7 @@ export default function Home() {
         <section className="places wrap" aria-labelledby="places-heading">
           <div>
             <p className="small muted">Any shop with a public website.</p>
-            <h2 id="places-heading">
+            <h2 id="places-heading" data-heading-reveal>
               It already knows
               <br />
               who it is for.
@@ -152,7 +151,7 @@ export default function Home() {
           <PlaceSwitch />
         </section>
         <section className="limits wrap" aria-labelledby="limits-heading">
-          <h2 id="limits-heading">
+          <h2 id="limits-heading" data-heading-reveal>
             A clerk that will
             <br />
             not pretend.
@@ -191,7 +190,7 @@ export default function Home() {
         <section className="oneline wrap" aria-labelledby="oneline-heading">
           <div className="oneline-copy" data-reveal>
             <p className="small muted">Putting it on your site</p>
-            <h2 id="oneline-heading">
+            <h2 id="oneline-heading" data-heading-reveal>
               One line.
               <br />
               That’s the install.
@@ -241,7 +240,7 @@ export default function Home() {
         <section className="versus wrap" data-reveal aria-labelledby="versus-heading">
           <div className="versus-intro">
             <p className="small muted">The difference</p>
-            <h2 id="versus-heading">A clerk, not a chatbot.</h2>
+            <h2 id="versus-heading" data-heading-reveal>A clerk, not a chatbot.</h2>
           </div>
           <div className="versus-grid">
             <div className="versus-head" aria-hidden="true">
@@ -287,7 +286,7 @@ export default function Home() {
         <section className="home-pricing wrap">
           <div>
             <p className="small muted">One honest price</p>
-            <h2>
+            <h2 data-heading-reveal>
               A small addition.
               <br />A lighter day.
             </h2>
@@ -312,7 +311,7 @@ export default function Home() {
           </div>
         </section>
         <section className="closing-section wrap">
-          <h2>
+          <h2 data-heading-reveal>
             You tend the shop.
             <br />
             We’ll mind the questions.

@@ -26,7 +26,16 @@ Last updated: 2026-11-15 · Branch: `design/world-class`
 5. **Color palette shift** (`src/app/globals.css` + 5 files)
    - Moss green (#3C5946) → black (#000000) for sharper contrast
 
-6. **Removed**: `webgl-hero.tsx`, `webgl-scene.tsx`, `scroll-story.tsx`, opening counter animation, redundant vow/promise/how sections
+6. **Hero rework** (`src/components/hero-sheets.tsx`, `src/app/page.tsx`, `src/app/globals.css`)
+   - Two columns: headline, copy and form on the left; three paper sheets (Shipping, FAQ, Returns) on the right
+   - Sheets tilt toward the pointer on desktop with a fine pointer only (`gsap.quickTo`, power3.out, 0.6s)
+   - On phones the sheets sit below the form; checked at 1440 and 390
+
+7. **Section-heading reveals** (`src/components/marketing-motion.tsx`)
+   - Any `h2[data-heading-reveal]` gets masked SplitText lines, yPercent 110 → 0, expo.out 1.1s, stagger 0.09
+   - The accessible name is kept with `aria-label`; skipped entirely under reduced motion
+
+8. **Removed**: `webgl-hero.tsx`, `webgl-scene.tsx`, `scroll-story.tsx`, opening counter animation, redundant vow/promise/how sections
 
 ### Other branches (merged or ready)
 
@@ -35,8 +44,7 @@ Last updated: 2026-11-15 · Branch: `design/world-class`
 
 ## What is NOT built or tested
 
-- Hero rework (tilting paper sheets on pointer move)
-- Section-heading SplitText motion
+- New direction proposed in `~/Desktop/setup_seo_scope.py/WELCLY-NEXT-STEPS.md` (four chapters, left chapter index, 3D laptop + phone + browser + bell). Not started; waiting on your decision.
 - Merged "Honest limits" typographic list
 - Closing rework (full-bleed moss, sheets settle)
 - **Reading room** (streaming crawl progress for the 60-second wait)
@@ -47,15 +55,17 @@ Last updated: 2026-11-15 · Branch: `design/world-class`
 
 ## Next 3 steps
 
-1. **Hero rework + section-heading motion** — Add tilting paper sheets to the hero right side, implement SplitText line reveals on all section headings
-2. **Merged "Honest limits" + closing rework** — Combine limits/promise into one typographic list with strike-through reveals; full-bleed moss closing with sheets settling
-3. **Reading room** — Stream crawl progress from POST /api/shops, show pages dropping in as sheets with real titles, sentences found, suggested first question, fallback to paste
+1. **Decide the homepage direction**: keep the current one (bell + paper sheets) or switch to the four-chapter plan in WELCLY-NEXT-STEPS.md. Write the motion spec for whichever is chosen and get approval before any animation code.
+2. **Merged "Honest limits" + closing rework**: combine the limits and promise copy into one typographic list with strike-through reveals, and rework the closing section.
+3. **Reading room**: stream crawl progress from POST /api/shops, show pages dropping in as sheets with real titles and sentences found, suggest a first question, fall back to paste.
 
 ## Decisions you still need to make
 
 - Should PRs #10 and #11 be merged before dashboard work begins? (Plan says yes)
 - Reading room or dashboard first? (Plan says reading room, step 5)
-- Any changes to the black palette shift?
+- Sign off the black and white hex values (#ffffff / #000000 / #5c5c5c / #d9d9d9 / #262626); WELCLY-DESIGN.md still lists the moss palette.
+- Should existing shops get brand_color #000000? That needs a one-off database update.
+- Four chapters plus laptop/phone/browser/bell, or keep the bell + paper sheets?
 
 ## Test & build commands
 
@@ -63,4 +73,4 @@ Last updated: 2026-11-15 · Branch: `design/world-class`
 npm run typecheck && npm run lint && npm test && npm run build
 ```
 
-All four pass as of commit `55592a4`.
+All four pass (12 tests) after the hero rework commit.

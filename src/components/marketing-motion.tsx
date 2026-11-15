@@ -203,6 +203,39 @@ export function MarketingMotion() {
                 scrollTrigger: { trigger: el, start: "top 85%", once: true },
               }),
             );
+          // Section heading line reveals via SplitText.
+          const headingSplits: SplitText[] = [];
+          gsap.utils
+            .toArray<HTMLElement>("[data-heading-reveal]")
+            .forEach((heading) => {
+              const label = heading.innerText.replace(/\s+/g, " ").trim();
+              heading.setAttribute("aria-label", label);
+              const sp = SplitText.create(heading, {
+                type: "lines",
+                mask: "lines",
+                autoSplit: true,
+                aria: "none",
+                onSplit: (self) => {
+                  self.lines.forEach((l) =>
+                    l.setAttribute("aria-hidden", "true"),
+                  );
+                  gsap.set(self.lines, { yPercent: 110 });
+                  gsap.to(self.lines, {
+                    yPercent: 0,
+                    duration: 1.1,
+                    ease: "expo.out",
+                    stagger: 0.09,
+                    scrollTrigger: {
+                      trigger: heading,
+                      start: "top 85%",
+                      once: true,
+                    },
+                  });
+                  return undefined;
+                },
+              });
+              headingSplits.push(sp);
+            });
           const cleanups: (() => void)[] = [];
           // F16: magnetic on the main CTA only (the hero's Create button).
           if (fine)
@@ -236,6 +269,10 @@ export function MarketingMotion() {
             document.removeEventListener("click", navigate, true);
             split?.revert();
             heading?.removeAttribute("aria-label");
+            headingSplits.forEach((sp) => sp.revert());
+            gsap.utils
+              .toArray<HTMLElement>("[data-heading-reveal]")
+              .forEach((h) => h.removeAttribute("aria-label"));
             if (header) {
               gsap.set(header, { clearProps: "transform,willChange" });
               delete header.dataset.scrolled;
