@@ -38,6 +38,16 @@ Last updated: 2026-11-15 · Branch: `design/world-class` (local, not pushed)
 - `globals.css`: `.place-stage p` narrowed to `> p`, which fixes the Places question rendering at body size. The leftover sage `#c3cac2` and the bell rule are removed.
 - Checked at 1440 and 390. Reduced motion is checked by reading the code only.
 
+### Clerk answers: small talk, typos, password-protected stores
+
+- `src/lib/answers.ts`:
+  - `smallTalk()`: greetings ("hey", "hi", "good morning"), "how are you", "thanks", "bye" and "who are you / are you a bot" get a short friendly reply instead of "I don't know". Greetings reply with the shop's own greeting. These replies state no shop facts, so the grounding rule still holds.
+  - A greeting in front of a real question is stripped ("hi, do you ship to canada" answers the question).
+  - `correctWord()`: misspelled words are corrected toward words the shop's pages actually use, or known synonyms ("delievery" → shipping, "retrun" → return, "shipp" → shipping). Words must share the first letter; words under 4 letters and numbers are never changed.
+  - New filler words: time, today, allowed, allow, permitted (so "dogs allowed?" matches "Dogs are welcome").
+- `src/lib/crawler.ts`: `isPasswordPage()`. A password-protected Shopify store now fails with a clear message instead of creating a clerk that read only the password page (this is what happened to the rankpilot test store).
+- `tests/clerk.test.ts`: 3 new tests (17 total).
+
 ### Reading room (spec approved and built)
 
 - `WELCLY-READING-ROOM-SPEC.md` §8 has what was built and checked.

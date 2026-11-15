@@ -742,6 +742,16 @@ function buildCandidates(home: URL, linked: string[]): string[] {
   return out.slice(0, 12);
 }
 
+// Shopify development stores redirect every page to /password.
+export function isPasswordPage(url: string, text: string) {
+  try {
+    if (/^\/password\/?$/i.test(new URL(url).pathname)) return true;
+  } catch {
+    /* Not a URL; fall through to the text check. */
+  }
+  return /this (store|shop|site) is password protected/i.test(text) && text.length < 600;
+}
+
 // Reading room (WELCLY-READING-ROOM-SPEC.md §3): what the crawl reports
 // while it runs. Every field comes from a page that was actually fetched.
 export type CrawlEvent =
@@ -862,6 +872,10 @@ export async function crawlSite(
     );
     const home = firstFetch.finalUrl;
     const first = extractPage(firstFetch.body, home.href);
+    if (isPasswordPage(home.href, first.text))
+      throw new Error(
+        "This store is password protected, so its pages can’t be read. In Shopify, turn off the password under Online Store → Preferences, then try again.",
+      );
     const currency = detectCurrency(firstFetch.body);
     if (first.text.length < 60)
       throw new Error(
