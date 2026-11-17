@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ownedShop } from "@/lib/dashboard";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { SettingsForm } from "@/components/settings-form";
-import { MESSAGE_CAP } from "@/lib/config";
+import { messageCapForPlan } from "@/lib/store";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Appearance",
@@ -42,13 +42,14 @@ export default async function Settings({
           show_powered_by: shop.show_powered_by !== false,
           auto_language: shop.auto_language !== false,
           plan: shop.plan || "draft",
+          allowed_domains: shop.allowed_domains || [],
         }}
       />
       <p className="allowance small muted">
         {shop.message_period === new Date().toISOString().slice(0, 7)
           ? shop.message_count
           : 0}{" "}
-        of {MESSAGE_CAP.toLocaleString("en-US")} messages used this calendar
+        of {messageCapForPlan(shop.plan, shop.plan_status).toLocaleString("en-US")} messages used this calendar
         month.
       </p>
     </DashboardShell>

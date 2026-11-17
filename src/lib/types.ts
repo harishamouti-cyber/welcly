@@ -66,6 +66,8 @@ export type Shop = {
   hours_open?: string | null;
   hours_close?: string | null;
   hours_tz?: string | null;
+  /** Extra origins allowed to embed the widget. Empty means the shop site only. */
+  allowed_domains?: string[];
 };
 export type PublicShop = Pick<
   Shop,

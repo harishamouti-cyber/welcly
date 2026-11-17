@@ -20,44 +20,53 @@ export async function GET(req: Request) {
   const next = safeNext(url.searchParams.get("next"));
   const client = await authClient();
 
+  const tokenHash = url.searchParams.get("token_hash");
+  const otpType = url.searchParams.get("type");
+
+  let user: { id: string; email?: string | null } | null = null;
   if (code && client) {
     const { data, error } = await client.auth.exchangeCodeForSession(code);
-    if (!error && data.user) {
-      const user = data.user;
-      const profile = await adminDb()
-        .from("profiles")
-        .upsert({ id: user.id, email: user.email });
-      if (profile.error) return redirectOn(req, "/login?error=service");
+    if (!error && data.user) user = data.user;
+  } else if (tokenHash && client) {
+    const { data, error } = await client.auth.verifyOtp({
+      type: otpType === "magiclink" || otpType === "email" ? otpType : "email",
+      token_hash: tokenHash,
+    });
+    if (!error && data.user) user = data.user;
+  }
 
-      const slug = next.split("/")[2];
-      if (slug) {
-        const shop = await getShop(slug);
-        const jar = await cookies();
-        const token = shop
-          ? jar.get(`welcly-draft-${shop.id}`)?.value
-          : undefined;
-        if (
-          shop &&
-          !shop.owner_id &&
-          Date.now() - Date.parse(shop.created_at) < 7 * 86400000 &&
-          validClaim(token, shop.claim_hash)
-        ) {
-          const result = await adminDb()
-            .from("shops")
-            .update({
-              owner_id: user.id,
-              notify_email: user.email,
-              claim_hash: null,
-            })
-            .eq("id", shop.id)
-            .is("owner_id", null)
-            .eq("claim_hash", hash(token!));
-          if (result.error) return redirectOn(req, "/login?error=service");
-          jar.delete(`welcly-draft-${shop.id}`);
-        }
+  if (user && client) {
+    const profile = await adminDb()
+      .from("profiles")
+      .upsert({ id: user.id, email: user.email });
+    if (profile.error) return redirectOn(req, "/login?error=service");
+
+    const slug = next.split("/")[2];
+    if (slug) {
+      const shop = await getShop(slug);
+      const jar = await cookies();
+      const token = shop ? jar.get(`welcly-draft-${shop.id}`)?.value : undefined;
+      if (
+        shop &&
+        !shop.owner_id &&
+        Date.now() - Date.parse(shop.created_at) < 7 * 86400000 &&
+        validClaim(token, shop.claim_hash)
+      ) {
+        const result = await adminDb()
+          .from("shops")
+          .update({
+            owner_id: user.id,
+            notify_email: user.email,
+            claim_hash: null,
+          })
+          .eq("id", shop.id)
+          .is("owner_id", null)
+          .eq("claim_hash", hash(token!));
+        if (result.error) return redirectOn(req, "/login?error=service");
+        jar.delete(`welcly-draft-${shop.id}`);
       }
-      return redirectOn(req, next);
     }
+    return redirectOn(req, next);
   }
   return redirectOn(req, "/login?error=expired");
 }

@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { appUrl } from "./config";
 import type { Shop } from "./types";
 
@@ -12,6 +13,8 @@ export function billingConfigured() {
     return Boolean(
       process.env.POLAR_ACCESS_TOKEN && process.env.POLAR_PRODUCT_ID,
     );
+  if (provider === "paddle")
+    return Boolean(process.env.PADDLE_API_KEY && process.env.PADDLE_PRICE_ID);
   return Boolean(
     process.env.LEMON_SQUEEZY_API_KEY &&
       process.env.LEMON_SQUEEZY_STORE_ID &&
@@ -34,6 +37,50 @@ export async function createCheckoutUrl(shop: Shop, email?: string | null) {
       message:
         "Billing is scaffolded. Add Lemon Squeezy or Polar env vars to enable checkout.",
       provider,
+    };
+  }
+
+  if (provider === "paddle") {
+    const token = process.env.PADDLE_API_KEY;
+    const price = process.env.PADDLE_PRICE_ID;
+    if (!token || !price) {
+      return {
+        url: null,
+        message:
+          "Paddle is selected. Add PADDLE_API_KEY and PADDLE_PRICE_ID to enable checkout.",
+        provider,
+      };
+    }
+    const response = await fetch(
+      "https://api.paddle.com/transactions",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          items: [{ price_id: price, quantity: 1 }],
+          custom_data: { shop_id: shop.id, shop_slug: shop.slug },
+          checkout: { url: success },
+        }),
+      },
+    );
+    if (!response.ok) {
+      return {
+        url: null,
+        message: "Paddle checkout could not be created. Check PADDLE_* env vars.",
+        provider,
+      };
+    }
+    const data = (await response.json()) as {
+      data?: { checkout?: { url?: string } };
+    };
+    return {
+      url: data.data?.checkout?.url || null,
+      message: null,
+      provider,
+      cancel,
     };
   }
 
@@ -120,17 +167,62 @@ export async function createCheckoutUrl(shop: Shop, email?: string | null) {
   };
 }
 
-export function verifyWebhookSignature(
-  rawBody: string,
-  signature: string | null,
-) {
+function hmacEqual(expected: string, received: string) {
+  const left = Buffer.from(expected);
+  const right = Buffer.from(received);
+  if (left.length !== right.length || left.length === 0) return false;
+  return timingSafeEqual(left, right);
+}
+
+/** Lemon Squeezy: hex HMAC-SHA256 of the raw body in `X-Signature`. */
+export function verifyLemonSignature(rawBody: string, signature: string | null) {
+  const secret = process.env.LEMON_SQUEEZY_WEBHOOK_SECRET;
+  if (!secret || !signature) return false;
+  const digest = createHmac("sha256", secret).update(rawBody).digest("hex");
+  return hmacEqual(digest, signature.trim());
+}
+
+/** Polar Standard Webhooks: v1 signature over `id.timestamp.body`. */
+export function verifyPolarSignature(rawBody: string, headers: Headers) {
+  const secret = process.env.POLAR_WEBHOOK_SECRET;
+  const id = headers.get("webhook-id");
+  const timestamp = headers.get("webhook-timestamp");
+  const signature =
+    headers.get("webhook-signature") || headers.get("x-polar-signature");
+  if (!secret || !id || !timestamp || !signature) return false;
+  const key = secret.startsWith("whsec_")
+    ? Buffer.from(secret.slice("whsec_".length), "base64")
+    : Buffer.from(secret);
+  const digest = createHmac("sha256", key)
+    .update(`${id}.${timestamp}.${rawBody}`)
+    .digest("base64");
+  return signature.split(" ").some((part) => {
+    const value = part.startsWith("v1,") ? part.slice(3) : part;
+    return hmacEqual(digest, value);
+  });
+}
+
+/** Paddle: `Paddle-Signature` is `ts=...;h1=hex` over `ts:body`. */
+export function verifyPaddleSignature(rawBody: string, header: string | null) {
+  const secret = process.env.PADDLE_WEBHOOK_SECRET;
+  if (!secret || !header) return false;
+  const parts = Object.fromEntries(
+    header.split(";").map((piece) => {
+      const [key, ...rest] = piece.split("=");
+      return [key, rest.join("=")];
+    }),
+  );
+  if (!parts.ts || !parts.h1) return false;
+  const digest = createHmac("sha256", secret)
+    .update(`${parts.ts}:${rawBody}`)
+    .digest("hex");
+  return hmacEqual(digest, parts.h1);
+}
+
+export function verifyWebhookSignature(rawBody: string, headers: Headers) {
   const provider = process.env.BILLING_PROVIDER || "lemon";
-  const secret =
-    provider === "polar"
-      ? process.env.POLAR_WEBHOOK_SECRET
-      : process.env.LEMON_SQUEEZY_WEBHOOK_SECRET;
-  if (!secret) return false;
-  // Scaffold: presence check only until live keys are configured.
-  // Production should HMAC-verify with the provider secret.
-  return Boolean(signature && secret && rawBody.length > 0);
+  if (provider === "polar") return verifyPolarSignature(rawBody, headers);
+  if (provider === "paddle")
+    return verifyPaddleSignature(rawBody, headers.get("paddle-signature"));
+  return verifyLemonSignature(rawBody, headers.get("x-signature"));
 }

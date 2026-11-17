@@ -32,6 +32,10 @@ async function localExtra<T>(
     let state: LocalExtra;
     try {
       state = JSON.parse(await readFile(file, "utf8"));
+      state.conversations ||= [];
+      state.knowledge ||= [];
+      state.members ||= [];
+      state.messages ||= [];
     } catch {
       state = { conversations: [], knowledge: [], members: [], messages: [] };
     }
