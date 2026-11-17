@@ -22,7 +22,7 @@ export default async function Login({
       <SiteHeader />
       <main id="main" className="login-page wrap">
         <div>
-          <p className="small muted">For the person behind the shop</p>
+          <p className="small muted">Studio</p>
           <h1>
             Welcome back
             <br />

@@ -7,7 +7,7 @@ import { MarketingMotion } from "@/components/marketing-motion";
 import { Arrow } from "@/components/brand";
 import { TypingHeadline } from "@/components/home/typing-headline";
 import { MaeCarousel } from "@/components/home/mae-carousel";
-import { MaeWalkStory } from "@/components/home/mae-walk-story";
+import { MaeReadStory } from "@/components/home/mae-read-story";
 import { ExpandingShops } from "@/components/home/expanding-shops";
 import { HorizontalSteps } from "@/components/home/horizontal-steps";
 import { BeforeAfter } from "@/components/home/before-after";
@@ -60,7 +60,7 @@ export default function Home() {
         </section>
 
         <ShopMarquee />
-        <MaeWalkStory />
+        <MaeReadStory />
         <ExpandingShops />
         <HorizontalSteps />
         <BeforeAfter />

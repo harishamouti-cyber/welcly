@@ -6,9 +6,9 @@ import { MarketingMotion } from "@/components/marketing-motion";
 import { Arrow } from "@/components/brand";
 export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },
-  title: "One shop, one plan",
+  title: "Draft and Pro",
   description:
-    "Welcly is planned at $24 a month for one shop, up to 1,000 messages, a website widget, a public link, and visitor emails.",
+    "Try a shop chatbot free. Pro is planned at $24 a month for 1,000 messages, the widget, bookings, and leads.",
 };
 export default function Pricing() {
   return (
@@ -18,14 +18,15 @@ export default function Pricing() {
         <section className="pricing-page wrap">
           <div className="pricing-intro">
             <p className="small muted">A little less on your plate.</p>
+            <p className="section-index">II</p>
             <h1 data-hero>
-              A good welcome.
-              <br />A simple price.
+              One chatbot.
+              <br />
+              Two allowances.
             </h1>
             <p>
-              One Mae for your shop.
-              <br />
-              All the everyday questions it can answer from your pages.
+              Draft is free to try. Pro is the planned price for a shop that
+              is ready to leave Mae on the site.
             </p>
             <div className="pricing-honesty">
               <span className="status-dot" />
@@ -35,39 +36,54 @@ export default function Pricing() {
               </p>
             </div>
           </div>
-          <div className="pricing-plan">
-            <div className="plan-heading">
-              <span>Welcly for your shop</span>
-              <span>Planned monthly price</span>
+          <div className="pricing-plans">
+            <div className="pricing-plan">
+              <div className="plan-heading">
+                <span>Draft</span>
+                <span>While you try Mae</span>
+              </div>
+              <p className="plan-price">
+                $0<span></span>
+              </p>
+              <ul>
+                {[
+                  "200 messages a month",
+                  "Answers from your public pages",
+                  "Booking slots, leads, and missed questions",
+                  "Widget and public link",
+                ].map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <Link className="btn secondary" href="/#shop-url">
+                Create chatbot
+                <Arrow />
+              </Link>
             </div>
-            <p className="plan-price">
-              $24<span>/ month</span>
-            </p>
-            <p className="muted small">One shop. A helping hand, every day.</p>
-            <ul>
-              {[
-                "Mae that answers from your website",
-                "Up to 1,000 messages per calendar month",
-                "A widget for your website",
-                "Your own shareable Mae link",
-                "Visitor email capture and a follow-up list",
-                "Visit requests, when you turn them on",
-                "Your greeting and Mae color",
-                "Source links with every answer",
-              ].map((item) => (
-                <li key={item}>
-                  <span aria-hidden="true">✓</span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <Link className="btn" href="/#shop-url">
-              Meet Mae
-              <Arrow />
-            </Link>
-            <p className="small muted">
-              No payment is collected in early access.
-            </p>
+            <div className="pricing-plan">
+              <div className="plan-heading">
+                <span>Pro</span>
+                <span>Planned monthly price</span>
+              </div>
+              <p className="plan-price">
+                $24<span>/ month</span>
+              </p>
+              <ul>
+                {[
+                  "1,000 messages a month",
+                  "Weekly resync and on-demand Resync",
+                  "Booking email and the Monday report",
+                  "Source links with every answer",
+                ].map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <Link className="btn" href="/#shop-url">
+                Create chatbot
+                <Arrow />
+              </Link>
+              <p className="small muted">No payment is collected in early access.</p>
+            </div>
           </div>
         </section>
         <section className="pricing-questions wrap">

@@ -66,7 +66,7 @@ export function HorizontalSteps() {
     <section className="h-steps" ref={root} aria-labelledby="h-steps-heading">
       <div className="h-steps-intro wrap">
         <p className="small muted">Three quiet moves</p>
-        <h2 id="h-steps-heading">From URL to open counter.</h2>
+        <h2 id="h-steps-heading">From URL to chatbot.</h2>
       </div>
       <div className="h-steps-track">
         {STEPS.map((step) => (

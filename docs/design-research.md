@@ -1,0 +1,60 @@
+# Welcly design research
+
+Direction for the redesign: Welcly is a no-code AI chatbot builder for shops. Mae is the chatbot. The page should feel like a quiet shop tool with one cinematic scroll, not a generic SaaS template.
+
+## What we studied
+
+### Shopify Editions, Winter 2026
+
+[shopify.com/editions/winter2026](https://www.shopify.com/editions/winter2026) — Awwwards SOTD and SOTM (February 2026), about 7.92/10. The FWA and The One Show wrote it up as “The Renaissance Edition.” A teardown and a long essay ([rickcreates.com](https://rickcreates.com/r/2026-02-09-the-renaissance-edition), [design-teardowns](https://github.com/YunyueLi/design-teardowns/blob/main/teardowns/shopify-editions/teardown.html)) match the attached “Not your standard hub” frame.
+
+How that scene works, and what we take from it:
+
+- One full-screen WebGL canvas sits behind the copy. Text, buttons, and the Roman chapter index are HTML, not textures.
+- Twelve chapters are separate React Three Fiber scenes. Only the current chapter and its neighbors mount. Hovering a chapter in the contents preloads it.
+- Motion is keyframed (Theatre.js, exported JSON) and scrubbed by scroll. Lenis smooths the scroll. The Retail hall’s camera path was animated in Blender; the page only maps scroll progress onto that playhead.
+- The hall itself is not a heavy mesh city. A painted panorama wraps a cylinder (about 2048px), with a dome texture and an outer cylinder for the view through the arches. The POS Hub is a real model (`pos.glb`) that floats, turns, and ends up on the marble counter — the “plugs in” moment.
+- Lighting is a two-tone setup (warm key, cool fill) plus a studio environment and a restrained bloom. Quality scales with `detect-gpu`.
+- Type: a left rail of Roman numerals (I–XII) beside a serif display headline and a grotesk body. The product name sits in the painting; the interface stays flat and readable.
+- We do **not** copy the oil-painting hall, the Shopify bag, or their models. Welcly’s room is paper, ink, and moss, drawn in code.
+
+### Other Awwwards references (AI / SaaS, 2026)
+
+- **Oryzo AI** (Lusion, SOTD ~7.86): Three.js and GSAP, WebGL sketches, a 3D-to-2D-to-3D transition. Proof that a product site can be cinematic if the 3D is one idea, not decoration on every section.
+- **Inkwell** (~7.61): an “intelligence layer” told as a scroll story, with a 3D transition and quiet microinteractions. Palette is almost two colors.
+- **Razorpay Sprint 26** (~7.42): a changelog of 100+ updates, each a scroll or click beat, Three.js. Useful as a warning: Welcly has four product beats, not a hundred.
+- **Arago** (~7.41): dark, single-page, parallax 3D for an AI computer. Too cold for a shop.
+- **Flim** (~7.26): near-monochrome (`#F5F5F5` / `#141414`), GSAP storytelling. Close to Welcly’s paper/ink pair.
+
+Shared lesson: winners pick one scroll idea, keep type enormous, and leave the rest of the page calm. Developer scores punish heavy pages, so the canvas has to be lazy, capped, and optional.
+
+### Chatbase, Fin, Linear, Vercel, Framer
+
+- **Chatbase** ([chatbase.co](https://www.chatbase.co/)): “build, test, deploy, optimize,” numbered 01–04, product UI in the hero, magenta and blue panels, isometric agent cubes. Clear for a general agent builder. Welcly should not borrow the cube-and-magenta look. Steal only the lifecycle: paste, watch Mae learn, put her on the site, read what she missed.
+- **Intercom Fin** (fin.ai): a long numbered argument (“22 reasons”), serif display (Serrif) with a grotesk (Saans), one orange 3D ribbon. The number is the navigation. Welcly’s chapters are six, not twenty-two, and the accent stays moss.
+- **Linear**: dense product UI, almost no marketing chrome, hairline borders, one accent. The Studio should feel like this — a tool, not a second landing page.
+- **Vercel**: black/white, product screenshot as the hero object, type doing the work. Confirms that a restrained palette can still feel expensive.
+- **Framer**: marketing sites that are the product. Welcly’s Studio preview should be the same widget a visitor gets.
+
+## Icons, models, type
+
+- **Icons.** Phosphor and Lucide are excellent and overused. A full set would make Studio look like a template. Welcly keeps a few custom strokes (the existing arrow and mark) and words for navigation. No emoji, no gradient blobs.
+- **3D assets.** Spline and Sketchfab are fast to art-direct and slow to keep original. Poly Haven is the right source for HDRIs and CC0 textures if we need them later. This scene uses none of them: the room, page, orb, laptop, and cards are procedural geometry and canvas textures, so nothing is licensed from a marketplace and the payload stays one library (`three`).
+- **Type.** Keep Newsreader for display and Inter for UI. That is already the serif + grotesk mix Editions uses, in Welcly’s own faces. No new font files.
+
+## Chosen direction
+
+**“Mae reads the shop, then docks.”**
+
+One pinned scroll, desktop only:
+
+1. A public page (the line on it is “Do you ship to Canada?”) floats in a paper room drawn with ink arches.
+2. The page splits. Fragments fold into a moss-lit orb — Mae.
+3. The orb travels onto a laptop on the counter and becomes the chat widget. This is Welcly’s version of the POS Hub plugging in.
+4. Three small objects settle beside it: a booking card, a missed-question slip, a lead.
+
+The canvas is `aria-hidden`. The same story is in HTML. Reduced motion and viewports under 901px get a still composition and the six lines, with no pin and no WebGL. The renderer caps pixel ratio at 1.5, skips postprocessing, and is loaded with `next/dynamic` only when the scene will actually run.
+
+Color stays the existing tokens: paper `#F3F5F2`, ink `#202820`, mute `#5C655D`, line `#D5DAD4`, moss `#3C5946`. Motion stays on GSAP ScrollTrigger scrubbed through the Lenis ticker already on the marketing site. Dashboard motion stays quiet.
+
+The product around that scene is the Studio: the same routes as today (preview, knowledge, bookings, conversations, leads, embed, settings), grouped as Build / Listen / Ship, with the widget preview still the thing you are making.

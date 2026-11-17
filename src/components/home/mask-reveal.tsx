@@ -38,7 +38,7 @@ export function MaskReveal() {
 
   return (
     <section className="mask-reveal wrap" ref={root} data-reveal>
-      <p className="small muted">Through the open counter</p>
+      <p className="small muted">Through the shop’s own words</p>
       <h2>
         The mark opens.
         <br />

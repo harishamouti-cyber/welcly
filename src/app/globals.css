@@ -5425,3 +5425,175 @@ html.mae-creating .home-awwwards .hero-left,
 .mae-walk-card {
   z-index: 4;
 }
+
+/* Mae reads the shop — pinned WebGL story */
+.mae-read {
+  background: var(--paper);
+  color: var(--ink);
+}
+.mae-read-pin {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 4.5rem minmax(16rem, 26rem) minmax(0, 1fr);
+  align-items: end;
+  position: relative;
+  background: var(--paper);
+}
+.mae-read-stage {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: stretch;
+  position: relative;
+  min-height: 100vh;
+}
+.mae-read-stage,
+.mae-read-canvas,
+.mae-read-canvas canvas {
+  width: 100%;
+  height: 100%;
+}
+.mae-read-canvas canvas {
+  display: block;
+}
+.mae-read-index,
+.mae-read-copy {
+  position: relative;
+  z-index: 2;
+  padding: 48px 24px 64px;
+}
+.mae-read-index {
+  list-style: none;
+  margin: 0;
+  display: grid;
+  align-content: end;
+  gap: 8px;
+}
+.mae-read-index button {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--mute);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.mae-read-index button span {
+  font-family: var(--display);
+  font-size: 14px;
+  color: var(--ink);
+}
+.mae-read-index button.is-active {
+  color: var(--ink);
+}
+.mae-read-copy h2 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  margin: 8px 0 16px;
+}
+.mae-read-copy p {
+  max-width: 28rem;
+  color: var(--mute);
+}
+.mae-read-kicker,
+.section-index,
+.studio-mark,
+.studio-group {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.studio-mark {
+  display: block;
+  margin-top: 12px;
+  color: var(--accent);
+}
+.studio-group {
+  margin: 18px 0 6px;
+}
+.mae-read-still {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1.2fr 0.4fr 0.8fr;
+  gap: 24px;
+  align-items: end;
+  padding: 18vh 12vw 12vh;
+}
+.mae-read-still-page,
+.mae-read-still-laptop {
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+  display: grid;
+  gap: 12px;
+}
+.mae-read-still-page span,
+.mae-read-still-laptop span {
+  color: var(--mute);
+  font-size: 12px;
+}
+.mae-read-still-page strong {
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 3vw, 2.4rem);
+  font-weight: 400;
+  line-height: 1.05;
+}
+.mae-read-still-orb {
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  background: var(--accent);
+  justify-self: center;
+  box-shadow: 0 0 40px rgba(60, 89, 70, 0.45);
+}
+.mae-read-still-laptop {
+  min-height: 160px;
+  background: var(--ink);
+  color: var(--paper);
+}
+.mae-read-still-laptop span {
+  color: var(--paper);
+}
+.pricing-plans {
+  display: grid;
+  gap: 16px;
+}
+.pricing-plans .plan-price {
+  font-size: clamp(3.5rem, 5vw, 4.5rem);
+}
+@media (max-width: 900px) {
+  .mae-read-pin {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+  .mae-read-stage {
+    grid-column: 1;
+    grid-row: auto;
+    height: 420px;
+    min-height: 420px;
+  }
+  .mae-read-index {
+    grid-auto-flow: column;
+    overflow-x: auto;
+    padding-bottom: 0;
+  }
+  .pricing-page {
+    grid-template-columns: 1fr;
+  }
+}
+@media (min-width: 901px) {
+  .pricing-page {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+  .pricing-plans {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+}
