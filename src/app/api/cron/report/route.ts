@@ -1,4 +1,5 @@
 import { failure, HttpError } from "@/lib/security";
+import { claimCron } from "@/lib/cron-lock";
 import { adminDb } from "@/lib/supabase";
 import { hasDatabase } from "@/lib/config";
 import { getLeads } from "@/lib/store";
@@ -39,6 +40,9 @@ export async function GET(req: Request) {
       const weekBookings = bookings.filter((item) => item.created_at >= since);
       const weekMissed = missed.filter((item) => item.created_at >= since);
       if (!weekLeads.length && !weekBookings.length && !weekMissed.length) continue;
+      const week = since.slice(0, 10);
+      const claimed = await claimCron(`report:${shop.id}`, week);
+      if (!claimed) continue;
       const text = [
         `Weekly report for ${shop.name}`,
         "",

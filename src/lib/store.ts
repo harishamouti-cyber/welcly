@@ -287,6 +287,7 @@ export async function updateShop(
       | "hours_open"
       | "hours_close"
       | "hours_tz"
+      | "allowed_domains"
     >
   >,
 ) {
@@ -396,13 +397,18 @@ export async function consumeLimit(
     return bucket.count <= limit;
   }, true);
 }
-export function messageCapForPlan(plan?: string | null) {
-  return plan === "pro" ? MESSAGE_CAP : 200;
+export function messageCapForPlan(plan?: string | null, status?: string | null) {
+  if (plan === "pro" && (status == null || status === "active")) return MESSAGE_CAP;
+  return 200;
 }
 
-export async function consumeMessage(shopId: string, plan?: string | null) {
+export async function consumeMessage(
+  shopId: string,
+  plan?: string | null,
+  status?: string | null,
+) {
   if (shopId === demoShop.id) return true;
-  const cap = messageCapForPlan(plan);
+  const cap = messageCapForPlan(plan, status);
   if (hasDatabase) {
     const { data, error } = await adminDb().rpc("consume_shop_message", {
       target_shop: shopId,

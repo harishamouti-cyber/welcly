@@ -32,7 +32,7 @@ export async function POST(
         lang: z.string().trim().max(16).optional(),
       }),
     );
-    if (!(await consumeMessage(shop.id, shop.plan)))
+    if (!(await consumeMessage(shop.id, shop.plan, shop.plan_status)))
       throw new HttpError(
         429,
         "This shop has reached its monthly message allowance. Please contact the shop through its website.",
@@ -87,10 +87,17 @@ export async function POST(
     if (answer.unknown) {
       await touchConversation(conversationId, { needs_reply: true });
     }
-    return Response.json(
-      { ...answer, conversation_id: conversationId },
-      { headers: { "Cache-Control": "no-store" } },
-    );
+    const payload = { ...answer, conversation_id: conversationId };
+    if (req.headers.get("accept")?.includes("text/event-stream")) {
+      const body = `data: ${JSON.stringify(payload)}\n\n`;
+      return new Response(body, {
+        headers: {
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-store",
+        },
+      });
+    }
+    return Response.json(payload, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return failure(error);
   }

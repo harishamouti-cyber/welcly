@@ -25,6 +25,7 @@ type Settings = Pick<
   | "show_powered_by"
   | "auto_language"
   | "plan"
+  | "allowed_domains"
 >;
 
 export function SettingsForm({ shop }: { shop: Settings }) {
@@ -87,6 +88,7 @@ export function SettingsForm({ shop }: { shop: Settings }) {
                 logo_url: logo,
                 brand_font: font,
                 starter_questions: String(form.get("starter_questions") || ""),
+                allowed_domains: String(form.get("allowed_domains") || ""),
                 launcher_position: form.get("launcher_position") || "right",
                 auto_language: form.getAll("auto_language").includes("true")
                   ? "true"
@@ -210,6 +212,17 @@ export function SettingsForm({ shop }: { shop: Settings }) {
             defaultValue={shop.notify_email || ""}
             placeholder="you@your-shop.com"
             maxLength={254}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="allowed-domains">Extra sites that may embed Mae</label>
+          <textarea
+            id="allowed-domains"
+            name="allowed_domains"
+            defaultValue={shop.allowed_domains?.join("\n") || ""}
+            placeholder={"shop.example\nwww.shop.example"}
+            maxLength={1000}
+            rows={3}
           />
         </div>
         <div className="field">

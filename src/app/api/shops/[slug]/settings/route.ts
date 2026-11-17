@@ -68,6 +68,18 @@ export async function PATCH(
           launcher_position: z.enum(["left", "right"]).optional(),
           show_powered_by: boolish.optional(),
           auto_language: boolish.optional(),
+          allowed_domains: z
+            .string()
+            .max(1000)
+            .optional()
+            .transform((value) => {
+              if (value === undefined) return undefined;
+              return value
+                .split(/[\n,]/)
+                .map((item) => item.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, ""))
+                .filter(Boolean)
+                .slice(0, 12);
+            }),
         })
         .refine((obj) => Object.keys(obj).length > 0, {
           message: "No changes submitted.",
@@ -94,6 +106,8 @@ export async function PATCH(
       patch.launcher_position = data.launcher_position;
     if (data.auto_language !== undefined)
       patch.auto_language = data.auto_language;
+    if (data.allowed_domains !== undefined)
+      patch.allowed_domains = data.allowed_domains;
     if (data.show_powered_by !== undefined) {
       // Paid plan can hide the badge; drafts always show it.
       patch.show_powered_by = isPro(shop) ? data.show_powered_by : true;

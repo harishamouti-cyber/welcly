@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Arrow } from "./brand";
 import type { Shop } from "@/lib/types";
 import { SignOut } from "./sign-out";
+import { DeleteAccount } from "./delete-account";
 export function DashboardShell({
   shop,
   active,
@@ -19,7 +20,12 @@ export function DashboardShell({
           Welcly
         </Link>
         <div className="app-header-right">
-          {shop.owner_id && <SignOut />}
+          {shop.owner_id && (
+            <>
+              <DeleteAccount />
+              <SignOut />
+            </>
+          )}
           <span className="small muted">Your chatbot</span>
           <Link
             className="text-link"

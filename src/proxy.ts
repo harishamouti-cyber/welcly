@@ -42,7 +42,24 @@ export async function proxy(req: NextRequest) {
   let ancestors = "'self'";
   try {
     const shop = await getShop(slug);
-    if (shop) ancestors += ` ${new URL(shop.site_url).origin}`;
+    if (shop) {
+      const origins = new Set<string>();
+      try {
+        origins.add(new URL(shop.site_url).origin);
+      } catch {
+        /* ignore a bad site url */
+      }
+      for (const domain of shop.allowed_domains || []) {
+        try {
+          origins.add(
+            new URL(domain.includes("://") ? domain : `https://${domain}`).origin,
+          );
+        } catch {
+          /* skip a bad allowlist entry */
+        }
+      }
+      if (origins.size) ancestors += ` ${[...origins].join(" ")}`;
+    }
   } catch {
     /* Fail closed to same-origin framing. */
   }

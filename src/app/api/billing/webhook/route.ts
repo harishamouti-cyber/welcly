@@ -13,11 +13,7 @@ export const runtime = "nodejs";
 export async function POST(req: Request) {
   try {
     const raw = await req.text();
-    const signature =
-      req.headers.get("x-signature") ||
-      req.headers.get("polar-signature") ||
-      req.headers.get("x-polar-signature");
-    if (!verifyWebhookSignature(raw, signature))
+    if (!verifyWebhookSignature(raw, req.headers))
       throw new HttpError(401, "Invalid webhook signature.");
 
     let payload: Record<string, unknown> = {};
