@@ -130,6 +130,7 @@ export default async function Preview({
 
       <div className="dashboard-heading" id="mae-preview">
         <div>
+          <p className="small muted">Studio preview</p>
           <h2>Meet Mae.</h2>
           <p>
             Ask a question you hear often. Every answer should come from your

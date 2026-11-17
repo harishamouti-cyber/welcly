@@ -5,7 +5,7 @@ import { SettingsForm } from "@/components/settings-form";
 import { MESSAGE_CAP } from "@/lib/config";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Clerk settings",
+  title: "Appearance",
   robots: { index: false, follow: false },
 };
 export default async function Settings({
@@ -18,9 +18,9 @@ export default async function Settings({
   return (
     <DashboardShell shop={shop} active="/settings">
       <div className="dashboard-heading">
-        <p className="small muted">A welcome in your own words</p>
-        <h1>Make yourself at home.</h1>
-        <p>A few small touches to make Mae yours.</p>
+        <p className="small muted">Appearance and tone</p>
+        <h1>Make Mae yours.</h1>
+        <p>Greeting, color, and the line she uses when the site does not say.</p>
       </div>
       <SettingsForm
         shop={{

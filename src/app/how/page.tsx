@@ -23,7 +23,7 @@ export default function How() {
             <br />a place to help.
           </h1>
           <p>
-            Welcly turns your public website into a welcoming Mae.
+            Paste your site. Welcly builds the shop’s AI chatbot, and names her Mae.
             <br />
             No conversation trees. No new handbook to write.
           </p>
@@ -37,13 +37,13 @@ export default function How() {
             ],
             [
               "Have a conversation.",
-              "Mae is ready to try at your counter. Ask about shipping or opening hours. Open the source link to see where its answer came from.",
-              "If a detail isn’t there, Mae says so and offers to take an email, or a visit request if you turn that on. Add missing information to your website and create a fresh Mae.",
+              "Ask about shipping or opening hours. Open the source link to see where the answer came from.",
+              "If a detail isn’t there, Mae says so and can take an email or phone. Missed questions stay in Studio so you can add an answer.",
             ],
             [
               "Let visitors say hello.",
               "Put the small embed snippet on your website, or share the public link. Change Mae’s greeting and color to make it feel at home.",
-              "Claim Mae with an email link. Visitor emails stay together at your counter.",
+              "Claim the chatbot with an email link. Leads and bookings stay in Studio.",
             ],
           ].map(([heading, p1, p2], i) => (
             <article key={heading}>
@@ -60,7 +60,7 @@ export default function How() {
         <section className="closing-section wrap">
           <h2>Ready when you are.</h2>
           <Link className="btn" href="/#shop-url">
-            Meet Mae
+            Create chatbot
             <Arrow />
           </Link>
         </section>

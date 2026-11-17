@@ -6,7 +6,7 @@ import { MarketingMotion } from "@/components/marketing-motion";
 
 export const metadata: Metadata = {
   title: "Changelog",
-  description: "What shipped in Welcly — Mae, crawls, and the open counter.",
+  description: "What shipped in Welcly — Mae, the shop chatbot.",
   alternates: { canonical: "/changelog" },
 };
 

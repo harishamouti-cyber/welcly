@@ -39,27 +39,50 @@ export function DashboardShell({
             <span className="small muted">
               {new URL(shop.site_url).hostname}
             </span>
+            <span className="studio-mark">Studio</span>
           </div>
-          <nav aria-label="Mae">
-            {[
-              ["", "Preview"],
-              ["/conversations", "Conversations"],
-              ["/booking", "Bookings"],
-              ["/knowledge", "Knowledge"],
-              ["/embed", "Put it on your site"],
-              ["/leads", "Leads"],
-              ["/team", "Team"],
-              ["/billing", "Billing"],
-              ["/settings", "Settings"],
-            ].map(([suffix, label]) => (
-              <Link
-                href={`/dashboard/${shop.slug}${suffix}`}
-                key={label}
-                aria-current={active === suffix ? "page" : undefined}
-              >
-                {label}
-                <span aria-hidden="true">↗</span>
-              </Link>
+          <nav aria-label="Studio">
+            {(
+              [
+                [
+                  "I Build",
+                  [
+                    ["", "Preview"],
+                    ["/knowledge", "Knowledge"],
+                    ["/booking", "Bookings"],
+                    ["/settings", "Settings"],
+                  ],
+                ],
+                [
+                  "II Listen",
+                  [
+                    ["/conversations", "Conversations"],
+                    ["/leads", "Leads"],
+                  ],
+                ],
+                [
+                  "III Ship",
+                  [
+                    ["/embed", "Put it on your site"],
+                    ["/team", "Team"],
+                    ["/billing", "Billing"],
+                  ],
+                ],
+              ] as const
+            ).map(([group, items]) => (
+              <div key={group}>
+                <p className="studio-group">{group}</p>
+                {items.map(([suffix, label]) => (
+                  <Link
+                    href={`/dashboard/${shop.slug}${suffix}`}
+                    key={label}
+                    aria-current={active === suffix ? "page" : undefined}
+                  >
+                    {label}
+                    <span aria-hidden="true">↗</span>
+                  </Link>
+                ))}
+              </div>
             ))}
           </nav>
           <Link className="sidebar-new" href="/">
