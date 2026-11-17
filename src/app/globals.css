@@ -712,6 +712,7 @@ button:hover > .arrow {
 }
 .lead-form input[type="email"],
 .lead-form input[type="text"],
+.lead-form input[type="tel"],
 .lead-form textarea {
   width: 100%;
   min-width: 0;
@@ -3700,6 +3701,32 @@ body:has(.site-header)::before {
 }
 
 /* —— Feature gap: conversations, knowledge, team, billing —— */
+.slot-picks,
+.booking-panels,
+.stack-form {
+  display: grid;
+  gap: 10px;
+}
+.booking-panels {
+  gap: 28px;
+  max-width: 40rem;
+}
+.booking-panels h2,
+.plain-list {
+  font-size: 15px;
+}
+.plain-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+.plain-list li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.slot-picks {
+  margin-top: 10px;
+}
 .resync-panel {
   display: flex;
   flex-wrap: wrap;

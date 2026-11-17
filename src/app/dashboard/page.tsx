@@ -19,7 +19,7 @@ export default async function Dashboard() {
     <>
       <SiteHeader />
       <main id="main" className="simple-main wrap">
-        <h1>Your counter.</h1>
+        <h1>Your chatbots.</h1>
         {shops.length ? (
           <div className="shop-list">
             {shops.map((shop) => (
@@ -31,7 +31,7 @@ export default async function Dashboard() {
           </div>
         ) : (
           <p className="muted">
-            Your claimed shops will live here. Start by creating Mae.
+            Your claimed chatbots will live here. Start by creating one.
           </p>
         )}
         <div className="dashboard-create">

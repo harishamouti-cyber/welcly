@@ -15,10 +15,11 @@ export async function POST(
     const shop = await getShop(slug);
     if (!shop) throw new HttpError(404, "This Mae could not be found.");
     await limited(req, `lead:${shop.id}`, 5, 3600);
-    const { email, note, when, kind, conversation_id } = await body(
+    const { email, phone, note, when, kind, conversation_id } = await body(
       req,
       z.object({
         email: z.email().max(254),
+        phone: z.string().trim().max(40).optional(),
         note: z.string().trim().max(1000).default(""),
         when: z.string().trim().max(120).default(""),
         kind: z.enum(["email", "visit", "handoff"]).default("email"),
@@ -36,6 +37,7 @@ export async function POST(
       id: randomUUID(),
       shop_id: shop.id,
       email,
+      phone: phone || null,
       kind,
       note:
         kind === "visit"

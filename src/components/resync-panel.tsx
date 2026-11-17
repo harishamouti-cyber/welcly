@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation";
 export function ResyncPanel({
   slug,
   interval = "off",
+  lastSynced,
 }: {
   slug: string;
   interval?: "off" | "daily" | "weekly";
+  lastSynced?: string | null;
 }) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -27,7 +29,7 @@ export function ResyncPanel({
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
-      setStatus("Re-crawl started. Progress updates on Preview.");
+      setStatus("Resync started. Progress updates on Preview.");
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not start re-crawl.");
@@ -62,12 +64,18 @@ export function ResyncPanel({
       <div>
         <h2>Keep pages fresh</h2>
         <p className="small muted">
-          Re-read the public website. Answers only use what was last crawled.
+          Re-read the public website. Answers only use what was last synced.
+          {lastSynced
+            ? ` Last synced ${new Date(lastSynced).toLocaleString("en-CA", {
+                dateStyle: "medium",
+                timeStyle: "short",
+              })}.`
+            : ""}
         </p>
       </div>
       <div className="resync-actions">
         <button className="btn" type="button" disabled={busy} onClick={() => void resync()}>
-          {busy ? "Starting…" : "Re-crawl now"}
+          {busy ? "Starting…" : "Resync"}
         </button>
         <label className="resync-schedule">
           Automatic

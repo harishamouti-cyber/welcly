@@ -4,27 +4,38 @@ import { useRouter } from "next/navigation";
 
 export function UnansweredQa({
   slug,
-  items,
+  groups,
 }: {
   slug: string;
-  items: Array<{ id: string; content: string; created_at: string }>;
+  groups: Array<{
+    id: string;
+    question: string;
+    count: number;
+    latest: string;
+  }>;
 }) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const router = useRouter();
 
-  if (!items.length) return null;
+  if (!groups.length) return null;
 
   return (
     <section className="unanswered-report">
-      <h2>Unanswered questions</h2>
+      <h2>Missed questions</h2>
       <p className="small muted">
-        Add a custom Q&A answer in one click. It joins the same knowledge index.
+        Similar questions are grouped. Add an answer and it becomes part of
+        this chatbot’s knowledge.
       </p>
       <ul>
-        {items.map((item) => (
+        {groups.map((item) => (
           <li key={item.id}>
-            <p>{item.content}</p>
+            <p>
+              {item.question}
+              {item.count > 1 ? (
+                <span className="small muted"> · asked {item.count} times</span>
+              ) : null}
+            </p>
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
@@ -39,7 +50,7 @@ export function UnansweredQa({
                       headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({
                         kind: "qa",
-                        title: item.content.slice(0, 160),
+                        title: item.question.slice(0, 160),
                         content: String(form.get("answer") || ""),
                       }),
                     },
@@ -67,7 +78,7 @@ export function UnansweredQa({
                 placeholder="Write the answer from your shop…"
               />
               <button className="btn secondary" disabled={busyId === item.id}>
-                {busyId === item.id ? "Saving…" : "Add as Q&A"}
+                {busyId === item.id ? "Saving…" : "Add answer"}
               </button>
             </form>
           </li>

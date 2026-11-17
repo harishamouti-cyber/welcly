@@ -66,6 +66,7 @@ export async function POST(
       site_url: result.url,
       catalog: result.catalog || shop.catalog || [],
       catalog_fetched_at: new Date().toISOString(),
+      last_synced_at: new Date().toISOString(),
       ...brandPatch,
     });
 

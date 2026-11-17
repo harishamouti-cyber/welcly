@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import type { Answer, CatalogItem, Citation, PublicShop } from "@/lib/types";
+import type { Answer, CatalogItem, Citation, OpenSlot, PublicShop } from "@/lib/types";
 import { Mark, Arrow } from "./brand";
 import { CatalogCards } from "./catalog-cards";
 type Message = {
@@ -10,7 +10,9 @@ type Message = {
   unknown?: boolean;
   cards?: CatalogItem[];
   chips?: string[];
-  prompt?: "email" | "visit" | "handoff";
+  prompt?: "email" | "visit" | "handoff" | "booking";
+  slots?: OpenSlot[];
+  ask_contact?: boolean;
 };
 export function ChatPanel({
   shop,
@@ -40,9 +42,10 @@ export function ChatPanel({
     [question, setQuestion] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [leadMode, setLeadMode] = useState<null | "email" | "visit" | "handoff">(
-      null,
-    ),
+    [leadMode, setLeadMode] = useState<
+      null | "email" | "visit" | "handoff" | "booking"
+    >(null),
+    [slotId, setSlotId] = useState<string | null>(null),
     [leadSent, setLeadSent] = useState(false),
     [leadBusy, setLeadBusy] = useState(false),
     [conversationId, setConversationId] = useState<string | null>(null);
@@ -88,15 +91,17 @@ export function ChatPanel({
       if (result.conversation_id) setConversationId(result.conversation_id);
       setMessages((m) => [...m, { role: "assistant", ...result }]);
       onSources?.(result.sources);
-      if (result.unknown)
+      if (result.unknown || result.ask_contact || result.prompt === "booking")
         setLeadMode(
           (mode) =>
             mode ??
-            (result.prompt === "visit"
-              ? "visit"
-              : result.prompt === "handoff"
-                ? "handoff"
-                : "email"),
+            (result.prompt === "booking"
+              ? "booking"
+              : result.prompt === "visit"
+                ? "visit"
+                : result.prompt === "handoff"
+                  ? "handoff"
+                  : "email"),
         );
     } catch (e) {
       setError(
@@ -114,25 +119,41 @@ export function ChatPanel({
     setError("");
     const form = new FormData(e.currentTarget);
     try {
-      const response = await fetch(`/api/shops/${shop.slug}/leads`, {
+      const endpoint =
+        leadMode === "booking" && slotId
+          ? `/api/shops/${shop.slug}/bookings`
+          : `/api/shops/${shop.slug}/leads`;
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: form.get("email"),
-          note:
-            form.get("note") ||
-            messages.filter((m) => m.role === "user").at(-1)?.content ||
-            "",
-          when: form.get("when") || "",
-          kind:
-            leadMode === "visit"
-              ? "visit"
-              : leadMode === "handoff"
-                ? "handoff"
-                : "email",
-          consent: form.get("consent") === "on",
-          conversation_id: conversationId || undefined,
-        }),
+        body: JSON.stringify(
+          leadMode === "booking" && slotId
+            ? {
+                slot_id: slotId,
+                email: form.get("email"),
+                phone: form.get("phone") || undefined,
+                name: form.get("name") || undefined,
+                note: form.get("note") || "",
+                consent: form.get("consent") === "on",
+              }
+            : {
+                email: form.get("email"),
+                phone: form.get("phone") || undefined,
+                note:
+                  form.get("note") ||
+                  messages.filter((m) => m.role === "user").at(-1)?.content ||
+                  "",
+                when: form.get("when") || "",
+                kind:
+                  leadMode === "visit"
+                    ? "visit"
+                    : leadMode === "handoff"
+                      ? "handoff"
+                      : "email",
+                consent: form.get("consent") === "on",
+                conversation_id: conversationId || undefined,
+              },
+        ),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
@@ -223,6 +244,30 @@ export function ChatPanel({
               {message.role === "user" ? "You" : "Mae"}:{" "}
             </span>
             <p>{message.content}</p>
+            {message.slots?.length ? (
+              <div className="slot-picks">
+                {message.slots.map((slot) => (
+                  <button
+                    key={slot.id}
+                    type="button"
+                    className="btn secondary"
+                    onClick={() => {
+                      setSlotId(slot.id);
+                      setLeadMode("booking");
+                      setLeadSent(false);
+                    }}
+                  >
+                    {slot.service_name} ·{" "}
+                    {new Date(slot.starts_at).toLocaleString("en-CA", {
+                      month: "short",
+                      day: "numeric",
+                      hour: "numeric",
+                      minute: "2-digit",
+                    })}
+                  </button>
+                ))}
+              </div>
+            ) : null}
             {message.cards?.length ? (
               <CatalogCards
                 cards={message.cards}
@@ -270,26 +315,30 @@ export function ChatPanel({
         {leadMode && !leadSent && (
           <form className="lead-form" key={leadMode} onSubmit={leaveEmail}>
             <h3>
-              {leadMode === "visit"
-                ? "Ask the shop for a time"
-                : leadMode === "handoff"
-                  ? "Talk to a person"
-                  : example
-                    ? "Try leaving an email"
-                    : "Let the shop get back to you"}
+              {leadMode === "booking"
+                ? "Hold this time"
+                : leadMode === "visit"
+                  ? "Ask the shop for a time"
+                  : leadMode === "handoff"
+                    ? "Talk to a person"
+                    : example
+                      ? "Try leaving an email"
+                      : "Let the shop get back to you"}
             </h3>
             <p>
-              {leadMode === "visit"
-                ? example
-                  ? "This is a sample request. It does not book a real visit."
-                  : "Share a preferred day. The shop confirms the time. Nothing is booked yet."
-                : leadMode === "handoff"
+              {leadMode === "booking"
+                ? "Leave an email so the shop can confirm this time."
+                : leadMode === "visit"
                   ? example
-                    ? "This is a sample handoff. No email is sent."
-                    : "Leave your email and question. The shop gets a message marked as needing a reply."
-                  : example
-                    ? "This is a sample. Your email will not be sent to a real shop."
-                    : "Leave your email for a reply from a person at the shop."}
+                    ? "This is a sample request. It does not book a real visit."
+                    : "Share a preferred day. The shop confirms the time. Nothing is booked yet."
+                  : leadMode === "handoff"
+                    ? example
+                      ? "This is a sample handoff. No email is sent."
+                      : "Leave your email and question. The shop gets a message marked as needing a reply."
+                    : example
+                      ? "This is a sample. Your email will not be sent to a real shop."
+                      : "Leave your email for a reply from a person at the shop."}
             </p>
             <label className="sr-only" htmlFor={`${id}-email`}>
               Your email
@@ -302,6 +351,30 @@ export function ChatPanel({
               required
               maxLength={254}
             />
+            <label className="sr-only" htmlFor={`${id}-phone`}>
+              Phone (optional)
+            </label>
+            <input
+              id={`${id}-phone`}
+              name="phone"
+              type="tel"
+              placeholder="Phone (optional)"
+              maxLength={40}
+            />
+            {leadMode === "booking" && (
+              <>
+                <label className="sr-only" htmlFor={`${id}-name`}>
+                  Your name
+                </label>
+                <input
+                  id={`${id}-name`}
+                  name="name"
+                  type="text"
+                  placeholder="Your name (optional)"
+                  maxLength={80}
+                />
+              </>
+            )}
             {leadMode === "visit" && (
               <>
                 <label className="sr-only" htmlFor={`${id}-when`}>
@@ -333,11 +406,13 @@ export function ChatPanel({
             <button className="btn" disabled={leadBusy}>
               {leadBusy
                 ? "Saving…"
-                : leadMode === "visit"
-                  ? "Request a visit"
-                  : leadMode === "handoff"
-                    ? "Ask for a person"
-                    : "Leave my email"}
+                : leadMode === "booking"
+                  ? "Request this time"
+                  : leadMode === "visit"
+                    ? "Request a visit"
+                    : leadMode === "handoff"
+                      ? "Ask for a person"
+                      : "Leave my email"}
               <Arrow />
             </button>
           </form>
@@ -350,6 +425,8 @@ export function ChatPanel({
                 : leadMode === "handoff"
                   ? "Your sample handoff is saved. No email is sent."
                   : "Your sample email is saved. No email will be sent."
+              : leadMode === "booking"
+                ? "Your time request is saved. The shop can confirm it."
               : leadMode === "visit"
                 ? "Your request is saved. The shop can confirm a time with you."
                 : leadMode === "handoff"

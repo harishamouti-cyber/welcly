@@ -32,7 +32,7 @@ export async function POST(
         lang: z.string().trim().max(16).optional(),
       }),
     );
-    if (!(await consumeMessage(shop.id)))
+    if (!(await consumeMessage(shop.id, shop.plan)))
       throw new HttpError(
         429,
         "This shop has reached its monthly message allowance. Please contact the shop through its website.",

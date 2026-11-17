@@ -3,6 +3,9 @@ import type { Answer, CatalogItem, Shop, SourcePage } from "./types";
 import { getChunks } from "./store";
 import { hybridRetrieve } from "./rag/retrieve";
 import { matchCatalogItems } from "./catalog";
+import { completeChat, hasChatModel } from "./models";
+import { shopIsClosed } from "./hours";
+import { listOpenSlots } from "./booking";
 
 const ignore = new Set(
   "a an the is are do does can could would will i we you your our it to in at of for from on with and or me my this that please tell have has been being how what when where which who whom whose why much many any some something anything everything nothing there here".split(
@@ -373,6 +376,10 @@ function withCards(
 }
 
 function detectLangHint(text: string) {
+  if (/[\u0600-\u06FF]/.test(text)) {
+    if (/\b(کیا|ہے|ہیں|آپ|میں|نہیں|کر|اور)\b/.test(text)) return "Urdu";
+    return "Arabic";
+  }
   if (/[áéíóúñ¿¡]/i.test(text)) return "Spanish";
   if (/[àâçéèêëîïôùûü]/i.test(text)) return "French";
   if (/[äöüß]/i.test(text)) return "German";
@@ -392,18 +399,40 @@ export async function answerQuestion(
     unknown: true,
   });
   const decline = (): Answer => {
-    if (
-      shop.visits_enabled &&
-      /\b(book|booking|appointment|reservation)\b/i.test(question)
-    )
-      return {
-        content:
-          "I can’t confirm a time from the website. Share a preferred day and your email, and the shop can follow up.",
-        sources: [],
-        unknown: true,
-        prompt: "visit",
-      };
+    if (/\b(book|booking|appointment|reservation|schedule)\b/i.test(question)) {
+      if (shop.booking_link)
+        return {
+          content: `I can’t hold a time from the website. You can book here: ${shop.booking_link}`,
+          sources: [
+            {
+              title: "Booking",
+              url: shop.booking_link,
+              quote: shop.booking_link,
+            },
+          ],
+          unknown: true,
+          prompt: "email",
+        };
+      if (shop.visits_enabled)
+        return {
+          content:
+            "I can’t confirm a time from the website. Share a preferred day and the shop can follow up.",
+          sources: [],
+          unknown: true,
+          prompt: "visit",
+        };
+      return unknown();
+    }
     return unknown();
+  };
+  const finish = (answer: Answer): Answer => {
+    if (!shopIsClosed(shop)) return answer;
+    return {
+      ...answer,
+      ask_contact: true,
+      prompt: answer.prompt || "email",
+      content: `${answer.content}\n\nThe shop is closed right now. Leave an email or phone and they’ll reply when they open.`,
+    };
   };
   if (
     /\b(talk to a person|speak to (a |the )?human|speak to (a |the )?person|human please|real person|handoff)\b/i.test(
@@ -430,6 +459,21 @@ export async function answerQuestion(
     shop.auto_language === false
       ? null
       : opts?.lang || detectLangHint(question);
+
+  if (/\b(book|booking|appointment|reservation|schedule a|schedule an)\b/i.test(question)) {
+    const slots = await listOpenSlots(shop.id);
+    if (slots.length) {
+      return finish({
+        content: shop.booking_link
+          ? `Pick an open time below, or use the shop’s calendar: ${shop.booking_link}`
+          : "Pick an open time. Then leave your email so the shop can confirm.",
+        sources: [],
+        unknown: false,
+        prompt: "booking",
+        slots: slots.slice(0, 6),
+      });
+    }
+  }
 
   // Quick-reply chip follow-ups.
   if (/^show more$/i.test(question.trim())) {
@@ -528,11 +572,11 @@ export async function answerQuestion(
     );
   }
 
-  if (!matches.length) return decline();
+  if (!matches.length) return finish(decline());
 
   // Without a model key, return the best grounded passages (legacy-safe).
-  if (!process.env.OPENROUTER_API_KEY) {
-    return withCards(
+    if (!hasChatModel()) {
+    return finish(withCards(
       {
         content: matches
           .slice(0, 2)
@@ -548,73 +592,40 @@ export async function answerQuestion(
       shop,
       question,
       matches,
-    );
+    ));
   }
 
   try {
-    const response = await fetch(
-      "https://openrouter.ai/api/v1/chat/completions",
-      {
-        method: "POST",
-        signal: AbortSignal.timeout(20000),
-        headers: {
-          Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-          "Content-Type": "application/json",
-          "X-Title": "Welcly",
-        },
-        body: JSON.stringify({
-          model: process.env.OPENROUTER_MODEL || "openai/gpt-4o-mini",
-          temperature: 0,
-          max_tokens: 700,
-          response_format: { type: "json_object" },
-          messages: [
-            {
-              role: "system",
-              content:
-                `You are this shop’s Mae. Answer ONLY from the supplied source chunks. You may paraphrase clearly for the shopper, but every factual claim must come from those chunks. Never invent prices, policies, stock, or hours. Keep product answers short when product cards will show details. Include short verbatim citation quotes copied from the chunks. If the chunks do not contain the answer, set unknown:true.${langHint ? ` Reply in ${langHint}, still grounded only in the chunks.` : ""} Output JSON only: {"unknown":boolean,"answer":"helpful reply","citations":[{"page_id":"id","quote":"verbatim substring from chunk"}]}.`,
-            },
-            {
-              role: "user",
-              content: JSON.stringify({
-                question,
-                reply_language: langHint || "same as the question when clear",
-                chunks: matches.map((m) => ({
-                  page_id: m.page_id,
-                  title: m.title,
-                  text: m.content,
-                })),
-              }),
-            },
-          ],
-        }),
-      },
-    );
-    if (!response.ok) {
-      return withCards(
+    const raw = await completeChat({
+      tier: "strong",
+      json: true,
+      messages: [
         {
-          content: matches
-            .slice(0, 2)
-            .map((m) => m.content)
-            .join("\n\n"),
-          sources: matches.slice(0, 2).map((m) => ({
-            title: m.title,
-            url: m.url,
-            quote: m.content.slice(0, 400),
-          })),
-          unknown: false,
+          role: "system",
+          content:
+            `You are Mae, this shop’s AI assistant. Answer ONLY from the supplied source chunks. You may paraphrase clearly for the shopper, but every factual claim must come from those chunks. Never invent prices, policies, stock, or hours. Keep product answers short when product cards will show details. Include short verbatim citation quotes copied from the chunks. If the chunks do not contain the answer, set unknown:true.${langHint ? ` Reply in ${langHint}, still grounded only in the chunks. Urdu and Arabic are allowed when that is the visitor’s language.` : " If the question is in another language, including Urdu or Arabic, reply in that language."} Output JSON only: {"unknown":boolean,"answer":"helpful reply","citations":[{"page_id":"id","quote":"verbatim substring from chunk"}]}.`,
         },
-        shop,
-        question,
-        matches,
-      );
-    }
-    const output = await response.json();
-    const rawContent = String(
-      output.choices?.[0]?.message?.content || "{}",
-    ).replace(/^```(?:json)?\s*|\s*```$/gi, "");
+        {
+          role: "user",
+          content: JSON.stringify({
+            question,
+            reply_language: langHint || "same as the question when clear",
+            chunks: matches.map((m) => ({
+              page_id: m.page_id,
+              title: m.title,
+              text: m.content,
+            })),
+          }),
+        },
+      ],
+    });
+    if (!raw) return finish(decline());
+    const rawContent = raw.replace(/^```(?:json)?\s*|\s*```$/gi, "");
     const grounded = validateGrounded(JSON.parse(rawContent), matches);
-    if (!grounded) return decline();
-    return withCards({ ...grounded, unknown: false }, shop, question, matches);
+    if (!grounded) return finish(decline());
+    return finish(
+      withCards({ ...grounded, unknown: false }, shop, question, matches),
+    );
   } catch {
     return withCards(
       {

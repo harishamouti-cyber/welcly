@@ -19,14 +19,14 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
   ),
   title: {
-    default: "Welcly | Your shop, ready to answer.",
+    default: "Welcly | Your shop’s AI chatbot.",
     template: "%s | Welcly",
   },
   description:
-    "Paste your website. Meet Mae — she answers from your pages and takes an email when she should not guess.",
+    "Paste your website. Create a shop AI chatbot named Mae. She answers from your pages and takes an email when she should not guess.",
   alternates: { canonical: "./" },
   openGraph: {
-    title: "Your shop, ready to answer.",
+    title: "Your shop’s AI chatbot.",
     description: "A little welcome. A lot off your plate.",
     type: "website",
     siteName: "Welcly",

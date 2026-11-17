@@ -42,7 +42,7 @@ export function SiteHeader() {
         ))}
       </nav>
       <Link className="header-login" href="/login">
-        Your counter <Arrow diagonal />
+        Your chatbot <Arrow diagonal />
       </Link>
     </header>
   );

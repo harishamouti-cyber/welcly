@@ -42,6 +42,7 @@ export async function GET(req: Request) {
         await updateShop(shop.id, {
           catalog,
           catalog_fetched_at: new Date().toISOString(),
+          last_synced_at: new Date().toISOString(),
           ...(!shop.brand_locked
             ? {
                 logo_url: brand.logo_url || shop.logo_url || null,
@@ -87,6 +88,7 @@ export async function GET(req: Request) {
           crawl_queue: result.queue,
           crawl_token: crawlToken,
           crawl_error: null,
+          last_synced_at: new Date().toISOString(),
         });
         if (!result.finished) {
           await fetch(`${appUrl}/api/shops/${shop.slug}/crawl`, {

@@ -14,7 +14,7 @@ const STAGES: Stage[] = [
     hint: "Prices come from your catalog, never invented.",
   },
   { label: "Learning answers", hint: "Policies, hours, FAQs — chunked for Mae." },
-  { label: "Mae is ready", hint: "Your counter is open." },
+  { label: "Mae is ready", hint: "Your chatbot is ready." },
 ];
 
 export function OpeningCounter({

@@ -14,7 +14,7 @@ import { groupPages, starterQuestions } from "@/lib/page-kinds";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Your counter",
+  title: "Your chatbot",
   robots: { index: false, follow: false },
 };
 
@@ -112,6 +112,7 @@ export default async function Preview({
       <ResyncPanel
         slug={slug}
         interval={shop.resync_interval || "off"}
+        lastSynced={shop.last_synced_at || shop.catalog_fetched_at}
       />
 
       {prompts.length > 0 && (
@@ -209,9 +210,9 @@ export default async function Preview({
 
           <section className="recent-leads">
             <div className="recent-leads-head">
-              <h2>Recent visitor emails</h2>
+              <h2>Recent leads</h2>
               <Link className="text-link" href={`/dashboard/${slug}/leads`}>
-                All emails
+                All leads
                 <Arrow />
               </Link>
             </div>

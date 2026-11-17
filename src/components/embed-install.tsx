@@ -88,7 +88,7 @@ export function EmbedInstall({
       <div className="embed-steps">
         <header className="embed-intro">
           <p className="small muted">One line. Or one link.</p>
-          <h1>Open your counter.</h1>
+          <h1>Add your chatbot.</h1>
           <p>
             The widget opens on <strong>{host}</strong>. Anywhere else, share
             the public link.
