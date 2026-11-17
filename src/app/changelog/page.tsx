@@ -50,7 +50,7 @@ export default function ChangelogPage() {
         <h1>Changelog</h1>
         <p className="lede">
           Real releases only.{" "}
-          <Link href="/">Back to the counter</Link>.
+          <Link href="/">Back to Welcly</Link>.
         </p>
         <ol className="changelog-list">
           {ENTRIES.map((e) => (

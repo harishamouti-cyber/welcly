@@ -17,7 +17,7 @@ export default function Example() {
       <SiteHeader />
       <main id="main">
         <section className="simple-main wrap example-hero">
-          <p className="small muted">Pull up to the counter.</p>
+          <p className="small muted">03 — A fictional shop</p>
           <h1 data-hero>
             A shop called
             <br />

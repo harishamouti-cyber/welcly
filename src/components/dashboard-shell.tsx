@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Brand, Arrow } from "./brand";
+import { Arrow } from "./brand";
 import type { Shop } from "@/lib/types";
 import { SignOut } from "./sign-out";
 export function DashboardShell({
@@ -12,9 +12,12 @@ export function DashboardShell({
   children: React.ReactNode;
 }) {
   return (
-    <>
+    <div className="studio-app">
       <header className="app-header">
-        <Brand />
+        <Link href="/" className="ed-wordmark" aria-label="Welcly home">
+          <span className="ed-mark" aria-hidden="true" />
+          Welcly
+        </Link>
         <div className="app-header-right">
           {shop.owner_id && <SignOut />}
           <span className="small muted">Your chatbot</span>
@@ -112,6 +115,6 @@ export function DashboardShell({
           {children}
         </main>
       </div>
-    </>
+    </div>
   );
 }

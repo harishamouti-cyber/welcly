@@ -9,8 +9,8 @@
   --accent: #3c5946;
   --accent-hover: #2f4637;
   --margin: clamp(16px, 4vw, 64px);
-  --display: var(--font-newsreader), Georgia, serif;
-  --body: var(--font-inter), Arial, sans-serif;
+  --display: var(--font-display), "Iowan Old Style", Georgia, serif;
+  --body: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
 }
 @theme inline {
   --color-paper: var(--paper);
@@ -3876,47 +3876,48 @@ body:has(.site-header)::before {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   mix-blend-mode: multiply;
 }
-.has-custom-cursor,
-.has-custom-cursor * {
-  cursor: none !important;
+html.custom-cursor-live body {
+  cursor: none;
+}
+html.custom-cursor-live input,
+html.custom-cursor-live textarea,
+html.custom-cursor-live select,
+html.custom-cursor-live [contenteditable="true"] {
+  cursor: text;
 }
 .welcly-cursor {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 90;
+  z-index: 200;
+  width: 0;
+  height: 0;
   pointer-events: none;
-  transform: translate3d(-100px, -100px, 0);
-}
-.welcly-cursor-dot {
-  width: 10px;
-  height: 10px;
-  margin: -5px 0 0 -5px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--paper) 70%, transparent);
-}
-.welcly-cursor.is-peek .welcly-cursor-dot {
-  width: 14px;
-  height: 14px;
-  margin: -7px 0 0 -7px;
-}
-.welcly-cursor-label {
-  display: block;
-  margin-top: 10px;
-  margin-left: 8px;
-  padding: 4px 8px;
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  background: var(--ink);
-  color: var(--paper);
-  border-radius: 4px;
-  white-space: nowrap;
   opacity: 0;
 }
-.welcly-cursor.is-peek .welcly-cursor-label {
+.welcly-cursor.is-live {
   opacity: 1;
+}
+.welcly-cursor-ring {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  mix-blend-mode: difference;
+}
+.welcly-cursor-dot {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: #fff;
+  mix-blend-mode: difference;
+}
+.welcly-cursor-label {
+  display: none;
 }
 .sound-toggle {
   position: fixed;

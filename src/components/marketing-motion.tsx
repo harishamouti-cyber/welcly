@@ -6,15 +6,13 @@ import { SplitText } from "gsap/SplitText";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Flip } from "gsap/Flip";
 import Lenis from "lenis";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Mark } from "./brand";
-import { CustomCursor } from "./custom-cursor";
 import { UiSounds } from "./ui-sounds";
 import { EasterEgg } from "./easter-egg";
 gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger, Flip);
 export function MarketingMotion() {
-  const pathname = usePathname(),
-    router = useRouter();
+  const pathname = usePathname();
   const count = useRef<HTMLSpanElement>(null);
   useGSAP(
     () => {
@@ -75,70 +73,6 @@ export function MarketingMotion() {
             });
           }
           if (!motion) return;
-          const curtain = document.getElementById("page-curtain");
-          let leaving = false;
-          if (curtain && gsap.getProperty(curtain, "opacity") === 1)
-            gsap.to(curtain, {
-              yPercent: -100,
-              duration: 0.35,
-              ease: "power4.inOut",
-              onComplete: () => {
-                gsap.set(curtain, { autoAlpha: 0 });
-                document.getElementById("main")?.focus({ preventScroll: true });
-              },
-            });
-          const navigate = (e: MouseEvent) => {
-            if (
-              e.defaultPrevented ||
-              e.button !== 0 ||
-              e.metaKey ||
-              e.ctrlKey ||
-              e.altKey ||
-              e.shiftKey
-            )
-              return;
-            const link = (e.target as Element).closest<HTMLAnchorElement>(
-              "a[href]",
-            );
-            if (
-              !link ||
-              link.target === "_blank" ||
-              link.hasAttribute("download")
-            )
-              return;
-            const url = new URL(link.href);
-            if (
-              url.origin !== location.origin ||
-              url.pathname === location.pathname ||
-              ![
-                "/",
-                "/how",
-                "/pricing",
-                "/example",
-                "/privacy",
-                "/terms",
-                "/changelog",
-              ].includes(url.pathname) ||
-              !curtain
-            )
-              return;
-            e.preventDefault();
-            if (leaving) return;
-            leaving = true;
-            router.prefetch(url.pathname);
-            gsap.fromTo(
-              curtain,
-              { yPercent: 100, autoAlpha: 1 },
-              {
-                yPercent: 0,
-                duration: 0.35,
-                ease: "power4.inOut",
-                onComplete: () =>
-                  router.push(url.pathname + url.search + url.hash),
-              },
-            );
-          };
-          document.addEventListener("click", navigate, true);
           const lenis = new Lenis({ lerp: 0.1, autoRaf: false, anchors: true });
           const tick = (time: number) => lenis.raf(time * 1000);
           gsap.ticker.add(tick);
@@ -240,7 +174,6 @@ export function MarketingMotion() {
                 });
               });
           return () => {
-            document.removeEventListener("click", navigate, true);
             split?.revert();
             heading?.removeAttribute("aria-label");
             cleanups.forEach((fn) => fn());
@@ -262,10 +195,9 @@ export function MarketingMotion() {
         </div>
         <p>
           <span ref={count}>00</span>
-          Opening the counter for Mae
+          Reading the shop for Mae
         </p>
       </div>
-      <CustomCursor />
       <UiSounds />
       <EasterEgg />
       <div className="paper-grain" aria-hidden="true" />

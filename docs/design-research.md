@@ -42,9 +42,22 @@ Shared lesson: winners pick one scroll idea, keep type enormous, and leave the r
 - **3D assets.** Spline and Sketchfab are fast to art-direct and slow to keep original. Poly Haven is the right source for HDRIs and CC0 textures if we need them later. This scene uses none of them: the room, page, orb, laptop, and cards are procedural geometry and canvas textures, so nothing is licensed from a marketplace and the payload stays one library (`three`).
 - **Type.** Keep Newsreader for display and Inter for UI. That is already the serif + grotesk mix Editions uses, in Welcly’s own faces. No new font files.
 
+## Second pass — why the first redesign still looked like the old site
+
+The first pass kept Newsreader and Inter, the paper page, the split hero, and a scene of flat boxes. At a glance it was the same product with a new section. This pass changes the first screen:
+
+- **Type.** Instrument Serif (roman and italic) at a much larger editorial scale, with Geist for UI. The italic line is part of the headline, not a caption under it.
+- **Hero.** Full-bleed ink (`#101412`) with paper type. The old page was a light split: headline left, carousel right. That composition is gone.
+- **Nav.** A 72px bar: serif wordmark, numbered links, a pill for Studio. The old header was a tall wordmark with a bottom rule.
+- **Scene.** One pinned WebGL shot. A lit page (“Do you ship to Canada?”) folds apart, a transmission glass orb with a moss core forms, and the orb docks into an aluminum laptop on a stone plinth. Lighting is image-based (a room environment), with a shadow-mapped key, a cool rim, and soft contact on the floor. The arched paper counter is gone.
+- **Below the fold.** Three numbered beats, an ink “will not pretend” section, a price line, and an FAQ set as a two-column editorial, then a viewport-scale wordmark.
+- **Studio.** Ink rail and header, paper canvas with a large radius, chat panel with an ink header. Dashboard motion stays quiet; the page wipe and cursor are shared.
+
+Reduced motion and viewports under 901px still skip WebGL and the pin. The native cursor stays visible until the custom ring has been measured on screen, including Studio.
+
 ## Chosen direction
 
-**“Mae reads the shop, then docks.”**
+**“The page becomes Mae, then docks.”**
 
 One pinned scroll, desktop only:
 

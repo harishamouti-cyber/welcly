@@ -17,12 +17,11 @@ export default function Pricing() {
       <main id="main">
         <section className="pricing-page wrap">
           <div className="pricing-intro">
-            <p className="small muted">A little less on your plate.</p>
-            <p className="section-index">II</p>
+            <p className="ed-kicker"><span>02</span> Allowances</p>
             <h1 data-hero>
               One chatbot.
               <br />
-              Two allowances.
+              <em>Two allowances.</em>
             </h1>
             <p>
               Draft is free to try. Pro is the planned price for a shop that

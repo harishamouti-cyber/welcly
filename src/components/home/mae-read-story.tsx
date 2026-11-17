@@ -30,8 +30,8 @@ const CHAPTERS = [
   {
     n: "III",
     kicker: "She docks",
-    title: "Then she sits on the counter.",
-    body: "The light becomes the chat widget on the shop’s laptop. One script. The same Mae.",
+    title: "Then she docks on the laptop.",
+    body: "The orb becomes the chat widget on the shop’s screen. One script. The same Mae.",
   },
   {
     n: "IV",

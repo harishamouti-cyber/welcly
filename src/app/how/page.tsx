@@ -17,7 +17,7 @@ export default function How() {
       <SiteHeader />
       <main id="main">
         <section className="simple-main wrap how-hero">
-          <p className="small muted">You’ve already written the answers.</p>
+          <p className="ed-kicker"><span>01</span> You’ve already written the answers.</p>
           <h1 data-hero>
             Give them
             <br />a place to help.

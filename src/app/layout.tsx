@@ -1,16 +1,28 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { SiteChrome } from "@/components/site-chrome";
 import "./globals.css";
+import "./edition.css";
 
-const newsreader = localFont({
-  src: "../fonts/Newsreader-Regular.woff2",
-  variable: "--font-newsreader",
+const display = localFont({
+  src: [
+    {
+      path: "../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2",
+      weight: "400",
+      style: "italic",
+    },
+  ],
+  variable: "--font-display",
   display: "swap",
-  weight: "400",
 });
-const inter = localFont({
-  src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
-  variable: "--font-inter",
+const sans = localFont({
+  src: "../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
+  variable: "--font-sans",
   display: "swap",
   weight: "100 900",
 });
@@ -54,13 +66,16 @@ export default function RootLayout({
       "Mae answers from a shop’s public website pages — grounded and embeddable.",
   };
   return (
-    <html lang="en" className={`${newsreader.variable} ${inter.variable}`}>
+    <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body>
         <a className="skip-link" href="#main">
           Skip to content
         </a>
         {children}
-        <div id="page-curtain" aria-hidden="true" />
+        <SiteChrome />
+        <div id="page-curtain" aria-hidden="true">
+          <span>Welcly</span>
+        </div>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

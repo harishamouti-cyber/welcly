@@ -30,7 +30,7 @@ export function LoginForm({ next = "/dashboard" }: { next?: string }) {
       <h2>Check your inbox.</h2>
       <p>
         We sent a sign-in link. Open it in this browser to return to your
-        counter.
+        chatbot.
       </p>
       <button className="text-link" onClick={() => setSent(false)}>
         Use another email
@@ -60,7 +60,7 @@ export function LoginForm({ next = "/dashboard" }: { next?: string }) {
         </p>
       )}
       <p className="small muted">
-        One link to your counter. No password to remember.
+        One link to your chatbot. No password to remember.
       </p>
     </form>
   );

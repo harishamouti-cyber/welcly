@@ -19,8 +19,8 @@ export default async function Login({
       : "/dashboard";
   return (
     <>
-      <SiteHeader />
-      <main id="main" className="login-page wrap">
+      <SiteHeader tone="ink" />
+      <main id="main" className="login-page">
         <div>
           <p className="small muted">Studio</p>
           <h1>

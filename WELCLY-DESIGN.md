@@ -9,8 +9,8 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 - Line `#D5DAD4`
 - Raised `#FFFFFF`
 - Accent `#3C5946` (hover `#2F4637`)
-- Display: Newsreader (OFL). UI/body: Inter.
-- Display size: `clamp(3.5rem, 9vw, 8.5rem)`, line-height 0.95, letter-spacing -0.03em
+- Display: Instrument Serif, roman and italic (OFL). UI/body: Geist.
+- Display size on marketing heroes: `clamp(4.6rem, 9.2vw, 9.4rem)`, line-height 0.84, letter-spacing -0.055em. Italic is used inside the headline.
 - Headings: `clamp(2rem, 4vw, 4rem)`
 - Body: 1rem–1.125rem, line-height 1.5
 - Grid: 12 columns desktop, 4 mobile; gutter 24 / 16; margin `clamp(16px, 4vw, 64px)`
