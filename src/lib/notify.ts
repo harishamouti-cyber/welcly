@@ -16,7 +16,7 @@ export async function notifyInvite(shop: Shop, email: string) {
         from: process.env.EMAIL_FROM,
         to: [email],
         subject: `You’re invited to ${shop.name} on Welcly`,
-        text: `You’ve been invited to help with the Welcly Mae for ${shop.name}.\n\nSign in with this email to open the counter:\n${appUrl}/login?next=${encodeURIComponent(`/dashboard/${shop.slug}`)}\n`,
+        text: `You’ve been invited to help with the Welcly Mae for ${shop.name}.\n\nSign in with this email to open the chatbot:\n${appUrl}/login?next=${encodeURIComponent(`/dashboard/${shop.slug}`)}\n`,
       }),
     });
   } catch {
@@ -51,7 +51,7 @@ export async function notifyOwner(shop: Shop, lead: Lead) {
             : lead.kind === "handoff"
               ? `A visitor wants to talk to a person at ${shop.name}`
               : `A visitor left an email for ${shop.name}`,
-        text: `A visitor to ${shop.name} would like a reply.\n\nEmail: ${lead.email}\n${lead.kind === "visit" ? "This is a visit request. It is not a confirmed booking.\n" : ""}${lead.kind === "handoff" ? "This conversation is marked as needing a reply.\n" : ""}Note: ${lead.note || "No note provided."}\n\nThey agreed to be contacted about this question.`,
+        text: `A visitor to ${shop.name} would like a reply.\n\nEmail: ${lead.email}\n${lead.phone ? `Phone: ${lead.phone}\n` : ""}${lead.kind === "visit" ? "This is a visit or booking request.\n" : ""}${lead.kind === "handoff" ? "This conversation is marked as needing a reply.\n" : ""}Note: ${lead.note || "No note provided."}\n\nThey agreed to be contacted about this question.`,
         reply_to: lead.email,
       }),
     });

@@ -17,7 +17,7 @@ export function DashboardShell({
         <Brand />
         <div className="app-header-right">
           {shop.owner_id && <SignOut />}
-          <span className="small muted">Your counter</span>
+          <span className="small muted">Your chatbot</span>
           <Link
             className="text-link"
             href={`/a/${shop.slug}`}
@@ -44,9 +44,10 @@ export function DashboardShell({
             {[
               ["", "Preview"],
               ["/conversations", "Conversations"],
+              ["/booking", "Bookings"],
               ["/knowledge", "Knowledge"],
               ["/embed", "Put it on your site"],
-              ["/leads", "Visitor emails"],
+              ["/leads", "Leads"],
               ["/team", "Team"],
               ["/billing", "Billing"],
               ["/settings", "Settings"],
@@ -62,7 +63,7 @@ export function DashboardShell({
             ))}
           </nav>
           <Link className="sidebar-new" href="/">
-            Create another Mae
+            Create another chatbot
             <Arrow />
           </Link>
           <p className="sidebar-note">
@@ -74,7 +75,7 @@ export function DashboardShell({
           {!shop.owner_id && (
             <div className="claim-banner">
               <p>
-                This is your draft counter. Keep it by claiming it with your
+                This is your draft chatbot. Keep it by claiming it with your
                 email.
               </p>
               <Link

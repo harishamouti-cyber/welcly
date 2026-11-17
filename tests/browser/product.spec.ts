@@ -63,7 +63,7 @@ test("owner creates Mae, visitor gets grounded answers, email reaches the owner 
     .getByRole("button", { name: "Leave my email", exact: true })
     .click();
   await expect(page.getByRole("log")).toContainText("Your email is saved.");
-  await page.getByRole("link", { name: "Visitor emails", exact: true }).click();
+  await page.getByRole("link", { name: "Leads", exact: true }).click();
   await expect(
     page.getByRole("link", { name: "welcly-browser-test@example.com" }),
   ).toBeVisible();

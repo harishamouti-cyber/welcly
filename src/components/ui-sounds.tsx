@@ -6,11 +6,14 @@ export function UiSounds() {
   const [on, setOn] = useState(false);
 
   useEffect(() => {
-    try {
-      setOn(localStorage.getItem("welcly-sounds") === "1");
-    } catch {
-      /* private mode */
-    }
+    const id = window.setTimeout(() => {
+      try {
+        setOn(localStorage.getItem("welcly-sounds") === "1");
+      } catch {
+        /* private mode */
+      }
+    }, 0);
+    return () => window.clearTimeout(id);
   }, []);
 
   useEffect(() => {

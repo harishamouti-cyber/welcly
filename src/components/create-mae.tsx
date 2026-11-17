@@ -151,7 +151,7 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
                 maxLength={2000}
               />
               <button className="btn" type="submit">
-                Meet Mae
+                Create chatbot
                 <Arrow />
               </button>
             </div>

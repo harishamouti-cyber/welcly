@@ -282,6 +282,11 @@ export async function updateShop(
       | "plan_status"
       | "billing_customer_id"
       | "billing_subscription_id"
+      | "last_synced_at"
+      | "booking_link"
+      | "hours_open"
+      | "hours_close"
+      | "hours_tz"
     >
   >,
 ) {
@@ -391,12 +396,17 @@ export async function consumeLimit(
     return bucket.count <= limit;
   }, true);
 }
-export async function consumeMessage(shopId: string) {
+export function messageCapForPlan(plan?: string | null) {
+  return plan === "pro" ? MESSAGE_CAP : 200;
+}
+
+export async function consumeMessage(shopId: string, plan?: string | null) {
   if (shopId === demoShop.id) return true;
+  const cap = messageCapForPlan(plan);
   if (hasDatabase) {
     const { data, error } = await adminDb().rpc("consume_shop_message", {
       target_shop: shopId,
-      max_messages: MESSAGE_CAP,
+      max_messages: cap,
     });
     check(error);
     return Boolean(data);
@@ -409,7 +419,7 @@ export async function consumeMessage(shopId: string) {
       shop.message_period = period;
       shop.message_count = 0;
     }
-    if (shop.message_count >= MESSAGE_CAP) return false;
+    if (shop.message_count >= cap) return false;
     shop.message_count++;
     return true;
   }, true);

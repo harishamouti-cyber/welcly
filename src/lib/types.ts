@@ -61,6 +61,11 @@ export type Shop = {
   plan_status?: string;
   billing_customer_id?: string | null;
   billing_subscription_id?: string | null;
+  last_synced_at?: string | null;
+  booking_link?: string | null;
+  hours_open?: string | null;
+  hours_close?: string | null;
+  hours_tz?: string | null;
 };
 export type PublicShop = Pick<
   Shop,
@@ -84,19 +89,57 @@ export type Lead = {
   id: string;
   shop_id: string;
   email: string;
+  phone?: string | null;
   note: string;
   kind: "email" | "visit" | "handoff";
   created_at: string;
   notification_status: "pending" | "sent" | "unconfigured" | "failed";
+};
+export type BookingService = {
+  id: string;
+  shop_id: string;
+  name: string;
+  duration_min: number;
+  price: string | null;
+  created_at: string;
+};
+export type BookingSlot = {
+  id: string;
+  shop_id: string;
+  service_id: string;
+  starts_at: string;
+  created_at: string;
+};
+export type Booking = {
+  id: string;
+  shop_id: string;
+  service_id: string | null;
+  slot_id: string | null;
+  visitor_name: string | null;
+  email: string;
+  phone: string | null;
+  note: string | null;
+  status: "requested" | "cancelled";
+  created_at: string;
+};
+export type OpenSlot = {
+  id: string;
+  service_id: string;
+  service_name: string;
+  starts_at: string;
+  duration_min: number;
+  price: string | null;
 };
 export type Citation = { title: string; url: string; quote: string };
 export type Answer = {
   content: string;
   sources: Citation[];
   unknown: boolean;
-  prompt?: "email" | "visit" | "handoff";
+  prompt?: "email" | "visit" | "handoff" | "booking";
   cards?: CatalogItem[];
   chips?: string[];
+  slots?: OpenSlot[];
+  ask_contact?: boolean;
 };
 export type ChatMessage = {
   id: string;

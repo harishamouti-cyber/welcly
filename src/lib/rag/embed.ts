@@ -1,5 +1,41 @@
 /** OpenRouter embeddings (openai/text-embedding-3-small → 1536 dims). */
+async function embedAzure(texts: string[]): Promise<(number[] | null)[] | null> {
+  const endpoint = process.env.AZURE_OPENAI_ENDPOINT;
+  const key = process.env.AZURE_OPENAI_API_KEY;
+  const deployment = process.env.AZURE_OPENAI_EMBED_DEPLOYMENT;
+  if (!endpoint || !key || !deployment || !texts.length) return null;
+  const version = process.env.AZURE_OPENAI_API_VERSION || "2024-10-21";
+  const out: (number[] | null)[] = [];
+  for (let i = 0; i < texts.length; i += 32) {
+    const batch = texts.slice(i, i + 32).map((t) => t.slice(0, 7000));
+    try {
+      const response = await fetch(
+        `${endpoint.replace(/\/$/, "")}/openai/deployments/${deployment}/embeddings?api-version=${version}`,
+        {
+          method: "POST",
+          signal: AbortSignal.timeout(30000),
+          headers: { "api-key": key, "Content-Type": "application/json" },
+          body: JSON.stringify({ input: batch }),
+        },
+      );
+      if (!response.ok) return null;
+      const json = (await response.json()) as {
+        data?: { embedding?: number[]; index?: number }[];
+      };
+      const byIndex = new Map(
+        (json.data || []).map((row) => [row.index ?? 0, row.embedding || null]),
+      );
+      batch.forEach((_, idx) => out.push(byIndex.get(idx) || null));
+    } catch {
+      return null;
+    }
+  }
+  return out;
+}
+
 export async function embedTexts(texts: string[]): Promise<(number[] | null)[]> {
+  const azure = await embedAzure(texts);
+  if (azure) return azure;
   const key = process.env.OPENROUTER_API_KEY;
   if (!key || !texts.length) return texts.map(() => null);
   const model =

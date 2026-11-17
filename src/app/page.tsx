@@ -29,7 +29,7 @@ const FAQ = [
   },
   {
     q: "Can I try before paying?",
-    a: "Yes. Meet Mae with no card. Claim her with your email when you want to keep her.",
+    a: "Yes. Create a chatbot with no card. Claim it with your email when you want to keep it.",
   },
   {
     q: "Where does Mae appear?",
@@ -46,13 +46,13 @@ export default function Home() {
           <div className="hero-left">
             <span className="hero-note">
               <span className="status-dot" />
-              Meet Mae — your shop’s open counter
+              Create your shop’s AI chatbot — Mae answers
             </span>
             <TypingHeadline />
             <p className="hero-lead">
-              Paste any public URL. Mae reads those pages and answers visitors
-              from your own words — products, policies, hours — and takes an
-              email when she should not guess.
+              Paste any public URL. Welcly builds an AI chatbot for that shop.
+              Mae answers visitors from your own words — products, policies,
+              hours — and asks for an email or phone when she should not guess.
             </p>
             <CreateMae />
           </div>

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 
 const LINES = [
-  "ready to answer.",
+  "has an AI chatbot.",
   "answered by Mae.",
   "open for questions.",
 ];
@@ -17,8 +17,8 @@ export function TypingHeadline() {
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {
-      setText(LINES[0]);
-      return;
+      const id = window.setTimeout(() => setText(LINES[0]), 0);
+      return () => window.clearTimeout(id);
     }
     const full = LINES[index];
     const delay = deleting ? 28 : 48;

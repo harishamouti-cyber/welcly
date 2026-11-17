@@ -8,6 +8,7 @@ import {
   unansweredQuestions,
 } from "@/lib/feature-store";
 import { UnansweredQa } from "@/components/unanswered-qa";
+import { groupQuestions } from "@/lib/group-questions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -33,7 +34,10 @@ export default async function ConversationsPage({
       <div className="dashboard-heading">
         <p className="small muted">What visitors asked</p>
         <h1>Conversations</h1>
-        <p>Every chat is saved. Unanswered questions can become custom Q&A.</p>
+        <p>
+          Every chat is saved. Missed questions are grouped so you can add one
+          answer to this chatbot’s knowledge.
+        </p>
       </div>
 
       <section className="stats-strip" aria-label="Conversation analytics">
@@ -76,7 +80,21 @@ export default async function ConversationsPage({
         </section>
       )}
 
-      <UnansweredQa slug={slug} items={unanswered} />
+      <UnansweredQa
+        slug={slug}
+        groups={groupQuestions(
+          unanswered.map((item) => ({
+            id: String(item.id),
+            content: String(item.content || ""),
+            created_at: String(item.created_at),
+          })),
+        ).map((group) => ({
+          id: group.id,
+          question: group.question,
+          count: group.count,
+          latest: group.latest,
+        }))}
+      />
 
       <section className="conversation-list">
         <h2>Recent chats</h2>
