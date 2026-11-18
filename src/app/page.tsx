@@ -5,6 +5,8 @@ import { SiteFooter } from "@/components/site-footer";
 import { MarketingMotion } from "@/components/marketing-motion";
 import { CounterStory } from "@/components/scene/counter-story";
 import { DevTabs } from "@/components/home/dev-tabs";
+import { StudioShots } from "@/components/home/studio-shots";
+import { Quotes } from "@/components/home/quotes";
 import { AnswerPath } from "@/components/home/answer-path";
 import { Statement } from "@/components/home/statement";
 import { HomeMotion } from "@/components/home/home-motion";
@@ -140,43 +142,10 @@ export default function Home() {
         <section className="band is-enamel" aria-labelledby="studio-title">
           <div className="band-head">
             <h2 id="studio-title">Your Studio, quiet by design</h2>
-            <p>Conversations, leads, bookings and missed questions in one calm list. No dashboard to learn.</p>
+            <p>Settings with a live preview, reading progress you can watch, and every conversation, lead and booking in one calm place. In light or dark.</p>
           </div>
-          <div className="studio" aria-hidden="true">
-            <div className="studio-side">
-              <strong>Maple &amp; Moss</strong>
-              <span className="is-on">Conversations</span>
-              <span>Leads</span>
-              <span>Bookings</span>
-              <span>Missed questions</span>
-              <span>Knowledge</span>
-              <span>Settings</span>
-              <span>Put it on your site</span>
-            </div>
-            <div className="studio-main">
-              <div className="studio-row">
-                <b>Do you ship to Canada?</b>
-                <span>Answered from /shipping</span>
-              </div>
-              <div className="studio-row">
-                <b>Can I book a fitting Thursday?</b>
-                <span>Booked Thu 3:30 pm</span>
-              </div>
-              <div className="studio-row is-miss">
-                <b>Do you gift wrap?</b>
-                <span>Missed, asked 4 times. Add an answer</span>
-              </div>
-              <div className="studio-row">
-                <b>Is the mug dishwasher safe?</b>
-                <span>Answered from /products/mug</span>
-              </div>
-              <div className="studio-row">
-                <b>Have it in blue?</b>
-                <span>Lead: sam@example.com</span>
-              </div>
-            </div>
-          </div>
-          <p className="band-note">Sample data from the fictional Maple &amp; Moss shop.</p>
+          <StudioShots />
+          <p className="band-note">Real Studio screens, from a draft chatbot built from example.com.</p>
         </section>
 
         <section className="band split" aria-labelledby="lang-title">
@@ -278,6 +247,8 @@ export default function Home() {
         </section>
 
         <Statement />
+
+        <Quotes />
 
         <section className="band" id="pricing" aria-labelledby="pricing-title">
           <div className="band-head">

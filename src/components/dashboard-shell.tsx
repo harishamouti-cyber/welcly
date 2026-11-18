@@ -3,6 +3,7 @@ import { Arrow } from "./brand";
 import type { Shop } from "@/lib/types";
 import { SignOut } from "./sign-out";
 import { DeleteAccount } from "./delete-account";
+import { StudioTheme } from "./studio-theme";
 export function DashboardShell({
   shop,
   active,
@@ -20,6 +21,7 @@ export function DashboardShell({
           Welcly
         </Link>
         <div className="app-header-right">
+          <StudioTheme />
           {shop.owner_id && (
             <>
               <DeleteAccount />

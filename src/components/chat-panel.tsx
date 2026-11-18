@@ -40,6 +40,7 @@ export function ChatPanel({
         { role: "assistant", ...initialAnswer },
       ]
     : [{ role: "assistant", content: shop.greeting }];
+  const [logoFailed, setLogoFailed] = useState(false);
   const [messages, setMessages] = useState<Message[]>(initial),
     [question, setQuestion] = useState(""),
     [busy, setBusy] = useState(false),
@@ -188,9 +189,19 @@ export function ChatPanel({
     >
       <div className="chat-header">
         <div className="mae-avatar">
-          {shop.logo_url ? (
+          {shop.logo_url && !logoFailed ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={shop.logo_url} alt="" width={40} height={40} />
+            <img
+              src={shop.logo_url}
+              alt=""
+              width={40}
+              height={40}
+              onError={() => setLogoFailed(true)}
+              ref={(img) => {
+                // A logo that failed before hydration never fires onError.
+                if (img?.complete && img.naturalWidth === 0) queueMicrotask(() => setLogoFailed(true));
+              }}
+            />
           ) : (
             <Mark inverse={luminance <= 0.3} />
           )}

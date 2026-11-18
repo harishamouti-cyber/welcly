@@ -1,11 +1,13 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CreateMae } from "@/components/create-mae";
+import { ScreenChat } from "./screen-chat";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -15,29 +17,35 @@ const CounterScene = dynamic(() => import("./counter-scene").then((m) => m.Count
 
 const CHAPTERS = [
   {
-    at: [0.1, 0.24],
+    at: [0.09, 0.22],
     title: "Paste your website",
     body: "One field. Welcly fetches only the public pages on the host you paste, with a page cap and timeouts. No forms, no answers to write.",
   },
   {
-    at: [0.26, 0.42],
+    at: [0.24, 0.4],
     title: "It reads every page",
     body: "Shipping, hours, returns, products, booking. The words are stored as they are, so each answer can point back to the page it came from.",
   },
   {
-    at: [0.44, 0.62],
+    at: [0.43, 0.6],
     title: "The chatbot docks on your site",
     body: "One script tag before the closing body tag, or an iframe. It only loads on the domains you allow.",
   },
   {
-    at: [0.64, 0.82],
+    at: [0.62, 0.78],
     title: "Visitors get your answers",
     body: "In your words, with the source page. Product cards with prices. A booking in your open slots. When the page is silent, it says it does not know.",
   },
   {
-    at: [0.84, 1],
+    at: [0.8, 0.9],
     title: "Leads and bookings come in",
     body: "An email when it should not guess, a booked visit, and the questions it missed, waiting in your Studio and in the Monday report.",
+  },
+  {
+    at: [0.93, 1],
+    title: "Now ask it yourself",
+    body: "The laptop is live. Type a question to The Stillroom, our sample shop. Every answer comes from its pages, with the source.",
+    stillBody: "Ask The Stillroom, our sample shop, anything. Every answer comes from its pages, with the source.",
   },
 ] as const;
 
@@ -47,6 +55,8 @@ export function CounterStory() {
   const root = useRef<HTMLElement>(null);
   const [mode, setMode] = useState<"off" | "live" | "still">("off");
   const progress = useRef(0);
+  const [ready, setReady] = useState(false);
+  const onFirstFrame = useCallback(() => setReady(true), []);
 
   useEffect(() => {
     const gl = !!document.createElement("canvas").getContext("webgl2");
@@ -73,7 +83,7 @@ export function CounterStory() {
           scrollTrigger: {
             trigger: root.current,
             start: "top top",
-            end: "+=5200",
+            end: "+=6400",
             pin: ".room-pin",
             scrub: 0.8,
             anticipatePin: 1,
@@ -97,10 +107,23 @@ export function CounterStory() {
   );
 
   return (
-    <section className="room" ref={root} aria-labelledby="hero-title" data-mode={mode}>
+    <section
+      className="room"
+      ref={root}
+      aria-labelledby="hero-title"
+      data-mode={mode}
+      data-ready={ready ? "" : undefined}
+    >
       <div className="room-pin">
         <div className="room-stage">
-          {mode !== "off" && <CounterScene progress={progress} still={mode === "still"} />}
+          {mode !== "off" && (
+            <CounterScene
+              progress={progress}
+              still={mode === "still"}
+              onFirstFrame={onFirstFrame}
+              screen={mode === "live" ? <ScreenChat /> : undefined}
+            />
+          )}
         </div>
         <div className="room-scrim" aria-hidden="true" />
         <div className="room-hero">
@@ -120,9 +143,14 @@ export function CounterStory() {
         <ol className="room-chapters" aria-label="How Welcly works">
           {CHAPTERS.map((c, i) => (
             <li className="room-chapter" key={c.title}>
-              <span className="room-n">Step {i + 1} of 5</span>
+              <span className="room-n">Step {i + 1} of 6</span>
               <h2>{c.title}</h2>
-              <p>{c.body}</p>
+              <p>{mode !== "live" && "stillBody" in c ? c.stillBody : c.body}</p>
+              {mode !== "live" && "stillBody" in c ? (
+                <Link className="room-try" href="/example">
+                  Open the sample shop
+                </Link>
+              ) : null}
             </li>
           ))}
         </ol>

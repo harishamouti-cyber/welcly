@@ -938,3 +938,47 @@
 .danger-note {
   margin-top: 48px;
 }
+
+/* Studio dark mode: the same tokens, swapped. Ink is the ground, porcelain the text,
+   a lighter enamel keeps links and focus readable (contrast checked against ink). */
+.studio-theme {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.studio-app[data-theme="dark"] {
+  --paper: #121733;
+  --raised: color-mix(in srgb, #121733 90%, #f1f2f4);
+  --ink: #f1f2f4;
+  --mute: color-mix(in srgb, #f1f2f4 68%, #121733);
+  --line: color-mix(in srgb, #f1f2f4 16%, #121733);
+  --accent: color-mix(in srgb, #2438a8 55%, #f1f2f4);
+  --accent-hover: color-mix(in srgb, #2438a8 40%, #f1f2f4);
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: dark;
+}
+.studio-app[data-theme="dark"] .btn {
+  color: #121733;
+}
+/* The widget preview stays exactly as visitors will see it. */
+.studio-app[data-theme="dark"] .chat-panel,
+.studio-app[data-theme="dark"] .embed-preview {
+  --paper: #f1f2f4;
+  --raised: #ffffff;
+  --ink: #121733;
+  --mute: #565c75;
+  --line: #d8dbe3;
+  --accent: #2438a8;
+  --accent-hover: #1b2c86;
+  color: var(--ink);
+  color-scheme: light;
+}
+.studio-app[data-theme="dark"] .chat-panel .btn {
+  color: var(--raised);
+}

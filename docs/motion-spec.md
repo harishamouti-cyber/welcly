@@ -7,6 +7,11 @@ Written before animation code (CLAUDE.md rule). Easings and durations from WELCL
 | Hero headline | load | SplitText lines, yPercent 110→0 masked | 1.1s, stagger 0.09 | expo.out | Shown, no split |
 | Hero copy + form | load +0.35s | opacity 0→1, y 16→0 | 0.9s | expo.out | Shown |
 | Counter room scene | pinned, `top top` → `+=5200` | camera position/target, hub position/rotation, screen texture state, card positions — all read from one progress value | scrub 0.8 | none (smoothstep per beat inside the scene) | One still frame (docked, answering); no pin |
+| Scene render (v3) | always while visible | high-fidelity render: 2x pixel ratio, 4096 VSM soft shadows, GTAO, light bloom, MSAA; drops to 1.25x and no AO if the first 60 frames average over 24 ms | — | — | Poster still, no WebGL motion |
+| Scene poster | page load | poster image under the canvas; canvas opacity 0→1 on first rendered frame | 0.6s CSS | ease | Poster or still frame |
+| Hub docks | scene progress crosses 0.6 | service-bell "ding" (Web Audio), only if the visitor turned sound on | 1.8s decay | — | No sound unless enabled; still mode never rings |
+| Live laptop screen | scene progress ≥ 0.93 | real DOM chat on the screen via CSS3D; opacity 0→1, then pointer events on; camera parallax off | 0.03 of scroll | smoothstep | Mobile/reduced: link to the sample shop instead |
+| Studio screenshots | tab click | panel opacity 0→1, translateY 8→0 | 0.5s | expo.out curve | Instant swap |
 | Scene pointer | pointermove, fine pointer | camera offset ±0.25 units, lerp 0.05/frame | continuous | linear lerp | Off |
 | Chapter copy over scene | scene progress | opacity 0→1, y 24→0 per chapter, previous out to y -24 | in the scrub | none | Chapters stacked under the still |
 | Chapter index | scene progress | active dot scale 1→1.6 | 0.25s CSS | ease | Static list |
