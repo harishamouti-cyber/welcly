@@ -14,6 +14,23 @@ export class HttpError extends Error {
     super(message);
   }
 }
+/** Origins allowed to frame or load this shop’s widget. */
+export function shopOrigins(
+  shop: Pick<Shop, "site_url" | "allowed_domains">,
+  extras: string[] = [],
+) {
+  const origins = new Set<string>();
+  for (const raw of [shop.site_url, ...(shop.allowed_domains || []), ...extras]) {
+    if (!raw) continue;
+    try {
+      origins.add(new URL(raw.includes("://") ? raw : `https://${raw}`).origin);
+    } catch {
+      /* skip a bad host */
+    }
+  }
+  return origins;
+}
+
 export const hash = (text: string) =>
   createHash("sha256").update(text).digest("hex");
 export function validClaim(token: string | undefined, stored: string | null) {

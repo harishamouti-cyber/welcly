@@ -10,7 +10,8 @@ export type RetrievedChunk = {
   score: number;
 };
 
-function overlapScore(question: string, content: string) {
+/** Keyword overlap for a chunk. One distinctive word is enough; two short words are required. */
+export function lexicalChunkScore(question: string, content: string) {
   const q =
     question
       .toLowerCase()
@@ -26,8 +27,15 @@ function overlapScore(question: string, content: string) {
     content.toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) || [],
   );
   const hits = q.filter((w) => hay.has(w)).length;
+  if (hits === 1 && q.length === 1 && q[0].length >= 5) return 0.6;
   if (hits < 2) return 0;
   return hits / q.length;
+}
+
+/** Drop weak vector hits so they cannot outrank a real page match. */
+export function vectorHitScore(similarity: number) {
+  if (!Number.isFinite(similarity) || similarity < 0.28) return null;
+  return Math.min(1, similarity);
 }
 
 /** Merge keyword passages with vector chunk hits (OpenRouter embeddings + pgvector). */
@@ -36,46 +44,52 @@ export async function hybridRetrieve(opts: {
   question: string;
   keyword: RetrievedChunk[];
   localChunks?: TextChunk[];
+  /** Strong keyword hits already answer the question. Skip the embedding call. */
+  skipVector?: boolean;
 }): Promise<RetrievedChunk[]> {
   const vectorHits: RetrievedChunk[] = [];
-  const [queryEmbedding] = await embedTexts([opts.question]);
+  if (!opts.skipVector) {
+    const [queryEmbedding] = await embedTexts([opts.question]);
 
-  if (queryEmbedding) {
-    const remote = await matchChunks(opts.shopId, queryEmbedding, 8);
-    for (const row of remote) {
-      vectorHits.push({
-        page_id: row.page_id,
-        url: row.url,
-        title: row.title,
-        content: row.content,
-        score: 0.5 + row.similarity * 0.5,
-      });
-    }
-    if (!remote.length && opts.localChunks?.length) {
+    if (queryEmbedding) {
+      const remote = await matchChunks(opts.shopId, queryEmbedding, 8);
+      for (const row of remote) {
+        const score = vectorHitScore(row.similarity);
+        if (score == null) continue;
+        vectorHits.push({
+          page_id: row.page_id,
+          url: row.url,
+          title: row.title,
+          content: row.content,
+          score,
+        });
+      }
+      if (!remote.length && opts.localChunks?.length) {
+        for (const chunk of opts.localChunks) {
+          if (!chunk.embedding) continue;
+          const score = vectorHitScore(cosine(queryEmbedding, chunk.embedding));
+          if (score == null) continue;
+          vectorHits.push({
+            page_id: chunk.page_id,
+            url: chunk.url,
+            title: chunk.title,
+            content: chunk.content,
+            score,
+          });
+        }
+      }
+    } else if (opts.localChunks?.length) {
       for (const chunk of opts.localChunks) {
-        if (!chunk.embedding) continue;
-        const similarity = cosine(queryEmbedding, chunk.embedding);
-        if (similarity < 0.16) continue;
+        const score = lexicalChunkScore(opts.question, chunk.content);
+        if (score < 0.25) continue;
         vectorHits.push({
           page_id: chunk.page_id,
           url: chunk.url,
           title: chunk.title,
           content: chunk.content,
-          score: 0.5 + similarity * 0.5,
+          score,
         });
       }
-    }
-  } else if (opts.localChunks?.length) {
-    for (const chunk of opts.localChunks) {
-      const score = overlapScore(opts.question, chunk.content);
-      if (score < 0.25) continue;
-      vectorHits.push({
-        page_id: chunk.page_id,
-        url: chunk.url,
-        title: chunk.title,
-        content: chunk.content,
-        score,
-      });
     }
   }
 

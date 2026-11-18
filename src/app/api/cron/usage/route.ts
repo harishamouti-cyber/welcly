@@ -1,6 +1,6 @@
 import { failure, HttpError } from "@/lib/security";
 import { hasDatabase } from "@/lib/config";
-import { claimCron } from "@/lib/cron-lock";
+import { claimCron, releaseCron } from "@/lib/cron-lock";
 import { adminDb } from "@/lib/supabase";
 import { logEvent } from "@/lib/log";
 
@@ -23,7 +23,10 @@ export async function GET(req: Request) {
       .update({ message_count: 0, message_period: period })
       .neq("message_period", period)
       .select("id");
-    if (error) throw new Error(error.message);
+    if (error) {
+      await releaseCron("usage-reset", period);
+      throw new Error(error.message);
+    }
     logEvent("cron", { job: "usage-reset", reset: data?.length || 0 });
     return Response.json({ ok: true, reset: data?.length || 0 });
   } catch (error) {

@@ -32,7 +32,17 @@ export function setProviderFetch(next: FetchLike | null) {
 
 export function shouldFallback(status: number | null) {
   if (status == null) return true;
-  return status === 408 || status === 409 || status === 425 || status === 429 || status >= 500 || status === 401 || status === 403;
+  if (status === 401 || status === 403 || status >= 500) return true;
+  return (
+    status === 400 ||
+    status === 402 ||
+    status === 404 ||
+    status === 408 ||
+    status === 409 ||
+    status === 422 ||
+    status === 425 ||
+    status === 429
+  );
 }
 
 function env(name: string) {
@@ -214,11 +224,14 @@ function buildProviders(): Provider[] {
             parts: [{ text: m.content }],
           }));
         const response = await fetchImpl(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(gemini)}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
           {
             method: "POST",
             signal: AbortSignal.timeout(20000),
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": gemini,
+            },
             body: JSON.stringify({
               systemInstruction: system ? { parts: [{ text: system }] } : undefined,
               contents,

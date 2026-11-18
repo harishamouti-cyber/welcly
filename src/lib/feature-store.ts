@@ -207,6 +207,50 @@ export async function unansweredQuestions(shopId: string) {
 }
 
 export async function conversationStats(shopId: string) {
+  if (hasDatabase) {
+    const db = adminDb();
+    const [totalRes, replyRes, recentRes] = await Promise.all([
+      db
+        .from("shop_conversations")
+        .select("id", { count: "exact", head: true })
+        .eq("shop_id", shopId),
+      db
+        .from("shop_conversations")
+        .select("id", { count: "exact", head: true })
+        .eq("shop_id", shopId)
+        .eq("needs_reply", true),
+      db
+        .from("shop_conversations")
+        .select("started_at,preview")
+        .eq("shop_id", shopId)
+        .order("last_at", { ascending: false })
+        .limit(200),
+    ]);
+    check(totalRes.error || replyRes.error || recentRes.error);
+    const conversations = recentRes.data || [];
+    const byDay: Record<string, number> = {};
+    const topMap = new Map<string, number>();
+    for (const c of conversations) {
+      const day = c.started_at.slice(0, 10);
+      byDay[day] = (byDay[day] || 0) + 1;
+      const key = (c.preview || "").trim().toLowerCase();
+      if (key.length < 4) continue;
+      topMap.set(key, (topMap.get(key) || 0) + 1);
+    }
+    const days = Object.entries(byDay)
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .slice(-14);
+    const top = [...topMap.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([q, count]) => ({ question: q, count }));
+    return {
+      total: totalRes.count ?? conversations.length,
+      needsReply: replyRes.count ?? 0,
+      byDay: days,
+      top,
+    };
+  }
   const conversations = await listConversations(shopId);
   const byDay: Record<string, number> = {};
   for (const c of conversations) {

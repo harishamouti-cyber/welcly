@@ -155,17 +155,31 @@ export async function listBookings(shopId: string): Promise<Booking[]> {
   );
 }
 
-export async function listOpenSlots(shopId: string): Promise<OpenSlot[]> {
-  const [services, slots, bookings] = await Promise.all([
-    listServices(shopId),
-    listSlots(shopId),
-    listBookings(shopId),
-  ]);
-  const taken = new Set(
+async function takenSlotIds(shopId: string) {
+  if (hasDatabase) {
+    const { data, error } = await adminDb()
+      .from("bookings")
+      .select("slot_id")
+      .eq("shop_id", shopId)
+      .neq("status", "cancelled")
+      .not("slot_id", "is", null);
+    check(error);
+    return new Set((data || []).map((row) => row.slot_id as string));
+  }
+  const bookings = await listBookings(shopId);
+  return new Set(
     bookings
       .filter((item) => item.status !== "cancelled" && item.slot_id)
-      .map((item) => item.slot_id),
+      .map((item) => item.slot_id as string),
   );
+}
+
+export async function listOpenSlots(shopId: string): Promise<OpenSlot[]> {
+  const [services, slots, taken] = await Promise.all([
+    listServices(shopId),
+    listSlots(shopId),
+    takenSlotIds(shopId),
+  ]);
   const now = Date.now();
   return slots
     .filter(

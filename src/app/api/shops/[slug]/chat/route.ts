@@ -38,6 +38,7 @@ export async function POST(
         "This shop has reached its monthly message allowance. Please contact the shop through its website.",
       );
 
+    const pagesPromise = getPages(shop.id);
     let conversationId = data.conversation_id;
     if (conversationId) {
       const existing = await getConversation(shop.id, conversationId);
@@ -57,12 +58,9 @@ export async function POST(
       });
     }
 
-    const answer = await answerQuestion(
-      shop,
-      await getPages(shop.id),
-      data.message,
-      { lang: data.lang },
-    );
+    const answer = await answerQuestion(shop, await pagesPromise, data.message, {
+      lang: data.lang,
+    });
     const now = new Date().toISOString();
     await saveConversationMessages([
       {

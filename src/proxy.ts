@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getShop } from "@/lib/store";
+import { shopOrigins } from "@/lib/security";
 import { createServerClient } from "@supabase/ssr";
 
 export async function proxy(req: NextRequest) {
@@ -43,21 +44,7 @@ export async function proxy(req: NextRequest) {
   try {
     const shop = await getShop(slug);
     if (shop) {
-      const origins = new Set<string>();
-      try {
-        origins.add(new URL(shop.site_url).origin);
-      } catch {
-        /* ignore a bad site url */
-      }
-      for (const domain of shop.allowed_domains || []) {
-        try {
-          origins.add(
-            new URL(domain.includes("://") ? domain : `https://${domain}`).origin,
-          );
-        } catch {
-          /* skip a bad allowlist entry */
-        }
-      }
+      const origins = shopOrigins(shop);
       if (origins.size) ancestors += ` ${[...origins].join(" ")}`;
     }
   } catch {

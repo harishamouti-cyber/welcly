@@ -1,10 +1,28 @@
 import { getShop, getLeads } from "@/lib/store";
 import { listBookings } from "@/lib/booking";
+import { hasDatabase } from "@/lib/config";
+import { adminDb } from "@/lib/supabase";
 import {
   conversationStats,
   unansweredQuestions,
 } from "@/lib/feature-store";
 import { failure, HttpError, requireOwner, sameOrigin } from "@/lib/security";
+
+async function exactCount(
+  table: "leads" | "bookings" | "messages",
+  shopId: string,
+  extra?: { role?: string; unknown?: boolean },
+) {
+  let query = adminDb()
+    .from(table)
+    .select("id", { count: "exact", head: true })
+    .eq("shop_id", shopId);
+  if (extra?.role) query = query.eq("role", extra.role);
+  if (extra?.unknown != null) query = query.eq("unknown", extra.unknown);
+  const { count, error } = await query;
+  if (error) throw new Error("Mae service is temporarily unavailable.");
+  return count || 0;
+}
 
 export const runtime = "nodejs";
 
@@ -18,18 +36,24 @@ export async function GET(
     const shop = await getShop(slug);
     if (!shop) throw new HttpError(404, "This Mae could not be found.");
     await requireOwner(shop);
-    const [stats, missed, leads, bookings] = await Promise.all([
-      conversationStats(shop.id),
-      unansweredQuestions(shop.id),
-      getLeads(shop.id),
-      listBookings(shop.id),
-    ]);
+    const stats = await conversationStats(shop.id);
+    const [missed, leads, bookings] = hasDatabase
+      ? await Promise.all([
+          exactCount("messages", shop.id, { role: "user", unknown: true }),
+          exactCount("leads", shop.id),
+          exactCount("bookings", shop.id),
+        ])
+      : await Promise.all([
+          unansweredQuestions(shop.id).then((rows) => rows.length),
+          getLeads(shop.id).then((rows) => rows.length),
+          listBookings(shop.id).then((rows) => rows.length),
+        ]);
     return Response.json({
       conversations: stats.total,
       top_questions: stats.top,
-      missed_questions: missed.length,
-      leads: leads.length,
-      bookings: bookings.length,
+      missed_questions: missed,
+      leads,
+      bookings,
       messages_used: shop.message_count,
       plan: shop.plan || "draft",
     });

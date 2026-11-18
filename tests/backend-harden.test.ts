@@ -124,6 +124,92 @@ test("provider chain skips a 429 and logs the provider that answered", async () 
   }
 });
 
+test("a 400 from one provider falls through to the next", async () => {
+  process.env.GROQ_API_KEY = "test-groq";
+  process.env.OPENROUTER_API_KEY = "test-openrouter";
+  const { completeChat, setProviderFetch } = await import("../src/lib/providers");
+  setProviderFetch(async (input) => {
+    const url = String(input);
+    if (url.includes("groq.com")) return new Response("bad", { status: 400 });
+    return new Response(
+      JSON.stringify({ choices: [{ message: { content: "recovered" } }] }),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    );
+  });
+  try {
+    const text = await completeChat({
+      tier: "strong",
+      json: true,
+      messages: [{ role: "user", content: "hi" }],
+    });
+    assert.equal(text, "recovered");
+  } finally {
+    setProviderFetch(null);
+    delete process.env.GROQ_API_KEY;
+    delete process.env.OPENROUTER_API_KEY;
+  }
+});
+
+test("weak vector hits and invented prices are dropped", async () => {
+  const { lexicalChunkScore, vectorHitScore, hybridRetrieve } = await import(
+    "../src/lib/rag/retrieve"
+  );
+  const { validateGrounded } = await import("../src/lib/answers");
+  const { shopOrigins } = await import("../src/lib/security");
+  assert.equal(vectorHitScore(0.1), null);
+  assert.equal(vectorHitScore(0.4), 0.4);
+  assert.ok(lexicalChunkScore("Canada", "We ship to Canada from the studio.") > 0);
+  const hits = await hybridRetrieve({
+    shopId: "local-shop",
+    question: "Canada",
+    keyword: [],
+    localChunks: [
+      {
+        id: "c1",
+        shop_id: "local-shop",
+        page_id: "p1",
+        url: "https://sample.example/shipping",
+        title: "Shipping",
+        content: "We ship to Canada from the studio.",
+        token_estimate: 8,
+      },
+    ],
+  });
+  assert.equal(hits.length, 1);
+  const chunk = {
+    page_id: "p1",
+    url: "https://sample.example/shipping",
+    title: "Shipping",
+    content: "We ship to Canada from the studio.",
+  };
+  assert.equal(
+    validateGrounded(
+      {
+        unknown: false,
+        answer: "We ship to Canada for $24.",
+        citations: [{ page_id: "p1", quote: "We ship to Canada" }],
+      },
+      [chunk],
+    ),
+    null,
+  );
+  const grounded = validateGrounded(
+    {
+      unknown: false,
+      answer: "We ship to Canada from the studio.",
+      citations: [{ page_id: "p1", quote: "We ship to Canada" }],
+    },
+    [chunk],
+  );
+  assert.ok(grounded);
+  const origins = shopOrigins({
+    site_url: "https://shop.example/path",
+    allowed_domains: ["blog.example"],
+  });
+  assert.ok(origins.has("https://shop.example"));
+  assert.ok(origins.has("https://blog.example"));
+});
+
 test("embeddings that are not 1536 dimensions are dropped", async () => {
   const { fitEmbedding } = await import("../src/lib/providers");
   assert.equal(fitEmbedding([1, 2, 3]), null);

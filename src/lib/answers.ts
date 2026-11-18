@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Answer, CatalogItem, Shop, SourcePage } from "./types";
 import { getChunks } from "./store";
+import { hasDatabase } from "./config";
 import { hybridRetrieve } from "./rag/retrieve";
 import { matchCatalogItems } from "./catalog";
 import { completeChat, hasChatModel } from "./models";
@@ -281,20 +282,19 @@ export function validateGrounded(
   if (!result.success || result.data.unknown) return null;
   const answer = (result.data.answer || "").trim();
   if (answer.length < 8) return null;
+  const blob = chunks.map((c) => c.content).join("\n");
+  if (inventedNumber(answer, blob)) return null;
   const sources = (result.data.citations || []).flatMap((item) => {
     const chunk = chunks.find((c) => c.page_id === item.page_id);
     const quote = item.quote.trim();
-    if (!chunk || quote.length < 12) return [];
-    if (!chunk.content.includes(quote) && !quote.includes(chunk.content.slice(0, 80)))
-      return [];
+    if (!chunk || !quoteInChunk(quote, chunk.content)) return [];
     return [{ title: chunk.title, url: chunk.url, quote }];
   });
   if (!sources.length) {
-    // Allow answer if the answer text overlaps chunk text strongly.
-    const blob = chunks.map((c) => c.content).join("\n");
     const words = tokens(answer).filter((w) => w.length > 3);
-    const hits = words.filter((w) => blob.toLowerCase().includes(w)).length;
-    if (hits < Math.max(2, Math.ceil(words.length * 0.35))) return null;
+    const hay = blob.toLowerCase();
+    const hits = words.filter((w) => hay.includes(w)).length;
+    if (hits < Math.max(2, Math.ceil(words.length * 0.55))) return null;
     return {
       content: answer,
       sources: chunks.slice(0, 2).map((c) => ({
@@ -305,6 +305,20 @@ export function validateGrounded(
     };
   }
   return { content: answer, sources };
+}
+
+function squash(text: string) {
+  return text.replace(/\s+/g, " ").trim();
+}
+
+function quoteInChunk(quote: string, content: string) {
+  const q = squash(quote);
+  return q.length >= 12 && squash(content).includes(q);
+}
+
+function inventedNumber(answer: string, blob: string) {
+  const hay = squash(blob);
+  return (answer.match(/\d+(?:[.,]\d+)?/g) || []).some((n) => !hay.includes(n));
 }
 
 function withCards(
@@ -534,12 +548,14 @@ export async function answerQuestion(
     content: m.text,
     score: m.score,
   }));
-  const localChunks = await getChunks(shop.id);
+  const bestKeyword = keyword[0]?.score ?? 0;
+  const localChunks = hasDatabase ? undefined : await getChunks(shop.id);
   const matches = await hybridRetrieve({
     shopId: shop.id,
     question,
     keyword,
     localChunks,
+    skipVector: bestKeyword >= 0.72,
   });
 
   // Service questions with visit flow.
@@ -574,25 +590,21 @@ export async function answerQuestion(
 
   if (!matches.length) return finish(decline());
 
-  // Without a model key, return the best grounded passages (legacy-safe).
-    if (!hasChatModel()) {
-    return finish(withCards(
-      {
-        content: matches
-          .slice(0, 2)
-          .map((m) => m.content)
-          .join("\n\n"),
-        sources: matches.slice(0, 2).map((m) => ({
-          title: m.title,
-          url: m.url,
-          quote: m.content.slice(0, 400),
-        })),
-        unknown: false,
-      },
-      shop,
-      question,
-      matches,
-    ));
+  const passages = (): Answer => ({
+    content: matches
+      .slice(0, 2)
+      .map((m) => m.content)
+      .join("\n\n"),
+    sources: matches.slice(0, 2).map((m) => ({
+      title: m.title,
+      url: m.url,
+      quote: m.content.slice(0, 400),
+    })),
+    unknown: false,
+  });
+
+  if (!hasChatModel()) {
+    return finish(withCards(passages(), shop, question, matches));
   }
 
   try {
@@ -619,31 +631,17 @@ export async function answerQuestion(
         },
       ],
     });
-    if (!raw) return finish(decline());
+    if (!raw) return finish(withCards(passages(), shop, question, matches));
     const rawContent = raw.replace(/^```(?:json)?\s*|\s*```$/gi, "");
-    const grounded = validateGrounded(JSON.parse(rawContent), matches);
-    if (!grounded) return finish(decline());
+    const parsed = JSON.parse(rawContent) as { unknown?: boolean };
+    if (parsed?.unknown === true) return finish(decline());
+    const grounded = validateGrounded(parsed, matches);
+    if (!grounded) return finish(withCards(passages(), shop, question, matches));
     return finish(
       withCards({ ...grounded, unknown: false }, shop, question, matches),
     );
   } catch {
-    return withCards(
-      {
-        content: matches
-          .slice(0, 2)
-          .map((m) => m.content)
-          .join("\n\n"),
-        sources: matches.slice(0, 2).map((m) => ({
-          title: m.title,
-          url: m.url,
-          quote: m.content.slice(0, 400),
-        })),
-        unknown: false,
-      },
-      shop,
-      question,
-      matches,
-    );
+    return finish(withCards(passages(), shop, question, matches));
   }
 }
 
