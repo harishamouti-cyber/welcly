@@ -3,6 +3,7 @@ import { ownedShop } from "@/lib/dashboard";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { SettingsForm } from "@/components/settings-form";
 import { ApiKeyButton } from "@/components/api-key-button";
+import { DeleteChatbot } from "@/components/delete-chatbot";
 import { messageCapForPlan, messagesUsed } from "@/lib/store";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -61,6 +62,14 @@ export default async function Settings({
         {messageCapForPlan(shop.plan, shop.plan_status).toLocaleString("en-US")} messages used this calendar
         month{shop.owner_id ? ", across all your chatbots" : ""}.
       </p>
+      {shop.owner_id ? (
+        <DeleteChatbot slug={shop.slug} name={shop.name} />
+      ) : (
+        <p className="small muted danger-note">
+          Claim this chatbot with your email to keep it, or to delete it. Without a claim, this
+          browser can open the draft for seven days.
+        </p>
+      )}
     </DashboardShell>
   );
 }

@@ -256,7 +256,7 @@ export default function Home() {
             </li>
             <li>
               <h3>Delete any time</h3>
-              <p>Delete your account and the chatbots it owns from the Studio, whenever you like.</p>
+              <p>Delete one chatbot, or your whole account and everything in it, from the Studio.</p>
             </li>
           </ul>
         </section>

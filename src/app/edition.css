@@ -883,3 +883,58 @@
   line-height: 1;
   letter-spacing: -0.03em;
 }
+
+/* Settings: delete one chatbot. #a65b4a is the existing error colour. */
+.danger-zone {
+  margin-top: 48px;
+  padding: 24px;
+  border: 1px solid color-mix(in srgb, #a65b4a 40%, var(--line));
+  border-radius: 12px;
+  background: var(--raised);
+  max-width: 720px;
+}
+.danger-zone h2 {
+  font-size: 1.25rem;
+  margin: 0 0 8px;
+}
+.danger-zone p {
+  margin: 0 0 16px;
+  color: var(--mute);
+  max-width: 60ch;
+}
+.danger-zone label {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.danger-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.danger-row input {
+  flex: 1 1 220px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  font: inherit;
+}
+.btn.danger {
+  background: #a65b4a;
+  border-color: #a65b4a;
+  color: var(--raised);
+  min-height: 48px;
+}
+.btn.danger:hover {
+  background: color-mix(in srgb, #a65b4a 85%, var(--ink));
+}
+.btn.danger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  translate: none;
+}
+.danger-note {
+  margin-top: 48px;
+}
