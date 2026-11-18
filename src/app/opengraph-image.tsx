@@ -35,7 +35,7 @@ export default async function OpenGraph() {
         <br />
         ready to answer.
       </div>
-      <div style={{ fontSize: 24, display: "flex", color: "#3C5946" }}>
+      <div style={{ fontSize: 24, display: "flex", color: "#2438A8" }}>
         Your words. A warm welcome.
       </div>
     </div>,

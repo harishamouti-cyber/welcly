@@ -78,7 +78,7 @@ export function EmbedInstall({
   const [platform, setPlatform] = useState<(typeof PLATFORMS)[number]["id"]>(
     "shopify",
   );
-  const [color, setColor] = useState(brandColor || "#3C5946");
+  const [color, setColor] = useState(brandColor || "#2438A8");
   const [hello, setHello] = useState(greeting);
   const [position, setPosition] = useState<"right" | "left">("right");
 

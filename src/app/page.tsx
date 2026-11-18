@@ -3,275 +3,239 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { MarketingMotion } from "@/components/marketing-motion";
-import { Arrow } from "@/components/brand";
-import { AwardHero } from "@/components/award/hero";
-import { ProductStory } from "@/components/award/product-story";
+import { CounterStory } from "@/components/scene/counter-story";
+import { ShopTypes } from "@/components/home2/shop-types";
+import { AnswerPath } from "@/components/home2/answer-path";
+import { Statement } from "@/components/home2/statement";
+import { HomeMotion } from "@/components/home2/home-motion";
 import { Playground, EmbedTabs } from "@/components/award/playground";
-import { AwardMotion } from "@/components/award/award-motion";
 import { PLAN_LIMITS } from "@/lib/plans";
-import "./award.css";
+import "./home.css";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-const SHOPS = [
-  "Shopify stores",
-  "Boutiques",
-  "Hair salons",
-  "Physio clinics",
-  "Yoga studios",
-  "Bakeries",
-  "Dental practices",
-  "Florists",
-  "Bike shops",
-  "Tattoo studios",
-];
+const FEATURES = [
+  {
+    title: "Answers only from your pages",
+    body: "Every reply is built from the text Welcly stored from your site, with the page it came from. Nothing from the open web.",
+    size: "wide",
+  },
+  {
+    title: "Lead capture",
+    body: "When it can’t answer, when someone books, or after hours, it asks for an email or phone and sends it to you.",
+  },
+  {
+    title: "Booking",
+    body: "Set your open slots. Visitors pick one in the chat, and both of you get the confirmation email.",
+  },
+  {
+    title: "Product cards",
+    body: "Ask about something you sell and the reply shows the product with its price and a link, read from your pages.",
+  },
+  {
+    title: "Missed questions",
+    body: "Everything it couldn’t answer, grouped by meaning. Add an answer once and it becomes part of what it knows.",
+  },
+  {
+    title: "The Monday report",
+    body: "One email each Monday: conversations, leads, bookings, and the questions it missed last week.",
+  },
+  {
+    title: "Resync",
+    body: "Changed a price or your hours? Press Resync and it reads your pages again. Pro also resyncs every week.",
+    size: "wide",
+  },
+] as const;
+
+const PLATFORMS = ["Shopify", "Squarespace", "Wix", "WordPress", "Webflow", "Framer", "Your own HTML"];
 
 const FAQ = [
-  {
-    q: "Do I need to write answers myself?",
-    a: "No. Paste your website. Welcly reads the public pages you already published and Mae answers from those words.",
-  },
-  {
-    q: "Will it invent prices or shipping rules?",
-    a: "No. If a fact is not on your site, the chatbot says it does not know and offers to take an email instead.",
-  },
-  {
-    q: "What happens when my site changes?",
-    a: "Press Resync and Welcly reads the pages again. Pro also resyncs every week on its own.",
-  },
-  {
-    q: "Can I run more than one chatbot?",
-    a: "Yes. Pro has three chatbots on one account — one per site, location or brand — sharing one monthly message allowance.",
-  },
-  {
-    q: "Can I try before paying?",
-    a: "Yes. Create a chatbot with no card. Claim it with your email when you want to keep it.",
-  },
-];
-
-const draft = PLAN_LIMITS.draft;
-const pro = PLAN_LIMITS.pro;
+  ["Do I need to write answers myself?", "No. Paste your website. Welcly reads the public pages you already published and the chatbot answers from those words."],
+  ["Will it invent prices or shipping rules?", "No. If a fact is not on your pages, it says it does not know and offers to take an email for you."],
+  ["Which pages does it read?", "Only public pages on the host you paste, up to a page cap, with timeouts. Nothing behind a login, nothing on other sites."],
+  ["What happens when my site changes?", "Press Resync and it reads your pages again. On Pro it also resyncs every week."],
+  ["Can I run more than one chatbot?", `Yes. Pro includes ${PLAN_LIMITS.pro.chatbots} chatbots on one account, for example one per site, location or brand, sharing one monthly message allowance.`],
+  ["Can I change its name and voice?", "Yes. It is called Mae unless you rename it. Each chatbot has its own welcome message, tone, brand colour, languages, allowed domains, and lead capture and booking switches."],
+  ["Does it work on Shopify?", "Yes. Paste the script into your theme, or use the iframe. It works on any site where you can add a line of HTML."],
+  ["Can I try before paying?", "Yes. Create a chatbot with no card. Claim it with your email when you want to keep it."],
+] as const;
 
 export default function Home() {
+  const draft = PLAN_LIMITS.draft;
+  const pro = PLAN_LIMITS.pro;
   return (
-    <div className="aw">
-      <SiteHeader tone="ink" />
+    <div className="h2">
+      <SiteHeader />
       <main id="main">
-        <AwardHero />
+        <CounterStory />
 
-        <div className="aw-marquee" aria-label="Made for">
-          <div className="aw-marquee-track">
-            {[...SHOPS, ...SHOPS].map((s, i) => (
-              <span key={i} aria-hidden={i >= SHOPS.length || undefined}>
-                {s}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <ProductStory />
-
-        <section className="aw-section aw-features" aria-labelledby="features-title">
-          <div className="aw-section-head">
-            <p className="aw-kicker">
-              <span>Everything in the box</span>
+        <section className="band" id="how" aria-labelledby="qa-title">
+          <div className="band-head">
+            <h2 id="qa-title">The questions your counter gets, answered online</h2>
+            <p>
+              Pick a kind of business. These are the questions visitors type, and what the chatbot does with
+              each one.
             </p>
-            <h2 id="features-title" data-split>
-              A chatbot that knows the shop, <em>and admits what it doesn’t.</em>
-            </h2>
           </div>
-          <div className="aw-bento">
-            <article className="aw-tile is-wide is-ink" data-rise>
-              <p className="aw-tile-k">Grounded answers</p>
-              <h3>Only from your pages.</h3>
-              <p>Every answer comes from stored page text, with the page it came from. If the words are not there, it says “I don’t know.”</p>
-              <div className="aw-tile-demo aw-grounded" aria-hidden="true">
-                <p className="aw-msg is-visitor">Are you open on Sunday?</p>
-                <p className="aw-msg is-mae">
-                  Yes, 11 to 4 on Sundays.
-                  <span className="aw-source">Source · /hours</span>
-                </p>
-                <p className="aw-msg is-visitor">Do you price match?</p>
-                <p className="aw-msg is-mae">I don’t know — your site doesn’t say. Want the shop to email you?</p>
-              </div>
-            </article>
-            <article className="aw-tile" data-rise>
-              <p className="aw-tile-k">Lead capture</p>
-              <h3>A name when it should ask.</h3>
-              <p>When it doesn’t know, when someone books, or after hours, it asks for an email or phone. You get it right away.</p>
-              <div className="aw-tile-demo" aria-hidden="true">
-                <div className="aw-field">
-                  <span>Email</span>
-                  <strong>sam@example.com</strong>
-                </div>
-              </div>
-            </article>
-            <article className="aw-tile" data-rise>
-              <p className="aw-tile-k">Booking</p>
-              <h3>Visits in your open slots.</h3>
-              <p>Set the times you’re free. Visitors pick one in the chat. Both sides get the email.</p>
-              <div className="aw-tile-demo aw-slots" aria-hidden="true">
-                <span>Thu 10:00</span>
-                <span className="is-on">Thu 3:30</span>
-                <span>Fri 11:00</span>
-                <span>Sat 9:30</span>
-              </div>
-            </article>
-            <article className="aw-tile" data-rise>
-              <p className="aw-tile-k">Product cards</p>
-              <h3>Products, with prices.</h3>
-              <p>When a visitor asks about something you sell, it shows the product card from your own pages.</p>
-              <div className="aw-tile-demo" aria-hidden="true">
-                <div className="aw-product">
-                  <span className="aw-product-img" />
-                  <div>
-                    <strong>Linen apron</strong>
-                    <span>$42 · View product</span>
-                  </div>
-                </div>
-              </div>
-            </article>
-            <article className="aw-tile" data-rise>
-              <p className="aw-tile-k">Missed questions</p>
-              <h3>What it couldn’t answer.</h3>
-              <p>Similar misses are grouped. Write the answer once and it joins what the chatbot knows.</p>
-              <ul className="aw-tile-demo aw-missed" aria-hidden="true">
-                <li><span>Gift wrap?</span><b>×4</b></li>
-                <li><span>Parking nearby?</span><b>×2</b></li>
-              </ul>
-            </article>
-            <article className="aw-tile" data-rise>
-              <p className="aw-tile-k">Monday report</p>
-              <h3>One email a week.</h3>
-              <p>Every Monday: conversations, leads, bookings and the top questions it missed.</p>
-              <div className="aw-tile-demo aw-report" aria-hidden="true">
-                <div><strong>148</strong><span>chats</span></div>
-                <div><strong>12</strong><span>leads</span></div>
-                <div><strong>5</strong><span>bookings</span></div>
-              </div>
-            </article>
-            <article className="aw-tile" data-rise>
-              <p className="aw-tile-k">Resync</p>
-              <h3>Changed a price? Resync.</h3>
-              <p>One button reads your pages again. Pro also resyncs weekly, so answers stay current.</p>
-              <div className="aw-tile-demo aw-resync" aria-hidden="true">
-                <span className="aw-tick" /> 14 pages read · 2 changed
-              </div>
-            </article>
+          <ShopTypes />
+        </section>
+
+        <section className="band is-ink" aria-labelledby="path-title">
+          <div className="band-head">
+            <h2 id="path-title">How an answer is made</h2>
+            <p>Four steps, every time. If step three finds nothing, it does not make something up.</p>
+          </div>
+          <AnswerPath />
+        </section>
+
+        <section className="band" aria-labelledby="features-title">
+          <div className="band-head">
+            <h2 id="features-title">Everything a shop needs from a chatbot</h2>
+          </div>
+          <div className="features">
+            {FEATURES.map((f) => (
+              <article key={f.title} className={`feature${"size" in f ? " is-wide" : ""}`}>
+                <h3>{f.title}</h3>
+                <p>{f.body}</p>
+              </article>
+            ))}
           </div>
         </section>
 
-        <section className="aw-section aw-settings" aria-labelledby="settings-title">
-          <div className="aw-section-head">
-            <p className="aw-kicker">
-              <span>Many chatbots, one account</span>
-            </p>
-            <h2 id="settings-title" data-split>
-              Each chatbot, <em>its own voice.</em>
-            </h2>
-            <p className="aw-lede">
-              One per site, location or brand. Name (Mae by default), welcome message, tone, brand colour, allowed domains, lead capture, booking and languages are set per chatbot. Try it.
+        <section className="band" aria-labelledby="settings-title">
+          <div className="band-head">
+            <h2 id="settings-title">One account, up to three chatbots, each with its own voice</h2>
+            <p>
+              One per site, location or brand. Name, welcome message, tone, brand colour, allowed domains,
+              lead capture, booking and languages are set per chatbot. Try it here.
             </p>
           </div>
           <Playground />
         </section>
 
-        <section className="aw-section aw-install" aria-labelledby="install-title">
-          <div className="aw-install-copy">
-            <p className="aw-kicker">
-              <span>Install</span>
+        <section className="band is-enamel" aria-labelledby="studio-title">
+          <div className="band-head">
+            <h2 id="studio-title">Your Studio, quiet by design</h2>
+            <p>Conversations, leads, bookings and missed questions in one calm list. No dashboard to learn.</p>
+          </div>
+          <div className="studio" aria-hidden="true">
+            <div className="studio-side">
+              <strong>Maple &amp; Moss</strong>
+              <span className="is-on">Conversations</span>
+              <span>Leads</span>
+              <span>Bookings</span>
+              <span>Missed questions</span>
+              <span>Knowledge</span>
+              <span>Settings</span>
+              <span>Put it on your site</span>
+            </div>
+            <div className="studio-main">
+              <div className="studio-row">
+                <b>Do you ship to Canada?</b>
+                <span>Answered from /shipping</span>
+              </div>
+              <div className="studio-row">
+                <b>Can I book a fitting Thursday?</b>
+                <span>Booked Thu 3:30 pm</span>
+              </div>
+              <div className="studio-row is-miss">
+                <b>Do you gift wrap?</b>
+                <span>Missed, asked 4 times. Add an answer</span>
+              </div>
+              <div className="studio-row">
+                <b>Is the mug dishwasher safe?</b>
+                <span>Answered from /products/mug</span>
+              </div>
+              <div className="studio-row">
+                <b>Have it in blue?</b>
+                <span>Lead: sam@example.com</span>
+              </div>
+            </div>
+          </div>
+          <p className="band-note">Sample data from the fictional Maple &amp; Moss shop.</p>
+        </section>
+
+        <section className="band install" aria-labelledby="install-title">
+          <div className="band-head">
+            <h2 id="install-title">Put it on your site with one line</h2>
+            <p>
+              Paste the script before the closing body tag, or use the iframe. Both load only on the domains you
+              allow. Works anywhere you can add HTML:
             </p>
-            <h2 id="install-title" data-split>
-              One line, <em>or an iframe.</em>
-            </h2>
-            <p className="aw-lede">
-              Paste the script before <code>&lt;/body&gt;</code> on Shopify, Squarespace, Wix, WordPress or your own code. Prefer a frame? Use the iframe. Both only load on the domains you allow.
-            </p>
+            <ul className="platforms">
+              {PLATFORMS.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
           </div>
           <EmbedTabs />
         </section>
 
-        <section className="aw-section aw-pricing" id="pricing" aria-labelledby="pricing-title">
-          <div className="aw-section-head">
-            <p className="aw-kicker">
-              <span>Pricing</span>
-            </p>
-            <h2 id="pricing-title" data-split>
-              Start free. <em>Pay when it works.</em>
-            </h2>
+        <Statement />
+
+        <section className="band" id="pricing" aria-labelledby="pricing-title">
+          <div className="band-head">
+            <h2 id="pricing-title">Start free, upgrade when it earns its place</h2>
           </div>
-          <div className="aw-plans">
-            <article className="aw-plan">
-              <header>
-                <h3>Draft</h3>
-                <p className="aw-price">
-                  $0<span>while you try</span>
-                </p>
-              </header>
+          <div className="plans">
+            <article className="plan">
+              <h3>Draft</h3>
+              <p className="price">$0</p>
+              <p className="plan-sub">While you try it</p>
               <ul>
-                <li><strong>{draft.chatbots} chatbot</strong></li>
-                <li><strong>{draft.messages} messages</strong> a month</li>
+                <li>{draft.chatbots} chatbot</li>
+                <li>{draft.messages} messages a month</li>
                 <li>Answers from your public pages</li>
                 <li>Leads, booking and missed questions</li>
                 <li>Script, iframe and public link</li>
               </ul>
-              <Link className="aw-btn is-line" href="/#shop-url">
-                Create a chatbot <Arrow />
+              <Link className="btn-h secondary" href="/#shop-url">
+                Create a chatbot
               </Link>
             </article>
-            <article className="aw-plan is-pro">
-              <header>
-                <h3>Pro</h3>
-                <p className="aw-price">
-                  $24<span>a month, planned</span>
-                </p>
-              </header>
+            <article className="plan is-pro">
+              <h3>Pro</h3>
+              <p className="price">$24</p>
+              <p className="plan-sub">A month, planned price</p>
               <ul>
-                <li><strong>{pro.chatbots} chatbots</strong> on one account</li>
-                <li><strong>{pro.messages.toLocaleString("en-US")} messages</strong> a month, shared</li>
-                <li>Weekly resync, plus Resync on demand</li>
-                <li>Monday report and booking emails</li>
+                <li>{pro.chatbots} chatbots on one account</li>
+                <li>{pro.messages.toLocaleString("en-US")} messages a month, shared</li>
+                <li>Weekly resync, plus Resync any time</li>
+                <li>The Monday report and booking emails</li>
                 <li>Hide “Powered by Welcly”</li>
               </ul>
-              <Link className="aw-btn" href="/pricing" data-magnetic>
-                See Pro <Arrow />
+              <Link className="btn-h" href="/pricing">
+                Compare plans
               </Link>
             </article>
           </div>
-          <p className="aw-honest">
-            Welcly is in early access. Drafts need no card. Paid plans open next.
-          </p>
+          <p className="band-note">Welcly is in early access. Drafts need no card. Paid plans open next.</p>
         </section>
 
-        <section className="aw-section aw-faq" aria-labelledby="faq-title">
-          <h2 id="faq-title" data-split>
-            Questions, <em>answered.</em>
-          </h2>
-          <div>
-            {FAQ.map((item, i) => (
-              <details key={item.q} data-rise>
-                <summary>
-                  <span>0{i + 1}</span>
-                  {item.q}
-                </summary>
-                <p>{item.a}</p>
+        <section className="band faq" aria-labelledby="faq-title">
+          <div className="band-head">
+            <h2 id="faq-title">Questions shop owners ask us</h2>
+          </div>
+          <div className="faq-list">
+            {FAQ.map(([q, a]) => (
+              <details key={q}>
+                <summary>{q}</summary>
+                <p>{a}</p>
               </details>
             ))}
           </div>
         </section>
 
-        <section className="aw-cta" aria-labelledby="cta-title">
-          <h2 id="cta-title" data-split>
-            Paste your website. <em>Meet Mae.</em>
-          </h2>
-          <Link className="aw-btn is-paper" href="/#shop-url" data-magnetic>
-            Create your chatbot <Arrow />
+        <section className="closing" aria-labelledby="closing-title">
+          <h2 id="closing-title">Your website already has the answers. Give them a counter.</h2>
+          <Link className="btn-h is-brass" href="/#shop-url">
+            Create your chatbot
           </Link>
         </section>
       </main>
       <SiteFooter />
       <MarketingMotion />
-      <AwardMotion />
+      <HomeMotion />
     </div>
   );
 }

@@ -1,24 +1,20 @@
-# Motion spec — award redesign
+# Motion spec — v2 (from scratch)
 
-Written before animation code (CLAUDE.md rule). Easings and durations come from WELCLY-DESIGN.md: expo.out reveals, power4.inOut transitions, power3.out UI, none for scrub; micro 0.25s, ui 0.5s, reveal 0.9–1.2s. Only `transform` and `opacity` animate. All of it runs inside one `gsap.matchMedia()` with `desktop` (≥901px), `mobile` (<901px) and `reduce` (prefers-reduced-motion) branches.
+Written before animation code (CLAUDE.md rule). Easings and durations from WELCLY-DESIGN.md v2. Only `transform` and `opacity` animate in the DOM; the WebGL scene moves its own camera and meshes. All DOM motion runs in one `gsap.matchMedia()` with `desktop` (≥901px + fine pointer allowed), `mobile` (<901px) and `reduce` branches.
 
 | Section | Trigger | Property | Duration | Easing | Reduced-motion fallback |
 | --- | --- | --- | --- | --- | --- |
-| Hero headline | page load | SplitText lines, yPercent 110→0 (masked) | 1.1s, stagger 0.09 (0.04 mobile) | expo.out | Text shown, no split |
-| Hero sub + form | page load, +0.35s | opacity 0→1, y 16→0 | 0.9s | expo.out | Shown |
-| Hero 3D object | pointer move (fine pointer) | object rotation x/y ±0.35rad, lerped 0.06/frame in the render loop | continuous | linear lerp | Not mounted; CSS still of the mark |
-| Hero 3D object | scroll, hero top→bottom | object rotation y +1.2rad, position y +1.4, page orbit spread; canvas opacity 1→0 last 30% | scrub 0.8 | none | Not mounted |
-| Header | scroll past hero | opacity of ink backing 0→1 (separate layer) | 0.25s | power3.out | Backing always on |
-| Story (signature, desktop) | pinned, `top top` → `+=3600` | timeline: 4 chapters; URL characters, page rows, chat bubbles, lead/booking cards — opacity + y/scale | scrub 0.6 | none (per tween linear) | Not pinned; four chapters stacked, final state shown |
-| Story chapter index | story progress | active dot scale 1→1.6, label opacity | 0.25s | power3.out | Static numbered list |
-| Story (mobile) | each chapter enters (top 80%) | opacity 0→1, y 24→0 | 0.9s | expo.out | Shown |
-| Section headings (`[data-split]`) | enters (top 85%) | SplitText lines yPercent 110→0 | 1.0s, stagger 0.08 | expo.out | Shown |
-| Feature tiles (`[data-rise]`) | enters (top 88%), batched | opacity 0→1, y 32→0 | 0.9s, stagger 0.06 | expo.out | Shown |
-| Chatbot switcher | click tab | Flip of active pill + widget preview | 0.5s | power3.out | Instant swap |
-| Settings playground | change name/tone/colour | Flip of preview layout; bubble opacity | 0.5s | power3.out | Instant swap |
-| Pricing cards | enters (top 85%) | y 40→0, opacity 0→1, stagger 0.1 | 1.0s | expo.out | Shown |
-| Magnetic CTAs | pointermove (fine pointer, desktop) | x/y toward pointer ×0.3 | 0.5s | power3.out | Off |
-| Marquee of shop types | always | xPercent 0→-50 loop | 40s | none | Static row |
-| Smooth scroll | marketing pages | Lenis lerp 0.1 on gsap.ticker | — | — | Lenis not created |
-| Dashboard | — | hover/focus colour only (CSS 0.25s) | 0.25s | CSS ease | Same |
-| Chat widget | new message | opacity 0→1, y 8→0 (CSS) | 0.25s | cubic-bezier(.16,1,.3,1) (expo.out) | No animation |
+| Hero headline | load | SplitText lines, yPercent 110→0 masked | 1.1s, stagger 0.09 | expo.out | Shown, no split |
+| Hero copy + form | load +0.35s | opacity 0→1, y 16→0 | 0.9s | expo.out | Shown |
+| Counter room scene | pinned, `top top` → `+=5200` | camera position/target, hub position/rotation, screen texture state, card positions — all read from one progress value | scrub 0.8 | none (smoothstep per beat inside the scene) | One still frame (docked, answering); no pin |
+| Scene pointer | pointermove, fine pointer | camera offset ±0.25 units, lerp 0.05/frame | continuous | linear lerp | Off |
+| Chapter copy over scene | scene progress | opacity 0→1, y 24→0 per chapter, previous out to y -24 | in the scrub | none | Chapters stacked under the still |
+| Chapter index | scene progress | active dot scale 1→1.6 | 0.25s CSS | ease | Static list |
+| Shop-type tabs | click | Flip of the active pill; answer rows opacity 0→1, y 8→0 | 0.5s | power3.out | Instant |
+| Answer path diagram | enters (top 75%), once | pulse dot along the path (translate), steps opacity | 1.2s | power3.out | Final state |
+| Statement ("What it won't do") | scrub across the section | word opacity 0.18→1 in reading order | scrub | none | All words at 1 |
+| Playground | control change | Flip of pill, widget and launcher | 0.5s | power3.out | Instant |
+| Hover layer | hover / press | card translateY -2px, button y -1 / scale 0.98 | 0.25s | power3.out | No transform |
+| Smooth scroll | marketing pages | Lenis lerp 0.1 on gsap.ticker | — | — | Not created |
+| Dashboard | — | colour only | 0.25s CSS | ease | Same |
+| Chat widget | new message | opacity 0→1, translateY 8→0 | 0.25s CSS | expo.out curve | None |

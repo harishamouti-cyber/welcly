@@ -102,3 +102,26 @@ Purple gradients, isometric cubes, sparkle/robot icons, "AI-powered", fake logo 
 ### Performance budget
 
 Hero canvas: one renderer, DPR cap 1.5, ~2k triangles, paused when off-screen (IntersectionObserver) and when the tab is hidden, loaded with `next/dynamic` only on fine-pointer desktop without reduced motion. Mobile gets a CSS still of the same object.
+
+## Fourth pass — from scratch (2026-11-19)
+
+The owner rejected the moss palette and the orb-with-orbiting-pages object, and asked for something closer to the Shopify Editions scene where the POS Hub flies in and docks on the counter. Everything below the fold was rebuilt with more to read.
+
+### Award winners studied
+- **Awwwards Site of the Year**: Lando Norris by OFF+BRAND (2025; three.js helmet with depth maps and custom shaders, cursor-reactive overlays, transforms only), Igloo Inc (2024), Lusion v3 (2023). Hall of fame back to 2011 (KPR, Pioneer, Nomadic Tribe).
+- **Sites of the Month 2026**: Bruno Simon's portfolio (Jan, a drivable 3D world), Shopify Renaissance Edition (Feb), GQ × AP Extraordinary Lab by Immersive Garden, Oryzo AI by Lusion (Apr), Floema by Bürocratik, Son Daven and ERA Residence by The First The Last, Lama Lama, Why Zero, Santioni Spirits by Active Theory (Oct).
+- Shared stack across the technical winners: three.js (often React Three Fiber), GSAP ScrollTrigger scrubbing a timeline or keyframed camera, Lenis, HTML type over one full-screen canvas, real lighting (environment map + one shadowed key light) instead of flat colours, and a single object that does something on scroll.
+
+### Design skills read (cloned to scratch, read only, nothing installed or run)
+- `anthropics/skills` → `frontend-design`: ground the design in the subject's own materials; one bold element, everything else quiet. It names the tells generated pages share: cream `#F4F1EA` + serif + terracotta, near-black + one acid accent, ALL-CAPS eyebrow labels, `A · B · C` meta strings, `→` on every link, 01/02/03 on things that are not sequences, one italic word in a headline. The previous Welcly pass had most of these. All are removed.
+- `Leonxlnx/taste-skill` (2.5): one section per screen, equal edges, real product UI as live HTML, one effect and one or two "moments" a page, hover lift 2px and press on click, no card that moves just because the page scrolled, shader scenes only on tech pages (Welcly is software, so one is allowed).
+- `nextlevelbuilder/ui-ux-pro-max-skill`: its database recommends "Neutral + AI purple #6366F1" for chatbot platforms — exactly the default to avoid.
+
+### Competitors
+Chatbase (magenta/blue cards, isometric cubes), SiteGPT (template feature grid), Tidio (bright blue SaaS kit, aimed at Shopify stores), Botpress and Voiceflow (developer canvases), Intercom Fin (serif + one orange ribbon, enterprise). None of them shows the product answering a real shop question inside a lit, physical scene. None speaks in a shop's own vocabulary.
+
+### Direction: "The counter, at opening time"
+- Palette from enamel shop signs: porcelain, ink navy, enamel blue, brass. Not purple, not cream, not green.
+- Type: Archivo expanded (shop-sign width) in sentence case + Geist.
+- Signature: a sunlit shop room drawn in three.js. Window light throws mullion shadows across the wall. A laptop on the counter shows the shop's site. Scroll: the URL is pasted, the pages are read, then the Welcly hub — an enamel tile with a brass mark — drops in, turns and docks on the laptop, the screen becomes the chat, and a lead, a booking and a missed question rise out of it.
+- After the scene: real questions by shop type (marked as examples), how an answer is made, features, the settings playground, the Studio, install, what it will not do, pricing, FAQ.

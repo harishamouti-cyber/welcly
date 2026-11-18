@@ -20,11 +20,11 @@ const TONES = {
 } as const;
 
 type Tone = keyof typeof TONES;
-// Swatches are the design tokens only: accent, ink and mute.
+// Swatches are design tokens only: enamel, ink and slate.
 const COLORS = [
-  ["Moss", "var(--accent)"],
+  ["Enamel", "var(--accent)"],
   ["Ink", "var(--ink)"],
-  ["Stone", "var(--mute)"],
+  ["Slate", "var(--mute)"],
 ] as const;
 
 function reduced() {

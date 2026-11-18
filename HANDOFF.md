@@ -1,16 +1,13 @@
 # Welcly handoff
 
-## Award redesign — branch `design/award-redesign` (stacked on PR #16, 2026-11-19)
+## Redesign v2, from scratch — branch `design/award-redesign` (PR #17, stacked on #16, 2026-11-19)
 
-- Homepage rebuilt (`src/app/page.tsx`, `src/app/award.css`, `src/components/award/*`): ink hero with a real three.js object (moss counter, glass Mae orb, shop pages orbiting) that follows the pointer and turns/lifts with scroll; one pinned four-chapter story in real product UI (paste URL → reads pages → live answer with source + product card + honest “I don’t know” → lead, booking, missed question in the inbox); bento of every feature; Flip playground (3 chatbots, tone, brand colour, launcher side); script/iframe embed tabs; Draft vs Pro pricing read from `PLAN_LIMITS`; FAQ; closing CTA.
-- Docs: `docs/design-research.md` (third pass) and `docs/motion-spec.md` (motion table, written before the code).
-- Widget: token-only premium pass in `edition.css` (brand-colour header, pill composer, citation chips, 0.25s message entrance off under reduced motion).
-- Dashboard: calm Linear-like Studio — paper sidebar, hairlines, 8px radius, small type, accent dot on the active item; group labels Build / Listen / Ship. Markup change only in `dashboard-shell.tsx`; no backend logic touched.
-- Old homepage components (`components/home/mae-read-*`) are no longer used by `/` but left in place.
-- Not done: reduced-motion could not be emulated in the preview tool (checked by code path only); `/how` and `/pricing` pages keep the PR #14 look and still use off-token `#101412` / `#f4f1ea` in `edition.css` header rules outside the homepage.
-
-
-Last updated: 2026-11-18. Branch `cursor/chatbot-pivot`, stacked on PR #15 (`cursor/backend-harden-2ca1`), which is stacked on PR #14.
+- Owner asked to drop the green, the serif and the orb. New system in `WELCLY-DESIGN.md` v2: porcelain `#F1F2F4`, ink `#121733`, mute `#565C75`, line `#D8DBE3`, enamel `#2438A8`, brass `#E3B341`; Archivo (expanded) + Geist; no all-caps labels, no italic accents. Tokens swapped in `globals.css`, `edition.css` (every off-token hex mapped to a token), brand SVGs, default chatbot colour, OG image.
+- Homepage (`src/app/page.tsx`, `src/app/home.css`): one full-screen three.js scene (`src/components/scene/`) — a sunlit shop counter with window shadows, shelves, a bell and a laptop. Scroll story in 5 steps: paste URL on the laptop screen, pages read, the Welcly hub (enamel tile, brass mark) drops in and docks, the screen becomes the chat, then lead / booking / missed-question cards rise. Phones and reduced motion get one composed still frame and stacked steps.
+- After the scene: questions by shop type (tabs, Flip, marked as examples), how an answer is made (4 steps + the "I don't know" path), features, the settings playground, a Studio preview (sample data), install + platforms, a scroll-lit statement of what it won't do, pricing from `PLAN_LIMITS`, 8 FAQs, closing CTA. Footer wordmark set in type.
+- Research: `docs/design-research.md` fourth pass (Awwwards SOTY/SOTM, competitors, Anthropic `frontend-design`, `taste-skill`, `ui-ux-pro-max`). Motion table: `docs/motion-spec.md` v2.
+- Removed: `components/award/hero*`, `product-story`, `award-motion`, `app/award.css`. Unused old `components/home/*` still in the repo.
+- Not verified: reduced motion in a real browser (preview can't emulate it); the dashboard by eye (needs a chatbot in local data).
 
 ## What Welcly is now
 

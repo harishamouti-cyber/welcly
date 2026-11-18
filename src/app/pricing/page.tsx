@@ -17,7 +17,7 @@ export default function Pricing() {
       <main id="main">
         <section className="pricing-page wrap">
           <div className="pricing-intro">
-            <p className="ed-kicker"><span>02</span> Allowances</p>
+            <p className="ed-kicker">Allowances</p>
             <h1 data-hero>
               Your chatbots.
               <br />

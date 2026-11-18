@@ -2,7 +2,7 @@ import type { CatalogItem, Shop, ShopBrand, SourcePage } from "./types";
 
 export const demoBrand: ShopBrand = {
   logo_url: null,
-  brand_color: "#3C5946",
+  brand_color: "#2438A8",
   brand_font: "Newsreader",
 };
 
@@ -53,7 +53,7 @@ export const demoShop: Shop = {
   greeting: "Hello, welcome to The Stillroom. What can I help you find?",
   unknown_reply:
     "I don’t know from our website. Leave your email and the shop can follow up.",
-  brand_color: "#3C5946",
+  brand_color: "#2438A8",
   visits_enabled: false,
   notify_email: null,
   owner_id: null,
