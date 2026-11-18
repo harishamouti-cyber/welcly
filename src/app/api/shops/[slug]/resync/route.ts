@@ -40,7 +40,7 @@ export async function POST(
 
     const crawlToken = randomBytes(24).toString("hex");
     const { seedCrawl } = await import("@/lib/crawl/runner");
-    const result = await seedCrawl(shop.site_url, shop.id);
+    const result = await seedCrawl(shop.site_url, shop.id, shop.excluded_paths || []);
     await replacePages(shop.id, result.url, result.pages);
     try {
       const { indexPages } = await import("@/lib/crawl/index-pages");

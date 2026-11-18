@@ -8,6 +8,7 @@ import {
   getConversationMessages,
 } from "@/lib/feature-store";
 import { Arrow } from "@/components/brand";
+import { OwnerReply } from "@/components/owner-reply";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -57,6 +58,7 @@ export default async function ConversationDetail({
           </article>
         ))}
       </div>
+      <OwnerReply slug={slug} conversationId={id} />
     </DashboardShell>
   );
 }

@@ -48,6 +48,7 @@ async function runTick(slug: string, token?: string | null) {
     queue,
     existingUrls: existing.map((p) => p.url),
     existingFingerprints: existing.map((p) => fingerprint(p.text)),
+    excluded: shop.excluded_paths || [],
   });
   if (batch.pages.length) {
     await appendPages(shop.id, batch.pages);

@@ -440,12 +440,23 @@ export async function answerQuestion(
     return unknown();
   };
   const finish = (answer: Answer): Answer => {
-    if (!shopIsClosed(shop)) return answer;
-    return {
+    const suggestions = (shop.starter_questions || [])
+      .map((item) => item.trim())
+      .filter((item) => item && item.toLowerCase() !== question.trim().toLowerCase())
+      .slice(0, 3);
+    const next: Answer = {
       ...answer,
+      chips: answer.chips?.length ? answer.chips : suggestions,
+      confidence: answer.unknown
+        ? 0.2
+        : Math.min(0.95, 0.5 + (answer.sources?.length || 0) * 0.15),
+    };
+    if (!shopIsClosed(shop)) return next;
+    return {
+      ...next,
       ask_contact: true,
-      prompt: answer.prompt || "email",
-      content: `${answer.content}\n\nThe shop is closed right now. Leave an email or phone and they’ll reply when they open.`,
+      prompt: next.prompt || "email",
+      content: `${next.content}\n\nThe shop is closed right now. Leave an email or phone and they’ll reply when they open.`,
     };
   };
   if (
@@ -615,7 +626,7 @@ export async function answerQuestion(
         {
           role: "system",
           content:
-            `You are Mae, this shop’s AI assistant. Answer ONLY from the supplied source chunks. You may paraphrase clearly for the shopper, but every factual claim must come from those chunks. Never invent prices, policies, stock, or hours. Keep product answers short when product cards will show details. Include short verbatim citation quotes copied from the chunks. If the chunks do not contain the answer, set unknown:true.${langHint ? ` Reply in ${langHint}, still grounded only in the chunks. Urdu and Arabic are allowed when that is the visitor’s language.` : " If the question is in another language, including Urdu or Arabic, reply in that language."} Output JSON only: {"unknown":boolean,"answer":"helpful reply","citations":[{"page_id":"id","quote":"verbatim substring from chunk"}]}.`,
+            `You are Mae, this shop’s AI assistant. Answer ONLY from the supplied source chunks. You may paraphrase clearly for the shopper, but every factual claim must come from those chunks. Never invent prices, policies, stock, or hours. Keep product answers short when product cards will show details. Include short verbatim citation quotes copied from the chunks. If the chunks do not contain the answer, set unknown:true.${shop.instructions ? ` Shop voice, which cannot add facts: ${shop.instructions.slice(0, 800)}` : ""}${langHint ? ` Reply in ${langHint}, still grounded only in the chunks. Urdu and Arabic are allowed when that is the visitor’s language.` : " If the question is in another language, including Urdu or Arabic, reply in that language."} Output JSON only: {"unknown":boolean,"answer":"helpful reply","citations":[{"page_id":"id","quote":"verbatim substring from chunk"}]}.`,
         },
         {
           role: "user",

@@ -13,11 +13,21 @@ import { indexPages } from "./crawl/index-pages";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+type FeedbackRow = {
+  id: string;
+  shop_id: string;
+  message_id: string | null;
+  conversation_id: string | null;
+  helpful: boolean;
+  created_at: string;
+};
+
 type LocalExtra = {
   conversations: ShopConversation[];
   knowledge: KnowledgeDoc[];
   members: ShopMember[];
   messages: ChatMessage[];
+  feedback: FeedbackRow[];
 };
 
 const file = path.join(process.cwd(), ".data", "welcly-extra.json");
@@ -36,8 +46,9 @@ async function localExtra<T>(
       state.knowledge ||= [];
       state.members ||= [];
       state.messages ||= [];
+      state.feedback ||= [];
     } catch {
-      state = { conversations: [], knowledge: [], members: [], messages: [] };
+      state = { conversations: [], knowledge: [], members: [], messages: [], feedback: [] };
     }
     const result = await fn(state);
     if (write) {
@@ -181,6 +192,44 @@ export async function saveConversationMessages(messages: ChatMessage[]) {
   await localExtra((s) => {
     s.messages.push(...messages);
   }, true);
+}
+
+export async function saveFeedback(row: FeedbackRow) {
+  if (hasDatabase) {
+    const { error } = await adminDb().from("message_feedback").insert(row);
+    check(error);
+    return;
+  }
+  await localExtra((s) => {
+    s.feedback.push(row);
+  }, true);
+}
+
+export async function feedbackStats(shopId: string) {
+  if (hasDatabase) {
+    const db = adminDb();
+    const [up, down] = await Promise.all([
+      db
+        .from("message_feedback")
+        .select("id", { count: "exact", head: true })
+        .eq("shop_id", shopId)
+        .eq("helpful", true),
+      db
+        .from("message_feedback")
+        .select("id", { count: "exact", head: true })
+        .eq("shop_id", shopId)
+        .eq("helpful", false),
+    ]);
+    check(up.error || down.error);
+    return { helpful: up.count || 0, unhelpful: down.count || 0 };
+  }
+  return localExtra((s) => {
+    const rows = s.feedback.filter((item) => item.shop_id === shopId);
+    return {
+      helpful: rows.filter((item) => item.helpful).length,
+      unhelpful: rows.filter((item) => !item.helpful).length,
+    };
+  });
 }
 
 export async function unansweredQuestions(shopId: string) {

@@ -26,6 +26,10 @@ type Settings = Pick<
   | "auto_language"
   | "plan"
   | "allowed_domains"
+  | "instructions"
+  | "excluded_paths"
+  | "webhook_url"
+  | "api_key_prefix"
 >;
 
 export function SettingsForm({ shop }: { shop: Settings }) {
@@ -89,6 +93,9 @@ export function SettingsForm({ shop }: { shop: Settings }) {
                 brand_font: font,
                 starter_questions: String(form.get("starter_questions") || ""),
                 allowed_domains: String(form.get("allowed_domains") || ""),
+                instructions: String(form.get("instructions") || ""),
+                excluded_paths: String(form.get("excluded_paths") || ""),
+                webhook_url: String(form.get("webhook_url") || ""),
                 launcher_position: form.get("launcher_position") || "right",
                 auto_language: form.getAll("auto_language").includes("true")
                   ? "true"
@@ -100,7 +107,11 @@ export function SettingsForm({ shop }: { shop: Settings }) {
             });
             const result = await response.json();
             if (!response.ok) throw new Error(result.error);
-            setStatus("Your changes are saved.");
+            setStatus(
+              result.webhook_secret
+                ? `Saved. Webhook secret (copy it now): ${result.webhook_secret}`
+                : "Your changes are saved.",
+            );
             router.refresh();
           } catch (e) {
             setError(e instanceof Error ? e.message : "Please try again.");
@@ -213,6 +224,42 @@ export function SettingsForm({ shop }: { shop: Settings }) {
             placeholder="you@your-shop.com"
             maxLength={254}
           />
+        </div>
+        <div className="field">
+          <label htmlFor="instructions">How Mae should sound</label>
+          <textarea
+            id="instructions"
+            name="instructions"
+            defaultValue={shop.instructions || ""}
+            placeholder="Short and warm. Offer a visit when the site does not say."
+            maxLength={800}
+            rows={3}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="excluded-paths">Pages Mae should skip</label>
+          <textarea
+            id="excluded-paths"
+            name="excluded_paths"
+            defaultValue={shop.excluded_paths?.join("\n") || ""}
+            placeholder={"/blogs\n/account"}
+            maxLength={1000}
+            rows={3}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="webhook-url">Webhook URL</label>
+          <input
+            id="webhook-url"
+            name="webhook_url"
+            type="url"
+            defaultValue={shop.webhook_url || ""}
+            placeholder="https://example.com/welcly"
+            maxLength={500}
+          />
+          {shop.api_key_prefix ? (
+            <p className="small muted">API key starts with {shop.api_key_prefix}</p>
+          ) : null}
         </div>
         <div className="field">
           <label htmlFor="allowed-domains">Extra sites that may embed Mae</label>

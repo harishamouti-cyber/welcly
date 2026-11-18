@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getShop, getPages, consumeMessage } from "@/lib/store";
 import { answerQuestion } from "@/lib/answers";
 import { body, failure, HttpError, limited, sameOrigin } from "@/lib/security";
+import { dispatchShopEvent } from "@/lib/hooks";
 import {
   createConversation,
   getConversation,
@@ -62,9 +63,11 @@ export async function POST(
       lang: data.lang,
     });
     const now = new Date().toISOString();
+    const userMessageId = randomUUID();
+    const assistantMessageId = randomUUID();
     await saveConversationMessages([
       {
-        id: randomUUID(),
+        id: userMessageId,
         shop_id: shop.id,
         role: "user",
         content: data.message,
@@ -73,7 +76,7 @@ export async function POST(
         unknown: Boolean(answer.unknown),
       },
       {
-        id: randomUUID(),
+        id: assistantMessageId,
         shop_id: shop.id,
         role: "assistant",
         content: answer.content,
@@ -85,7 +88,21 @@ export async function POST(
     if (answer.unknown) {
       await touchConversation(conversationId, { needs_reply: true });
     }
-    const payload = { ...answer, conversation_id: conversationId };
+    void dispatchShopEvent(
+      shop,
+      answer.unknown ? "answer.missed" : "answer.created",
+      {
+        conversation_id: conversationId,
+        unknown: Boolean(answer.unknown),
+        confidence: answer.confidence ?? null,
+        preview: data.message.slice(0, 160),
+      },
+    );
+    const payload = {
+      ...answer,
+      conversation_id: conversationId,
+      assistant_message_id: assistantMessageId,
+    };
     if (req.headers.get("accept")?.includes("text/event-stream")) {
       const body = `data: ${JSON.stringify(payload)}\n\n`;
       return new Response(body, {

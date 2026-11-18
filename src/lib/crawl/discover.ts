@@ -9,6 +9,23 @@ import {
 export const CRAWL_PAGE_CAP = 220;
 export const CRAWL_BATCH_SIZE = 28;
 
+/** True when a shop asked the crawler to skip this path. */
+export function urlExcluded(href: string, patterns?: string[]) {
+  if (!patterns?.length) return false;
+  let path = "";
+  try {
+    path = decodeURIComponent(new URL(href).pathname).toLowerCase();
+  } catch {
+    return false;
+  }
+  return patterns.some((raw) => {
+    const item = raw.trim().toLowerCase();
+    if (item.length < 2 || item === "/") return false;
+    const needle = item.startsWith("/") ? item : `/${item}`;
+    return path === needle || path.startsWith(`${needle}/`) || path.includes(needle);
+  });
+}
+
 const SKIP =
   /\/(cart|checkout|account|login|signin|register|wishlist|admin|cdn\/|assets\/|\.jpg|\.png|\.gif|\.webp|\.svg|\.css|\.js|\.pdf)(\?|$)/i;
 
@@ -58,6 +75,7 @@ export async function discoverSiteUrls(
   home: URL,
   _html: string,
   links: { href: string; text: string }[],
+  excluded: string[] = [],
 ) {
   const found: string[] = [home.href, ...selectShopPages(home, links)];
   const host = home.hostname;
@@ -158,13 +176,15 @@ export async function discoverSiteUrls(
     found.push(new URL(path, home.origin).href);
 
   return uniqueCap(
-    found.map((u) => {
-      try {
-        return normalizeSite(u).href;
-      } catch {
-        return "";
-      }
-    }),
+    found
+      .map((u) => {
+        try {
+          return normalizeSite(u).href;
+        } catch {
+          return "";
+        }
+      })
+      .filter((u) => u && !urlExcluded(u, excluded)),
     CRAWL_PAGE_CAP,
   );
 }

@@ -68,6 +68,14 @@ export type Shop = {
   hours_tz?: string | null;
   /** Extra origins allowed to embed the widget. Empty means the shop site only. */
   allowed_domains?: string[];
+  /** Tone and rules. They cannot add facts that are not on the site. */
+  instructions?: string | null;
+  /** Path fragments the crawler skips, such as /blogs or /account. */
+  excluded_paths?: string[];
+  webhook_url?: string | null;
+  webhook_secret?: string | null;
+  api_key_hash?: string | null;
+  api_key_prefix?: string | null;
 };
 export type PublicShop = Pick<
   Shop,
@@ -142,6 +150,8 @@ export type Answer = {
   chips?: string[];
   slots?: OpenSlot[];
   ask_contact?: boolean;
+  /** 0 to 1. Lower when the pages did not contain the answer. */
+  confidence?: number;
 };
 export type ChatMessage = {
   id: string;

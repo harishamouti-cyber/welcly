@@ -13,6 +13,8 @@ type Message = {
   prompt?: "email" | "visit" | "handoff" | "booking";
   slots?: OpenSlot[];
   ask_contact?: boolean;
+  assistant_message_id?: string;
+  conversation_id?: string;
 };
 export function ChatPanel({
   shop,
@@ -276,6 +278,51 @@ export function ChatPanel({
                 onChip={(text) => void ask(text)}
                 onRequestVisit={() => setLeadMode("visit")}
               />
+            ) : null}
+            {message.role === "assistant" && message.chips?.length && !message.cards?.length ? (
+              <div className="catalog-chips" aria-label="Follow-up questions">
+                {message.chips.map((chip) => (
+                  <button key={chip} type="button" onClick={() => void ask(chip)}>
+                    {chip}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            {message.role === "assistant" && message.assistant_message_id && !example ? (
+              <div className="catalog-chips" aria-label="Was this helpful">
+                <button
+                  type="button"
+                  onClick={() =>
+                    void fetch(`/api/shops/${shop.slug}/feedback`, {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        helpful: true,
+                        message_id: message.assistant_message_id,
+                        conversation_id: conversationId,
+                      }),
+                    })
+                  }
+                >
+                  Helpful
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void fetch(`/api/shops/${shop.slug}/feedback`, {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        helpful: false,
+                        message_id: message.assistant_message_id,
+                        conversation_id: conversationId,
+                      }),
+                    })
+                  }
+                >
+                  Not helpful
+                </button>
+              </div>
             ) : null}
             {message.sources?.length ? (
               <div className="citations">

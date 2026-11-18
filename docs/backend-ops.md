@@ -53,6 +53,17 @@ Lemon Squeezy and Paddle are the providers to evaluate for a Pakistan-based merc
 
 Each job requires `CRON_SECRET`. Usage reset and the weekly report record a `cron_runs` row so a second fire in the same bucket does nothing.
 
+## Shop API and webhooks
+
+Competitors such as Chatbase and SiteGPT expose a key and event webhooks. Welcly does the same per shop.
+
+- Create a key in Studio → Appearance. It is shown once and stored as a hash. Call `POST /api/v1/chat`, `GET /api/v1/usage`, and `GET /api/v1/leads` with `Authorization: Bearer wlc_...`.
+- A webhook URL in the same settings screen receives `lead.created`, `booking.created`, `answer.created`, and `answer.missed`. The body is signed with `X-Welcly-Signature` (hex HMAC-SHA256 of the raw body, secret shown once when the URL is first saved).
+- “How Mae should sound” is tone only. Answers still have to come from the crawled pages.
+- “Pages Mae should skip” keeps paths like `/blogs` or `/account` out of the next crawl.
+- Visitors can mark an answer helpful. The rate is on `GET /api/shops/{slug}/analytics`.
+- An owner can reply on a conversation. That clears “needs reply”.
+
 ## Health
 
 `GET /api/health` returns `{ ok, database, auth, providers, billing, email }` and never includes secrets.

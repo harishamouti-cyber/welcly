@@ -14,7 +14,7 @@ import {
   parseShopifyProductsJson,
 } from "@/lib/catalog";
 import { extractReadable } from "./extract";
-import { discoverSiteUrls, CRAWL_BATCH_SIZE, CRAWL_PAGE_CAP } from "./discover";
+import { discoverSiteUrls, urlExcluded, CRAWL_BATCH_SIZE, CRAWL_PAGE_CAP } from "./discover";
 import { readViaJina } from "./jina";
 
 export type CrawlBatchResult = {
@@ -118,7 +118,11 @@ async function fetchPage(
  * Homepage (+ Shopify catalog when present). Full URL discovery
  * and deeper page reads continue in background crawl ticks.
  */
-export async function seedCrawl(input: string, shopId: string): Promise<CrawlBatchResult> {
+export async function seedCrawl(
+  input: string,
+  shopId: string,
+  excluded: string[] = [],
+): Promise<CrawlBatchResult> {
   const initial = normalizeSite(input);
   let home = initial;
   let host = initial.hostname;
@@ -200,7 +204,7 @@ export async function seedCrawl(input: string, shopId: string): Promise<CrawlBat
   let discovered: string[] = extracted.links.map((l) => l.href).filter(Boolean);
   if (html) {
     discovered = await Promise.race([
-      discoverSiteUrls(home, html, extracted.links),
+      discoverSiteUrls(home, html, extracted.links, excluded),
       new Promise<string[]>((resolve) =>
         setTimeout(() => resolve(discovered.slice(0, 40)), 2500),
       ),
@@ -208,7 +212,10 @@ export async function seedCrawl(input: string, shopId: string): Promise<CrawlBat
   }
 
   const remaining = discovered.filter(
-    (u) => !pages.some((p) => p.url === u) && u !== home.href,
+    (u) =>
+      !pages.some((p) => p.url === u) &&
+      u !== home.href &&
+      !urlExcluded(u, excluded),
   );
   const priority = remaining.filter((u) =>
     /shipping|return|refund|faq|about|policy|contact|hours|delivery|service|menu|treatment/i.test(
@@ -246,12 +253,13 @@ export async function continueCrawl(opts: {
   queue: string[];
   existingUrls: string[];
   existingFingerprints: string[];
+  excluded?: string[];
 }): Promise<CrawlBatchResult & { newCatalog: CatalogItem[] }> {
   const home = normalizeSite(opts.siteUrl);
   const host = home.hostname;
   const fps = new Set(opts.existingFingerprints);
   const have = new Set(opts.existingUrls);
-  const queue = [...opts.queue];
+  const queue = opts.queue.filter((u) => !urlExcluded(u, opts.excluded));
   const pages: SourcePage[] = [];
   const newCatalog: CatalogItem[] = [];
   let skipped = 0;

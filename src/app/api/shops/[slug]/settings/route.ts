@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { randomBytes } from "node:crypto";
 import { getShop, updateShop } from "@/lib/store";
+import { normalizeSite } from "@/lib/crawler";
 import {
   body,
   failure,
@@ -80,6 +82,20 @@ export async function PATCH(
                 .filter(Boolean)
                 .slice(0, 12);
             }),
+          instructions: z.string().trim().max(800).optional(),
+          excluded_paths: z
+            .string()
+            .max(1000)
+            .optional()
+            .transform((value) => {
+              if (value === undefined) return undefined;
+              return value
+                .split(/[\n,]/)
+                .map((item) => item.trim())
+                .filter((item) => item.length >= 2 && item !== "/")
+                .slice(0, 20);
+            }),
+          webhook_url: z.string().trim().max(500).optional(),
         })
         .refine((obj) => Object.keys(obj).length > 0, {
           message: "No changes submitted.",
@@ -108,13 +124,37 @@ export async function PATCH(
       patch.auto_language = data.auto_language;
     if (data.allowed_domains !== undefined)
       patch.allowed_domains = data.allowed_domains;
+    if (data.instructions !== undefined)
+      patch.instructions = data.instructions || null;
+    if (data.excluded_paths !== undefined)
+      patch.excluded_paths = data.excluded_paths;
+    let webhookSecret: string | undefined;
+    if (data.webhook_url !== undefined) {
+      if (!data.webhook_url) {
+        patch.webhook_url = null;
+        patch.webhook_secret = null;
+      } else {
+        try {
+          const parsed = new URL(data.webhook_url);
+          if (parsed.protocol !== "https:") throw new Error("https");
+          normalizeSite(parsed.origin);
+          patch.webhook_url = parsed.href;
+        } catch {
+          throw new HttpError(400, "Webhook address must be a public https URL.");
+        }
+        if (!shop.webhook_secret) {
+          webhookSecret = randomBytes(24).toString("hex");
+          patch.webhook_secret = webhookSecret;
+        }
+      }
+    }
     if (data.show_powered_by !== undefined) {
       // Paid plan can hide the badge; drafts always show it.
       patch.show_powered_by = isPro(shop) ? data.show_powered_by : true;
     }
 
     await updateShop(shop.id, patch);
-    return Response.json({ ok: true });
+    return Response.json({ ok: true, webhook_secret: webhookSecret });
   } catch (error) {
     return failure(error);
   }

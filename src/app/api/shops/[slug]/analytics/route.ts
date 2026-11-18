@@ -4,6 +4,7 @@ import { hasDatabase } from "@/lib/config";
 import { adminDb } from "@/lib/supabase";
 import {
   conversationStats,
+  feedbackStats,
   unansweredQuestions,
 } from "@/lib/feature-store";
 import { failure, HttpError, requireOwner, sameOrigin } from "@/lib/security";
@@ -36,7 +37,10 @@ export async function GET(
     const shop = await getShop(slug);
     if (!shop) throw new HttpError(404, "This Mae could not be found.");
     await requireOwner(shop);
-    const stats = await conversationStats(shop.id);
+    const [stats, feedback] = await Promise.all([
+      conversationStats(shop.id),
+      feedbackStats(shop.id),
+    ]);
     const [missed, leads, bookings] = hasDatabase
       ? await Promise.all([
           exactCount("messages", shop.id, { role: "user", unknown: true }),
@@ -56,6 +60,8 @@ export async function GET(
       bookings,
       messages_used: shop.message_count,
       plan: shop.plan || "draft",
+      helpful: feedback.helpful,
+      unhelpful: feedback.unhelpful,
     });
   } catch (error) {
     return failure(error);

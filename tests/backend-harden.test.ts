@@ -210,6 +210,34 @@ test("weak vector hits and invented prices are dropped", async () => {
   assert.ok(origins.has("https://blog.example"));
 });
 
+test("crawl skips excluded paths and a webhook body is signed", async () => {
+  const { urlExcluded } = await import("../src/lib/crawl/discover");
+  const { signWebhook } = await import("../src/lib/hooks");
+  const { createShop, shopByApiKey, updateShop } = await import("../src/lib/store");
+  const { hash } = await import("../src/lib/security");
+  assert.equal(urlExcluded("https://shop.example/blogs/post", ["/blogs"]), true);
+  assert.equal(urlExcluded("https://shop.example/pages/about", ["/blogs"]), false);
+  assert.equal(urlExcluded("https://shop.example/", ["/"]), false);
+  const body = JSON.stringify({ event: "lead.created" });
+  const digest = signWebhook("secret", body);
+  assert.equal(digest, signWebhook("secret", body));
+  assert.notEqual(digest, signWebhook("other", body));
+
+  const id = randomUUID();
+  const token = `wlc_${id.replace(/-/g, "")}`;
+  const row = shop({
+    id,
+    slug: `key-${id.slice(0, 8)}`,
+    name: "Keyed",
+    api_key_hash: hash(token),
+  });
+  await createShop(row, []);
+  const found = await shopByApiKey(token);
+  assert.equal(found?.id, id);
+  await updateShop(id, { api_key_hash: null });
+  assert.equal(await shopByApiKey(token), null);
+});
+
 test("embeddings that are not 1536 dimensions are dropped", async () => {
   const { fitEmbedding } = await import("../src/lib/providers");
   assert.equal(fitEmbedding([1, 2, 3]), null);

@@ -24,7 +24,7 @@ export async function GET(req: Request) {
     const { data, error } = await adminDb()
       .from("shops")
       .select(
-        "id,slug,site_url,brand_locked,brand_color,logo_url,brand_font,resync_interval,catalog_fetched_at,created_at",
+        "id,slug,site_url,brand_locked,brand_color,logo_url,brand_font,resync_interval,catalog_fetched_at,created_at,excluded_paths",
       )
       .not("site_url", "eq", "https://stillroom.example")
       .order("catalog_fetched_at", { ascending: true, nullsFirst: true })
@@ -79,7 +79,7 @@ export async function GET(req: Request) {
         // Owner-auth resync may 403 from cron; run seed directly.
         const { seedCrawl } = await import("@/lib/crawl/runner");
         const { replacePages } = await import("@/lib/store");
-        const result = await seedCrawl(shop.site_url, shop.id);
+        const result = await seedCrawl(shop.site_url, shop.id, shop.excluded_paths || []);
         await replacePages(shop.id, result.url, result.pages);
         await updateShop(shop.id, {
           crawl_status: result.finished ? "ready" : "running",

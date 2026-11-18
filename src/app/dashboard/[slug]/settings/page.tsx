@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ownedShop } from "@/lib/dashboard";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { SettingsForm } from "@/components/settings-form";
+import { ApiKeyButton } from "@/components/api-key-button";
 import { messageCapForPlan } from "@/lib/store";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -43,8 +44,13 @@ export default async function Settings({
           auto_language: shop.auto_language !== false,
           plan: shop.plan || "draft",
           allowed_domains: shop.allowed_domains || [],
+          instructions: shop.instructions || "",
+          excluded_paths: shop.excluded_paths || [],
+          webhook_url: shop.webhook_url || "",
+          api_key_prefix: shop.api_key_prefix || null,
         }}
       />
+      <ApiKeyButton slug={shop.slug} />
       <p className="allowance small muted">
         {shop.message_period === new Date().toISOString().slice(0, 7)
           ? shop.message_count

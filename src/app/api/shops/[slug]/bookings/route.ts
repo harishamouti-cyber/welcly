@@ -3,6 +3,7 @@ import { getShop, saveLead } from "@/lib/store";
 import { createBooking } from "@/lib/booking";
 import { body, failure, HttpError, limited, sameOrigin } from "@/lib/security";
 import { notifyOwner } from "@/lib/notify";
+import { dispatchShopEvent } from "@/lib/hooks";
 import { randomUUID } from "node:crypto";
 import type { Lead } from "@/lib/types";
 
@@ -51,6 +52,10 @@ export async function POST(
     await notifyOwner(shop, {
       ...lead,
       note: `Booking ${booking.slot_id}\n${lead.note}`,
+    });
+    void dispatchShopEvent(shop, "booking.created", {
+      booking_id: booking.id,
+      email: data.email,
     });
     return Response.json({ ok: true, booking_id: booking.id }, { status: 201 });
   } catch (error) {

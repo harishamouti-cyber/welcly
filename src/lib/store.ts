@@ -59,6 +59,21 @@ function check(error: { message: string } | null) {
     );
   }
 }
+export async function shopByApiKey(token: string): Promise<Shop | null> {
+  const { hash } = await import("./security");
+  const digest = hash(token);
+  if (hasDatabase) {
+    const { data, error } = await adminDb()
+      .from("shops")
+      .select("*")
+      .eq("api_key_hash", digest)
+      .maybeSingle();
+    check(error);
+    return data;
+  }
+  return local((s) => s.shops.find((shop) => shop.api_key_hash === digest) || null);
+}
+
 export async function getShop(slug: string): Promise<Shop | null> {
   if (slug === demoShop.slug) return demoShop;
   if (!/^[a-z0-9-]{1,90}$/.test(slug)) return null;
@@ -288,6 +303,12 @@ export async function updateShop(
       | "hours_close"
       | "hours_tz"
       | "allowed_domains"
+      | "instructions"
+      | "excluded_paths"
+      | "webhook_url"
+      | "webhook_secret"
+      | "api_key_hash"
+      | "api_key_prefix"
     >
   >,
 ) {

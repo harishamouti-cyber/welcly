@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getShop, saveLead } from "@/lib/store";
 import { body, failure, HttpError, limited, sameOrigin } from "@/lib/security";
 import { notifyOwner } from "@/lib/notify";
+import { dispatchShopEvent } from "@/lib/hooks";
 import { touchConversation } from "@/lib/feature-store";
 import type { Lead } from "@/lib/types";
 export async function POST(
@@ -51,6 +52,11 @@ export async function POST(
     };
     await saveLead(lead);
     await notifyOwner(shop, lead);
+    void dispatchShopEvent(shop, "lead.created", {
+      lead_id: lead.id,
+      kind: lead.kind,
+      email: lead.email,
+    });
     if (conversation_id) {
       await touchConversation(conversation_id, {
         needs_reply: true,
