@@ -4,13 +4,12 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { MarketingMotion } from "@/components/marketing-motion";
 import { CounterStory } from "@/components/scene/counter-story";
-import { DevTabs } from "@/components/home2/dev-tabs";
-import { AnswerPath } from "@/components/home2/answer-path";
-import { Statement } from "@/components/home2/statement";
-import { HomeMotion } from "@/components/home2/home-motion";
-import { Playground, EmbedTabs } from "@/components/award/playground";
+import { DevTabs } from "@/components/home/dev-tabs";
+import { AnswerPath } from "@/components/home/answer-path";
+import { Statement } from "@/components/home/statement";
+import { HomeMotion } from "@/components/home/home-motion";
+import { Playground, EmbedTabs } from "@/components/home/playground";
 import { PLAN_LIMITS } from "@/lib/plans";
-import "./home.css";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -42,7 +41,7 @@ const FEATURES = [
   },
   {
     title: "Resync",
-    body: "Changed a price or your hours? Press Resync and it reads your pages again. Pro also resyncs every week.",
+    body: "Changed a price or your hours? Press Resync and it reads your pages again, or set it to resync daily or weekly.",
     size: "wide",
   },
 ] as const;
@@ -72,7 +71,7 @@ const FAQ = [
   ["Do I need to write answers myself?", "No. Paste your website. Welcly reads the public pages you already published and the chatbot answers from those words."],
   ["Will it invent prices or shipping rules?", "No. If a fact is not on your pages, it says it does not know and offers to take an email for you."],
   ["Which pages does it read?", "Only public pages on the host you paste, up to a page cap, with timeouts. Nothing behind a login, nothing on other sites."],
-  ["What happens when my site changes?", "Press Resync and it reads your pages again. On Pro it also resyncs every week."],
+  ["What happens when my site changes?", "Press Resync and it reads your pages again. You can also set it to resync daily or weekly."],
   ["Can I run more than one chatbot?", `Yes. Pro includes ${PLAN_LIMITS.pro.chatbots} chatbots on one account, for example one per site, location or brand, sharing one monthly message allowance.`],
   ["Can I change its name and voice?", "Yes. It is called Mae unless you rename it. Each chatbot has its own welcome message, tone, brand colour, languages, allowed domains, and lead capture and booking switches."],
   ["Which kinds of businesses is it for?", "Any business with a public website: stores, services, practices, studios, venues, agencies. If the answer is written on your pages, the chatbot can give it."],
@@ -307,8 +306,7 @@ export default function Home() {
               <ul>
                 <li>{pro.chatbots} chatbots on one account</li>
                 <li>{pro.messages.toLocaleString("en-US")} messages a month, shared</li>
-                <li>Weekly resync, plus Resync any time</li>
-                <li>The Monday report and booking emails</li>
+                <li>Everything in Draft</li>
                 <li>Hide “Powered by Welcly”</li>
               </ul>
               <Link className="btn-h" href="/pricing">

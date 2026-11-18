@@ -465,7 +465,7 @@
   color: var(--paper);
 }
 .pricing-plan {
-  border-radius: 28px;
+  border-radius: 12px;
   padding: 36px;
   min-height: 460px;
   transition: translate 0.45s cubic-bezier(0.16, 1, 0.3, 1);
@@ -487,7 +487,7 @@
   padding: 0;
   gap: 0;
   align-items: stretch;
-  background: var(--ink);
+  background: var(--accent);
 }
 .login-page > div:first-child {
   color: var(--paper);
@@ -498,9 +498,12 @@
 }
 .login-page h1 {
   color: var(--paper);
-  font-size: clamp(4rem, 6.5vw, 7rem);
-  line-height: 0.86;
-  letter-spacing: -0.05em;
+  font-family: var(--display);
+  font-stretch: 118%;
+  font-weight: 620;
+  font-size: clamp(2.8rem, 5vw, 5.4rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
 }
 .login-page > div:first-child p,
 .login-page .small {
@@ -510,9 +513,9 @@
   margin: auto;
   background: var(--paper);
   border: 0;
-  border-radius: 28px;
+  border-radius: 12px;
   padding: 40px;
-  box-shadow: 0 30px 80px rgb(0 0 0 / 0.28);
+  box-shadow: 0 48px 96px -48px color-mix(in srgb, var(--ink) 70%, transparent);
 }
 
 #page-curtain {
@@ -818,4 +821,65 @@
   line-height: 1;
   letter-spacing: -0.035em;
   max-width: 16ch;
+}
+
+/* v2 Studio: the arrival panel is calm, not a brand block. */
+.studio-app .dashboard-sidebar nav a {
+  justify-content: flex-start;
+  align-items: center;
+}
+.studio-app .arrival {
+  background: var(--raised);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 32px;
+}
+.studio-app .arrival .small,
+.studio-app .arrival-host {
+  color: var(--mute);
+  opacity: 1;
+}
+.studio-app .arrival a:not(.btn) {
+  color: var(--accent);
+}
+.studio-app .mae-next-steps > li {
+  background: var(--paper);
+  border-color: var(--line);
+}
+.studio-app .mae-step-n {
+  background: var(--accent);
+  color: var(--raised);
+}
+.studio-app .mae-next-steps h2 {
+  color: var(--ink);
+}
+.studio-app .mae-next-steps p {
+  color: var(--mute);
+}
+.studio-app .mae-next-steps .arrival-link-card {
+  background: var(--raised);
+}
+.studio-app .arrival-rich .crawl-progress,
+.studio-app .arrival-rich .arrival-link-card {
+  background: var(--paper);
+  border-color: var(--line);
+}
+.studio-app .crawl-progress-bar {
+  background: var(--line);
+}
+.studio-app .crawl-progress-bar > span {
+  background: var(--accent);
+}
+.studio-app .crawl-progress-titles li {
+  border-color: var(--line);
+  opacity: 1;
+}
+.studio-app .arrival-rich .copy-inline-input {
+  background: var(--raised);
+  border-color: var(--line);
+}
+.studio-app .dashboard-main h1 {
+  font-size: clamp(2rem, 3vw, 2.75rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
 }

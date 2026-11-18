@@ -19,11 +19,10 @@ export default async function Login({
       : "/dashboard";
   return (
     <>
-      <SiteHeader tone="ink" />
+      <SiteHeader />
       <main id="main" className="login-page">
         <div>
-          <p className="small muted">Studio</p>
-          <h1>
+                    <h1>
             Welcome back
             <br />
             to your chatbot.

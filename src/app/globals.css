@@ -3353,7 +3353,7 @@ body:has(.site-header)::before {
   position: relative;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 12px;
   overflow: hidden;
   min-height: 520px;
   box-shadow: 0 24px 48px color-mix(in srgb, var(--ink) 8%, transparent);
@@ -3399,7 +3399,7 @@ body:has(.site-header)::before {
 }
 .storefront-grid span {
   height: 72px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: color-mix(in srgb, var(--paper) 80%, var(--line));
 }
 .welcly-bubble-preview {
@@ -3416,7 +3416,7 @@ body:has(.site-header)::before {
 .welcly-fab {
   width: 48px;
   height: 48px;
-  border-radius: 14px;
+  border-radius: 12px;
   border: 0;
   background: var(--bubble, var(--accent));
   color: var(--paper);
@@ -3432,7 +3432,7 @@ body:has(.site-header)::before {
   margin-bottom: 10px;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 12px 28px color-mix(in srgb, var(--ink) 12%, transparent);
 }
@@ -3669,7 +3669,7 @@ body:has(.site-header)::before {
   width: 40px;
   height: 40px;
   object-fit: cover;
-  border-radius: 10px;
+  border-radius: 8px;
 }
 .chat-panel h2 {
   font-family: var(--shop-font, var(--display));
@@ -4010,7 +4010,7 @@ html.mae-egg .brand img {
 
 .mae-carousel-panel {
   position: relative;
-  border-radius: 20px;
+  border-radius: 12px;
   background: var(--accent);
   color: var(--paper);
   min-height: 420px;
@@ -4050,7 +4050,7 @@ html.mae-egg .brand img {
   width: min(100%, 320px);
   background: var(--paper);
   color: var(--ink);
-  border-radius: 16px;
+  border-radius: 12px;
   padding: 20px;
   box-shadow: 0 24px 60px #0004;
   animation: card-in 0.55s ease;
@@ -4142,7 +4142,7 @@ html.mae-egg .brand img {
   border: 0;
   padding: 0;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 12px;
   text-align: left;
   transition: flex 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   background: var(--ink);
@@ -4184,7 +4184,7 @@ html.mae-egg .brand img {
   width: min(280px, 70%);
   background: color-mix(in srgb, var(--paper) 94%, transparent);
   color: var(--ink);
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 14px 16px;
   animation: card-in 0.45s ease;
   box-shadow: 0 16px 40px #0003;
@@ -4224,7 +4224,7 @@ html.mae-egg .brand img {
   width: min(78vw, 520px);
   min-height: 360px;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 12px;
   background: var(--raised);
   padding: 36px;
   display: grid;
@@ -4307,7 +4307,7 @@ html.mae-egg .brand img {
 .before-after-stage {
   position: relative;
   min-height: 320px;
-  border-radius: 16px;
+  border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--line);
   background: var(--raised);
@@ -4437,7 +4437,7 @@ html.mae-egg .brand img {
 }
 .device-laptop {
   position: relative;
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--line);
   aspect-ratio: 16 / 10;
@@ -4455,7 +4455,7 @@ html.mae-egg .brand img {
   bottom: -8%;
   width: min(34%, 220px);
   aspect-ratio: 9 / 16;
-  border-radius: 22px;
+  border-radius: 12px;
   overflow: hidden;
   border: 3px solid var(--ink);
   box-shadow: 0 24px 50px #0003;
@@ -4528,7 +4528,7 @@ html.mae-egg .brand img {
   position: relative;
   min-height: min(58vh, 520px);
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 12px;
   overflow: hidden;
   background: color-mix(in srgb, var(--accent) 8%, var(--paper));
   display: grid;
@@ -4832,7 +4832,7 @@ h3 {
   gap: 12px;
   background: var(--raised);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 12px;
   box-shadow: 0 10px 30px rgb(18 23 51 / 0.04);
 }
 .home-awwwards .url-row .url-icon {
@@ -4959,7 +4959,7 @@ h3 {
   z-index: 3;
   width: min(420px, 70vw);
   height: 240px;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--paper);
   color: var(--ink);
   box-shadow: 0 30px 80px #0008;
@@ -4977,7 +4977,7 @@ h3 {
   padding: 10px 12px;
   border-bottom: 1px solid var(--line);
   background: var(--paper);
-  border-radius: 14px 14px 0 0;
+  border-radius: 12px 12px 0 0;
 }
 .mae-walk-chrome span {
   width: 8px;
@@ -5005,7 +5005,7 @@ h3 {
       transparent 0 48px,
       var(--line) 48px 49px
     );
-  border-radius: 0 0 14px 14px;
+  border-radius: 0 0 12px 12px;
 }
 .mae-walk-card {
   position: absolute;
@@ -5014,7 +5014,7 @@ h3 {
   z-index: 4;
   width: 110px;
   padding: 12px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--paper);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -5057,7 +5057,7 @@ h3 {
   background: var(--paper);
   color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 16px 18px;
   box-shadow: 0 18px 50px #0005;
   max-width: min(320px, 80vw);
@@ -5142,7 +5142,7 @@ h3 {
   gap: var(--space-2);
   align-items: start;
   padding: var(--space-2);
-  border-radius: 14px;
+  border-radius: 12px;
   background: color-mix(in srgb, var(--paper) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--paper) 28%, transparent);
 }
@@ -5182,7 +5182,7 @@ h3 {
 }
 .empty-state {
   border: 1px dashed var(--line);
-  border-radius: 14px;
+  border-radius: 12px;
   padding: var(--space-4);
   background: var(--raised);
   display: grid;
@@ -5278,7 +5278,7 @@ html.mae-creating .home-awwwards .hero-left,
   container-type: inline-size;
   background: var(--raised);
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 12px;
   padding: clamp(20px, 3vw, 36px);
   box-shadow: 0 18px 50px rgb(18 23 51 / 0.06);
   min-width: 0;
@@ -5315,7 +5315,7 @@ html.mae-creating .home-awwwards .hero-left,
 .mae-loader-preview-panel {
   height: 100%;
   min-height: 320px;
-  border-radius: 18px;
+  border-radius: 12px;
   background: var(--accent);
   color: var(--paper);
   padding: var(--space-4);
@@ -5366,7 +5366,7 @@ html.mae-creating .home-awwwards .hero-left,
   /* legacy class — keep light, never a dark bar */
   margin-top: 14px;
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: color-mix(in srgb, #a65b4a 8%, var(--paper));
   border: 1px solid color-mix(in srgb, #a65b4a 30%, var(--line));
   color: var(--ink);

@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { SiteChrome } from "@/components/site-chrome";
 import "./globals.css";
 import "./edition.css";
+import "./home.css";
 
 const display = localFont({
   src: "../../node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2",
