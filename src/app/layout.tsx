@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
   ),
   title: {
-    default: "Welcly | A chatbot for your shop, built from your website",
+    default: "Welcly | A chatbot for your business, built from your website",
     template: "%s | Welcly",
   },
   description:

@@ -104,9 +104,9 @@ export function CounterStory() {
         </div>
         <div className="room-scrim" aria-hidden="true" />
         <div className="room-hero">
-          <p className="room-lead">For shops, salons, clinics and studios</p>
+          <p className="room-lead">For any business with a website</p>
           <h1 id="hero-title" data-hero>
-            A chatbot for your shop, built from your own website.
+            A chatbot for your business, built from your own website.
           </h1>
           <div className="room-hero-sub">
             <p>

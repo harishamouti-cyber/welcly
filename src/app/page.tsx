@@ -4,7 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { MarketingMotion } from "@/components/marketing-motion";
 import { CounterStory } from "@/components/scene/counter-story";
-import { ShopTypes } from "@/components/home2/shop-types";
+import { DevTabs } from "@/components/home2/dev-tabs";
 import { AnswerPath } from "@/components/home2/answer-path";
 import { Statement } from "@/components/home2/statement";
 import { HomeMotion } from "@/components/home2/home-motion";
@@ -47,6 +47,25 @@ const FEATURES = [
   },
 ] as const;
 
+const TOPICS = [
+  "Prices and plans",
+  "Opening hours",
+  "Delivery and shipping",
+  "Returns and refunds",
+  "Booking a visit",
+  "Where to find you",
+  "Parking and access",
+  "What you offer",
+  "Product details",
+  "Policies",
+  "Who to contact",
+  "Gift cards",
+  "Payment options",
+  "Lead times",
+  "Sizes and fit",
+  "Accessibility",
+];
+
 const PLATFORMS = ["Shopify", "Squarespace", "Wix", "WordPress", "Webflow", "Framer", "Your own HTML"];
 
 const FAQ = [
@@ -56,6 +75,8 @@ const FAQ = [
   ["What happens when my site changes?", "Press Resync and it reads your pages again. On Pro it also resyncs every week."],
   ["Can I run more than one chatbot?", `Yes. Pro includes ${PLAN_LIMITS.pro.chatbots} chatbots on one account, for example one per site, location or brand, sharing one monthly message allowance.`],
   ["Can I change its name and voice?", "Yes. It is called Mae unless you rename it. Each chatbot has its own welcome message, tone, brand colour, languages, allowed domains, and lead capture and booking switches."],
+  ["Which kinds of businesses is it for?", "Any business with a public website: stores, services, practices, studios, venues, agencies. If the answer is written on your pages, the chatbot can give it."],
+  ["Does it reply in other languages?", "Yes. By default it follows the visitor’s language. You can also set the languages each chatbot replies in."],
   ["Does it work on Shopify?", "Yes. Paste the script into your theme, or use the iframe. It works on any site where you can add a line of HTML."],
   ["Can I try before paying?", "Yes. Create a chatbot with no card. Claim it with your email when you want to keep it."],
 ] as const;
@@ -69,15 +90,19 @@ export default function Home() {
       <main id="main">
         <CounterStory />
 
-        <section className="band" id="how" aria-labelledby="qa-title">
+        <section className="band any" id="how" aria-labelledby="any-title">
           <div className="band-head">
-            <h2 id="qa-title">The questions your counter gets, answered online</h2>
+            <h2 id="any-title">If your website answers it, so does your chatbot</h2>
             <p>
-              Pick a kind of business. These are the questions visitors type, and what the chatbot does with
-              each one.
+              Welcly is not built for one trade. A store, a practice, a studio, a venue, an agency, a school:
+              anything you have written on your public pages becomes something visitors can simply ask.
             </p>
           </div>
-          <ShopTypes />
+          <ul className="topics" aria-label="Questions visitors often ask">
+            {TOPICS.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
         </section>
 
         <section className="band is-ink" aria-labelledby="path-title">
@@ -90,7 +115,7 @@ export default function Home() {
 
         <section className="band" aria-labelledby="features-title">
           <div className="band-head">
-            <h2 id="features-title">Everything a shop needs from a chatbot</h2>
+            <h2 id="features-title">Everything a business needs from a chatbot</h2>
           </div>
           <div className="features">
             {FEATURES.map((f) => (
@@ -155,6 +180,88 @@ export default function Home() {
           <p className="band-note">Sample data from the fictional Maple &amp; Moss shop.</p>
         </section>
 
+        <section className="band split" aria-labelledby="lang-title">
+          <div className="band-head">
+            <h2 id="lang-title">It replies in your visitor’s language</h2>
+            <p>
+              Your pages can be in one language and your visitors in many. By default the chatbot follows the
+              language the visitor writes in. Or choose the languages each chatbot uses.
+            </p>
+          </div>
+          <div className="langs" aria-hidden="true">
+            <p className="aw-msg is-visitor">Do you ship to Canada?</p>
+            <p className="aw-msg is-mae">Yes, across Canada in 3 to 5 working days.</p>
+            <p className="aw-msg is-visitor">¿Hacen envíos a México?</p>
+            <p className="aw-msg is-mae">La página de envíos no lo menciona. ¿Quiere dejar su correo?</p>
+            <p className="aw-msg is-visitor">Êtes-vous ouverts le dimanche ?</p>
+            <p className="aw-msg is-mae">Oui, de 11 h à 16 h le dimanche.</p>
+            <span className="band-note">Example conversation.</span>
+          </div>
+        </section>
+
+        <section className="band split is-ink" aria-labelledby="handoff-title">
+          <div className="band-head">
+            <h2 id="handoff-title">You step in when a person should</h2>
+            <p>
+              The chatbot handles the questions your pages answer. Everything else comes to you, with the
+              conversation attached.
+            </p>
+          </div>
+          <ul className="handoff">
+            <li>
+              <h3>An email for every lead</h3>
+              <p>When it can’t answer, when someone books, or after hours, you get the contact and the question.</p>
+            </li>
+            <li>
+              <h3>Conversations that need you are marked</h3>
+              <p>Open one in the Studio and write your reply in the same thread.</p>
+            </li>
+            <li>
+              <h3>Visitors rate answers</h3>
+              <p>A helpful or not helpful on each reply shows you which pages need more detail.</p>
+            </li>
+          </ul>
+        </section>
+
+        <section className="band split" aria-labelledby="dev-title">
+          <div className="band-head">
+            <h2 id="dev-title">Fits the tools you already use</h2>
+            <p>
+              Invite your team by email. Export leads as CSV. Send events to your own systems with signed
+              webhooks, or talk to your chatbot from your own code with the API.
+            </p>
+          </div>
+          <DevTabs />
+        </section>
+
+        <section className="band is-enamel" aria-labelledby="safe-title">
+          <div className="band-head">
+            <h2 id="safe-title">Careful by default</h2>
+          </div>
+          <ul className="safe">
+            <li>
+              <h3>Public pages only</h3>
+              <p>Nothing behind a login, nothing on other sites. Only the host you paste.</p>
+            </li>
+            <li>
+              <h3>A page cap and timeouts</h3>
+              <p>Up to 220 pages per site, and you can skip paths you don’t want read.</p>
+            </li>
+            <li>
+              <h3>Your domains only</h3>
+              <p>The script and iframe load only on the domains you allow.</p>
+            </li>
+            <li>
+              <h3>Your words only</h3>
+              <p>Answers come from the stored text of your pages, with the source. Otherwise, “I don’t know.”</p>
+            </li>
+            <li>
+              <h3>Delete any time</h3>
+              <p>Delete your account and the chatbots it owns from the Studio, whenever you like.</p>
+            </li>
+          </ul>
+        </section>
+
         <section className="band install" aria-labelledby="install-title">
           <div className="band-head">
             <h2 id="install-title">Put it on your site with one line</h2>
@@ -214,7 +321,7 @@ export default function Home() {
 
         <section className="band faq" aria-labelledby="faq-title">
           <div className="band-head">
-            <h2 id="faq-title">Questions shop owners ask us</h2>
+            <h2 id="faq-title">Questions owners ask us</h2>
           </div>
           <div className="faq-list">
             {FAQ.map(([q, a]) => (
