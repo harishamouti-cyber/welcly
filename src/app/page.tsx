@@ -7,6 +7,7 @@ import { CounterStory } from "@/components/scene/counter-story";
 import { DevTabs } from "@/components/home/dev-tabs";
 import { StudioShots } from "@/components/home/studio-shots";
 import { Quotes } from "@/components/home/quotes";
+import { FeatureVisual, type FeatureId } from "@/components/home/feature-visual";
 import { Hub3D } from "@/components/three/hub-3d";
 import { AnswerPath } from "@/components/home/answer-path";
 import { Statement } from "@/components/home/statement";
@@ -18,31 +19,38 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const FEATURES = [
   {
+    id: "grounded",
     title: "Answers only from your pages",
     body: "Every reply is built from the text Welcly stored from your site, with the page it came from. Nothing from the open web.",
     size: "wide",
   },
   {
+    id: "lead",
     title: "Lead capture",
     body: "When it can’t answer, when someone books, or after hours, it asks for an email or phone and sends it to you.",
   },
   {
+    id: "booking",
     title: "Booking",
     body: "Set your open slots. Visitors pick one in the chat, and both of you get the confirmation email.",
   },
   {
+    id: "product",
     title: "Product cards",
     body: "Ask about something you sell and the reply shows the product with its price and a link, read from your pages.",
   },
   {
+    id: "missed",
     title: "Missed questions",
     body: "Everything it couldn’t answer, grouped by meaning. Add an answer once and it becomes part of what it knows.",
   },
   {
+    id: "report",
     title: "The Monday report",
     body: "One email each Monday: conversations, leads, bookings, and the questions it missed last week.",
   },
   {
+    id: "resync",
     title: "Resync",
     body: "Changed a price or your hours? Press Resync and it reads your pages again, or set it to resync daily or weekly.",
     size: "wide",
@@ -128,6 +136,9 @@ export default function Home() {
           <div className="features" data-hscroll>
             {FEATURES.map((f) => (
               <article key={f.title} className={`feature${"size" in f ? " is-wide" : ""}`}>
+                <div className="feature-visual" aria-hidden="true">
+                  <FeatureVisual id={f.id as FeatureId} />
+                </div>
                 <h3>{f.title}</h3>
                 <p>{f.body}</p>
               </article>
