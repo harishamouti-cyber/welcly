@@ -76,6 +76,13 @@ const TOPICS = [
   "Accessibility",
 ];
 
+const BEFORE_AFTER = [
+  ["The same five questions arrive by email, DM and phone, every day.", "Visitors get those answers on your site, in your words, with the page they came from."],
+  ["A question at 11 at night waits until morning, and the visitor moves on.", "It answers at any hour, and takes an email when a person should reply."],
+  ["Bookings mean a back-and-forth to find a time.", "Visitors pick one of your open slots in the chat. Both of you get the email."],
+  ["You never learn what people wanted but couldn’t find.", "Every unanswered question is grouped in Missed questions, so you can add the answer once."],
+] as const;
+
 const PLATFORMS = ["Shopify", "Squarespace", "Wix", "WordPress", "Webflow", "Framer", "Your own HTML"];
 
 const FAQ = [
@@ -116,6 +123,28 @@ export default function Home() {
                     {t}
                   </span>
                 ))}
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="band ba" aria-labelledby="ba-title">
+          <div className="band-head">
+            <h2 id="ba-title">What changes on a normal day</h2>
+          </div>
+          <div className="ba-grid">
+            <p className="ba-k" aria-hidden="true">Before</p>
+            <p className="ba-k is-with" aria-hidden="true">With Welcly</p>
+            {BEFORE_AFTER.map(([before, after]) => (
+              <div className="ba-row" key={before}>
+                <p className="ba-before">
+                  <span className="sr-only">Before: </span>
+                  {before}
+                </p>
+                <p className="ba-after">
+                  <span className="sr-only">With Welcly: </span>
+                  {after}
+                </p>
               </div>
             ))}
           </div>

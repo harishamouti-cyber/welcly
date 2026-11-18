@@ -48,3 +48,5 @@ Written before animation code (CLAUDE.md rule). Easings and durations from WELCL
 
 | 3D hub objects (pricing, closing, How hero) | slot near viewport | pointer tilt (lerp 0.06), scroll-linked turn (±0.8 rad over the pass), float bob ±0.025 | continuous | lerp / sine | Flat mark, no WebGL |
 | Opening splash | removed | the fake 00–100 loading counter is gone; the page renders at once | — | — | — |
+| Smart header (all marketing pages) | scroll direction past 160px | translateY 0 → -100% while scrolling down, back on scroll up; never while focus or the menu is inside it | 0.35s CSS | expo.out curve | Always shown (no Lenis/ScrollTrigger under reduced motion) |
+| Before / with Welcly rows | enter (top 85%) | "before" opacity, x -24→0; "with" opacity, x 32→0, scale 0.98→1 | 0.6s / 0.8s | power3.out / expo.out | Shown |

@@ -6,11 +6,31 @@ import { MarketingMotion } from "@/components/marketing-motion";
 
 export const metadata: Metadata = {
   title: "Changelog",
-  description: "What shipped in Welcly — Mae, the shop chatbot.",
+  description: "What shipped in Welcly, the chatbot built from your website.",
   alternates: { canonical: "/changelog" },
 };
 
 const ENTRIES = [
+  {
+    date: "2026-11-19",
+    title: "A new look, built around the counter",
+    items: [
+      "New palette and type: enamel blue, porcelain, ink and brass, set in Archivo.",
+      "Homepage scene in 3D: the Welcly hub docks on a laptop, and the laptop becomes a live sample chatbot.",
+      "Sample business is now Northbank Coffee.",
+      "New logo, taken from the hub.",
+      "Pricing and How it works rebuilt; Studio dark mode; delete one chatbot from Settings.",
+    ],
+  },
+  {
+    date: "2026-11-18",
+    title: "From one helper to many chatbots",
+    items: [
+      "Draft: 1 chatbot and 200 messages a month. Pro: 3 chatbots and 1,000 messages, shared.",
+      "Per-chatbot name, welcome message, tone, colour, domains, lead capture, booking and languages.",
+      "Embed with a script tag or an iframe.",
+    ],
+  },
   {
     date: "2026-11-10",
     title: "Mae design overhaul",

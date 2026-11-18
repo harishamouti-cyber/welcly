@@ -131,6 +131,18 @@ export function HomeMotion() {
           });
         }
 
+        // 3b. Before / with: each "before" slides back as its "with" answer slides in.
+        gsap.utils.toArray<HTMLElement>(".ba-row").forEach((row) => {
+          const before = row.querySelector(".ba-before");
+          const after = row.querySelector(".ba-after");
+          const tl = gsap.timeline({ scrollTrigger: { trigger: before, start: "top 85%", once: true } });
+          tl.from(before, { opacity: 0, x: -24, duration: 0.6, ease: "power3.out" }).from(
+            after,
+            { opacity: 0, x: 32, scale: 0.98, duration: 0.8, ease: "expo.out" },
+            "-=0.25",
+          );
+        });
+
         // 4. Answer path steps and the settings widget float in.
         gsap.from(".aw-pg-widget", {
           y: 60,

@@ -155,3 +155,14 @@ Applied:
 - **Interaction:** buttons press to `scale(0.96)`; hover lifts only on real hover devices (no stuck hover on phones); property-specific, interruptible transitions; 44px minimum targets on FAQ rows.
 - **Rhythm:** section padding varies (96 / 112 / 128 / 160) so the page does not read as one repeated template block.
 - **Review:** reduced motion emulated in a real browser (desktop and phone): still scene, no pins, no Lenis, nothing left invisible, no horizontal scroll, no errors. axe-core WCAG 2 A/AA on /, /pricing, /how, /example, /login, /demo-shop: 0 violations after fixing an `aria-label` on a plain paragraph.
+
+## Seventh pass — what was still missing (2026-11-19)
+
+Also read `github/awesome-copilot` → `premium-frontend-ui` (sparse checkout). Took its scroll-direction header; skipped its custom cursor (removed earlier on purpose) and preloader (we removed the fake splash).
+
+Added or fixed after a full page audit:
+- **Smart header:** hides while scrolling down, returns on scroll up; never while focused or the menu is open.
+- **Phone header:** one row (logo, Menu, Sign in); the full-screen menu was trapped inside the header by its blur filter, now fixed; logo stays visible over the open menu.
+- **"What changes on a normal day":** before / with Welcly rows, factual about Welcly only, no competitor claims.
+- **Changelog:** new entries for the redesign and the chatbot pivot; headline no longer overflows on phones. 404 label tidied.
+- **Checks:** axe-core WCAG A/AA on 10 pages (/, /pricing, /how, /example, /login, /demo-shop, /changelog, /privacy, /terms, 404): 0 violations after fixing a faint "taken slot" label. Reduced motion re-checked: nothing hidden, no errors, no sideways scroll.

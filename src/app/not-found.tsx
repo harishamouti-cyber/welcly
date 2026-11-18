@@ -8,7 +8,7 @@ export default function NotFound() {
       <SiteHeader />
       <main id="main" className="not-found wrap">
         <Mark />
-        <p className="small muted">404 · An empty shelf</p>
+        <p className="small muted">404: an empty shelf</p>
         <h1>
           Nothing behind
           <br />

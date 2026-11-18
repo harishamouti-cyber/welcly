@@ -29,6 +29,19 @@ export function MarketingMotion() {
           const tick = (time: number) => lenis.raf(time * 1000);
           gsap.ticker.add(tick);
           lenis.on("scroll", ScrollTrigger.update);
+          // Smart header: out of the way while reading down, back as soon as you scroll up.
+          const header = document.querySelector<HTMLElement>(".site-header");
+          const headerST = header
+            ? ScrollTrigger.create({
+                start: 160,
+                end: "max",
+                onUpdate: (self) => {
+                  const busy = header.contains(document.activeElement) || !!header.querySelector("nav[data-open]");
+                  header.classList.toggle("is-hidden", self.direction === 1 && !busy);
+                },
+                onLeaveBack: () => header.classList.remove("is-hidden"),
+              })
+            : null;
           const heading = document.querySelector("[data-hero]");
           let split: SplitText | undefined;
           if (heading) {
@@ -129,6 +142,8 @@ export function MarketingMotion() {
             split?.revert();
             heading?.removeAttribute("aria-label");
             cleanups.forEach((fn) => fn());
+            headerST?.kill();
+            header?.classList.remove("is-hidden");
             gsap.ticker.remove(tick);
             lenis.destroy();
           };
