@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Shop } from "@/lib/types";
+import { CHATBOT_TONES } from "@/lib/types";
 import { publicShop } from "@/lib/types";
 import { ChatPanel } from "./chat-panel";
 
@@ -30,6 +31,11 @@ type Settings = Pick<
   | "excluded_paths"
   | "webhook_url"
   | "api_key_prefix"
+  | "bot_name"
+  | "tone"
+  | "leads_enabled"
+  | "booking_enabled"
+  | "languages"
 >;
 
 export function SettingsForm({ shop }: { shop: Settings }) {
@@ -83,6 +89,15 @@ export function SettingsForm({ shop }: { shop: Settings }) {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 name: form.get("name"),
+                bot_name: form.get("bot_name") || "Mae",
+                tone: form.get("tone") || "friendly",
+                leads_enabled: form.getAll("leads_enabled").includes("true")
+                  ? "true"
+                  : "false",
+                booking_enabled: form.getAll("booking_enabled").includes("true")
+                  ? "true"
+                  : "false",
+                languages: String(form.get("languages") || ""),
                 greeting: form.get("greeting"),
                 unknown_reply: form.get("unknown_reply"),
                 brand_color: form.get("brand_color"),
@@ -132,6 +147,60 @@ export function SettingsForm({ shop }: { shop: Settings }) {
           />
         </div>
         <div className="field">
+          <label htmlFor="bot-name">Chatbot name</label>
+          <input
+            id="bot-name"
+            name="bot_name"
+            defaultValue={shop.bot_name || "Mae"}
+            required
+            maxLength={40}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="tone">Tone</label>
+          <select id="tone" name="tone" defaultValue={shop.tone || "friendly"}>
+            {CHATBOT_TONES.map((tone) => (
+              <option key={tone} value={tone}>
+                {tone[0].toUpperCase() + tone.slice(1)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field">
+          <label className="consent" htmlFor="leads-enabled">
+            <input
+              id="leads-enabled"
+              name="leads_enabled"
+              type="checkbox"
+              value="true"
+              defaultChecked={shop.leads_enabled !== false}
+            />
+            <span>Lead capture: let the chatbot ask for an email</span>
+          </label>
+        </div>
+        <div className="field">
+          <label className="consent" htmlFor="booking-enabled">
+            <input
+              id="booking-enabled"
+              name="booking_enabled"
+              type="checkbox"
+              value="true"
+              defaultChecked={shop.booking_enabled !== false}
+            />
+            <span>Booking: let the chatbot offer open times and visits</span>
+          </label>
+        </div>
+        <div className="field">
+          <label htmlFor="languages">Languages</label>
+          <input
+            id="languages"
+            name="languages"
+            defaultValue={shop.languages?.join(", ") || ""}
+            placeholder="Leave empty to follow the visitor. Or: English, French"
+            maxLength={200}
+          />
+        </div>
+        <div className="field">
           <label htmlFor="greeting">Welcome message</label>
           <textarea
             id="greeting"
@@ -153,7 +222,7 @@ export function SettingsForm({ shop }: { shop: Settings }) {
           />
         </div>
         <div className="field">
-          <label htmlFor="brand-color">Clerk color</label>
+          <label htmlFor="brand-color">Chatbot color</label>
           <input
             className="color-input"
             id="brand-color"
@@ -226,7 +295,7 @@ export function SettingsForm({ shop }: { shop: Settings }) {
           />
         </div>
         <div className="field">
-          <label htmlFor="instructions">How Mae should sound</label>
+          <label htmlFor="instructions">Extra voice notes</label>
           <textarea
             id="instructions"
             name="instructions"
@@ -237,7 +306,7 @@ export function SettingsForm({ shop }: { shop: Settings }) {
           />
         </div>
         <div className="field">
-          <label htmlFor="excluded-paths">Pages Mae should skip</label>
+          <label htmlFor="excluded-paths">Pages the chatbot should skip</label>
           <textarea
             id="excluded-paths"
             name="excluded_paths"
@@ -262,7 +331,7 @@ export function SettingsForm({ shop }: { shop: Settings }) {
           ) : null}
         </div>
         <div className="field">
-          <label htmlFor="allowed-domains">Extra sites that may embed Mae</label>
+          <label htmlFor="allowed-domains">Allowed domains for the embed</label>
           <textarea
             id="allowed-domains"
             name="allowed_domains"

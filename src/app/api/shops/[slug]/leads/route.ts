@@ -14,7 +14,7 @@ export async function POST(
     sameOrigin(req);
     const { slug } = await params;
     const shop = await getShop(slug);
-    if (!shop) throw new HttpError(404, "This Mae could not be found.");
+    if (!shop) throw new HttpError(404, "This chatbot could not be found.");
     await limited(req, `lead:${shop.id}`, 5, 3600);
     const { email, phone, note, when, kind, conversation_id } = await body(
       req,
@@ -30,6 +30,10 @@ export async function POST(
         }),
       }),
     );
+    if (kind !== "visit" && shop.leads_enabled === false)
+      throw new HttpError(400, "This chatbot is not collecting emails.");
+    if (kind === "visit" && shop.booking_enabled === false)
+      throw new HttpError(400, "This shop is not taking visit requests.");
     if (kind === "visit" && !shop.visits_enabled)
       throw new HttpError(400, "This shop is not taking visit requests.");
     if (kind === "visit" && when.length < 2)

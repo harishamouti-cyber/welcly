@@ -2,7 +2,16 @@
 
 A no-code AI chatbot builder for shops. Paste a public site, and Welcly creates a chatbot named Mae that answers only from those pages. Next.js App Router, TypeScript, Tailwind, Supabase, OpenRouter (optional Azure OpenAI), GSAP and Lenis.
 
-Each shop is its own tenant: crawled chunks, embeddings, settings, leads, and bookings are scoped by `shop_id`. Supabase row-level security lets an owner read only their rows. The server writes with the service role and always filters by shop. Draft chatbots allow 200 messages a month; Pro allows 1,000. Each shop has its own embed script.
+Made for Shopify stores, small local shops, salons, clinics, studios and bigger brands. A shop pastes its website URL, Welcly reads the pages and creates a live chatbot. The chatbot answers only from that site, captures emails (leads), can book a visit, shows product cards, logs missed questions and sends a Monday report. The shop gets a dashboard and an embed snippet (script or iframe).
+
+One shop account can run several chatbots, for example one per site or location:
+
+| Plan | Chatbots | Messages a month (shared) |
+| --- | --- | --- |
+| Draft | 1 | 200 |
+| Pro | 3 | 1,000 |
+
+Each chatbot has its own name (default Mae), welcome message, tone, brand color, embed domain allowlist, lead capture switch, booking switch and languages. Each chatbot is one row in `public.shops` (also readable as the `public.chatbots` view); crawled chunks, embeddings, leads and bookings are scoped by `shop_id`, the chatbot id. Supabase row-level security lets an owner read only their rows. The server writes with the service role and always filters by chatbot. See `docs/backend-ops.md` for the data model, plans, settings and embed.
 
 ## Run locally
 
@@ -11,7 +20,7 @@ Node 22.13 or newer. `npm install`, copy `.env.example` to `.env.local`, then `n
 ## Build checkpoints
 
 1. Foundation: official assets, stack, design tokens and shell.
-2. Clerk engine: bounded public crawl, exact source evidence, isolated storage, rate limits, Supabase migration.
+2. Chatbot engine: bounded public crawl, exact source evidence, isolated storage, rate limits, Supabase migration.
 3. Product: create, preview, public chat, embed, leads, settings and magic-link claim.
 4. Marketing and verification: complete public pages, motion, metadata, browser and security tests.
 
@@ -23,7 +32,7 @@ Production setup and validation results are recorded as the corresponding slices
 2. Add the Supabase URL, anonymous key, and service-role key to your hosting environment. Keep the service-role key server-only. Add `https://YOUR_APP/auth/callback` and the local callback to Supabase Auth's redirect allowlist. Use the standard magic-link email template; the SSR client uses PKCE. Test the email in the same browser that created the draft.
 3. Set `NEXT_PUBLIC_APP_URL` to your real HTTPS origin and `WELCLY_LOCAL_MODE=false`. This also controls sign-in redirects, canonical links, sitemap, public links, and embed code. The JSON store is only for a single local process and must not be used on Vercel.
 4. Set `OPENROUTER_API_KEY` and optionally `OPENROUTER_MODEL` / `OPENROUTER_LIGHT_MODEL`. Or set `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`, and `AZURE_OPENAI_DEPLOYMENT` (plus optional `AZURE_OPENAI_DEPLOYMENT_LIGHT` and `AZURE_OPENAI_EMBED_DEPLOYMENT`). Azure is tried first; OpenRouter is the fallback. Answers stay grounded in the selected shop’s stored text. Without either provider, keyword retrieval returns source passages.
-5. Run migrations through `supabase/migrations/007_chatbot_builder.sql` (bookings, lead phone, hours, last synced). Set `CRON_SECRET` so Vercel can call the daily catalog resync and the Monday owner report.
+5. Run every migration through `supabase/migrations/011_chatbot_builder_pivot.sql` (bookings, hours, API keys, then chatbot settings, multi-chatbot plan limits and the shared message pool). Set `CRON_SECRET` so Vercel can call the daily catalog resync and the Monday owner report.
 6. Set `RESEND_API_KEY` and a verified `EMAIL_FROM` address. Claim your shop and enter its notification address in Settings. Leads and booking requests are saved before notification delivery.
 7. Add `SUPPORT_EMAIL` and complete the operator identity, retention policy, and legal review in the privacy and terms pages before public registration. These pages are transparent early-access starter documents.
 8. Import the repository into Vercel as a Next.js project. Use `npm run build` and a supported Node 22+ runtime.
@@ -33,9 +42,9 @@ Never commit `.env.local`, service keys, visitor data, `.data`, or browser trace
 ## Boundaries
 
 - Crawl: homepage, information pages, up to four collection pages, and up to four product pages linked from the homepage. When the site publishes a public product list, Welcly also saves up to 40 product names with type and price. Links are taken from the whole page, including navigation. If the homepage has none of those links, Welcly tries a short list of common public paths. Each page is at most 1 MB, with a 7-second HTTP timeout, small request batches, and a short overall crawl budget. Private/reserved DNS answers are rejected and a validated address is pinned to the connection. Redirects remain on the original host.
-- Each shop has isolated sources, messages, settings, and leads. Draft management needs a 256-bit HttpOnly cookie and expires after seven days. Claimed shops require a verified Supabase user. Public DTOs exclude owner email and claim credentials.
-- Chat and create requests are rate limited. Draft shops allow 200 messages a calendar month; Pro allows 1,000. The iframe and embed metadata allow the stored website origin and the app itself; no wildcard CORS for chat or leads.
-- Mae answers from the last synced pages, custom Q&A, and product cards when a catalog exists. Owners can resync on demand or on a weekly schedule, offer in-chat booking slots, and export leads. A visit request, when the owner turns it on, still saves an email and a preferred time without holding a calendar slot.
+- Each chatbot has isolated sources, messages, settings, and leads. Draft management needs a 256-bit HttpOnly cookie and expires after seven days. Claimed shops require a verified Supabase user. Public DTOs exclude owner email and claim credentials.
+- Chat and create requests are rate limited. Draft accounts allow 1 chatbot and 200 messages a calendar month; Pro allows 3 chatbots and 1,000 messages, shared across them. The iframe and embed metadata allow the stored website origin, the allowed domains and the app itself; no wildcard CORS for chat or leads.
+- The chatbot answers from the last synced pages, custom Q&A, and product cards when a catalog exists. Owners can resync on demand or on a weekly schedule, offer in-chat booking slots, and export leads. A visit request, when the owner turns it on, still saves an email and a preferred time without holding a calendar slot.
 - Automated source matching is intentionally conservative. Some valid questions will need rephrasing or an owner reply. No test can prove arbitrary scraped source content is truthful; owners should preview their own pages before sharing.
 
 ## Verification

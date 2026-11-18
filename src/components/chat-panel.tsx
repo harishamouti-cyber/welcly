@@ -184,7 +184,7 @@ export function ChatPanel({
     <section
       className="chat-panel"
       style={shopStyle}
-      aria-label={`${shop.name} · Mae`}
+      aria-label={`${shop.name} · ${shop.bot_name || "Mae"}`}
     >
       <div className="chat-header">
         <div className="mae-avatar">
@@ -198,7 +198,7 @@ export function ChatPanel({
         <div>
           <h2>{shop.name}</h2>
           <p>
-            <span className="status-dot" /> Mae
+            <span className="status-dot" /> {shop.bot_name || "Mae"}
             {example ? " · Sample shop" : ""}
           </p>
         </div>
@@ -243,7 +243,7 @@ export function ChatPanel({
         {messages.map((message, index) => (
           <div className={`message ${message.role}`} key={index}>
             <span className="sr-only">
-              {message.role === "user" ? "You" : "Mae"}:{" "}
+              {message.role === "user" ? "You" : shop.bot_name || "Mae"}:{" "}
             </span>
             <p>{message.content}</p>
             {message.slots?.length ? (

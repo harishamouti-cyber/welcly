@@ -26,6 +26,8 @@ export type ShopBrand = {
 };
 export type ResyncInterval = "off" | "daily" | "weekly";
 export type ShopPlan = "draft" | "pro";
+export type ChatbotTone = "friendly" | "professional" | "playful" | "concise";
+export const CHATBOT_TONES: ChatbotTone[] = ["friendly", "professional", "playful", "concise"];
 export type Shop = {
   id: string;
   slug: string;
@@ -76,7 +78,21 @@ export type Shop = {
   webhook_secret?: string | null;
   api_key_hash?: string | null;
   api_key_prefix?: string | null;
+  /** The chatbot's display name. Defaults to Mae. */
+  bot_name?: string | null;
+  tone?: ChatbotTone | null;
+  /** When false the chatbot never asks for an email or phone. */
+  leads_enabled?: boolean;
+  /** When false the chatbot never offers times, visits or a booking link. */
+  booking_enabled?: boolean;
+  /** Reply languages. Empty means follow the visitor (auto). */
+  languages?: string[];
 };
+/**
+ * One chatbot. Stored in public.shops (one row per chatbot) and readable
+ * through the public.chatbots view. The owner is the shop account.
+ */
+export type Chatbot = Shop;
 export type PublicShop = Pick<
   Shop,
   | "id"
@@ -94,6 +110,10 @@ export type PublicShop = Pick<
   | "show_powered_by"
   | "auto_language"
   | "plan"
+  | "bot_name"
+  | "leads_enabled"
+  | "booking_enabled"
+  | "languages"
 >;
 export type Lead = {
   id: string;
@@ -208,8 +228,15 @@ export function publicShop(s: Shop): PublicShop {
     show_powered_by: s.show_powered_by !== false,
     auto_language: s.auto_language !== false,
     plan: s.plan || "draft",
+    bot_name: botName(s),
+    leads_enabled: s.leads_enabled !== false,
+    booking_enabled: s.booking_enabled !== false,
+    languages: s.languages || [],
   };
 }
 export function isPro(shop: Shop | PublicShop) {
   return shop.plan === "pro";
+}
+export function botName(chatbot: Pick<Shop, "bot_name">) {
+  return chatbot.bot_name?.trim() || "Mae";
 }

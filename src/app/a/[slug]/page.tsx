@@ -13,12 +13,12 @@ export async function generateMetadata({
   const { slug } = await params,
     shop = await getShop(slug);
   return {
-    title: shop ? `Ask ${shop.name}` : "Clerk not found",
-    description: "A welcoming Mae that answers from this shop’s own pages.",
+    title: shop ? `Ask ${shop.name}` : "Chatbot not found",
+    description: "A shop chatbot that answers from this shop’s own pages.",
     robots: { index: false, follow: false },
   };
 }
-export default async function PublicClerk({
+export default async function PublicChatbot({
   params,
   searchParams,
 }: {

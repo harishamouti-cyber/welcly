@@ -16,6 +16,8 @@ export async function POST(
     const { slug } = await params;
     const shop = await getShop(slug);
     if (!shop) throw new HttpError(404, "This chatbot could not be found.");
+    if (shop.booking_enabled === false)
+      throw new HttpError(400, "This chatbot is not taking bookings.");
     await limited(req, `book:${shop.id}`, 8, 3600);
     const data = await body(
       req,

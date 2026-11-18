@@ -51,7 +51,7 @@ export default async function ConversationDetail({
         {messages.map((m) => (
           <article key={m.id} className={`thread-${m.role}`}>
             <p className="small muted">
-              {m.role === "user" ? "Visitor" : "Clerk"}
+              {m.role === "user" ? "Visitor" : "Chatbot"}
               {m.unknown ? " · Unanswered" : ""}
             </p>
             <p>{m.content}</p>

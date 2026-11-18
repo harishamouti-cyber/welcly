@@ -11,7 +11,15 @@ import {
   sameOrigin,
   HttpError,
 } from "@/lib/security";
-import { createShop, getShop, replacePages, updateShop } from "@/lib/store";
+import {
+  ChatbotLimitError,
+  createChatbot,
+  getShop,
+  listChatbots,
+  replacePages,
+  updateShop,
+} from "@/lib/store";
+import { canCreateChatbot, chatbotLimitMessage } from "@/lib/plans";
 import { demoPages } from "@/lib/demo";
 import { authClient } from "@/lib/supabase";
 import { appUrl } from "@/lib/config";
@@ -50,7 +58,7 @@ async function seedOrDemo(url: string, shopId: string) {
   }
 }
 
-async function indexSeed(shopId: string, pages: Parameters<typeof createShop>[1]) {
+async function indexSeed(shopId: string, pages: Parameters<typeof createChatbot>[1]) {
   try {
     const { indexPages } = await import("@/lib/crawl/index-pages");
     await indexPages(shopId, pages, "replace");
@@ -92,7 +100,7 @@ export async function POST(req: Request) {
     );
     if (data.slug) {
       const existing = await getShop(data.slug);
-      if (!existing) throw new HttpError(404, "This Mae could not be found.");
+      if (!existing) throw new HttpError(404, "This chatbot could not be found.");
       await requireOwner(existing);
       const crawlToken = randomBytes(24).toString("hex");
       const result = await seedOrDemo(data.url || existing.site_url, existing.id);
@@ -138,9 +146,14 @@ export async function POST(req: Request) {
     const id = randomUUID();
     const crawlToken = randomBytes(24).toString("hex");
     const claimToken = randomBytes(32).toString("hex");
-    const result = await seedOrDemo(data.url, id);
     const auth = await authClient();
     const user = auth ? (await auth.auth.getUser()).data.user : null;
+    // Check the plan before the crawl so a full account never pays for one.
+    const owned = user ? await listChatbots(user.id) : [];
+    const allowance = canCreateChatbot(owned);
+    if (user && !allowance.ok)
+      throw new HttpError(403, chatbotLimitMessage(allowance.plan));
+    const result = await seedOrDemo(data.url, id);
     const slug = `${
       result.name
         .toLowerCase()
@@ -181,10 +194,22 @@ export async function POST(req: Request) {
       launcher_position: "right",
       show_powered_by: true,
       auto_language: true,
-      plan: "draft",
-      plan_status: "inactive",
+      // New chatbots join the owner's current plan.
+      plan: allowance.plan,
+      plan_status: allowance.plan === "pro" ? "active" : "inactive",
+      bot_name: "Mae",
+      tone: "friendly",
+      leads_enabled: true,
+      booking_enabled: true,
+      languages: [],
     };
-    await createShop(shop, result.pages);
+    try {
+      await createChatbot(shop, result.pages, user ? allowance.limit : undefined);
+    } catch (error) {
+      if (error instanceof ChatbotLimitError)
+        throw new HttpError(403, chatbotLimitMessage(allowance.plan));
+      throw error;
+    }
     await indexSeed(id, result.pages);
     if (!user)
       (await cookies()).set(`welcly-draft-${id}`, claimToken, {

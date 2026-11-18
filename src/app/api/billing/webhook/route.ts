@@ -1,6 +1,6 @@
 import { failure, HttpError } from "@/lib/security";
 import { verifyWebhookSignature } from "@/lib/billing";
-import { getShop, updateShop } from "@/lib/store";
+import { getShop, setOwnerPlan, updateShop } from "@/lib/store";
 import { adminDb } from "@/lib/supabase";
 import { hasDatabase } from "@/lib/config";
 
@@ -9,6 +9,8 @@ export const runtime = "nodejs";
 /**
  * Lemon Squeezy / Polar webhook scaffold.
  * Activates plan=pro when a subscription is created/updated.
+ * The plan belongs to the account, so it is applied to every chatbot the
+ * owner has. An unclaimed draft only updates itself.
  */
 export async function POST(req: Request) {
   try {
@@ -54,14 +56,16 @@ export async function POST(req: Request) {
       ).toLowerCase();
 
     if (/cancel|expired|refund/.test(event)) {
-      await updateShop(shop.id, {
-        plan: "draft",
+      const patch = {
+        plan: "draft" as const,
         plan_status: "inactive",
         show_powered_by: true,
-      });
+      };
+      if (shop.owner_id) await setOwnerPlan(shop.owner_id, patch);
+      else await updateShop(shop.id, patch);
     } else if (/subscription|order|created|updated|active|paid/.test(event)) {
-      await updateShop(shop.id, {
-        plan: "pro",
+      const patch = {
+        plan: "pro" as const,
         plan_status: "active",
         billing_customer_id:
           String(
@@ -78,7 +82,9 @@ export async function POST(req: Request) {
               shop.billing_subscription_id ||
               "",
           ) || shop.billing_subscription_id,
-      });
+      };
+      if (shop.owner_id) await setOwnerPlan(shop.owner_id, patch);
+      else await updateShop(shop.id, patch);
     }
 
     return Response.json({ ok: true });

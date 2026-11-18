@@ -28,7 +28,7 @@ export async function POST(req: Request) {
         lang: z.string().trim().max(16).optional(),
       }),
     );
-    if (!(await consumeMessage(shop.id, shop.plan, shop.plan_status)))
+    if (!(await consumeMessage(shop)))
       throw new HttpError(429, "Monthly message allowance reached.");
 
     let conversationId = data.conversation_id;

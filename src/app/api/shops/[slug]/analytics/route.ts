@@ -1,4 +1,4 @@
-import { getShop, getLeads } from "@/lib/store";
+import { getShop, getLeads, messagesUsed } from "@/lib/store";
 import { listBookings } from "@/lib/booking";
 import { hasDatabase } from "@/lib/config";
 import { adminDb } from "@/lib/supabase";
@@ -21,7 +21,7 @@ async function exactCount(
   if (extra?.role) query = query.eq("role", extra.role);
   if (extra?.unknown != null) query = query.eq("unknown", extra.unknown);
   const { count, error } = await query;
-  if (error) throw new Error("Mae service is temporarily unavailable.");
+  if (error) throw new Error("The chatbot service is temporarily unavailable.");
   return count || 0;
 }
 
@@ -35,7 +35,7 @@ export async function GET(
     sameOrigin(req);
     const { slug } = await params;
     const shop = await getShop(slug);
-    if (!shop) throw new HttpError(404, "This Mae could not be found.");
+    if (!shop) throw new HttpError(404, "This chatbot could not be found.");
     await requireOwner(shop);
     const [stats, feedback] = await Promise.all([
       conversationStats(shop.id),
@@ -59,6 +59,7 @@ export async function GET(
       leads,
       bookings,
       messages_used: shop.message_count,
+      account_messages_used: await messagesUsed(shop),
       plan: shop.plan || "draft",
       helpful: feedback.helpful,
       unhelpful: feedback.unhelpful,

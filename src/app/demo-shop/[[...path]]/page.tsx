@@ -77,7 +77,7 @@ export default async function DemoShop({
       </footer>
       <Script
         src="/embed.js"
-        data-shop="the-stillroom"
+        data-chatbot="the-stillroom"
         strategy="afterInteractive"
       />
     </div>

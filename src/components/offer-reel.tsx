@@ -208,7 +208,7 @@ export function OfferReel() {
             <p className="reel-bubble assistant">
               The counter is open. Share the link, or add one line to the site.
             </p>
-            <p className="reel-code">{`<script src="/embed.js" data-shop="the-stillroom">`}</p>
+            <p className="reel-code">{`<script src="/embed.js" data-chatbot="the-stillroom">`}</p>
             <p className="reel-bubble assistant">/a/the-stillroom</p>
           </div>
         </div>

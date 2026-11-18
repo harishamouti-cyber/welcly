@@ -3,10 +3,12 @@ import { ownedShop } from "@/lib/dashboard";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { EmbedInstall } from "@/components/embed-install";
 import { appUrl } from "@/lib/config";
+import { embedSnippets } from "@/lib/embed";
+import { botName } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Put Mae on your site",
+  title: "Embed your chatbot",
   robots: { index: false, follow: false },
 };
 
@@ -17,7 +19,7 @@ export default async function Embed({
 }) {
   const { slug } = await params;
   const shop = await ownedShop(slug);
-  const snippet = `<script src="${appUrl}/embed.js" data-shop="${slug}" defer></script>`;
+  const { snippet, iframe } = embedSnippets(appUrl, slug, shop.bot_name);
   const host = new URL(shop.site_url).hostname.replace(/^www\./, "");
 
   return (
@@ -26,6 +28,8 @@ export default async function Embed({
         slug={slug}
         host={host}
         snippet={snippet}
+        iframeSnippet={iframe}
+        botName={botName(shop)}
         publicLink={`${appUrl}/a/${slug}`}
         greeting={shop.greeting}
         brandColor={shop.brand_color}

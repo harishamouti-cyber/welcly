@@ -13,7 +13,7 @@ export async function POST(
     sameOrigin(req);
     const { slug } = await params;
     const shop = await getShop(slug);
-    if (!shop) throw new HttpError(404, "This Mae could not be found.");
+    if (!shop) throw new HttpError(404, "This chatbot could not be found.");
     await requireOwner(shop);
     const token = `wlc_${randomBytes(24).toString("base64url")}`;
     const prefix = token.slice(0, 12);
@@ -32,7 +32,7 @@ export async function DELETE(
     sameOrigin(req);
     const { slug } = await params;
     const shop = await getShop(slug);
-    if (!shop) throw new HttpError(404, "This Mae could not be found.");
+    if (!shop) throw new HttpError(404, "This chatbot could not be found.");
     await requireOwner(shop);
     await updateShop(shop.id, { api_key_hash: null, api_key_prefix: null });
     return Response.json({ ok: true });

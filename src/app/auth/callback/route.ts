@@ -1,7 +1,8 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { authClient, adminDb } from "@/lib/supabase";
-import { getShop } from "@/lib/store";
+import { getShop, listChatbots } from "@/lib/store";
+import { canCreateChatbot } from "@/lib/plans";
 import { validClaim, hash } from "@/lib/security";
 
 function safeNext(raw: string | null) {
@@ -52,12 +53,19 @@ export async function GET(req: Request) {
         Date.now() - Date.parse(shop.created_at) < 7 * 86400000 &&
         validClaim(token, shop.claim_hash)
       ) {
+        // Claiming a draft counts as creating a chatbot on this account.
+        const owned = await listChatbots(user.id);
+        const allowance = canCreateChatbot(owned);
+        if (!allowance.ok)
+          return redirectOn(req, "/dashboard?error=chatbot-limit");
         const result = await adminDb()
           .from("shops")
           .update({
             owner_id: user.id,
             notify_email: user.email,
             claim_hash: null,
+            plan: allowance.plan,
+            plan_status: allowance.plan === "pro" ? "active" : "inactive",
           })
           .eq("id", shop.id)
           .is("owner_id", null)
