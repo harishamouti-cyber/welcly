@@ -21,10 +21,15 @@ A no-code chatbot builder for shops (Shopify stores, small local shops, salons, 
 - Embed: `embed.js` takes `data-chatbot` (old `data-shop` still works), uses the chatbot name. Embed page offers an iframe snippet. Both respect the domain allowlist.
 - Tests: `tests/chatbot-pivot.test.ts` (plan limits, shared pool, renamed DB objects, settings, embed). `tests/clerk.test.ts` renamed to `tests/chatbot-core.test.ts`. Test files now run one at a time because they share the local `.data` store.
 
+## Database
+
+- Migration 011 applied on Supabase project `kxprfommvwqtnwowtcer` on 2026-11-18 (via the Supabase connector).
+- Checked after: 5 new columns, `chatbots` view (security_invoker), `account_usage` (RLS on), `create_chatbot`, `consume_account_message`, `create_clerk` alias. 21 chatbots, all unclaimed drafts, all named Mae. anon cannot call the new functions or read the view. Dry run of `create_chatbot` worked and was rolled back.
+- Supabase security advisor: no new findings. Existing ones: `cron_runs` / `rate_limits` have RLS but no policy (intended, service role only), `match_chunks` and `set_updated_at` have no fixed search_path, `vector` lives in `public`, leaked password protection is off.
+
 ## Waiting on the user
 
-- Apply migration 011 on Supabase project `kxprfommvwqtnwowtcer` (SQL editor or `supabase db push`). Not applied yet.
-- Deploy order: apply the migration first, then deploy this branch. The old deploy keeps working after the migration because `create_clerk` is still there.
+- Merge PR #14, then #15, then #16, and deploy. The database is already ready for the new code, and the old deploy still works.
 
 ## Next
 
