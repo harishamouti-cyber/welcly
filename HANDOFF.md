@@ -1,5 +1,15 @@
 # Welcly handoff
 
+## Award redesign — branch `design/award-redesign` (stacked on PR #16, 2026-11-19)
+
+- Homepage rebuilt (`src/app/page.tsx`, `src/app/award.css`, `src/components/award/*`): ink hero with a real three.js object (moss counter, glass Mae orb, shop pages orbiting) that follows the pointer and turns/lifts with scroll; one pinned four-chapter story in real product UI (paste URL → reads pages → live answer with source + product card + honest “I don’t know” → lead, booking, missed question in the inbox); bento of every feature; Flip playground (3 chatbots, tone, brand colour, launcher side); script/iframe embed tabs; Draft vs Pro pricing read from `PLAN_LIMITS`; FAQ; closing CTA.
+- Docs: `docs/design-research.md` (third pass) and `docs/motion-spec.md` (motion table, written before the code).
+- Widget: token-only premium pass in `edition.css` (brand-colour header, pill composer, citation chips, 0.25s message entrance off under reduced motion).
+- Dashboard: calm Linear-like Studio — paper sidebar, hairlines, 8px radius, small type, accent dot on the active item; group labels Build / Listen / Ship. Markup change only in `dashboard-shell.tsx`; no backend logic touched.
+- Old homepage components (`components/home/mae-read-*`) are no longer used by `/` but left in place.
+- Not done: reduced-motion could not be emulated in the preview tool (checked by code path only); `/how` and `/pricing` pages keep the PR #14 look and still use off-token `#101412` / `#f4f1ea` in `edition.css` header rules outside the homepage.
+
+
 Last updated: 2026-11-18. Branch `cursor/chatbot-pivot`, stacked on PR #15 (`cursor/backend-harden-2ca1`), which is stacked on PR #14.
 
 ## What Welcly is now

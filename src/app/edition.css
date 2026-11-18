@@ -528,113 +528,200 @@
   letter-spacing: -0.05em;
 }
 
+/* Studio (dashboard) — calm, Linear-like. Paper, hairlines, one accent. */
 .studio-app {
   min-height: 100dvh;
-  background: #101412;
-  color: #f4f1ea;
+  background: var(--paper);
+  color: var(--ink);
 }
 .studio-app .app-header {
-  background: #101412;
-  color: #f4f1ea;
-  border-bottom: 1px solid rgb(244 241 234 / 0.12);
-  min-height: 72px;
+  background: var(--raised);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  min-height: 56px;
+}
+.studio-app .app-header .ed-wordmark {
+  font-size: 1.35rem;
 }
 .studio-app .app-header .small,
 .studio-app .text-link {
-  color: #f4f1ea;
+  color: var(--ink);
+  font-size: 13px;
 }
 .studio-app .dashboard-layout {
-  min-height: calc(100dvh - 72px);
-  grid-template-columns: 280px minmax(0, 1fr);
+  min-height: calc(100dvh - 56px);
+  grid-template-columns: 248px minmax(0, 1fr);
 }
 .studio-app .dashboard-sidebar {
-  background: #101412;
-  color: #f4f1ea;
-  border-right: 1px solid rgb(244 241 234 / 0.12);
-  padding: 28px 20px 32px;
+  background: var(--paper);
+  color: var(--ink);
+  border-right: 1px solid var(--line);
+  padding: 24px 12px 32px;
+}
+.studio-app .shop-identity {
+  padding: 0 12px 16px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
 }
 .studio-app .shop-monogram {
-  background: transparent;
-  border: 1px solid rgb(244 241 234 / 0.3);
-  color: #f4f1ea;
-  font-family: var(--display);
-  font-style: italic;
-  font-size: 1.6rem;
+  background: var(--accent);
+  border: 0;
+  color: var(--paper);
+  border-radius: 8px;
+  font-family: var(--body);
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 500;
 }
 .studio-app .shop-identity h2 {
-  font-family: var(--display);
-  font-size: 1.7rem;
-  letter-spacing: -0.03em;
-  color: #f4f1ea;
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.studio-app .studio-mark {
+  display: none;
 }
 .studio-app .small.muted,
-.studio-app .sidebar-note,
 .studio-app .studio-group {
-  color: rgb(244 241 234 / 0.55);
+  color: var(--mute);
+}
+.studio-app .studio-group {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0 12px;
+  margin: 16px 0 4px;
 }
 .studio-app .dashboard-sidebar nav a {
-  color: #f4f1ea;
-  border-radius: 999px;
-  padding: 10px 14px;
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  transition: background-color 0.25s;
 }
-.studio-app .dashboard-sidebar nav a:hover,
+.studio-app .dashboard-sidebar nav a:hover {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  color: var(--ink);
+}
 .studio-app .dashboard-sidebar nav a[aria-current] {
-  background: #f4f1ea;
-  color: #101412;
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.studio-app .dashboard-sidebar nav a[aria-current]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-right: 8px;
 }
 .studio-app .sidebar-new {
-  color: #f4f1ea;
-  border-top-color: rgb(244 241 234 / 0.12);
-}
-.studio-app .sidebar-note {
-  font-size: clamp(1.8rem, 2vw, 2.2rem);
-  letter-spacing: -0.03em;
+  color: var(--ink);
+  border-top-color: var(--line);
+  font-size: 14px;
+  padding-inline: 12px;
 }
 .studio-app .dashboard-main {
   background: var(--paper);
   color: var(--ink);
-  border-radius: 36px 0 0 0;
-  padding: 40px clamp(24px, 4vw, 64px) 72px;
+  border-radius: 0;
+  padding: 32px clamp(24px, 4vw, 64px) 64px;
 }
 .studio-app .dashboard-heading h1,
 .studio-app .arrival h1 {
-  font-size: clamp(3.4rem, 5vw, 5.6rem);
-  line-height: 0.88;
-  letter-spacing: -0.05em;
+  font-size: clamp(2rem, 3vw, 2.75rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
 .studio-app .claim-banner {
-  background: #101412;
-  color: #f4f1ea;
-  border-radius: 18px;
+  background: var(--raised);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
 }
 .studio-app .claim-banner a {
-  color: #f4f1ea;
+  color: var(--accent);
 }
 
+/* Chat widget — premium pass. Tokens + the shop's own brand colour. */
 .chat-panel {
-  border: 0;
-  border-radius: 28px;
-  box-shadow: 0 24px 70px rgb(16 20 18 / 0.16);
+  border: 1px solid var(--line);
+  border-radius: 12px;
   max-width: 420px;
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent),
+    0 32px 64px -32px color-mix(in srgb, var(--ink) 36%, transparent);
 }
 .chat-header {
-  background: #101412;
-  color: #f4f1ea;
+  background: var(--shop-color);
+  color: var(--shop-ink);
   border-bottom: 0;
+  padding: 16px 16px 16px 24px;
 }
 .chat-header h2,
-.chat-header p {
-  color: #f4f1ea;
+.chat-header p,
+.chat-header .reset-chat {
+  color: var(--shop-ink);
 }
 .chat-header p {
-  opacity: 0.7;
+  opacity: 0.78;
+}
+.chat-header .mae-avatar {
+  background: color-mix(in srgb, var(--shop-ink) 16%, transparent);
+  border-radius: 50%;
+}
+.chat-header .reset-chat:hover {
+  background: color-mix(in srgb, var(--shop-ink) 14%, transparent);
+  color: var(--shop-ink);
+}
+.chat-log {
+  background: var(--paper);
+}
+.message.assistant {
+  background: var(--raised);
+  border-radius: 12px 12px 12px 4px;
+}
+.message.user {
+  border-radius: 12px 12px 4px 12px;
+}
+.citations a {
+  text-decoration: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 12px;
+  background: var(--paper);
+}
+.citations a:hover {
+  border-color: var(--accent);
 }
 .chat-composer {
-  border-top: 1px solid var(--line);
+  margin: 12px 16px 0;
+  border-radius: 999px;
+  padding: 6px 6px 6px 16px;
+  background: var(--raised);
+  transition: border-color 0.25s;
+}
+.chat-composer:focus-within {
+  border-color: var(--shop-color);
 }
 .chat-composer button,
 .chat-panel .btn {
   border-radius: 999px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chat-log .message {
+    animation: chat-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 @media (max-width: 900px) {
@@ -696,7 +783,7 @@
     margin: 0 16px 32px;
   }
   .studio-app .dashboard-main {
-    border-radius: 24px 24px 0 0;
+    border-radius: 0;
   }
 }
 

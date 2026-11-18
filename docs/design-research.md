@@ -71,3 +71,34 @@ The canvas is `aria-hidden`. The same story is in HTML. Reduced motion and viewp
 Color stays the existing tokens: paper `#F3F5F2`, ink `#202820`, mute `#5C655D`, line `#D5DAD4`, moss `#3C5946`. Motion stays on GSAP ScrollTrigger scrubbed through the Lenis ticker already on the marketing site. Dashboard motion stays quiet.
 
 The product around that scene is the Studio: the same routes as today (preview, knowledge, bookings, conversations, leads, embed, settings), grouped as Build / Listen / Ship, with the widget preview still the thing you are making.
+
+## Third pass — award redesign (2026-11-18, branch `design/award-redesign`)
+
+Sources checked this pass: Awwwards SOTD listings (latest found: Illoca by Unseen Studio, Sep 2026), the Codrops write-up of Trionn (GSAP + Three.js + Lenis), Utsubo's "Best Three.js websites of 2026", Lapa's 3D category, SiteGPT's homepage and third-party SiteGPT guides, plus the Chatbase / Fin / Linear / Vercel / Stripe / Framer notes above.
+
+### What competitors do, and the gap
+
+- **Chatbase**: product screenshot hero, magenta/blue panels, numbered lifecycle. Clear, but every section is a static card.
+- **SiteGPT**: plain SaaS template — logo strip, feature grid with icons, pricing table from about $39 to $259. Nothing moves with intent. No sense of a specific shop.
+- **Fin**: the strongest of the three (big serif, one 3D ribbon), but it sells to support teams, not to a shop owner.
+- Gap Welcly can own: none of them *show the product working* as you scroll. They show a still widget. Welcly's signature is the real loop — paste, read, answer, lead — performed on screen in product UI, with a single honest 3D object above it.
+
+### Patterns worth using (and how we use them)
+
+| Pattern | Seen at | Welcly use |
+| --- | --- | --- |
+| One hero 3D object, pointer + scroll reactive | Oryzo (Lusion), Shopify Editions | A glass counter mark: moss core, paper "pages" orbiting it. Pointer tilts it, scroll turns it and lifts it out of frame. One object, no scene sprawl. |
+| Pinned scroll story with a scrubbed timeline | Trionn, Imageworks template, Editions | Four chapters in real product UI: URL typed → pages ticked off → answer with source → lead + booking land in the inbox. |
+| SplitText masked line reveal | Fin, most SOTDs | Hero headline and section headings, lines mask from yPercent 110. |
+| Flip layout transitions | Framer, Rauno-style demos | Chatbot switcher (three chatbots, one shop) and the settings playground: the widget preview re-lays out with Flip when name/tone/colour change. |
+| Magnetic primary buttons, fine pointer only | Rauno, many SOTDs | Hero CTA + pricing CTAs. Off on touch and reduced motion. |
+| Lenis smooth scroll on the gsap ticker | Trionn, Editions | Kept from the current site; marketing only; never under reduced motion. |
+| Product UI as the hero object | Linear, Vercel, Framer | The story panels are real widget/inbox UI, not illustrations. |
+
+### What we refuse
+
+Purple gradients, isometric cubes, sparkle/robot icons, "AI-powered", fake logo walls, fake metrics, fake testimonials. Off-system ink (`#101412`) and cream (`#f4f1ea`) from PR #14 are not used on the new homepage: only paper / ink / mute / line / raised / accent.
+
+### Performance budget
+
+Hero canvas: one renderer, DPR cap 1.5, ~2k triangles, paused when off-screen (IntersectionObserver) and when the tab is hidden, loaded with `next/dynamic` only on fine-pointer desktop without reduced motion. Mobile gets a CSS still of the same object.

@@ -26,7 +26,7 @@ export function DashboardShell({
               <SignOut />
             </>
           )}
-          <span className="small muted">Your chatbot</span>
+          <span className="small muted">{shop.bot_name || "Mae"}</span>
           <Link
             className="text-link"
             href={`/a/${shop.slug}`}
@@ -54,7 +54,7 @@ export function DashboardShell({
             {(
               [
                 [
-                  "I Build",
+                  "Build",
                   [
                     ["", "Preview"],
                     ["/knowledge", "Knowledge"],
@@ -63,14 +63,14 @@ export function DashboardShell({
                   ],
                 ],
                 [
-                  "II Listen",
+                  "Listen",
                   [
                     ["/conversations", "Conversations"],
                     ["/leads", "Leads"],
                   ],
                 ],
                 [
-                  "III Ship",
+                  "Ship",
                   [
                     ["/embed", "Put it on your site"],
                     ["/team", "Team"],
@@ -88,7 +88,6 @@ export function DashboardShell({
                     aria-current={active === suffix ? "page" : undefined}
                   >
                     {label}
-                    <span aria-hidden="true">↗</span>
                   </Link>
                 ))}
               </div>
@@ -98,10 +97,6 @@ export function DashboardShell({
             Create another chatbot
             <Arrow />
           </Link>
-          <p className="sidebar-note">
-            One shop.
-            <br />A warmer welcome.
-          </p>
         </aside>
         <main id="main" className="dashboard-main">
           {!shop.owner_id && (
