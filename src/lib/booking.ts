@@ -26,7 +26,7 @@ async function local<T>(fn: (s: State) => T | Promise<T>, write = false) {
   if (!storageReady()) {
     if (write)
       throw new Error(
-        "Mae service is not configured yet. Please try again later.",
+        "The chatbot service is not configured yet. Please try again later.",
       );
     return fn({ services: [], slots: [], bookings: [] });
   }

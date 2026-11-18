@@ -66,7 +66,7 @@ async function localExtra<T>(
 function check(error: { message: string } | null) {
   if (error) {
     console.error("Welcly feature store failed:", error.message);
-    throw new Error("Mae service is temporarily unavailable.");
+    throw new Error("The chatbot service is temporarily unavailable.");
   }
 }
 

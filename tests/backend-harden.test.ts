@@ -49,7 +49,7 @@ test("inactive pro uses the draft allowance", async () => {
 });
 
 test("shop A pages and leads are not returned for shop B", async () => {
-  const { createShop, getLeads, getPages, saveLead } = await import("../src/lib/store");
+  const { createChatbot, getLeads, getPages, saveLead } = await import("../src/lib/store");
   const a = shop({ id: randomUUID(), slug: `iso-a-${randomUUID().slice(0, 8)}`, name: "A" });
   const b = shop({
     id: randomUUID(),
@@ -65,8 +65,8 @@ test("shop A pages and leads are not returned for shop B", async () => {
     text: "We ship to Canada.",
     fetched_at: new Date().toISOString(),
   };
-  await createShop(a, [page]);
-  await createShop(b, []);
+  await createChatbot(a, [page]);
+  await createChatbot(b, []);
   const bPages = await getPages(b.id);
   assert.equal(bPages.some((item) => item.shop_id === a.id), false);
   await saveLead({
@@ -213,7 +213,7 @@ test("weak vector hits and invented prices are dropped", async () => {
 test("crawl skips excluded paths and a webhook body is signed", async () => {
   const { urlExcluded } = await import("../src/lib/crawl/discover");
   const { signWebhook } = await import("../src/lib/hooks");
-  const { createShop, shopByApiKey, updateShop } = await import("../src/lib/store");
+  const { createChatbot, shopByApiKey, updateShop } = await import("../src/lib/store");
   const { hash } = await import("../src/lib/security");
   assert.equal(urlExcluded("https://shop.example/blogs/post", ["/blogs"]), true);
   assert.equal(urlExcluded("https://shop.example/pages/about", ["/blogs"]), false);
@@ -231,7 +231,7 @@ test("crawl skips excluded paths and a webhook body is signed", async () => {
     name: "Keyed",
     api_key_hash: hash(token),
   });
-  await createShop(row, []);
+  await createChatbot(row, []);
   const found = await shopByApiKey(token);
   assert.equal(found?.id, id);
   await updateShop(id, { api_key_hash: null });
@@ -296,7 +296,7 @@ test("health and usage cron stay safe without secrets", async () => {
 test("create, crawl, chat, miss, lead, book, and hit the draft cap", async () => {
   const { extractReadable } = await import("../src/lib/crawl/extract");
   const { answerQuestion } = await import("../src/lib/answers");
-  const { createShop, getLeads, consumeMessage, saveLead } = await import("../src/lib/store");
+  const { createChatbot, getLeads, consumeMessage, saveLead } = await import("../src/lib/store");
   const { addService, addSlot, createBooking } = await import("../src/lib/booking");
   const { unansweredQuestions, saveConversationMessages, createConversation } =
     await import("../src/lib/feature-store");
@@ -320,7 +320,7 @@ test("create, crawl, chat, miss, lead, book, and hit the draft cap", async () =>
     text: extracted.text,
     fetched_at: new Date().toISOString(),
   };
-  await createShop(row, [page]);
+  await createChatbot(row, [page]);
 
   const known = await answerQuestion(row, [page], "Do you ship to Canada?");
   assert.equal(known.unknown, false);
@@ -375,7 +375,7 @@ test("create, crawl, chat, miss, lead, book, and hit the draft cap", async () =>
   assert.equal(booking.shop_id, id);
 
   let allowed = true;
-  for (let i = 0; i < 200; i++) allowed = await consumeMessage(id, "draft");
+  for (let i = 0; i < 200; i++) allowed = await consumeMessage({ id, owner_id: null, plan: "draft" });
   assert.equal(allowed, true);
-  assert.equal(await consumeMessage(id, "draft"), false);
+  assert.equal(await consumeMessage({ id, owner_id: null, plan: "draft" }), false);
 });

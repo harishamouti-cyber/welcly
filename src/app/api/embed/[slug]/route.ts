@@ -1,7 +1,7 @@
 import { getShop } from "@/lib/store";
 import { appUrl } from "@/lib/config";
 import { shopOrigins } from "@/lib/security";
-import { isPro } from "@/lib/types";
+import { botName, isPro } from "@/lib/types";
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ slug: string }> },
@@ -16,6 +16,7 @@ export async function GET(
   return Response.json(
     {
       name: shop.name,
+      bot_name: botName(shop),
       brand_color: shop.brand_color,
       logo_url: shop.logo_url || null,
       launcher_position: shop.launcher_position || "right",

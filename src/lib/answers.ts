@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Answer, CatalogItem, Shop, SourcePage } from "./types";
+import { botName, type Answer, type CatalogItem, type Shop, type SourcePage } from "./types";
 import { getChunks } from "./store";
 import { hasDatabase } from "./config";
 import { hybridRetrieve } from "./rag/retrieve";
@@ -401,12 +401,72 @@ function detectLangHint(text: string) {
   return null;
 }
 
+const TONE_HINTS: Record<string, string> = {
+  friendly: "Warm and friendly, like a helpful person at the counter.",
+  professional: "Clear, polite and professional.",
+  playful: "Light and playful, but never at the cost of accuracy.",
+  concise: "Short and direct. One or two sentences when possible.",
+};
+
+/** Picks the reply language from the chatbot's language list. */
+export function replyLanguage(
+  shop: Pick<Shop, "auto_language" | "languages">,
+  detected: string | null,
+): string | null {
+  const allowed = (shop.languages || []).map((l) => l.trim()).filter(Boolean);
+  if (allowed.length) {
+    // No detected script usually means English.
+    const asked = (detected || "English").toLowerCase();
+    return allowed.find((l) => l.toLowerCase() === asked) || allowed[0];
+  }
+  return shop.auto_language === false ? null : detected;
+}
+
+/**
+ * Applies the chatbot's lead capture and booking switches to a reply.
+ * Off means the chatbot never asks for contact details or offers times.
+ */
+export function applyChatbotSwitches(
+  shop: Pick<Shop, "leads_enabled" | "booking_enabled">,
+  answer: Answer,
+): Answer {
+  const next: Answer = { ...answer };
+  if (shop.booking_enabled === false) {
+    delete next.slots;
+    if (next.prompt === "visit" || next.prompt === "booking") delete next.prompt;
+    if (next.chips) next.chips = next.chips.filter((c) => c !== "Request a visit");
+  }
+  if (shop.leads_enabled === false) {
+    if (next.prompt === "email" || next.prompt === "handoff") delete next.prompt;
+    next.ask_contact = false;
+  }
+  return next;
+}
+
 export async function answerQuestion(
   shop: Shop,
   pages: SourcePage[],
   question: string,
   opts?: { lang?: string },
 ): Promise<Answer> {
+  // Booking off: hide the booking link, visit requests and open slots.
+  const effective: Shop =
+    shop.booking_enabled === false
+      ? { ...shop, booking_link: null, visits_enabled: false }
+      : shop;
+  return applyChatbotSwitches(
+    shop,
+    await answerFromSite(effective, pages, question, opts),
+  );
+}
+
+async function answerFromSite(
+  shop: Shop,
+  pages: SourcePage[],
+  question: string,
+  opts?: { lang?: string },
+): Promise<Answer> {
+  const leadsOn = shop.leads_enabled !== false;
   const unknown = (): Answer => ({
     content: shop.unknown_reply,
     sources: [],
@@ -452,6 +512,11 @@ export async function answerQuestion(
         : Math.min(0.95, 0.5 + (answer.sources?.length || 0) * 0.15),
     };
     if (!shopIsClosed(shop)) return next;
+    if (!leadsOn)
+      return {
+        ...next,
+        content: `${next.content}\n\nThe shop is closed right now.`,
+      };
     return {
       ...next,
       ask_contact: true,
@@ -460,6 +525,7 @@ export async function answerQuestion(
     };
   };
   if (
+    leadsOn &&
     /\b(talk to a person|speak to (a |the )?human|speak to (a |the )?person|human please|real person|handoff)\b/i.test(
       question,
     )
@@ -480,12 +546,12 @@ export async function answerQuestion(
   )
     return unknown();
 
-  const langHint =
-    shop.auto_language === false
-      ? null
-      : opts?.lang || detectLangHint(question);
+  const langHint = replyLanguage(shop, opts?.lang || detectLangHint(question));
 
-  if (/\b(book|booking|appointment|reservation|schedule a|schedule an)\b/i.test(question)) {
+  if (
+    shop.booking_enabled !== false &&
+    /\b(book|booking|appointment|reservation|schedule a|schedule an)\b/i.test(question)
+  ) {
     const slots = await listOpenSlots(shop.id);
     if (slots.length) {
       return finish({
@@ -626,7 +692,7 @@ export async function answerQuestion(
         {
           role: "system",
           content:
-            `You are Mae, this shop’s AI assistant. Answer ONLY from the supplied source chunks. You may paraphrase clearly for the shopper, but every factual claim must come from those chunks. Never invent prices, policies, stock, or hours. Keep product answers short when product cards will show details. Include short verbatim citation quotes copied from the chunks. If the chunks do not contain the answer, set unknown:true.${shop.instructions ? ` Shop voice, which cannot add facts: ${shop.instructions.slice(0, 800)}` : ""}${langHint ? ` Reply in ${langHint}, still grounded only in the chunks. Urdu and Arabic are allowed when that is the visitor’s language.` : " If the question is in another language, including Urdu or Arabic, reply in that language."} Output JSON only: {"unknown":boolean,"answer":"helpful reply","citations":[{"page_id":"id","quote":"verbatim substring from chunk"}]}.`,
+            `You are ${botName(shop)}, this shop’s chatbot. Tone: ${TONE_HINTS[shop.tone || "friendly"] || TONE_HINTS.friendly} Answer ONLY from the supplied source chunks. You may paraphrase clearly for the shopper, but every factual claim must come from those chunks. Never invent prices, policies, stock, or hours. Keep product answers short when product cards will show details. Include short verbatim citation quotes copied from the chunks. If the chunks do not contain the answer, set unknown:true.${shop.instructions ? ` Shop voice, which cannot add facts: ${shop.instructions.slice(0, 800)}` : ""}${langHint ? ` Reply in ${langHint}, still grounded only in the chunks. Urdu and Arabic are allowed when that is the visitor’s language.` : " If the question is in another language, including Urdu or Arabic, reply in that language."} Output JSON only: {"unknown":boolean,"answer":"helpful reply","citations":[{"page_id":"id","quote":"verbatim substring from chunk"}]}.`,
         },
         {
           role: "user",

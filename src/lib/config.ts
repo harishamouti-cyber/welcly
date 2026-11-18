@@ -1,3 +1,5 @@
+import { PLAN_LIMITS } from "./plans";
+
 function stripSlash(url: string) {
   return url.replace(/\/$/, "");
 }
@@ -82,10 +84,11 @@ export const hasAuth = Boolean(
 export const localMode =
   process.env.WELCLY_LOCAL_MODE === "true" ||
   process.env.NODE_ENV === "development";
-export const MESSAGE_CAP = 1000;
+/** Pro monthly messages. Plan limits live in ./plans. */
+export const MESSAGE_CAP = PLAN_LIMITS.pro.messages;
 export function requireStorage() {
   if (!hasDatabase && !localMode)
     throw new Error(
-      "Mae service is not configured yet. Please try again later.",
+      "The chatbot service is not configured yet. Please try again later.",
     );
 }

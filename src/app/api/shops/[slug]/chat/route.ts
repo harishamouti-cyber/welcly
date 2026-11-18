@@ -22,7 +22,7 @@ export async function POST(
     sameOrigin(req);
     const { slug } = await params;
     const shop = await getShop(slug);
-    if (!shop) throw new HttpError(404, "This Mae could not be found.");
+    if (!shop) throw new HttpError(404, "This chatbot could not be found.");
     await limited(req, `chat:${shop.id}`, 20, 60);
     await limited(req, `shop-total:${shop.id}`, 200, 3600);
     const data = await body(
@@ -33,7 +33,7 @@ export async function POST(
         lang: z.string().trim().max(16).optional(),
       }),
     );
-    if (!(await consumeMessage(shop.id, shop.plan, shop.plan_status)))
+    if (!(await consumeMessage(shop)))
       throw new HttpError(
         429,
         "This shop has reached its monthly message allowance. Please contact the shop through its website.",

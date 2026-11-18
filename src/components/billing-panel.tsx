@@ -10,10 +10,11 @@ export function BillingPanel({ shop }: { shop: Shop }) {
   return (
     <section className="billing-panel">
       <div>
-        <p className="small muted">One shop. One simple plan.</p>
+        <p className="small muted">One shop account. Up to three chatbots.</p>
         <h2>$24 / month</h2>
         <ul>
-          <li>Up to 1,000 messages a month</li>
+          <li>Up to 3 chatbots, one per site or location</li>
+          <li>1,000 messages a month across all your chatbots</li>
           <li>Public link + embed widget</li>
           <li>Visitor emails and human handoff</li>
           <li>Hide “Powered by Welcly” on the paid plan</li>

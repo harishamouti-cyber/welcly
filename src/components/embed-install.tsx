@@ -47,7 +47,7 @@ const PLATFORMS = [
     steps: [
       "Open the HTML template that wraps your storefront.",
       "Paste the embed snippet just before </body>.",
-      "Deploy or refresh — Mae bubble appears bottom-right.",
+      "Deploy or refresh — the chatbot bubble appears bottom-right.",
     ],
   },
 ] as const;
@@ -56,6 +56,8 @@ type Props = {
   slug: string;
   host: string;
   snippet: string;
+  iframeSnippet: string;
+  botName: string;
   publicLink: string;
   greeting: string;
   brandColor: string;
@@ -66,6 +68,8 @@ export function EmbedInstall({
   slug,
   host,
   snippet,
+  iframeSnippet,
+  botName,
   publicLink,
   greeting,
   brandColor,
@@ -97,7 +101,7 @@ export function EmbedInstall({
 
         <section className="embed-card">
           <span className="step-number">1</span>
-          <h2>Add Mae to your site</h2>
+          <h2>Add {botName} to your site</h2>
           <div className="platform-tabs" role="tablist" aria-label="Platform">
             {PLATFORMS.map((p) => (
               <button
@@ -122,6 +126,11 @@ export function EmbedInstall({
             Paste just before <code>&lt;/body&gt;</code>. The bubble appears in
             the corner you choose below.
           </p>
+          <p className="small muted">
+            Prefer an inline chat box? Use the iframe instead. Both only load
+            on your site and the allowed domains in Settings.
+          </p>
+          <CopyBox text={iframeSnippet} label="Copy iframe code" />
         </section>
 
         <section className="embed-card">
@@ -215,12 +224,12 @@ export function EmbedInstall({
             style={{ ["--bubble" as string]: color }}
           >
             <button type="button" className="welcly-fab" aria-hidden="true">
-              Mae
+              {botName}
             </button>
             <div className="welcly-panel">
-              <header style={{ background: color }}>Mae · {host}</header>
+              <header style={{ background: color }}>{botName} · {host}</header>
               <p>{hello}</p>
-              <div className="welcly-panel-input">Ask Mae…</div>
+              <div className="welcly-panel-input">Ask {botName}…</div>
             </div>
           </div>
         </div>

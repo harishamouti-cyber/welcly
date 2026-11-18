@@ -1,4 +1,5 @@
 import { failure, HttpError } from "@/lib/security";
+import { botName } from "@/lib/types";
 import { claimCron, releaseCron } from "@/lib/cron-lock";
 import { adminDb } from "@/lib/supabase";
 import { hasDatabase } from "@/lib/config";
@@ -54,7 +55,7 @@ export async function GET(req: Request) {
     for (let from = 0; from < 400; from += 40) {
       const { data, error } = await adminDb()
         .from("shops")
-        .select("id,name,notify_email")
+        .select("id,name,notify_email,bot_name")
         .not("notify_email", "is", null)
         .range(from, from + 39);
       if (error) throw new Error(error.message);
@@ -91,7 +92,7 @@ export async function GET(req: Request) {
           .slice(0, 5)
           .map(([q, count]) => `- ${q} (${count})`);
         const text = [
-          `Weekly report for ${shop.name}`,
+          `Weekly chatbot report for ${shop.name} (${botName(shop)})`,
           "",
           `Leads this week: ${leads}`,
           `Bookings this week: ${bookings}`,
@@ -111,7 +112,7 @@ export async function GET(req: Request) {
           body: JSON.stringify({
             from: process.env.EMAIL_FROM,
             to: [shop.notify_email],
-            subject: `Mae’s week at ${shop.name}`,
+            subject: `${botName(shop)}’s week at ${shop.name}`,
             text,
           }),
         });

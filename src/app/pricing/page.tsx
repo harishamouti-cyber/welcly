@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },
   title: "Draft and Pro",
   description:
-    "Try a shop chatbot free. Pro is planned at $24 a month for 1,000 messages, the widget, bookings, and leads.",
+    "Build a chatbot for your shop free. Pro is planned at $24 a month for 3 chatbots, 1,000 messages, the widget, bookings, and leads.",
 };
 export default function Pricing() {
   return (
@@ -19,7 +19,7 @@ export default function Pricing() {
           <div className="pricing-intro">
             <p className="ed-kicker"><span>02</span> Allowances</p>
             <h1 data-hero>
-              One chatbot.
+              Your chatbots.
               <br />
               <em>Two allowances.</em>
             </h1>
@@ -46,6 +46,7 @@ export default function Pricing() {
               </p>
               <ul>
                 {[
+                  "1 chatbot",
                   "200 messages a month",
                   "Answers from your public pages",
                   "Booking slots, leads, and missed questions",
@@ -69,7 +70,8 @@ export default function Pricing() {
               </p>
               <ul>
                 {[
-                  "1,000 messages a month",
+                  "Up to 3 chatbots, one per site or location",
+                  "1,000 messages a month across your chatbots",
                   "Weekly resync and on-demand Resync",
                   "Booking email and the Monday report",
                   "Source links with every answer",

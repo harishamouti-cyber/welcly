@@ -23,7 +23,7 @@ export async function POST(
     sameOrigin(req);
     const { slug } = await ctx.params;
     const shop = await getShop(slug);
-    if (!shop) throw new HttpError(404, "This Mae could not be found.");
+    if (!shop) throw new HttpError(404, "This chatbot could not be found.");
     await requireOwner(shop);
     await body(req, z.object({}).optional().default({}));
 

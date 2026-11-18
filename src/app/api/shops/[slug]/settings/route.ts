@@ -9,7 +9,7 @@ import {
   requireOwner,
   sameOrigin,
 } from "@/lib/security";
-import { isPro } from "@/lib/types";
+import { CHATBOT_TONES, isPro, type Shop } from "@/lib/types";
 
 const boolish = z
   .union([z.boolean(), z.enum(["true", "false"])])
@@ -23,13 +23,31 @@ export async function PATCH(
     sameOrigin(req);
     const { slug } = await params;
     const shop = await getShop(slug);
-    if (!shop) throw new HttpError(404, "This Mae could not be found.");
+    if (!shop) throw new HttpError(404, "This chatbot could not be found.");
     await requireOwner(shop);
     const data = await body(
       req,
       z
         .object({
           name: z.string().trim().min(1).max(80).optional(),
+          bot_name: z.string().trim().min(1).max(40).optional(),
+          tone: z.enum(CHATBOT_TONES as [string, ...string[]]).optional(),
+          leads_enabled: boolish.optional(),
+          booking_enabled: boolish.optional(),
+          languages: z
+            .union([z.array(z.string()), z.string().max(200)])
+            .optional()
+            .transform((value) => {
+              if (value === undefined) return undefined;
+              const list = Array.isArray(value) ? value : value.split(/[\n,]/);
+              return [
+                ...new Set(
+                  list
+                    .map((item) => item.trim())
+                    .filter((item) => /^[\p{L} -]{2,30}$/u.test(item)),
+                ),
+              ].slice(0, 8);
+            }),
           greeting: z.string().trim().min(1).max(300).optional(),
           unknown_reply: z.string().trim().min(1).max(300).optional(),
           brand_color: z
@@ -104,6 +122,12 @@ export async function PATCH(
 
     const patch: Parameters<typeof updateShop>[1] = {};
     if (data.name !== undefined) patch.name = data.name;
+    if (data.bot_name !== undefined) patch.bot_name = data.bot_name;
+    if (data.tone !== undefined) patch.tone = data.tone as Shop["tone"];
+    if (data.leads_enabled !== undefined) patch.leads_enabled = data.leads_enabled;
+    if (data.booking_enabled !== undefined)
+      patch.booking_enabled = data.booking_enabled;
+    if (data.languages !== undefined) patch.languages = data.languages;
     if (data.greeting !== undefined) patch.greeting = data.greeting;
     if (data.unknown_reply !== undefined) patch.unknown_reply = data.unknown_reply;
     if (data.brand_color !== undefined) patch.brand_color = data.brand_color;
