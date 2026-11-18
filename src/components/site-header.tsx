@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { LogoMark } from "./brand";
 import { usePathname } from "next/navigation";
 
 const links = [
@@ -17,7 +18,7 @@ export function SiteHeader({ tone = "paper" }: { tone?: "paper" | "ink" }) {
   return (
     <header className={`site-header wrap${tone === "ink" ? " is-ink" : ""}`}>
       <Link href="/" className="ed-wordmark" aria-label="Welcly home">
-        <span className="ed-mark" aria-hidden="true" />
+        <LogoMark className="ed-mark" />
         Welcly
       </Link>
       <button

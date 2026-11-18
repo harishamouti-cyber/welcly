@@ -125,3 +125,22 @@ Chatbase (magenta/blue cards, isometric cubes), SiteGPT (template feature grid),
 - Type: Archivo expanded (shop-sign width) in sentence case + Geist.
 - Signature: a sunlit shop room drawn in three.js. Window light throws mullion shadows across the wall. A laptop on the counter shows the shop's site. Scroll: the URL is pasted, the pages are read, then the Welcly hub — an enamel tile with a brass mark — drops in, turns and docks on the laptop, the screen becomes the chat, and a lead, a booking and a missed question rise out of it.
 - After the scene: real questions by shop type (marked as examples), how an answer is made, features, the settings playground, the Studio, install, what it will not do, pricing, FAQ.
+
+## Fifth pass — more skills, a new mark, more 3D (2026-11-19)
+
+### Repos read this pass (cloned to scratch, read only; nothing installed or run)
+| Repo | What we took |
+| --- | --- |
+| `greensock/gsap-skills` (official) | ScrollTrigger `containerAnimation` for the pinned horizontal feature gallery, `batch()` for staggers, `quickTo()` for pointer-follow buttons, `ScrollTrigger.sort()` + `refresh()` after a late pin, transforms only. |
+| `devmartinese/awwwards-animations-skill` | Pattern catalogue (masked line reveals, parallax, image reveal, magnetic buttons) and its "one idea per section" rule. |
+| `cloudai-x/threejs-skills` | Performance: measure `renderer.info`, dispose geometry/material/texture on unmount, keep few live contexts. Basis for the on-demand 3D hub. |
+| `freshtechbro/claudedesignskills`, `mrgoonie/claudekit-skills`, `deveshpunjabi/3d-website-skill` | Three.js product-object patterns: object + soft contact shadow + environment lighting; pointer tilt; scroll-linked rotation. |
+| `neonwatty/logo-designer-skill`, `rknall/claude-skills` (svg-logo-designer), `rampstackco/claude-skills` (brand-identity) | Logo process: several concepts side by side, test at 16–32 px and on dark, one mark used everywhere (header, favicon, app icon, share image). |
+| `Owl-Listener/designer-skills` | Design-ops checklists (states, contrast, focus) used for the Studio dark mode review. |
+| Earlier: `anthropics/skills` frontend-design, `Leonxlnx/taste-skill`, `nextlevelbuilder/ui-ux-pro-max-skill` | Anti-template rules, one effect + moments, no purple for chatbot products. |
+
+### New mark
+Four concepts were drawn (hub, service bell, W monogram, open door). Chosen: **the hub** — the enamel tile with an open brass speech ring and dot, the same object that docks on the laptop in the 3D scene, so the logo and the hero are one idea. Files: `public/brand/welcly-mark.svg`, `welcly-app-icon.svg` (+ PNGs), `src/app/icon.svg`, inline `LogoMark` in `components/brand.tsx`.
+
+### More 3D, without the memory cost
+`components/three/hub-3d.tsx` mounts a small WebGL hub only while its slot is near the viewport and destroys the context when it leaves (at most two live at once beside the scene). Used on the pricing cards (one hub for Draft, three for Pro — the plan difference made physical), the closing section and the How it works hero. Reduced motion or no WebGL shows the flat mark.

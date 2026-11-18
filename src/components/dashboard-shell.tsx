@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Arrow } from "./brand";
+import { Arrow, LogoMark } from "./brand";
 import type { Shop } from "@/lib/types";
 import { SignOut } from "./sign-out";
 import { DeleteAccount } from "./delete-account";
@@ -17,7 +17,7 @@ export function DashboardShell({
     <div className="studio-app">
       <header className="app-header">
         <Link href="/" className="ed-wordmark" aria-label="Welcly home">
-          <span className="ed-mark" aria-hidden="true" />
+          <LogoMark className="ed-mark" />
           Welcly
         </Link>
         <div className="app-header-right">

@@ -10,11 +10,10 @@
   line-height: 1;
 }
 .ed-mark {
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
-  background: var(--accent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: block;
 }
 
 .site-header {

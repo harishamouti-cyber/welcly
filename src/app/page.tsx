@@ -7,6 +7,7 @@ import { CounterStory } from "@/components/scene/counter-story";
 import { DevTabs } from "@/components/home/dev-tabs";
 import { StudioShots } from "@/components/home/studio-shots";
 import { Quotes } from "@/components/home/quotes";
+import { Hub3D } from "@/components/three/hub-3d";
 import { AnswerPath } from "@/components/home/answer-path";
 import { Statement } from "@/components/home/statement";
 import { HomeMotion } from "@/components/home/home-motion";
@@ -262,6 +263,7 @@ export default function Home() {
           </div>
           <div className="plans">
             <article className="plan">
+              <Hub3D className="plan-hub" />
               <h3>Draft</h3>
               <p className="price" data-count="0">$0</p>
               <p className="plan-sub">While you try it</p>
@@ -277,6 +279,7 @@ export default function Home() {
               </Link>
             </article>
             <article className="plan is-pro">
+              <Hub3D className="plan-hub" layout="trio" dark />
               <h3>Pro</h3>
               <p className="price" data-count="24">$24</p>
               <p className="plan-sub">A month, planned price</p>
@@ -308,11 +311,14 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="closing" aria-labelledby="closing-title">
-          <h2 id="closing-title">Your website already has the answers. Give them a counter.</h2>
-          <Link className="btn-h is-brass" href="/#shop-url">
-            Create your chatbot
-          </Link>
+        <section className="closing has-hub" aria-labelledby="closing-title">
+          <div className="closing-copy">
+            <h2 id="closing-title">Your website already has the answers. Give them a counter.</h2>
+            <Link className="btn-h is-brass" href="/#shop-url">
+              Create your chatbot
+            </Link>
+          </div>
+          <Hub3D className="closing-hub" dark />
         </section>
       </main>
       <SiteFooter />

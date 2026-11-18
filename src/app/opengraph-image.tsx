@@ -28,7 +28,7 @@ export default async function OpenGraph() {
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 40 }}>
-        <div style={{ width: 28, height: 28, borderRadius: 8, background: C.brass, display: "flex" }} />
+        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiByb2xlPSJpbWciPjx0aXRsZT5XZWxjbHk8L3RpdGxlPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSIjMjQzOEE4Ii8+PHBhdGggZD0iTTI3NSAzNDlBMTA0IDEwNCAwIDEgMSAzNDkgMjc1IiBmaWxsPSJub25lIiBzdHJva2U9IiNFM0IzNDEiIHN0cm9rZS13aWR0aD0iNTIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjM1NyIgY3k9IjM1NyIgcj0iMzUiIGZpbGw9IiNFM0IzNDEiLz48L3N2Zz4=" width={48} height={48} alt="" />
         Welcly
       </div>
       <div style={{ display: "flex", fontSize: 84, lineHeight: 1, letterSpacing: -3, maxWidth: 980 }}>

@@ -45,3 +45,6 @@ Written before animation code (CLAUDE.md rule). Easings and durations from WELCL
 | Closing headline | scroll in | scale 0.92→1 | scrub 0.6 | none | Static |
 | Footer wordmark | enter | letters yPercent 100→0, opacity | 1s, stagger 0.05 | expo.out | Shown |
 | Primary buttons | pointer (desktop mouse) | x/y toward pointer ×0.25 via quickTo | 0.5s | power3.out | Off |
+
+| 3D hub objects (pricing, closing, How hero) | slot near viewport | pointer tilt (lerp 0.06), scroll-linked turn (±0.8 rad over the pass), float bob ±0.025 | continuous | lerp / sine | Flat mark, no WebGL |
+| Opening splash | removed | the fake 00–100 loading counter is gone; the page renders at once | — | — | — |

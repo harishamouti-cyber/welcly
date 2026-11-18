@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { MarketingMotion } from "@/components/marketing-motion";
 import { PLAN_LIMITS } from "@/lib/plans";
+import { Hub3D } from "@/components/three/hub-3d";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },
@@ -68,6 +69,7 @@ export default function Pricing() {
         <section className="band is-tight" aria-label="Plans">
           <div className="plans">
             <article className="plan">
+              <Hub3D className="plan-hub" />
               <h2>Draft</h2>
               <p className="price">$0</p>
               <p className="plan-sub">While you try it</p>
@@ -81,6 +83,7 @@ export default function Pricing() {
               </Link>
             </article>
             <article className="plan is-pro">
+              <Hub3D className="plan-hub" layout="trio" dark />
               <h2>Pro</h2>
               <p className="price">$24</p>
               <p className="plan-sub">A month, planned price</p>
