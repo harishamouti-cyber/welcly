@@ -12,6 +12,7 @@
 - Studio: real screenshots in `public/studio/` (settings with live preview, reading progress) on the homepage; dark mode toggle in the Studio header (`components/studio-theme.tsx`, follows the system until chosen; widget preview stays light). Broken shop logo in the chat header now falls back to the mark.
 - Quotes: `src/lib/testimonials.ts` is empty on purpose; the homepage section appears only when real, permitted quotes are added.
 - Seen while capturing: a local draft from example.com stays at "1 / 7 pages" (its other links leave the host). Worth a look in the crawl code; not changed here.
+- v4: sample business is now **Northbank Coffee** (fictional roaster and café, `northbank.example`, slug `northbank-coffee`); name, address and slug live in `DEMO_NAME`, `DEMO_SITE_URL`, `DEMO_SLUG` in `src/lib/demo.ts` and every route/test reads them from there. Haze over the laptop removed (the additive light-beam planes are gone; dust kept behind the counter). Shadow maps back to 2048 to save memory. Hero: opening camera glide, hub drops in and hovers/turns before it docks, plant sways. Middle sections: headline line reveals, drifting topic rows, pinned horizontal feature gallery (desktop), Studio screenshot zoom, typed-in language chat, list staggers, price count-up, closing scale, footer letters. Custom cursor ring and the Next.js dev badge removed. Docs: `docs/motion-spec.md` v4 table.
 - Not verified: reduced motion in a real browser (preview can't emulate it); Studio pages for a claimed account (only a draft was checked).
 
 ## What Welcly is now

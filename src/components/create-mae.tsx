@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { DEMO_SITE_URL } from "@/lib/demo";
 import { useRouter } from "next/navigation";
 import { Arrow } from "./brand";
 import { OpeningCounter } from "./opening-counter";
@@ -172,7 +173,7 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
                     className="btn secondary"
                     type="button"
                     onClick={() =>
-                      void create(url || "https://stillroom.example", true)
+                      void create(url || DEMO_SITE_URL, true)
                     }
                   >
                     Try again
@@ -186,7 +187,7 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
             <button
               className="sample-link"
               type="button"
-              onClick={() => void create("https://stillroom.example", true)}
+              onClick={() => void create(DEMO_SITE_URL, true)}
             >
               Just looking? Start with our sample shop <Arrow diagonal />
             </button>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DEMO_SLUG } from "@/lib/demo";
 import { notFound } from "next/navigation";
 import { getShop } from "@/lib/store";
 import { publicShop } from "@/lib/types";
@@ -36,7 +37,7 @@ export default async function PublicChatbot({
           <Brand />
           <a
             className="text-link"
-            href={shop.slug === "the-stillroom" ? "/demo-shop" : shop.site_url}
+            href={shop.slug === DEMO_SLUG ? "/demo-shop" : shop.site_url}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -54,7 +55,7 @@ export default async function PublicChatbot({
         {embedded && <h1 className="sr-only">Ask {shop.name}</h1>}
         <ChatPanel
           shop={publicShop(shop)}
-          example={shop.slug === "the-stillroom"}
+          example={shop.slug === DEMO_SLUG}
         />
       </main>
       {!embedded && (

@@ -1,4 +1,5 @@
 import { failure, HttpError } from "@/lib/security";
+import { DEMO_SITE_URL } from "@/lib/demo";
 import { adminDb } from "@/lib/supabase";
 import { hasDatabase, appUrl } from "@/lib/config";
 import { updateShop } from "@/lib/store";
@@ -26,7 +27,7 @@ export async function GET(req: Request) {
       .select(
         "id,slug,site_url,brand_locked,brand_color,logo_url,brand_font,resync_interval,catalog_fetched_at,created_at,excluded_paths",
       )
-      .not("site_url", "eq", "https://stillroom.example")
+      .not("site_url", "eq", DEMO_SITE_URL)
       .order("catalog_fetched_at", { ascending: true, nullsFirst: true })
       .limit(30);
     if (error) throw new Error(error.message);

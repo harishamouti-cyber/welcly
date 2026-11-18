@@ -23,3 +23,25 @@ Written before animation code (CLAUDE.md rule). Easings and durations from WELCL
 | Smooth scroll | marketing pages | Lenis lerp 0.1 on gsap.ticker | — | — | Not created |
 | Dashboard | — | colour only | 0.25s CSS | ease | Same |
 | Chat widget | new message | opacity 0→1, translateY 8→0 | 0.25s CSS | expo.out curve | None |
+
+## v4 additions (2026-11-19)
+
+| Section | Trigger | Property | Duration | Easing | Reduced-motion fallback |
+| --- | --- | --- | --- | --- | --- |
+| Scene opening shot | load | camera glides in from a wider, higher view | 2.4s | quart out | Still frame |
+| Hub in the hero | load, then always until it docks | drops in from above, hovers (bob ±0.06), turns slowly, 1.75x size shrinking to 1x as it docks | 1.6s drop, continuous hover | quart out / sine | Still frame, docked |
+| Plant | always | leaf rotation ±0.04 rad | continuous | sine | Still |
+| Section headlines | enter (top 85%) | SplitText lines yPercent 110→0, masked | 1.1s, stagger 0.08 | expo.out | Shown |
+| Section intros and notes | enter (top 90%) | opacity 0→1, y 20→0 | 0.9s | expo.out | Shown |
+| Topic rows | scroll through the section | row 1 xPercent 6→-18, row 2 -18→6 | scrub 0.6 | none | Rows wrap, static |
+| Topic pills | enter (top 80%) | opacity, scale 0.85→1, y 24→0, random order | 0.7s, each 0.035 | back.out(1.6) | Shown |
+| Features (desktop) | pinned, horizontal | track x 0→-(overflow) via containerAnimation; each card opacity 0.25→1, y 60→0, rotate 2→0 | scrub 0.8 | none | Grid |
+| Features (phone) | batch enter | opacity, y 40→0 | 0.9s, stagger 0.08 | expo.out | Shown |
+| Settings widget | scroll | y 60→0 | scrub 0.6 | none | Static |
+| Studio screenshot | scroll in | scale 0.86→1, y 80→0, opacity 0.4→1 | scrub 0.6 | none | Static |
+| Language chat | enter (top 75%) | bubbles opacity, y 16→0, scale 0.96→1 one by one | 0.5s, stagger 0.32 | power3.out | Shown |
+| Lists (hand-off, safety, steps, platforms, FAQ) | enter (top 82%) | opacity, y 28→0 | 0.8s, stagger 0.08 | expo.out | Shown |
+| Prices | enter | count up $0→$24 (text) | 1.2s | power3.out | Final number |
+| Closing headline | scroll in | scale 0.92→1 | scrub 0.6 | none | Static |
+| Footer wordmark | enter | letters yPercent 100→0, opacity | 1s, stagger 0.05 | expo.out | Shown |
+| Primary buttons | pointer (desktop mouse) | x/y toward pointer ×0.25 via quickTo | 0.5s | power3.out | Off |

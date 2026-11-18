@@ -99,11 +99,17 @@ export default function Home() {
               anything you have written on your public pages becomes something visitors can simply ask.
             </p>
           </div>
-          <ul className="topics" aria-label="Questions visitors often ask">
-            {TOPICS.map((t) => (
-              <li key={t}>{t}</li>
+          <div className="topics" aria-label="Questions visitors often ask" role="list">
+            {[TOPICS.slice(0, 8), TOPICS.slice(8)].map((row, r) => (
+              <div className="topics-row" key={r} data-row={r}>
+                {row.map((t) => (
+                  <span role="listitem" key={t}>
+                    {t}
+                  </span>
+                ))}
+              </div>
             ))}
-          </ul>
+          </div>
         </section>
 
         <section className="band is-ink" aria-labelledby="path-title">
@@ -114,11 +120,11 @@ export default function Home() {
           <AnswerPath />
         </section>
 
-        <section className="band" aria-labelledby="features-title">
+        <section className="band feat" aria-labelledby="features-title">
           <div className="band-head">
             <h2 id="features-title">Everything a business needs from a chatbot</h2>
           </div>
-          <div className="features">
+          <div className="features" data-hscroll>
             {FEATURES.map((f) => (
               <article key={f.title} className={`feature${"size" in f ? " is-wide" : ""}`}>
                 <h3>{f.title}</h3>
@@ -257,7 +263,7 @@ export default function Home() {
           <div className="plans">
             <article className="plan">
               <h3>Draft</h3>
-              <p className="price">$0</p>
+              <p className="price" data-count="0">$0</p>
               <p className="plan-sub">While you try it</p>
               <ul>
                 <li>{draft.chatbots} chatbot</li>
@@ -272,7 +278,7 @@ export default function Home() {
             </article>
             <article className="plan is-pro">
               <h3>Pro</h3>
-              <p className="price">$24</p>
+              <p className="price" data-count="24">$24</p>
               <p className="plan-sub">A month, planned price</p>
               <ul>
                 <li>{pro.chatbots} chatbots on one account</li>

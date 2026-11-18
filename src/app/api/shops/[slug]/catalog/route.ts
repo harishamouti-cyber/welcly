@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEMO_SITE_URL } from "@/lib/demo";
 import {
   body,
   failure,
@@ -27,7 +28,7 @@ export async function POST(
     await requireOwner(shop);
     await body(req, z.object({}).optional().default({}));
 
-    if (shop.site_url === "https://stillroom.example") {
+    if (shop.site_url === DEMO_SITE_URL) {
       const { demoCatalog, demoBrand } = await import("@/lib/demo");
       await updateShop(shop.id, {
         catalog: demoCatalog,

@@ -44,8 +44,8 @@ const CHAPTERS = [
   {
     at: [0.93, 1],
     title: "Now ask it yourself",
-    body: "The laptop is live. Type a question to The Stillroom, our sample shop. Every answer comes from its pages, with the source.",
-    stillBody: "Ask The Stillroom, our sample shop, anything. Every answer comes from its pages, with the source.",
+    body: "The laptop is live. Type a question to Northbank Coffee, our sample café. Every answer comes from its pages, with the source.",
+    stillBody: "Ask Northbank Coffee, our sample café, anything. Every answer comes from its pages, with the source.",
   },
 ] as const;
 
@@ -100,6 +100,9 @@ export function CounterStory() {
           if (i < CHAPTERS.length - 1) tl.to(chapters[i], { autoAlpha: 0, y: -24, duration: 0.03 }, c.at[1] - 0.03);
         });
         tl.set({}, {}, 1);
+        // This pin adds a lot of height above every later section: re-measure in page order.
+        ScrollTrigger.sort();
+        ScrollTrigger.refresh();
       });
       return () => mm.revert();
     },

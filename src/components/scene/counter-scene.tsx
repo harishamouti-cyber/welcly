@@ -38,6 +38,7 @@ const smooth = (t: number) => {
 };
 const span = (p: number, a: number, b: number) => smooth((p - a) / (b - a));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
 
 /** Camera keys: [progress, position, target]. Close-ups keep the laptop right of the copy. */
 const KEYS: [number, THREE.Vector3, THREE.Vector3][] = [
@@ -143,34 +144,12 @@ function floorTiles() {
   );
 }
 
-/** A soft beam used for the light shafts (additive). */
-function shaftTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 64;
-  canvas.height = 256;
-  const ctx = canvas.getContext("2d")!;
-  const g = ctx.createLinearGradient(0, 0, 0, 256);
-  g.addColorStop(0, "rgba(255,255,255,0)");
-  g.addColorStop(0.35, "rgba(255,255,255,1)");
-  g.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 64, 256);
-  const h = ctx.createLinearGradient(0, 0, 64, 0);
-  h.addColorStop(0, "rgba(0,0,0,1)");
-  h.addColorStop(0.5, "rgba(0,0,0,0)");
-  h.addColorStop(1, "rgba(0,0,0,1)");
-  ctx.globalCompositeOperation = "destination-out";
-  ctx.fillStyle = h;
-  ctx.fillRect(0, 0, 64, 256);
-  return new THREE.CanvasTexture(canvas);
-}
-
 /* ---------- Screen texture: the shop's site, then Welcly, then the chat ---------- */
 
 type ScreenState = { mode: "site" | "paste" | "read" | "wait" | "chat"; n: number };
 
-const PAGES = ["Home", "Shipping and delivery", "Opening hours", "Returns", "Stoneware mug", "Visit the shop"];
-const URL = "stillroom.example";
+const PAGES = ["Home", "Shipping and delivery", "Opening hours", "Returns", "House espresso", "Visit the café"];
+const URL = "northbank.example";
 const SCALE = 2; // drawn at 2x for a crisp 2048px texture
 
 function drawScreen(ctx: CanvasRenderingContext2D, s: ScreenState, display: string, sans: string) {
@@ -188,25 +167,25 @@ function drawScreen(ctx: CanvasRenderingContext2D, s: ScreenState, display: stri
   ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = C.ink;
   ctx.font = f(700, 26, display);
-  ctx.fillText("The Stillroom", 48, 62);
+  ctx.fillText("Northbank Coffee", 48, 62);
   ctx.font = f(500, 17);
   ctx.fillStyle = C.mute;
-  ["Shop", "Visit", "Shipping", "Journal"].forEach((t, i) => ctx.fillText(t, 600 + i * 96, 60));
+  ["Coffee", "Café", "Shipping", "Brew guides"].forEach((t, i) => ctx.fillText(t, 600 + i * 96, 60));
   rr(48, 100, 928, 250, 12, C.line);
   ctx.globalAlpha = 0.6;
   for (let i = 0; i < 5; i++) rr(96 + i * 172, 160, 140, 140, 70, C.raised);
   ctx.globalAlpha = 1;
   ctx.fillStyle = C.ink;
   ctx.font = f(700, 50, display);
-  ctx.fillText("Good things.", 48, 420);
-  ctx.fillText("For everyday.", 48, 478);
+  ctx.fillText("Small-batch coffee.", 48, 420);
+  ctx.fillText("Roasted to order.", 48, 478);
   ctx.font = f(400, 20);
   ctx.fillStyle = C.mute;
-  ctx.fillText("Open Tuesday to Saturday, 10 to 6. We ship to the UK and Canada.", 48, 528);
+  ctx.fillText("Café open Tuesday to Sunday, 8 to 4. Beans shipped to the UK and Canada.", 48, 528);
   rr(48, 560, 170, 48, 24, C.ink);
   ctx.fillStyle = C.raised;
   ctx.font = f(600, 18);
-  ctx.fillText("Shop the mugs", 76, 591);
+  ctx.fillText("Shop coffee", 86, 591);
 
   if (s.mode === "site") return;
 
@@ -277,7 +256,7 @@ function drawScreen(ctx: CanvasRenderingContext2D, s: ScreenState, display: stri
     ctx.font = f(600, 20);
     ctx.fillText("Mae", 638, 80);
     ctx.font = f(400, 14);
-    ctx.fillText("Answers from stillroom.example", 638, 102);
+    ctx.fillText("Answers from northbank.example", 638, 102);
     const bubble = (y: number, text: string[], me: boolean, extra?: string) => {
       ctx.font = f(400, 17);
       const w = Math.max(...text.map((t) => ctx.measureText(t).width)) + 36;
@@ -297,7 +276,7 @@ function drawScreen(ctx: CanvasRenderingContext2D, s: ScreenState, display: stri
     if (s.n >= 1) y = bubble(y, ["Do you ship to Canada?"], true);
     if (s.n >= 2) y = bubble(y, ["Yes. We ship across the United", "Kingdom and to Canada."], false, "Source: /shipping");
     if (s.n >= 3) y = bubble(y, ["Is the mug dishwasher safe?"], true);
-    if (s.n >= 4) bubble(y, ["Yes, our stoneware mugs are", "dishwasher safe. $28."], false, "Stoneware mug");
+    if (s.n >= 4) bubble(y, ["Yes, our enamel mugs are", "dishwasher safe. £14."], false, "Enamel mug");
     rr(584, 540, 372, 44, 22, C.raised);
     ctx.fillStyle = C.mute;
     ctx.font = f(400, 16);
@@ -416,7 +395,7 @@ export function CounterScene({
     sun.position.set(-9, 5.6, 7.5);
     sun.target.position.set(1, 1.6, -3);
     sun.castShadow = true;
-    const shadowSize = still ? 2048 : 4096;
+    const shadowSize = 2048;
     sun.shadow.mapSize.set(shadowSize, shadowSize);
     Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 30 });
     sun.shadow.bias = -0.0002;
@@ -642,13 +621,14 @@ export function CounterScene({
     hub.add(ring, dot, led);
     add(hub, true, false);
     const dockPos = new THREE.Vector3();
-    const hubStart = new THREE.Vector3(2.9, 4.6, 0.8);
+    // In the hero the hub hovers above the counter, turning, like a product on a plinth.
+    const hubStart = new THREE.Vector3(2.55, 2.55, 0.15);
 
     // Cards that rise when the chat produces work.
     const cards = [
-      cardTexture("sam@example.com", "Asked about the mug in blue", "Lead", false, display, sans),
-      cardTexture("Thu 3:30 pm visit", "Priya, confirmation sent", "Booking", true, display, sans),
-      cardTexture("Do you gift wrap?", "Asked 4 times this week", "Missed question", false, display, sans),
+      cardTexture("sam@example.com", "Asked about a decaf roast", "Lead", false, display, sans),
+      cardTexture("Sat 10:00 tasting", "Priya, confirmation sent", "Booking", true, display, sans),
+      cardTexture("Do you sell gift cards?", "Asked 4 times this week", "Missed question", false, display, sans),
     ].map((map, i) => {
       const m = new THREE.Mesh(
         new THREE.PlaneGeometry(0.96, 0.42),
@@ -688,42 +668,24 @@ export function CounterScene({
     occluder.castShadow = true;
     scene.add(occluder);
 
-    // Light shafts and dust in the window light (live mode only; they move).
-    const shaftMat = new THREE.MeshBasicMaterial({
-      map: shaftTexture(),
-      color: new THREE.Color(0xfff0d8),
-      transparent: true,
-      opacity: 0.04,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    });
-    const sunDir = new THREE.Vector3().subVectors(sun.target.position, sun.position).normalize();
-    const shafts = new THREE.Group();
-    for (let i = 0; i < 5; i++) {
-      const s = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 9), shaftMat);
-      s.position.set(-3.2 + i * 1.3, 3.4, -0.6 + (i % 2) * 0.8);
-      s.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), sunDir.clone().negate());
-      shafts.add(s);
-    }
-    if (!still) scene.add(shafts);
-    const dustCount = 420;
+    // Dust in the window light, kept behind the counter so it never hazes the laptop.
+    const dustCount = 160;
     const dustGeo = new THREE.BufferGeometry();
     const dustPos = new Float32Array(dustCount * 3);
     const drnd = rng(23);
     for (let i = 0; i < dustCount; i++) {
       dustPos[i * 3] = -4 + drnd() * 8;
       dustPos[i * 3 + 1] = 0.6 + drnd() * 4;
-      dustPos[i * 3 + 2] = -2.6 + drnd() * 4;
+      dustPos[i * 3 + 2] = -3.0 + drnd() * 1.4;
     }
     dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
     const dust = new THREE.Points(
       dustGeo,
       new THREE.PointsMaterial({
         color: new THREE.Color(0xfff4e2),
-        size: 0.012,
+        size: 0.01,
         transparent: true,
-        opacity: 0.55,
+        opacity: 0.35,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
       }),
@@ -808,6 +770,13 @@ export function CounterScene({
         camPos.set(portrait ? 2.6 : 3.1, portrait ? 2.2 : 2.3, portrait ? 4.6 : 4.4);
         camTarget.set(portrait ? 1.55 : 1.1, 1.4, -0.9);
       }
+      if (!still) {
+        // Opening shot: the camera glides in from a wider, higher view over 2.4 s.
+        const intro = 1 - easeOut(clamp(t / 2.4));
+        camPos.x += intro * 2.2;
+        camPos.y += intro * 1.4;
+        camPos.z += intro * 4.5;
+      }
       camera.position.set(camPos.x + pointer.x * 0.25, camPos.y - pointer.y * 0.15, camPos.z);
       camera.lookAt(camTarget);
 
@@ -824,12 +793,19 @@ export function CounterScene({
       const fall = span(p, 0.42, DOCK_AT);
       tmp.lerpVectors(hubStart, dockPos, fall);
       tmp.y += Math.sin(fall * Math.PI) * 0.6;
-      const idle = still ? 0 : Math.sin(t * 1.4) * 0.02 * (1 - fall);
-      hub.position.set(tmp.x, tmp.y + idle, tmp.z);
-      hub.rotation.set(-0.12 + (1 - fall) * 1.4, laptop.rotation.y - 0.35 + (1 - fall) * 5.5, (1 - fall) * 0.6);
+      const hover = 1 - fall;
+      const idle = still ? 0 : Math.sin(t * 1.4) * 0.06 * hover;
+      // On load the hub drops in from above the frame, then hovers.
+      const drop = still ? 0 : (1 - easeOut(clamp((t - 0.4) / 1.6))) * 3 * hover;
+      hub.position.set(tmp.x, tmp.y + idle + drop, tmp.z);
+      const spin = still ? 0 : t * 0.7 * hover;
+      hub.rotation.set(
+        -0.12 + hover * 0.25 + Math.sin(t * 0.9) * 0.08 * hover,
+        laptop.rotation.y - 0.35 + hover * 0.6 + spin,
+        Math.sin(t * 0.7) * 0.06 * hover,
+      );
       const click = span(p, DOCK_AT, DOCK_AT + 0.02) - span(p, DOCK_AT + 0.02, DOCK_AT + 0.06);
-      hub.scale.setScalar(1 - click * 0.06);
-      hub.visible = p > 0.38;
+      hub.scale.setScalar((1 - click * 0.06) * (1 + hover * 0.75));
       const docked = span(p, DOCK_AT, DOCK_AT + 0.04);
       dockMat.emissiveIntensity = docked * 1.6;
       ledMat.color.set(docked > 0.5 ? C.brass : C.mute);
@@ -866,6 +842,11 @@ export function CounterScene({
         dustGeo.attributes.position.needsUpdate = true;
       }
 
+      if (!still) {
+        leaves.rotation.z = Math.sin(t * 0.8) * 0.04;
+        leaves.rotation.x = Math.sin(t * 0.6 + 1) * 0.03;
+      }
+
       composer.render();
       if (css && screenDiv) {
         const on = span(p, INTERACTIVE_AT - 0.01, INTERACTIVE_AT + 0.02);
@@ -881,7 +862,7 @@ export function CounterScene({
 
       if (!firstFrame) {
         firstFrame = true;
-        onFirstFrame?.();
+        requestAnimationFrame(() => onFirstFrame?.());
       }
 
       if (!still && !degraded) {

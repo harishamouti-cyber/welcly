@@ -20,7 +20,7 @@ import {
   updateShop,
 } from "@/lib/store";
 import { canCreateChatbot, chatbotLimitMessage } from "@/lib/plans";
-import { demoPages } from "@/lib/demo";
+import { DEMO_NAME, DEMO_SITE_URL, demoPages } from "@/lib/demo";
 import { authClient } from "@/lib/supabase";
 import { appUrl } from "@/lib/config";
 import type { Shop } from "@/lib/types";
@@ -29,10 +29,10 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 async function seedOrDemo(url: string, shopId: string) {
-  if (url === "https://stillroom.example") {
+  if (url === DEMO_SITE_URL) {
     const { demoCatalog, demoBrand } = await import("@/lib/demo");
     return {
-      name: "The Stillroom",
+      name: DEMO_NAME,
       url,
       pages: demoPages.map((p) => ({ ...p, id: randomUUID(), shop_id: shopId })),
       queue: [] as string[],

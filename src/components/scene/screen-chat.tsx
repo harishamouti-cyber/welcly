@@ -9,10 +9,10 @@ export function ScreenChat() {
   return (
     <div className="screen-chat">
       <div className="screen-site" aria-hidden="true">
-        <p className="screen-brand">The Stillroom</p>
+        <p className="screen-brand">Northbank Coffee</p>
         <div className="screen-hero" />
-        <p className="screen-h">Good things. For everyday.</p>
-        <p className="screen-p">Open Tuesday to Saturday, 10 to 6. We ship to the UK and Canada.</p>
+        <p className="screen-h">Small-batch coffee. Roasted to order.</p>
+        <p className="screen-p">Café open Tuesday to Sunday, 8 to 4. Beans shipped to the UK and Canada.</p>
       </div>
       <div className="screen-panel">
         <ChatPanel

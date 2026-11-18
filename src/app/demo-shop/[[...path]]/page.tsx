@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Script from "next/script";
 import { notFound } from "next/navigation";
-import { demoPages } from "@/lib/demo";
+import { DEMO_NAME, DEMO_SLUG, demoPages } from "@/lib/demo";
 export function generateStaticParams() {
   return [{ path: [] }, { path: ["shipping"] }, { path: ["visit"] }];
 }
@@ -18,7 +18,7 @@ export async function generateMetadata({
   return {
     title: `${p?.title || "Sample shop"} | Demo`,
     description:
-      "A fictional homeware shop, with real source pages for the Welcly example Mae.",
+      "A fictional coffee roaster and café, with real source pages for the Welcly sample chatbot.",
     robots: { index: false, follow: false },
   };
 }
@@ -35,12 +35,12 @@ export default async function DemoShop({
   return (
     <div className="sample-shop">
       <div className="sample-notice">
-        A fictional shop made to try Welcly.{" "}
+        A fictional business made to try Welcly.{" "}
         <Link href="/example">Back to the example ↗</Link>
       </div>
       <header className="sample-header wrap">
         <Link href="/demo-shop" className="sample-name">
-          The Stillroom
+          {DEMO_NAME}
         </Link>
         <nav aria-label="Sample shop">
           {demoPages.map((p) => (
@@ -49,9 +49,9 @@ export default async function DemoShop({
               href={p.url}
               aria-current={p.id === page.id ? "page" : undefined}
             >
-              {p.title === "The Stillroom"
-                ? "Our shop"
-                : p.title === "Visit the shop"
+              {p.title === DEMO_NAME
+                ? "Our coffee"
+                : p.title === "Visit the café"
                   ? "Visit"
                   : "Shipping & returns"}
             </Link>
@@ -59,10 +59,10 @@ export default async function DemoShop({
         </nav>
       </header>
       <main id="main" className="sample-main wrap">
-        <p className="small muted">Everyday, considered.</p>
+        <p className="small muted">Roasted twice a week.</p>
         <h1>
-          {page.title === "The Stillroom"
-            ? "Good things.\nFor everyday."
+          {page.title === DEMO_NAME
+            ? "Small-batch coffee.\nRoasted to order."
             : page.title}
         </h1>
         <div className="sample-copy">
@@ -72,12 +72,12 @@ export default async function DemoShop({
         </div>
       </main>
       <footer className="sample-footer wrap">
-        <p>Small things, made with care.</p>
-        <Link href="/a/the-stillroom">Ask our Mae ↗</Link>
+        <p>Good coffee, close to home.</p>
+        <Link href={`/a/${DEMO_SLUG}`}>Ask our Mae ↗</Link>
       </footer>
       <Script
         src="/embed.js"
-        data-chatbot="the-stillroom"
+        data-chatbot={DEMO_SLUG}
         strategy="afterInteractive"
       />
     </div>

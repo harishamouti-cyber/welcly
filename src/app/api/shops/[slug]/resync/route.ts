@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { DEMO_SITE_URL } from "@/lib/demo";
 import { after } from "next/server";
 import { z } from "zod";
 import {
@@ -27,7 +28,7 @@ export async function POST(
     await requireOwner(shop);
     await body(req, z.object({}).optional().default({}));
 
-    if (shop.site_url === "https://stillroom.example") {
+    if (shop.site_url === DEMO_SITE_URL) {
       await updateShop(shop.id, {
         crawl_status: "ready",
         crawl_error: null,
