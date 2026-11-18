@@ -37,7 +37,8 @@ export function Statement() {
       <h2 id="statement-title" className="sr-only">
         What it will not do
       </h2>
-      <p aria-label={TEXT}>
+      <p>
+        <span className="sr-only">{TEXT}</span>
         {TEXT.split(" ").map((w, i) => (
           <span className="st-word" aria-hidden="true" key={i}>
             {w}{" "}

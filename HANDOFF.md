@@ -14,7 +14,8 @@
 - Seen while capturing: a local draft from example.com stays at "1 / 7 pages" (its other links leave the host). Worth a look in the crawl code; not changed here.
 - v4: sample business is now **Northbank Coffee** (fictional roaster and café, `northbank.example`, slug `northbank-coffee`); name, address and slug live in `DEMO_NAME`, `DEMO_SITE_URL`, `DEMO_SLUG` in `src/lib/demo.ts` and every route/test reads them from there. Haze over the laptop removed (the additive light-beam planes are gone; dust kept behind the counter). Shadow maps back to 2048 to save memory. Hero: opening camera glide, hub drops in and hovers/turns before it docks, plant sways. Middle sections: headline line reveals, drifting topic rows, pinned horizontal feature gallery (desktop), Studio screenshot zoom, typed-in language chat, list staggers, price count-up, closing scale, footer letters. Custom cursor ring and the Next.js dev badge removed. Docs: `docs/motion-spec.md` v4 table.
 - v5: new logo — the hub mark (enamel tile, brass speech ring) in `public/brand/*`, `src/app/icon.svg`, inline `LogoMark`; used in header, Studio, `/a/[slug]`, favicon, app icon, OG image. On-demand 3D hubs (`components/three/hub-3d.tsx`, WebGL only while on screen) on the pricing cards (1 vs 3), the closing section and the How hero. Fake opening splash removed. Header full width. Research: `docs/design-research.md` fifth pass (11 skill repos read).
-- Not verified: reduced motion in a real browser (preview can't emulate it); Studio pages for a claimed account (only a draft was checked).
+- v6 polish from 11 more design skills (see `docs/design-research.md` sixth pass). Reduced motion now verified with Playwright emulation (desktop + phone); axe-core: 0 WCAG A/AA violations on six pages.
+- Not verified: Studio pages for a claimed account (only a draft was checked).
 
 ## What Welcly is now
 

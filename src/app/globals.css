@@ -187,15 +187,20 @@ button:hover > .arrow {
   font-weight: 500;
   min-height: 56px;
   transition:
-    background 0.25s,
-    translate 0.25s;
+    background-color 0.25s,
+    translate 0.25s,
+    scale 0.15s;
 }
 .btn:hover {
   background: var(--accent-hover);
-  translate: 0 -2px;
 }
 .btn:active {
-  translate: 0 0;
+  scale: 0.96;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn:hover {
+    translate: 0 -1px;
+  }
 }
 .btn.secondary {
   background: transparent;

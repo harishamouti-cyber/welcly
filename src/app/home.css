@@ -77,8 +77,12 @@
   font-weight: 600;
   transition: background-color 0.25s, transform 0.25s;
 }
-.btn-h:hover { background: var(--accent-hover); transform: translateY(-1px); }
-.btn-h:active { transform: scale(0.98); }
+.btn-h:hover { background: var(--accent-hover); }
+.btn-h:active { transform: scale(0.96); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn-h:hover { transform: translateY(-1px); }
+  .btn-h:active { transform: scale(0.96); }
+}
 .btn-h.secondary { background: transparent; color: var(--ink); border-color: var(--ink); }
 .btn-h.secondary:hover { background: var(--ink); color: var(--paper); }
 .btn-h.is-brass { background: var(--brass); border-color: var(--brass); color: var(--ink); }
@@ -721,3 +725,50 @@
   margin-inline: 0;
   padding-inline: var(--margin);
 }
+
+
+/* ---------- Polish pass (make-interfaces-feel-better, awwwards, impeccable) ---------- */
+:root { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+h1, h2, h3, summary { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+.h2 p { letter-spacing: -0.005em; }
+.price, .pt-num, .room-n, [data-count] { font-variant-numeric: tabular-nums; }
+
+/* Shadows carry elevation; borders stay only where they mark structure. */
+.feature,
+.plan,
+.aw-pg-stage,
+.quote-list li {
+  border-color: transparent;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent),
+    0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent),
+    0 12px 32px -16px color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.feature.is-wide,
+.plan.is-pro {
+  box-shadow: 0 24px 48px -24px color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.shots-img img { outline: 1px solid rgb(0 0 0 / 0.1); outline-offset: -1px; }
+
+/* Varied rhythm: sections breathe differently so the page never reads as a template. */
+.any { padding-block: 96px 128px; }
+.band.is-ink { padding-block: 160px; }
+.band.split { padding-block: 112px; }
+.band.faq { padding-block: 96px 160px; }
+@media (max-width: 900px) {
+  .any, .band.is-ink, .band.split, .band.faq { padding-block: 80px; }
+}
+
+/* Interruptible, property-specific transitions only. */
+.feature { transition-property: transform, box-shadow; transition-duration: 0.25s; transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .feature:hover {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent),
+      0 2px 4px color-mix(in srgb, var(--ink) 6%, transparent),
+      0 20px 40px -16px color-mix(in srgb, var(--ink) 28%, transparent);
+  }
+}
+.seg button, .aw-swatches button, .faq-list summary { -webkit-tap-highlight-color: transparent; }
+.faq-list summary { min-height: 44px; }

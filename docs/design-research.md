@@ -144,3 +144,14 @@ Four concepts were drawn (hub, service bell, W monogram, open door). Chosen: **t
 
 ### More 3D, without the memory cost
 `components/three/hub-3d.tsx` mounts a small WebGL hub only while its slot is near the viewport and destroys the context when it leaves (at most two live at once beside the scene). Used on the pricing cards (one hub for Draft, three for Pro — the plan difference made physical), the closing section and the How it works hero. Reduced motion or no WebGL shows the flat mark.
+
+## Sixth pass — polish from 11 more design skills (2026-11-19)
+
+Read (cloned to scratch, read only): `jakubkrehel/make-interfaces-feel-better`, `pbakaus/impeccable` (polish), `kylezantos/design-motion-principles`, `tponscr-debug/claude-skill-awwwards`, `xiaopu-ai/web-design`, `elayadesign/ai-design-skills`, `alirezarezvani/claude-skills` (epic-design), `secondsky/claude-skills` (design-review), `onewave-ai/claude-skills`, `jezweb/claude-skills` (design-loop), `zhuyansen/awesome-claude-design-skills` (index). `github/awesome-copilot` could not be cloned (disk full).
+
+Applied:
+- **Type:** `text-wrap: balance` on headings, `pretty` on body, antialiased smoothing, tabular numbers on prices and counters.
+- **Surfaces:** layered transparent shadows for elevation on cards and plans instead of borders that only faked depth; 1px low-opacity outline on screenshots.
+- **Interaction:** buttons press to `scale(0.96)`; hover lifts only on real hover devices (no stuck hover on phones); property-specific, interruptible transitions; 44px minimum targets on FAQ rows.
+- **Rhythm:** section padding varies (96 / 112 / 128 / 160) so the page does not read as one repeated template block.
+- **Review:** reduced motion emulated in a real browser (desktop and phone): still scene, no pins, no Lenis, nothing left invisible, no horizontal scroll, no errors. axe-core WCAG 2 A/AA on /, /pricing, /how, /example, /login, /demo-shop: 0 violations after fixing an `aria-label` on a plain paragraph.
