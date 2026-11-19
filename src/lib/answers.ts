@@ -351,10 +351,8 @@ function withCards(
     })
     .filter(Boolean) as CatalogItem[];
 
-  const matched = [
-    ...fromMatches,
-    ...matchCatalogItems(question, catalog, 3),
-  ].filter(
+  const direct = matchCatalogItems(question, catalog, 3);
+  const matched = (direct.length ? direct : fromMatches).filter(
     (item, index, all) =>
       all.findIndex((x) => x.id === item.id && x.kind === item.kind) === index,
   );
@@ -370,12 +368,14 @@ function withCards(
   ];
 
   let content = answer.content;
-  // Prefer a short Mae reply when cards carry the product detail.
+  // Raw catalog lines never reach the visitor: write a short sentence instead.
   if (/^Product:/i.test(content) && cards.length) {
     content =
       cards.length === 1
-        ? `Here’s ${cards[0].title} from the shop’s pages.`
-        : `Here are a few options from the shop’s pages.`;
+        ? productSentence(cards[0], matches)
+        : `Here are ${cards.length} from the shop: ${cards
+            .map((c) => (c.price ? `${c.title} (${c.price})` : c.title))
+            .join(", ")}.`;
   }
 
   return {
@@ -387,6 +387,73 @@ function withCards(
       answer.prompt ||
       (hasService && shop.visits_enabled ? "visit" : answer.prompt),
   };
+}
+
+/** "Sage Sherpa Parka is $89.00. It comes in S, M, L and XL." */
+export function productSentence(
+  item: CatalogItem,
+  matches: { content: string }[] = [],
+) {
+  const line = matches
+    .map((m) => m.content)
+    .find((c) => c.toLowerCase().includes(`product: ${item.title.toLowerCase()}`));
+  const options = line?.match(/options ([^,]+?)(?:,|$)/i)?.[1]
+    ?.split(/\s*[·,]\s*/)
+    .filter(Boolean);
+  const list = (xs: string[]) =>
+    xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0];
+  return [
+    item.price ? `${item.title} is ${item.price}.` : `${item.title} is on the shop’s pages.`,
+    options?.length ? `It comes in ${list(options)}.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+/** Plain, short reply from the matched text when no model answer is available. */
+export function composeFallback(
+  matches: { content: string; title: string; url: string }[],
+  catalog: CatalogItem[] = [],
+  pageText = "",
+): string {
+  const top = matches[0]?.content || "";
+  const collection = top.match(/^Collection:\s*(.+)/);
+  if (collection) {
+    const name = collection[1].split("\n")[0].trim();
+    // A collection page is split into pieces; read all pieces from the same page.
+    const page = [
+      pageText,
+      ...matches.filter((m) => m.url === matches[0].url).map((m) => m.content),
+    ].join("\n");
+    const items = catalog.filter(
+      (c) => c.kind === "product" && page.includes(c.title),
+    );
+    if (items.length)
+      return `The ${name} collection has ${items.length} ${items.length === 1 ? "item" : "items"}: ${items
+        .slice(0, 6)
+        .map((c) => (c.price ? `${c.title} (${c.price})` : c.title))
+        .join(", ")}.`;
+  }
+  // FAQ blocks: keep the answer lines, drop the questions and repeats.
+  const seen = new Set<string>();
+  const lines = matches
+    .slice(0, 3)
+    .flatMap((m) => m.content.split(/\n+/))
+    .map((l) => l.trim())
+    .filter((l) => l && !/^Q:/i.test(l) && !/^Product:/i.test(l))
+    .filter((l) => {
+      const k = l.toLowerCase();
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  const sentences = lines.join(" ").match(/[^.!?]+[.!?]+/g) || [lines.join(" ")];
+  let out = "";
+  for (const sentence of sentences) {
+    if ((out + sentence).length > 360) break;
+    out += sentence;
+  }
+  return (out || top.slice(0, 360)).trim();
 }
 
 function detectLangHint(text: string) {
@@ -539,7 +606,7 @@ async function answerFromSite(
     };
 
   if (
-    /\b(human|person|owner|speak to|contact you|follow up)\b/i.test(question) ||
+    /\b(human|owner|speak to|follow up)\b/i.test(question) ||
     /\b(where is my order|order status|status of my order|track my order|my package|order\s*#?\s*\d+)\b/i.test(
       question,
     )
@@ -668,10 +735,13 @@ async function answerFromSite(
   if (!matches.length) return finish(decline());
 
   const passages = (): Answer => ({
-    content: matches
-      .slice(0, 2)
-      .map((m) => m.content)
-      .join("\n\n"),
+    content: /^Product:/i.test(matches[0].content)
+      ? matches[0].content
+      : composeFallback(
+          matches,
+          shop.catalog || [],
+          pages.find((p) => p.url === matches[0].url)?.text || "",
+        ),
     sources: matches.slice(0, 2).map((m) => ({
       title: m.title,
       url: m.url,
@@ -679,7 +749,6 @@ async function answerFromSite(
     })),
     unknown: false,
   });
-
   if (!hasChatModel()) {
     return finish(withCards(passages(), shop, question, matches));
   }

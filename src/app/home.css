@@ -953,3 +953,5 @@ p, li, dd { text-wrap: pretty; }
   .site-header .ed-wordmark { position: relative; z-index: 90; }
   .site-header nav[data-open] a { font-stretch: 112%; font-weight: 620; letter-spacing: -0.035em; }
 }
+.dev-password { display: grid; gap: 6px; margin-top: 12px; font-size: 13px; color: var(--mute); }
+.dev-password input { width: 100%; max-width: 360px; min-height: 44px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--raised); color: var(--ink); font-size: 15px; appearance: auto; }

@@ -71,6 +71,14 @@ async function readShopifyCatalogItems(home: URL, host: string) {
   return items;
 }
 
+/** Shopify's storefront password screen: never store it as shop content. */
+export function isPasswordGate(text: string, url = "") {
+  return (
+    /\/password(?:[/?#]|$)/.test(new URL(url || "https://x.invalid").pathname) ||
+    /this store is password protected|enter store password|use the password to enter the store/i.test(text)
+  );
+}
+
 async function fetchPage(
   href: string,
   host: string,
@@ -85,6 +93,7 @@ async function fetchPage(
         page = { ...page, text: jina };
     }
     if (page.text.length < 40) return null;
+    if (isPasswordGate(page.text, fetched.finalUrl.href)) return null;
     const fetchedAt = new Date().toISOString();
     const catalog = mergeCatalog(
       extractJsonLdCatalog(fetched.body, fetched.finalUrl.href, fetchedAt),
@@ -171,7 +180,8 @@ export async function seedCrawl(
   catalog = mergeCatalog(catalog, shopifyItems);
 
   const pages: SourcePage[] = [];
-  if (extracted.text.length >= 40) {
+  const gated = isPasswordGate(extracted.text, home.href);
+  if (extracted.text.length >= 40 && !gated) {
     pages.push({
       id: randomUUID(),
       shop_id: shopId,
@@ -195,7 +205,9 @@ export async function seedCrawl(
 
   if (!pages.length) {
     throw new Error(
-      blocked
+      gated
+        ? "This store is password protected, so its pages are not public yet. Remove the storefront password in Shopify (Online Store > Preferences), then try again."
+        : blocked
         ? "That site blocked our first read. Try a public shipping or FAQ page, or our sample shop."
         : "We could not find enough readable text. Try a public about, shipping, or FAQ page.",
     );

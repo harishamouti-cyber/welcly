@@ -145,8 +145,8 @@ export function OpeningCounter({
         </dl>
         {shownTitles.length > 0 && (
           <ul className="opening-titles">
-            {shownTitles.map((title) => (
-              <li key={title}>{title}</li>
+            {shownTitles.map((title, i) => (
+              <li key={`${i}-${title}`}>{title}</li>
             ))}
           </ul>
         )}

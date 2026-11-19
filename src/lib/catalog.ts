@@ -368,6 +368,16 @@ function softStem(word: string) {
   return w;
 }
 
+const MATCH_STOPWORDS = new Set(
+  "the and for with you your our are have has how much what which who does can any all this that from show tell about some sell get want need there their them its it's is was were will would could should please price prices cost costs size sizes come comes available stock".split(" "),
+);
+
+/** "Sage Sherpa Parka | rankpilot" → "Sage Sherpa Parka". Only the pipe form, never hyphens. */
+export function stripSiteSuffix(title: string) {
+  const cut = title.replace(/\s+\|\s+[^|]{1,60}$/, "").trim();
+  return cut.length >= 2 ? cut : title;
+}
+
 export function matchCatalogItems(
   question: string,
   catalog: CatalogItem[],
@@ -376,8 +386,9 @@ export function matchCatalogItems(
   if (!catalog.length) return [];
   const q = question.toLowerCase();
   const words = (
-    q.match(/[\p{L}\p{N}]+/gu)?.filter((w) => w.length > 2) || []
+    q.match(/[\p{L}\p{N}]+/gu)?.filter((w) => w.length > 2 && !MATCH_STOPWORDS.has(w)) || []
   ).map(softStem);
+  if (!words.length) return [];
   const scored = catalog
     .map((item) => {
       const hay = softStem(
@@ -402,12 +413,18 @@ export function matchCatalogItems(
     })
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score);
-  return scored.slice(0, limit).map((x) => x.item);
+  // Keep only items close to the best match, so one named product doesn't drag in unrelated ones.
+  const best = scored[0]?.score ?? 0;
+  return scored
+    .filter((x) => x.score >= best * 0.6)
+    .slice(0, limit)
+    .map((x) => x.item);
 }
 
 export function mergeCatalog(existing: CatalogItem[], next: CatalogItem[]) {
   const map = new Map<string, CatalogItem>();
-  for (const item of [...existing, ...next]) {
+  for (const raw of [...existing, ...next]) {
+    const item = { ...raw, title: stripSiteSuffix(raw.title) };
     const key = `${item.kind}:${item.url || item.id}`.toLowerCase();
     map.set(key, item);
   }

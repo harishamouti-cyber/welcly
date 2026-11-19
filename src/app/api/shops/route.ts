@@ -96,8 +96,20 @@ export async function POST(req: Request) {
         allowed: z.literal(true, {
           error: "Please confirm you are allowed to use this website.",
         }),
+        storefrontPassword: z.string().max(200).optional(),
       }),
     );
+    if (process.env.NODE_ENV === "development")
+      console.info(`[welcly dev] create: storefront password ${data.storefrontPassword ? "provided" : "not provided"}`);
+    // Local testing only: unlock a password-protected Shopify test store first.
+    if (data.storefrontPassword && process.env.NODE_ENV === "development") {
+      const { unlockStorefront } = await import("@/lib/crawler");
+      try {
+        await unlockStorefront(data.url, data.storefrontPassword);
+      } catch (error) {
+        throw new HttpError(422, error instanceof Error ? error.message : "Could not unlock the store.");
+      }
+    }
     if (data.slug) {
       const existing = await getShop(data.slug);
       if (!existing) throw new HttpError(404, "This chatbot could not be found.");
