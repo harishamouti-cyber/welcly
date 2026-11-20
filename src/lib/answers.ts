@@ -625,12 +625,20 @@ async function answerFromSite(
       prompt: "handoff",
     };
 
-  if (
-    /\b(human|owner|speak to|follow up)\b/i.test(question) ||
-    /\b(where is my order|order status|status of my order|track my order|my package|order\s*#?\s*\d+)\b/i.test(
+  const orderQuestion =
+    /\b(where is my order|order status|status of my order|track my order|tracking number|my package|my parcel|has my order shipped|order\s*#?\s*\d+)\b/i.test(
       question,
-    )
-  )
+    );
+  // Opt-in: the shop connected Shopify, so ask for the order number and email.
+  if (orderQuestion && shop.order_lookup_enabled)
+    return {
+      content:
+        "I can check that. Enter your order number and the email you used for the order.",
+      sources: [],
+      unknown: false,
+      prompt: "order",
+    };
+  if (/\b(human|owner|speak to|follow up)\b/i.test(question) || orderQuestion)
     return unknown();
 
   const langHint = replyLanguage(shop, opts?.lang || detectLangHint(question));

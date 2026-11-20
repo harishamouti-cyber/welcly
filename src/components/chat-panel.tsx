@@ -10,7 +10,7 @@ type Message = {
   unknown?: boolean;
   cards?: CatalogItem[];
   chips?: string[];
-  prompt?: "email" | "visit" | "handoff" | "booking";
+  prompt?: "email" | "visit" | "handoff" | "booking" | "order";
   slots?: OpenSlot[];
   ask_contact?: boolean;
   assistant_message_id?: string;
@@ -51,7 +51,9 @@ export function ChatPanel({
     [slotId, setSlotId] = useState<string | null>(null),
     [leadSent, setLeadSent] = useState(false),
     [leadBusy, setLeadBusy] = useState(false),
-    [conversationId, setConversationId] = useState<string | null>(null);
+    [conversationId, setConversationId] = useState<string | null>(null),
+    [orderOpen, setOrderOpen] = useState(false),
+    [orderBusy, setOrderBusy] = useState(false);
   const log = useRef<HTMLDivElement>(null),
     input = useRef<HTMLInputElement>(null);
   const id = useId();
@@ -94,6 +96,7 @@ export function ChatPanel({
       if (result.conversation_id) setConversationId(result.conversation_id);
       setMessages((m) => [...m, { role: "assistant", ...result }]);
       onSources?.(result.sources);
+      if (result.prompt === "order") setOrderOpen(true);
       if (result.unknown || result.ask_contact || result.prompt === "booking")
         setLeadMode(
           (mode) =>
@@ -114,6 +117,40 @@ export function ChatPanel({
     } finally {
       setBusy(false);
       input.current?.focus();
+    }
+  }
+  async function checkOrder(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const order = String(form.get("order") || "");
+    setOrderBusy(true);
+    setError("");
+    setMessages((m) => [...m, { role: "user", content: `Order ${order}` }]);
+    try {
+      const response = await fetch(`/api/shops/${shop.slug}/order-status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order, email: String(form.get("email") || "") }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      setMessages((m) => [...m, { role: "assistant", content: result.content, unknown: !result.found }]);
+      setOrderOpen(false);
+      if (!result.found) setLeadMode((mode) => mode ?? "email");
+    } catch {
+      // Never strand the visitor on an error: hand over to the shop instead.
+      setMessages((m) => [
+        ...m,
+        {
+          role: "assistant",
+          content: "I can’t check orders right now. Leave your email and the shop will reply.",
+          unknown: true,
+        },
+      ]);
+      setOrderOpen(false);
+      setLeadMode((mode) => mode ?? "email");
+    } finally {
+      setOrderBusy(false);
     }
   }
   async function leaveEmail(e: React.FormEvent<HTMLFormElement>) {
@@ -221,6 +258,7 @@ export function ChatPanel({
           onClick={() => {
             setMessages([{ role: "assistant", content: shop.greeting }]);
             setLeadMode(null);
+            setOrderOpen(false);
             setLeadSent(false);
             setError("");
             input.current?.focus();
@@ -369,6 +407,40 @@ export function ChatPanel({
           <p className="chat-thinking" role="status">
             Finding the right page…
           </p>
+        )}
+        {orderOpen && (
+          <form className="lead-form order-form" onSubmit={checkOrder}>
+            <h3>Check an order</h3>
+            <p>Both must match your order confirmation. Nothing else about the order is shared.</p>
+            <label className="sr-only" htmlFor={`${id}-order`}>
+              Order number
+            </label>
+            <input
+              id={`${id}-order`}
+              name="order"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="Order number, e.g. 1001"
+              required
+              maxLength={40}
+            />
+            <label className="sr-only" htmlFor={`${id}-order-email`}>
+              Email used for the order
+            </label>
+            <input
+              id={`${id}-order-email`}
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="Email used for the order"
+              required
+              maxLength={254}
+            />
+            <button className="btn" disabled={orderBusy}>
+              {orderBusy ? "Checking…" : "Check order"}
+            </button>
+          </form>
         )}
         {leadMode && !leadSent && (
           <form className="lead-form" key={leadMode} onSubmit={leaveEmail}>

@@ -4,6 +4,9 @@ import { DashboardShell } from "@/components/dashboard-shell";
 import { SettingsForm } from "@/components/settings-form";
 import { ApiKeyButton } from "@/components/api-key-button";
 import { DeleteChatbot } from "@/components/delete-chatbot";
+import { OrderLookupPanel } from "@/components/order-lookup-panel";
+import { getShopifyToken } from "@/lib/secrets";
+import { normalizeShopDomain } from "@/lib/shopify-orders";
 import { messageCapForPlan, messagesUsed } from "@/lib/store";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -55,6 +58,13 @@ export default async function Settings({
           booking_enabled: shop.booking_enabled !== false,
           languages: shop.languages || [],
         }}
+      />
+      <OrderLookupPanel
+        slug={shop.slug}
+        enabled={shop.order_lookup_enabled === true}
+        connected={Boolean(await getShopifyToken(shop.id))}
+        domain={shop.shopify_domain || null}
+        suggestedDomain={normalizeShopDomain(shop.site_url)}
       />
       <ApiKeyButton slug={shop.slug} />
       <p className="allowance small muted">

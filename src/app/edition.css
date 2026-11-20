@@ -981,3 +981,9 @@
 .studio-app[data-theme="dark"] .chat-panel .btn {
   color: var(--raised);
 }
+/* Secondary buttons are outlined, so they keep light text in dark Studio. */
+.studio-app[data-theme="dark"] .btn.secondary { color: var(--ink); }
+.studio-app[data-theme="dark"] .tests-score.is-pass,
+.studio-app[data-theme="dark"] .tests-list li.is-pass .tests-badge { background: color-mix(in srgb, #4ade80 18%, transparent); color: #86efac; }
+.studio-app[data-theme="dark"] .tests-score.is-fail,
+.studio-app[data-theme="dark"] .tests-list li.is-fail .tests-badge { background: color-mix(in srgb, #fb923c 18%, transparent); color: #fdba74; }

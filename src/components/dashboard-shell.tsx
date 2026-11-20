@@ -60,6 +60,7 @@ export function DashboardShell({
                   [
                     ["", "Preview"],
                     ["/knowledge", "Knowledge"],
+                    ["/tests", "Answer tests"],
                     ["/booking", "Bookings"],
                     ["/settings", "Settings"],
                   ],

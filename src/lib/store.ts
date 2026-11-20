@@ -367,6 +367,8 @@ export async function updateShop(
       | "leads_enabled"
       | "booking_enabled"
       | "languages"
+      | "order_lookup_enabled"
+      | "shopify_domain"
     >
   >,
 ) {

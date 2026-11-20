@@ -66,6 +66,19 @@ async function runTick(slug: string, token?: string | null) {
       : {}),
   });
 
+  // Fresh pages: re-run the owner's answer tests so a changed page can't quietly break an answer.
+  if (batch.finished) {
+    after(async () => {
+      try {
+        const { runTests } = await import("@/lib/answer-tests");
+        const fresh = await getShop(slug);
+        if (fresh) await runTests(fresh);
+      } catch (error) {
+        console.error("Welcly answer tests after crawl failed:", error);
+      }
+    });
+  }
+
   if (!batch.finished && shop.crawl_token) {
     after(async () => {
       try {

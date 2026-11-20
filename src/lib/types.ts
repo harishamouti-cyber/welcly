@@ -85,6 +85,9 @@ export type Shop = {
   leads_enabled?: boolean;
   /** When false the chatbot never offers times, visits or a booking link. */
   booking_enabled?: boolean;
+  /** Opt-in: visitors can look up a Shopify order with its number and email. */
+  order_lookup_enabled?: boolean;
+  shopify_domain?: string | null;
   /** Reply languages. Empty means follow the visitor (auto). */
   languages?: string[];
 };
@@ -114,6 +117,7 @@ export type PublicShop = Pick<
   | "leads_enabled"
   | "booking_enabled"
   | "languages"
+  | "order_lookup_enabled"
 >;
 export type Lead = {
   id: string;
@@ -165,7 +169,7 @@ export type Answer = {
   content: string;
   sources: Citation[];
   unknown: boolean;
-  prompt?: "email" | "visit" | "handoff" | "booking";
+  prompt?: "email" | "visit" | "handoff" | "booking" | "order";
   cards?: CatalogItem[];
   chips?: string[];
   slots?: OpenSlot[];
@@ -232,6 +236,7 @@ export function publicShop(s: Shop): PublicShop {
     leads_enabled: s.leads_enabled !== false,
     booking_enabled: s.booking_enabled !== false,
     languages: s.languages || [],
+    order_lookup_enabled: s.order_lookup_enabled === true,
   };
 }
 export function isPro(shop: Shop | PublicShop) {
