@@ -430,3 +430,82 @@ export function mergeCatalog(existing: CatalogItem[], next: CatalogItem[]) {
   }
   return [...map.values()].slice(0, 400);
 }
+
+const PRICE_WORDS = new Set(
+  "cheapest cheaper cheap lowest least lower expensive priciest highest most dearest under below less than over above more max maximum budget item items product products thing things one ones do you have sell what which how many much price prices cost costs your the a an is are of in for".split(" "),
+);
+
+/**
+ * Questions about the whole catalogue: cheapest, most expensive, under / over a price, how many.
+ * Answered straight from the product list so the numbers are exact. Returns null when it is not such a question.
+ */
+export function answerCatalogQuery(
+  question: string,
+  catalog: CatalogItem[],
+): { content: string; items: CatalogItem[] } | null {
+  const q = question.toLowerCase();
+  const products = catalog.filter((c) => c.kind === "product");
+  if (!products.length) return null;
+  // "2,629.95" → 2629.95. Zero prices are placeholders, not real offers.
+  const priceOf = (c: CatalogItem) =>
+    Number(String(c.price_raw ?? c.price ?? "").replace(/[^0-9.]/g, ""));
+  const priced = products.filter((c) => priceOf(c) > 0);
+  const giftCard = (c: CatalogItem) => /\bgift ?card\b/i.test(c.title);
+  const wantsGift = /\bgift\b/.test(q);
+  const cheapest = /\b(cheapest|lowest[- ]priced?|least expensive|most affordable)\b/.test(q);
+  const priciest = /\b(most expensive|priciest|highest[- ]priced?|dearest)\b/.test(q);
+  const limit = q.match(/\b(under|below|less than|cheaper than|up to|max(?:imum)?)\s*[$£€]?\s*(\d+(?:[.,]\d+)?)/);
+  const above = q.match(/\b(over|above|more than)\s*[$£€]?\s*(\d+(?:[.,]\d+)?)/);
+  const count = /\bhow many (products|items|things)\b/.test(q);
+  if (!cheapest && !priciest && !limit && !above && !count) return null;
+
+  // Narrow to a kind of product when the question names one ("cheapest snowboard").
+  const terms = (q.match(/[\p{L}\p{N}]+/gu) || [])
+    .filter((w) => w.length > 2 && !PRICE_WORDS.has(w) && !/^\d/.test(w))
+    .map(softStem);
+  const narrow = (list: CatalogItem[]) => {
+    if (!terms.length) return list;
+    const hit = list.filter((c) => (wantsGift || !giftCard(c))).filter((c) => {
+      const hay = softStem(`${c.title} ${c.description || ""}`.toLowerCase());
+      return terms.some((t) => hay.includes(t));
+    });
+    return hit.length ? hit : list;
+  };
+  const fmt = (c: CatalogItem) => (c.price ? `${c.title} (${c.price})` : c.title);
+  const kind = terms.length && narrow(products).length !== products.length ? terms.join(" ") : "";
+
+  if (count) {
+    const pool = narrow(products);
+    return {
+      content: `The shop lists ${pool.length} ${kind ? `${kind} ` : ""}${pool.length === 1 ? "product" : "products"}${pool.length ? `, for example ${pool.slice(0, 3).map(fmt).join(", ")}` : ""}.`,
+      items: pool.slice(0, 3),
+    };
+  }
+  const pool = narrow(priced);
+  if (!pool.length) return null;
+  const asc = [...pool]
+    .filter((c) => wantsGift || !giftCard(c) || pool.every(giftCard))
+    .sort((a, b) => priceOf(a) - priceOf(b));
+  const symbol = (asc[0]?.price || "").match(/^[^\d\s]+/)?.[0] || "";
+  if (limit || above) {
+    const n = Number((limit || above)![2].replace(",", "."));
+    const hits = limit
+      ? asc.filter((c) => priceOf(c) <= n)
+      : asc.filter((c) => priceOf(c) >= n).reverse();
+    const word = limit ? "under" : "over";
+    if (!hits.length)
+      return {
+        content: `I couldn’t find ${kind ? `a ${kind}` : "anything"} ${word} ${symbol}${n} on the shop’s pages. The ${limit ? "lowest" : "highest"} price there is ${fmt(limit ? asc[0] : asc[asc.length - 1])}.`,
+        items: [limit ? asc[0] : asc[asc.length - 1]],
+      };
+    return {
+      content: `${hits.length} ${hits.length === 1 ? "item is" : "items are"} ${word} ${symbol}${n}: ${hits.slice(0, 5).map(fmt).join(", ")}${hits.length > 5 ? ", and more" : ""}.`,
+      items: hits.slice(0, 3),
+    };
+  }
+  const list = priciest ? [...asc].reverse() : asc;
+  return {
+    content: `The ${priciest ? "most expensive" : "cheapest"}${kind ? ` ${kind}` : ""} is ${fmt(list[0])}${list.length > 1 ? `. Next: ${list.slice(1, 3).map(fmt).join(", ")}` : ""}.`,
+    items: list.slice(0, 3),
+  };
+}

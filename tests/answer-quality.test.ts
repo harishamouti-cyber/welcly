@@ -80,3 +80,46 @@ test("Shopify's password screen is never treated as shop content", () => {
   assert.ok(isPasswordGate("anything", "https://shop.test/password"));
   assert.ok(!isPasswordGate("Our contact page: email hello@shop.test", "https://shop.test/pages/contact"));
 });
+
+import { answerCatalogQuery } from "../src/lib/catalog";
+import { allowanceReply } from "../src/lib/answers";
+
+const store = [
+  item("The 3p Fulfilled Snowboard", "$2,629.95"),
+  item("The Collection Snowboard: Hydrogen", "$600.00"),
+  item("Snowboard Vendor Gift Card", "$10.00"),
+  item("Placeholder Tee", "$0.00"),
+  item("Selling Plans Ski Wax", "$9.95"),
+  item("Classic Cotton Tee", "$24.00"),
+];
+
+test("cheapest snowboard skips gift cards and zero-price placeholders", () => {
+  const a = answerCatalogQuery("Which snowboard is the cheapest?", store);
+  assert.match(a!.content, /^The cheapest snowboard is The Collection Snowboard: Hydrogen \(\$600\.00\)/);
+});
+
+test("prices with a thousands comma are compared correctly", () => {
+  const a = answerCatalogQuery("What is your most expensive item?", store);
+  assert.match(a!.content, /The 3p Fulfilled Snowboard \(\$2,629\.95\)/);
+  const over = answerCatalogQuery("snowboards over 1000?", store);
+  assert.match(over!.content, /^1 item is over \$1000/);
+});
+
+test("under a price lists matching items with the shop's currency", () => {
+  const a = answerCatalogQuery("Anything under $30?", store);
+  assert.equal(a!.content, "2 items are under $30: Selling Plans Ski Wax ($9.95), Classic Cotton Tee ($24.00).");
+});
+
+test("ordinary questions are not treated as catalogue questions", () => {
+  assert.equal(answerCatalogQuery("How much is the Denim Jacket?", store), null);
+  assert.equal(answerCatalogQuery("What is your return policy?", store), null);
+});
+
+test("at the monthly limit the chatbot asks for an email instead of erroring", () => {
+  const on = allowanceReply({ leads_enabled: true, booking_link: null });
+  assert.equal(on.prompt, "email");
+  assert.equal(on.unknown, true);
+  const off = allowanceReply({ leads_enabled: false, booking_link: "https://cal.test/x" });
+  assert.match(off.content, /cal\.test/);
+  assert.equal(off.prompt, undefined);
+});

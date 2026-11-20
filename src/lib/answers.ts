@@ -3,7 +3,7 @@ import { botName, type Answer, type CatalogItem, type Shop, type SourcePage } fr
 import { getChunks } from "./store";
 import { hasDatabase } from "./config";
 import { hybridRetrieve } from "./rag/retrieve";
-import { matchCatalogItems } from "./catalog";
+import { answerCatalogQuery, matchCatalogItems } from "./catalog";
 import { completeChat, hasChatModel } from "./models";
 import { shopIsClosed } from "./hours";
 import { listOpenSlots } from "./booking";
@@ -510,6 +510,26 @@ export function applyChatbotSwitches(
   return next;
 }
 
+/** Reply used once the account's monthly messages are spent: hand over to the owner, never an error. */
+export function allowanceReply(shop: Pick<Shop, "leads_enabled" | "booking_link">): Answer {
+  if (shop.leads_enabled !== false)
+    return {
+      content:
+        "I can’t answer more questions this month, but the shop can. Leave your email and your question, and they’ll reply.",
+      sources: [],
+      unknown: true,
+      prompt: "email",
+      ask_contact: true,
+    };
+  return {
+    content: shop.booking_link
+      ? `I can’t answer more questions this month. You can reach the shop here: ${shop.booking_link}`
+      : "I can’t answer more questions this month. Please contact the shop through its website.",
+    sources: [],
+    unknown: true,
+  };
+}
+
 export async function answerQuestion(
   shop: Shop,
   pages: SourcePage[],
@@ -653,8 +673,10 @@ async function answerFromSite(
   }
   if (/^cheaper options$/i.test(question.trim())) {
     const cheaper = [...(shop.catalog || [])]
-      .filter((c) => c.kind === "product" && c.price_raw)
-      .sort((a, b) => Number(a.price_raw) - Number(b.price_raw))
+      .map((c) => ({ c, p: Number(String(c.price_raw ?? "").replace(/[^0-9.]/g, "")) }))
+      .filter(({ c, p }) => c.kind === "product" && p > 0)
+      .sort((a, b) => a.p - b.p)
+      .map(({ c }) => c)
       .slice(0, 3);
     if (cheaper.length)
       return {
@@ -684,6 +706,21 @@ async function answerFromSite(
         chips: ["Show more", "Cheaper options"],
       };
   }
+
+  // Whole-catalogue questions get exact answers from the product list.
+  const catalogAnswer = answerCatalogQuery(question, shop.catalog || []);
+  if (catalogAnswer)
+    return finish({
+      content: catalogAnswer.content,
+      sources: catalogAnswer.items.map((c) => ({
+        title: c.title,
+        url: c.url,
+        quote: [c.title, c.price].filter(Boolean).join(" · "),
+      })),
+      unknown: false,
+      cards: catalogAnswer.items,
+      chips: ["Show more", "Cheaper options"],
+    });
 
   const keyword = retrieve(question, pages).map((m) => ({
     page_id: m.page.id,
