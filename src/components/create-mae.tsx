@@ -116,7 +116,7 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
           <p className="create-niche small muted" aria-live="polite">
             {url
               ? `Mae will greet this like a ${niche}.`
-              : "Paste a URL — Mae adapts to the kind of shop."}
+              : "Paste your website. Mae adapts to the kind of business."}
           </p>
           <form
             onSubmit={(e) => {

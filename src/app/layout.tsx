@@ -39,6 +39,7 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/brand/favicon.ico" }],
     apple: "/brand/welcly-app-icon-512.png",
   },
 };

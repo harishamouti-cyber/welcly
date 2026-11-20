@@ -578,7 +578,7 @@ export function ChatPanel({
         </div>
         {shop.show_powered_by !== false || shop.plan !== "pro" ? (
           <a href="/" target="_blank" rel="noopener noreferrer">
-            Welcomed by <strong>Welcly</strong>
+            Welcomed by{" "}<strong>Welcly</strong>
           </a>
         ) : (
           <span />

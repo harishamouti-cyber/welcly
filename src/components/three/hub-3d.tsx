@@ -28,6 +28,7 @@ export function Hub3D({
   useEffect(() => {
     const ok =
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      !window.matchMedia("(max-width: 767px), (pointer: coarse)").matches &&
       !!document.createElement("canvas").getContext("webgl2");
     const id = window.setTimeout(() => setCan(ok), 0);
     const el = slot.current;

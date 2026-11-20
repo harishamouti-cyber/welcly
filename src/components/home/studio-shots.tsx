@@ -18,7 +18,7 @@ const SHOTS = [
   },
 ] as const;
 
-/** Real Studio screenshots (captured from a draft built from example.com). */
+/** Real Studio screenshots (captured from a draft chatbot). */
 export function StudioShots() {
   const [active, setActive] = useState<(typeof SHOTS)[number]["id"]>("settings");
   return (

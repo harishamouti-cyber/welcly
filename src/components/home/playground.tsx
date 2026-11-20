@@ -14,8 +14,8 @@ const BOTS = [
 ] as const;
 
 const TONES = {
-  warm: "Of course! We ship across Canada in 3–5 days, and it’s free over $60.",
-  brief: "Yes. Canada, 3–5 days. Free over $60.",
+  warm: "Of course! We ship across Canada in 3 to 5 days, and it’s free over $60.",
+  brief: "Yes. Canada, 3 to 5 days. Free over $60.",
   formal: "Yes, we deliver throughout Canada within 3–5 working days. Orders over $60 ship free.",
 } as const;
 

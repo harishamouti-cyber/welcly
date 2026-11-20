@@ -25,8 +25,8 @@ X-Welcly-Signature: <HMAC of the body>
   csv: {
     label: "CSV export",
     code: `created_at,email,phone,kind,note,notification_status
-2026-11-17T10:12Z,sam@example.com,,email,Have it in blue?,sent
-2026-11-18T15:30Z,priya@example.com,,visit,Fitting Thursday,sent`,
+2026-11-17T10:12Z,sam@inbox.test,,email,Have it in blue?,sent
+2026-11-18T15:30Z,priya@inbox.test,,visit,Fitting Thursday,sent`,
     note: "Every lead in one file, ready for your mailing list or CRM. Sample rows.",
   },
 } as const;

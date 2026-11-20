@@ -20,7 +20,7 @@ export function FeatureVisual({ id }: { id: FeatureId }) {
         <div className="fv fv-lead">
           <label className="fv-field">
             <span>Your email</span>
-            <strong>sam@example.com</strong>
+            <strong>sam@inbox.test</strong>
           </label>
           <div className="fv-toast">
             <i aria-hidden="true" />

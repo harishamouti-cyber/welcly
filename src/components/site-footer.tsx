@@ -6,7 +6,7 @@ export function SiteFooter() {
       <div className="footer-top">
         <div className="footer-lead">
           <p>
-            Your website already has the answers.
+            Answers from your own pages, nothing else.
           </p>
           <p className="footer-lead-copy">
             Welcly turns the pages you already published into a chatbot for

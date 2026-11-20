@@ -192,7 +192,7 @@ export default function Home() {
             <p>Settings with a live preview, reading progress you can watch, and every conversation, lead and booking in one calm place. In light or dark.</p>
           </div>
           <StudioShots />
-          <p className="band-note">Real Studio screens, from a draft chatbot built from example.com.</p>
+          <p className="band-note">Real Studio screens, from a draft chatbot.</p>
         </section>
 
         <section className="band split" aria-labelledby="lang-title">

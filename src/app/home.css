@@ -955,3 +955,43 @@ p, li, dd { text-wrap: pretty; }
 }
 .dev-password { display: grid; gap: 6px; margin-top: 12px; font-size: 13px; color: var(--mute); }
 .dev-password input { width: 100%; max-width: 360px; min-height: 44px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--raised); color: var(--ink); font-size: 15px; appearance: auto; }
+
+
+/* ---------- Jury pass (2026-11-20) ---------- */
+/* 1. Every primary target answers the pointer. */
+.header-login { transition: background-color .25s, border-color .25s, color .25s, scale .15s; }
+.header-login:active { scale: 0.96; }
+@media (hover: hover) {
+  .header-login:hover,
+  .site-header.is-ink .header-login:hover { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+  .ed-wordmark .ed-mark, .ed-wordmark svg:first-child { transition: rotate .5s cubic-bezier(0.16, 1, 0.3, 1); }
+  .ed-wordmark:hover .ed-mark, .ed-wordmark:hover svg:first-child { rotate: -12deg; }
+}
+/* 17. One focus ring everywhere: 2px, offset, never a hairline. */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* 5. Sound toggle: icon pill; on phones icon only, tucked out of the text column. */
+.sound-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
+@media (max-width: 767px) {
+  .sound-toggle { width: 40px; height: 40px; padding: 0; justify-content: center; right: 12px; bottom: 12px; opacity: .85; }
+  .sound-toggle .sound-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* 6. Display face held on 404 and the sample-shop page title. */
+.not-found h1,
+.ask-page h1,
+.ask-head h1 { font-family: var(--display); font-stretch: 112%; font-weight: 620; letter-spacing: -0.035em; line-height: .95; }
+/* 9. Small targets get real hit areas. */
+.changelog-page .lede a { display: inline-block; padding-block: 10px; }
+.chat-panel .reset-chat,
+.chat-panel form button[type="submit"] { min-width: 24px; min-height: 24px; }
+.chat-panel a[href="/"] { display: inline-block; padding-block: 8px; }
+@media (hover: hover) {
+  .chat-panel a[href="/"] strong { transition: color .2s; }
+  .chat-panel a[href="/"]:hover strong { color: var(--accent); }
+}
+.public-name h1 { font-family: var(--display); font-stretch: 112%; font-weight: 620; letter-spacing: -0.035em; line-height: .95; }
+/* 8. The whole sample chat fits a 1440x900 screen. */
+@media (min-width: 768px) {
+  .public-mae:not(.embedded) .public-main .chat-panel { height: min(680px, calc(100svh - 230px)); max-height: none; }
+}
+.public-header .text-link { transition: color .2s, translate .2s; }
+@media (hover: hover) { .public-header .text-link:hover { color: var(--accent); translate: 2px -2px; } }

@@ -33,22 +33,21 @@ const ENTRIES = [
   },
   {
     date: "2026-11-10",
-    title: "Mae design overhaul",
+    title: "Meet Mae",
     items: [
-      "The helper is named Mae everywhere.",
-      "Awwwards-aimed homepage: carousel, expanding shops, scroll story.",
-      "Branded create flow with live reading steps.",
-      "Dashboard and embed tightened around Mae.",
+      "Your chatbot has a name, Mae, and a voice to match your shop.",
+      "A new create screen shows each page as Mae reads it.",
+      "Clearer Studio and a simpler embed.",
     ],
   },
   {
     date: "2026-11-09",
-    title: "Competitor feature gap",
+    title: "Stays up to date, hands over to you",
     items: [
-      "Re-crawl / scheduled resync",
-      "Conversation log, unanswered Q&A, extra knowledge",
-      "Human handoff, widget controls, auto-language, team seats",
-      "Billing scaffold for Lemon Squeezy / Polar",
+      "Resync reads your pages again, by hand or on a schedule.",
+      "Every conversation is saved, and questions Mae couldn’t answer are grouped for you.",
+      "Add your own answers, hand a chat to a person, and invite your team.",
+      "Mae replies in the visitor’s language.",
     ],
   },
   {
