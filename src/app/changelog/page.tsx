@@ -15,11 +15,11 @@ const ENTRIES = [
     date: "2026-11-19",
     title: "A new look, built around the counter",
     items: [
-      "New palette and type: enamel blue, porcelain, ink and brass, set in Archivo.",
+      "A new look: enamel blue, porcelain, ink and brass, with a bolder typeface.",
       "Homepage scene in 3D: the Welcly hub docks on a laptop, and the laptop becomes a live sample chatbot.",
       "Sample business is now Northbank Coffee.",
       "New logo, taken from the hub.",
-      "Pricing and How it works rebuilt; Studio dark mode; delete one chatbot from Settings.",
+      "Clearer Pricing and How it works pages, a dark theme for your dashboard, and deleting a chatbot from Settings.",
     ],
   },
   {

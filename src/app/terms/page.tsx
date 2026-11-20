@@ -47,8 +47,8 @@ export default function Terms() {
           </p>
           <h2>Price and availability</h2>
           <p>
-            The proposed plan is $24 per month for one shop and up to 1,000
-            messages per calendar month. The preview does not collect payment or
+            The proposed Pro plan is $24 per month for up to 3 chatbots and
+            1,000 messages per calendar month, shared between them. The preview does not collect payment or
             activate a paid subscription. Any future checkout must show its
             billing, cancellation, and refund terms before a charge. Rate limits
             and the monthly message allowance apply to protect the service.

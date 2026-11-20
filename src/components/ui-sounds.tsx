@@ -47,7 +47,6 @@ export function UiSounds() {
       type="button"
       className="sound-toggle"
       aria-pressed={on}
-      aria-label="UI sounds"
       title={on ? "Mute UI sounds" : "Enable subtle UI sounds"}
       onClick={() => {
         const next = !on;

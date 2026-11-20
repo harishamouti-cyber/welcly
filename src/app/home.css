@@ -995,3 +995,16 @@ p, li, dd { text-wrap: pretty; }
 }
 .public-header .text-link { transition: color .2s, translate .2s; }
 @media (hover: hover) { .public-header .text-link:hover { color: var(--accent); translate: 2px -2px; } }
+/* Jury pass 2: one button shape, sound toggle answers the pointer, Sign in moves too. */
+.not-found .btn,
+.login-form .btn,
+form .btn { border-radius: 999px; }
+.sound-toggle { transition: background-color .2s, color .2s, border-color .2s, scale .15s; }
+.sound-toggle:active { scale: 0.96; }
+@media (hover: hover) {
+  .sound-toggle:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .header-login { transition: background-color .25s, border-color .25s, color .25s, translate .25s, scale .15s; }
+  .header-login:hover { translate: 0 -1px; }
+}
+.changelog-page .lede a { text-decoration: underline; text-underline-offset: 3px; transition: color .2s; }
+.changelog-page .lede a:hover { color: var(--accent); }
