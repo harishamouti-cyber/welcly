@@ -1,14 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Mark, Arrow } from "@/components/brand";
+export const metadata: Metadata = { title: "Page not found", robots: { index: false } };
+
 export default function NotFound() {
   return (
     <>
       <SiteHeader />
       <main id="main" className="not-found wrap">
         <Mark />
-        <p className="small muted">404 · An empty shelf</p>
+        <p className="small muted">404: an empty shelf</p>
         <h1>
           Nothing behind
           <br />

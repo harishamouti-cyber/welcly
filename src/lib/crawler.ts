@@ -403,6 +403,73 @@ async function getPinnedAgent(hostname: string): Promise<Agent> {
   return agent;
 }
 
+/**
+ * Local development only: cookies for a test store the owner unlocked with its
+ * storefront password. Never used in production builds.
+ */
+// Shared across route bundles in the same dev server process.
+const storefrontCookies: Map<string, string> = ((
+  globalThis as { __welclyStorefrontCookies?: Map<string, string> }
+).__welclyStorefrontCookies ??= new Map());
+const devOnly = process.env.NODE_ENV === "development";
+
+function mergeCookies(existing: string, setCookies: string[]) {
+  const jar = new Map<string, string>();
+  for (const part of existing.split(/;\s*/).filter(Boolean)) {
+    const [k, ...v] = part.split("=");
+    jar.set(k, v.join("="));
+  }
+  for (const line of setCookies) {
+    const [pair] = line.split(";");
+    const [k, ...v] = pair.split("=");
+    if (k) jar.set(k.trim(), v.join("="));
+  }
+  return [...jar].map(([k, v]) => `${k}=${v}`).join("; ");
+}
+
+/** Dev only: unlock a password-protected Shopify test store with the password its owner typed. */
+export async function unlockStorefront(site: string, password: string) {
+  if (!devOnly) throw new Error("Storefront passwords are only for local testing.");
+  const home = normalizeSite(site);
+  const hostname = home.hostname;
+  const agent = await getPinnedAgent(hostname);
+  const ua =
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+  const formUrl = new URL("/password", home.origin);
+  const page = await secureFetch(formUrl, {
+    dispatcher: agent,
+    redirect: "manual",
+    signal: AbortSignal.timeout(10000),
+    headers: { "user-agent": ua, accept: "text/html" },
+  });
+  let cookies = mergeCookies("", page.headers.getSetCookie());
+  const html = await page.text();
+  const token = html.match(/name="authenticity_token" value="([^"]+)"/)?.[1] ?? "";
+  const post = await secureFetch(formUrl, {
+    dispatcher: agent,
+    method: "POST",
+    redirect: "manual",
+    signal: AbortSignal.timeout(10000),
+    headers: {
+      "user-agent": ua,
+      accept: "text/html",
+      "content-type": "application/x-www-form-urlencoded",
+      cookie: cookies,
+    },
+    body: new URLSearchParams({ form_type: "storefront_password", utf8: "✓", authenticity_token: token, password }).toString(),
+  });
+  await post.body?.cancel();
+  const landed = post.headers.get("location") ?? "";
+  cookies = mergeCookies(cookies, post.headers.getSetCookie());
+  const names = cookies.split(/;\s*/).map((c) => c.split("=")[0]);
+  console.info(`[welcly dev] storefront unlock for ${hostname}: POST ${post.status} -> ${new URL(landed || "/", home).pathname}, token ${token ? "found" : "missing"}, cookies [${names.join(", ")}]`);
+  // Older stores set storefront_digest; newer ones keep the unlock in _shopify_essential.
+  // A wrong password sends you back to /password.
+  if (post.status !== 302 || /\/password/.test(landed))
+    throw new Error("That storefront password did not unlock the store.");
+  storefrontCookies.set(hostname, cookies);
+}
+
 export async function fetchPublicWithUrl(
   url: URL,
   host: string,
@@ -429,6 +496,9 @@ export async function fetchPublicWithUrl(
         "user-agent": ua,
         accept,
         "accept-language": "en-US,en;q=0.9",
+        ...(devOnly && storefrontCookies.has(hostname)
+          ? { cookie: storefrontCookies.get(hostname)! }
+          : {}),
       },
     });
   } catch (error) {

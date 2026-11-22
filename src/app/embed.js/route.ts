@@ -5,7 +5,7 @@ export async function GET() {
   var base=new URL(script.src).origin;
   if(document.querySelector('[data-welcly-widget]'))return;
   fetch(base+'/api/embed/'+shop+'?origin='+encodeURIComponent(location.origin)).then(function(r){if(!r.ok)throw new Error('Origin not enabled');return r.json();}).then(function(data){
-    var color=data.brand_color||'#3C5946';var bot=data.bot_name||'Mae';
+    var color=data.brand_color||'#2438A8';var bot=data.bot_name||'Mae';
     var side=data.launcher_position==='left'?'left':'right';
     var host=document.createElement('div');host.setAttribute('data-welcly-widget','');
     host.style.cssText='position:fixed;'+side+':16px;bottom:16px;z-index:2147483000';

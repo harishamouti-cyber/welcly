@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { LogoMark } from "./brand";
 import { usePathname } from "next/navigation";
-import { Arrow } from "./brand";
 
 const links = [
-  ["/how", "01", "How"],
-  ["/pricing", "02", "Pricing"],
-  ["/example", "03", "Try Mae"],
+  ["/#how", "How it works"],
+  ["/pricing", "Pricing"],
+  ["/example", "Try the sample shop"],
 ];
 
 export function SiteHeader({ tone = "paper" }: { tone?: "paper" | "ink" }) {
@@ -18,7 +18,7 @@ export function SiteHeader({ tone = "paper" }: { tone?: "paper" | "ink" }) {
   return (
     <header className={`site-header wrap${tone === "ink" ? " is-ink" : ""}`}>
       <Link href="/" className="ed-wordmark" aria-label="Welcly home">
-        <span className="ed-mark" aria-hidden="true" />
+        <LogoMark className="ed-mark" />
         Welcly
       </Link>
       <button
@@ -31,19 +31,18 @@ export function SiteHeader({ tone = "paper" }: { tone?: "paper" | "ink" }) {
         {open ? "Close" : "Menu"}
       </button>
       <nav id="site-menu" aria-label="Main navigation" data-open={open || undefined}>
-        {links.map(([href, index, label]) => (
+        {links.map(([href, label]) => (
           <Link
             href={href}
             key={href}
             aria-current={path === href ? "page" : undefined}
           >
-            <span>{index}</span>
             {label}
           </Link>
         ))}
       </nav>
       <Link className="header-login" href="/login">
-        Studio <Arrow diagonal />
+        Sign in
       </Link>
     </header>
   );

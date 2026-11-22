@@ -74,8 +74,8 @@ export function CrawlProgress({
       </div>
       {state.titles?.length ? (
         <ul className="crawl-progress-titles">
-          {state.titles.slice(0, 5).map((title) => (
-            <li key={title}>{title}</li>
+          {state.titles.slice(0, 5).map((title, i) => (
+            <li key={`${i}-${title}`}>{title}</li>
           ))}
         </ul>
       ) : null}

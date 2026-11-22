@@ -71,3 +71,98 @@ The canvas is `aria-hidden`. The same story is in HTML. Reduced motion and viewp
 Color stays the existing tokens: paper `#F3F5F2`, ink `#202820`, mute `#5C655D`, line `#D5DAD4`, moss `#3C5946`. Motion stays on GSAP ScrollTrigger scrubbed through the Lenis ticker already on the marketing site. Dashboard motion stays quiet.
 
 The product around that scene is the Studio: the same routes as today (preview, knowledge, bookings, conversations, leads, embed, settings), grouped as Build / Listen / Ship, with the widget preview still the thing you are making.
+
+## Third pass — award redesign (2026-11-18, branch `design/award-redesign`)
+
+Sources checked this pass: Awwwards SOTD listings (latest found: Illoca by Unseen Studio, Sep 2026), the Codrops write-up of Trionn (GSAP + Three.js + Lenis), Utsubo's "Best Three.js websites of 2026", Lapa's 3D category, SiteGPT's homepage and third-party SiteGPT guides, plus the Chatbase / Fin / Linear / Vercel / Stripe / Framer notes above.
+
+### What competitors do, and the gap
+
+- **Chatbase**: product screenshot hero, magenta/blue panels, numbered lifecycle. Clear, but every section is a static card.
+- **SiteGPT**: plain SaaS template — logo strip, feature grid with icons, pricing table from about $39 to $259. Nothing moves with intent. No sense of a specific shop.
+- **Fin**: the strongest of the three (big serif, one 3D ribbon), but it sells to support teams, not to a shop owner.
+- Gap Welcly can own: none of them *show the product working* as you scroll. They show a still widget. Welcly's signature is the real loop — paste, read, answer, lead — performed on screen in product UI, with a single honest 3D object above it.
+
+### Patterns worth using (and how we use them)
+
+| Pattern | Seen at | Welcly use |
+| --- | --- | --- |
+| One hero 3D object, pointer + scroll reactive | Oryzo (Lusion), Shopify Editions | A glass counter mark: moss core, paper "pages" orbiting it. Pointer tilts it, scroll turns it and lifts it out of frame. One object, no scene sprawl. |
+| Pinned scroll story with a scrubbed timeline | Trionn, Imageworks template, Editions | Four chapters in real product UI: URL typed → pages ticked off → answer with source → lead + booking land in the inbox. |
+| SplitText masked line reveal | Fin, most SOTDs | Hero headline and section headings, lines mask from yPercent 110. |
+| Flip layout transitions | Framer, Rauno-style demos | Chatbot switcher (three chatbots, one shop) and the settings playground: the widget preview re-lays out with Flip when name/tone/colour change. |
+| Magnetic primary buttons, fine pointer only | Rauno, many SOTDs | Hero CTA + pricing CTAs. Off on touch and reduced motion. |
+| Lenis smooth scroll on the gsap ticker | Trionn, Editions | Kept from the current site; marketing only; never under reduced motion. |
+| Product UI as the hero object | Linear, Vercel, Framer | The story panels are real widget/inbox UI, not illustrations. |
+
+### What we refuse
+
+Purple gradients, isometric cubes, sparkle/robot icons, "AI-powered", fake logo walls, fake metrics, fake testimonials. Off-system ink (`#101412`) and cream (`#f4f1ea`) from PR #14 are not used on the new homepage: only paper / ink / mute / line / raised / accent.
+
+### Performance budget
+
+Hero canvas: one renderer, DPR cap 1.5, ~2k triangles, paused when off-screen (IntersectionObserver) and when the tab is hidden, loaded with `next/dynamic` only on fine-pointer desktop without reduced motion. Mobile gets a CSS still of the same object.
+
+## Fourth pass — from scratch (2026-11-19)
+
+The owner rejected the moss palette and the orb-with-orbiting-pages object, and asked for something closer to the Shopify Editions scene where the POS Hub flies in and docks on the counter. Everything below the fold was rebuilt with more to read.
+
+### Award winners studied
+- **Awwwards Site of the Year**: Lando Norris by OFF+BRAND (2025; three.js helmet with depth maps and custom shaders, cursor-reactive overlays, transforms only), Igloo Inc (2024), Lusion v3 (2023). Hall of fame back to 2011 (KPR, Pioneer, Nomadic Tribe).
+- **Sites of the Month 2026**: Bruno Simon's portfolio (Jan, a drivable 3D world), Shopify Renaissance Edition (Feb), GQ × AP Extraordinary Lab by Immersive Garden, Oryzo AI by Lusion (Apr), Floema by Bürocratik, Son Daven and ERA Residence by The First The Last, Lama Lama, Why Zero, Santioni Spirits by Active Theory (Oct).
+- Shared stack across the technical winners: three.js (often React Three Fiber), GSAP ScrollTrigger scrubbing a timeline or keyframed camera, Lenis, HTML type over one full-screen canvas, real lighting (environment map + one shadowed key light) instead of flat colours, and a single object that does something on scroll.
+
+### Design skills read (cloned to scratch, read only, nothing installed or run)
+- `anthropics/skills` → `frontend-design`: ground the design in the subject's own materials; one bold element, everything else quiet. It names the tells generated pages share: cream `#F4F1EA` + serif + terracotta, near-black + one acid accent, ALL-CAPS eyebrow labels, `A · B · C` meta strings, `→` on every link, 01/02/03 on things that are not sequences, one italic word in a headline. The previous Welcly pass had most of these. All are removed.
+- `Leonxlnx/taste-skill` (2.5): one section per screen, equal edges, real product UI as live HTML, one effect and one or two "moments" a page, hover lift 2px and press on click, no card that moves just because the page scrolled, shader scenes only on tech pages (Welcly is software, so one is allowed).
+- `nextlevelbuilder/ui-ux-pro-max-skill`: its database recommends "Neutral + AI purple #6366F1" for chatbot platforms — exactly the default to avoid.
+
+### Competitors
+Chatbase (magenta/blue cards, isometric cubes), SiteGPT (template feature grid), Tidio (bright blue SaaS kit, aimed at Shopify stores), Botpress and Voiceflow (developer canvases), Intercom Fin (serif + one orange ribbon, enterprise). None of them shows the product answering a real shop question inside a lit, physical scene. None speaks in a shop's own vocabulary.
+
+### Direction: "The counter, at opening time"
+- Palette from enamel shop signs: porcelain, ink navy, enamel blue, brass. Not purple, not cream, not green.
+- Type: Archivo expanded (shop-sign width) in sentence case + Geist.
+- Signature: a sunlit shop room drawn in three.js. Window light throws mullion shadows across the wall. A laptop on the counter shows the shop's site. Scroll: the URL is pasted, the pages are read, then the Welcly hub — an enamel tile with a brass mark — drops in, turns and docks on the laptop, the screen becomes the chat, and a lead, a booking and a missed question rise out of it.
+- After the scene: real questions by shop type (marked as examples), how an answer is made, features, the settings playground, the Studio, install, what it will not do, pricing, FAQ.
+
+## Fifth pass — more skills, a new mark, more 3D (2026-11-19)
+
+### Repos read this pass (cloned to scratch, read only; nothing installed or run)
+| Repo | What we took |
+| --- | --- |
+| `greensock/gsap-skills` (official) | ScrollTrigger `containerAnimation` for the pinned horizontal feature gallery, `batch()` for staggers, `quickTo()` for pointer-follow buttons, `ScrollTrigger.sort()` + `refresh()` after a late pin, transforms only. |
+| `devmartinese/awwwards-animations-skill` | Pattern catalogue (masked line reveals, parallax, image reveal, magnetic buttons) and its "one idea per section" rule. |
+| `cloudai-x/threejs-skills` | Performance: measure `renderer.info`, dispose geometry/material/texture on unmount, keep few live contexts. Basis for the on-demand 3D hub. |
+| `freshtechbro/claudedesignskills`, `mrgoonie/claudekit-skills`, `deveshpunjabi/3d-website-skill` | Three.js product-object patterns: object + soft contact shadow + environment lighting; pointer tilt; scroll-linked rotation. |
+| `neonwatty/logo-designer-skill`, `rknall/claude-skills` (svg-logo-designer), `rampstackco/claude-skills` (brand-identity) | Logo process: several concepts side by side, test at 16–32 px and on dark, one mark used everywhere (header, favicon, app icon, share image). |
+| `Owl-Listener/designer-skills` | Design-ops checklists (states, contrast, focus) used for the Studio dark mode review. |
+| Earlier: `anthropics/skills` frontend-design, `Leonxlnx/taste-skill`, `nextlevelbuilder/ui-ux-pro-max-skill` | Anti-template rules, one effect + moments, no purple for chatbot products. |
+
+### New mark
+Four concepts were drawn (hub, service bell, W monogram, open door). Chosen: **the hub** — the enamel tile with an open brass speech ring and dot, the same object that docks on the laptop in the 3D scene, so the logo and the hero are one idea. Files: `public/brand/welcly-mark.svg`, `welcly-app-icon.svg` (+ PNGs), `src/app/icon.svg`, inline `LogoMark` in `components/brand.tsx`.
+
+### More 3D, without the memory cost
+`components/three/hub-3d.tsx` mounts a small WebGL hub only while its slot is near the viewport and destroys the context when it leaves (at most two live at once beside the scene). Used on the pricing cards (one hub for Draft, three for Pro — the plan difference made physical), the closing section and the How it works hero. Reduced motion or no WebGL shows the flat mark.
+
+## Sixth pass — polish from 11 more design skills (2026-11-19)
+
+Read (cloned to scratch, read only): `jakubkrehel/make-interfaces-feel-better`, `pbakaus/impeccable` (polish), `kylezantos/design-motion-principles`, `tponscr-debug/claude-skill-awwwards`, `xiaopu-ai/web-design`, `elayadesign/ai-design-skills`, `alirezarezvani/claude-skills` (epic-design), `secondsky/claude-skills` (design-review), `onewave-ai/claude-skills`, `jezweb/claude-skills` (design-loop), `zhuyansen/awesome-claude-design-skills` (index). `github/awesome-copilot` could not be cloned (disk full).
+
+Applied:
+- **Type:** `text-wrap: balance` on headings, `pretty` on body, antialiased smoothing, tabular numbers on prices and counters.
+- **Surfaces:** layered transparent shadows for elevation on cards and plans instead of borders that only faked depth; 1px low-opacity outline on screenshots.
+- **Interaction:** buttons press to `scale(0.96)`; hover lifts only on real hover devices (no stuck hover on phones); property-specific, interruptible transitions; 44px minimum targets on FAQ rows.
+- **Rhythm:** section padding varies (96 / 112 / 128 / 160) so the page does not read as one repeated template block.
+- **Review:** reduced motion emulated in a real browser (desktop and phone): still scene, no pins, no Lenis, nothing left invisible, no horizontal scroll, no errors. axe-core WCAG 2 A/AA on /, /pricing, /how, /example, /login, /demo-shop: 0 violations after fixing an `aria-label` on a plain paragraph.
+
+## Seventh pass — what was still missing (2026-11-19)
+
+Also read `github/awesome-copilot` → `premium-frontend-ui` (sparse checkout). Took its scroll-direction header; skipped its custom cursor (removed earlier on purpose) and preloader (we removed the fake splash).
+
+Added or fixed after a full page audit:
+- **Smart header:** hides while scrolling down, returns on scroll up; never while focused or the menu is open.
+- **Phone header:** one row (logo, Menu, Sign in); the full-screen menu was trapped inside the header by its blur filter, now fixed; logo stays visible over the open menu.
+- **"What changes on a normal day":** before / with Welcly rows, factual about Welcly only, no competitor claims.
+- **Changelog:** new entries for the redesign and the chatbot pivot; headline no longer overflows on phones. 404 label tidied.
+- **Checks:** axe-core WCAG A/AA on 10 pages (/, /pricing, /how, /example, /login, /demo-shop, /changelog, /privacy, /terms, 404): 0 violations after fixing a faint "taken slot" label. Reduced motion re-checked: nothing hidden, no errors, no sideways scroll.

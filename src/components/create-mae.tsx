@@ -1,5 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+
+const DEV_ONLY = process.env.NODE_ENV === "development";
+import { DEMO_SITE_URL } from "@/lib/demo";
 import { useRouter } from "next/navigation";
 import { Arrow } from "./brand";
 import { OpeningCounter } from "./opening-counter";
@@ -28,6 +31,7 @@ function nicheFrom(host: string) {
 export function CreateMae({ compact = false }: { compact?: boolean }) {
   const [url, setUrl] = useState(""),
     [allowed, setAllowed] = useState(false),
+    [storePassword, setStorePassword] = useState(""),
     [pending, setPending] = useState(false),
     [error, setError] = useState(""),
     [canRetry, setCanRetry] = useState(false),
@@ -58,7 +62,11 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
           "Content-Type": "application/json",
           "X-Welcly-Client": "create-mae",
         },
-        body: JSON.stringify({ url: site, allowed: permission }),
+        body: JSON.stringify({
+          url: site,
+          allowed: permission,
+          ...(DEV_ONLY && storePassword ? { storefrontPassword: storePassword } : {}),
+        }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Create failed.");
@@ -108,7 +116,7 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
           <p className="create-niche small muted" aria-live="polite">
             {url
               ? `Mae will greet this like a ${niche}.`
-              : "Paste a URL — Mae adapts to the kind of shop."}
+              : "Mae adapts to the kind of business."}
           </p>
           <form
             onSubmit={(e) => {
@@ -155,6 +163,17 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
                 <Arrow />
               </button>
             </div>
+            {DEV_ONLY && (
+              <label className="dev-password">
+                <span>Local testing only: storefront password for a Shopify test store</span>
+                <input
+                  type="password"
+                  value={storePassword}
+                  onChange={(e) => setStorePassword(e.target.value)}
+                  autoComplete="off"
+                />
+              </label>
+            )}
             <label className="consent">
               <input
                 type="checkbox"
@@ -172,7 +191,7 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
                     className="btn secondary"
                     type="button"
                     onClick={() =>
-                      void create(url || "https://stillroom.example", true)
+                      void create(url || DEMO_SITE_URL, true)
                     }
                   >
                     Try again
@@ -186,7 +205,7 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
             <button
               className="sample-link"
               type="button"
-              onClick={() => void create("https://stillroom.example", true)}
+              onClick={() => void create(DEMO_SITE_URL, true)}
             >
               Just looking? Start with our sample shop <Arrow diagonal />
             </button>

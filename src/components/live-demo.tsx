@@ -11,12 +11,12 @@ const firstQuote = "We ship across the United Kingdom and to Canada.";
 const samples = [
   {
     question: "Are your mugs dishwasher safe?",
-    quote: "Our stoneware mugs are dishwasher safe.",
+    quote: "Our enamel mugs are dishwasher safe.",
   },
   { question: "Do you ship to Canada?", quote: firstQuote },
   {
     question: "What are your opening hours?",
-    quote: "Our sample shop is open Tuesday to Saturday, 10am to 6pm.",
+    quote: "Our café is open Tuesday to Sunday, 8am to 4pm.",
   },
 ];
 const beat = 3400;
@@ -112,12 +112,12 @@ export function LiveDemo() {
               <i />
               <i />
             </span>
-            <span>stillroom.example</span>
+            <span>northbank.example</span>
             <Arrow diagonal />
           </div>
           <div className="source-body">
             <div className="stillroom-brand">
-              The Stillroom<span>Everyday, considered.</span>
+              Northbank Coffee<span>Roasted twice a week.</span>
             </div>
             <nav className="source-tabs" aria-label="Sample shop source pages">
               {demoPages.map((p, index) => (
@@ -137,8 +137,8 @@ export function LiveDemo() {
             <div className="source-page-content">
               <p className="source-page-label">From the shop’s website</p>
               <h3>
-                {source.title === "The Stillroom"
-                  ? "Good things. For everyday."
+                {source.title === "Northbank Coffee"
+                  ? "Small-batch coffee. Roasted to order."
                   : source.title}
               </h3>
               <p>

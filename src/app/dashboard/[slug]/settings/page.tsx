@@ -3,6 +3,10 @@ import { ownedShop } from "@/lib/dashboard";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { SettingsForm } from "@/components/settings-form";
 import { ApiKeyButton } from "@/components/api-key-button";
+import { DeleteChatbot } from "@/components/delete-chatbot";
+import { OrderLookupPanel } from "@/components/order-lookup-panel";
+import { getShopifyToken } from "@/lib/secrets";
+import { normalizeShopDomain } from "@/lib/shopify-orders";
 import { messageCapForPlan, messagesUsed } from "@/lib/store";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -20,7 +24,7 @@ export default async function Settings({
     <DashboardShell shop={shop} active="/settings">
       <div className="dashboard-heading">
         <p className="small muted">Appearance and tone</p>
-        <h1>Chatbot settings.</h1>
+        <h1>Appearance and behaviour</h1>
         <p>Name, welcome message, tone, color, embed domains, lead capture, booking and languages.</p>
       </div>
       <SettingsForm
@@ -55,12 +59,27 @@ export default async function Settings({
           languages: shop.languages || [],
         }}
       />
+      <OrderLookupPanel
+        slug={shop.slug}
+        enabled={shop.order_lookup_enabled === true}
+        connected={Boolean(await getShopifyToken(shop.id))}
+        domain={shop.shopify_domain || null}
+        suggestedDomain={normalizeShopDomain(shop.site_url)}
+      />
       <ApiKeyButton slug={shop.slug} />
       <p className="allowance small muted">
         {(await messagesUsed(shop)).toLocaleString("en-US")} of{" "}
         {messageCapForPlan(shop.plan, shop.plan_status).toLocaleString("en-US")} messages used this calendar
         month{shop.owner_id ? ", across all your chatbots" : ""}.
       </p>
+      {shop.owner_id ? (
+        <DeleteChatbot slug={shop.slug} name={shop.name} />
+      ) : (
+        <p className="small muted danger-note">
+          Claim this chatbot with your email to keep it, or to delete it. Without a claim, this
+          browser can open the draft for seven days.
+        </p>
+      )}
     </DashboardShell>
   );
 }

@@ -176,8 +176,14 @@ export async function replacePages(
   if (shopId === demoShop.id) return;
   if (hasDatabase) {
     const db = adminDb();
-    check((await db.from("page_chunks").delete().eq("shop_id", shopId)).error);
-    check((await db.from("pages").delete().eq("shop_id", shopId)).error);
+    // Only website pages are replaced; the owner's uploads and Q&A (welcly:// pages) stay.
+    check(
+      (await db.from("page_chunks").delete().eq("shop_id", shopId).not("url", "like", "welcly://%"))
+        .error,
+    );
+    check(
+      (await db.from("pages").delete().eq("shop_id", shopId).not("url", "like", "welcly://%")).error,
+    );
     check((await db.from("pages").insert(pages)).error);
     check(
       (await db.from("shops").update({ site_url: siteUrl }).eq("id", shopId))
@@ -190,8 +196,23 @@ export async function replacePages(
     const shop = s.shops.find((x) => x.id === shopId);
     if (!shop) throw new Error("Shop not found.");
     shop.site_url = siteUrl;
-    s.pages = [...s.pages.filter((x) => x.shop_id !== shopId), ...pages];
-    s.chunks = s.chunks.filter((x) => x.shop_id !== shopId);
+    const kept = (url: string) => url.startsWith("welcly://");
+    s.pages = [...s.pages.filter((x) => x.shop_id !== shopId || kept(x.url)), ...pages];
+    s.chunks = s.chunks.filter((x) => x.shop_id !== shopId || kept(x.url));
+  }, true);
+}
+/** Removes one page and its search chunks (the owner excluded it). */
+export async function removePage(shopId: string, pageId: string) {
+  if (shopId === demoShop.id) return;
+  if (hasDatabase) {
+    const db = adminDb();
+    check((await db.from("page_chunks").delete().eq("shop_id", shopId).eq("page_id", pageId)).error);
+    check((await db.from("pages").delete().eq("shop_id", shopId).eq("id", pageId)).error);
+    return;
+  }
+  await local((s) => {
+    s.pages = s.pages.filter((x) => !(x.shop_id === shopId && x.id === pageId));
+    s.chunks = (s.chunks || []).filter((x) => !(x.shop_id === shopId && x.page_id === pageId));
   }, true);
 }
 export async function appendPages(shopId: string, pages: SourcePage[]) {
@@ -208,7 +229,10 @@ export async function replaceChunks(shopId: string, chunks: TextChunk[]) {
   if (shopId === demoShop.id) return;
   if (hasDatabase) {
     const db = adminDb();
-    check((await db.from("page_chunks").delete().eq("shop_id", shopId)).error);
+    check(
+      (await db.from("page_chunks").delete().eq("shop_id", shopId).not("url", "like", "welcly://%"))
+        .error,
+    );
     if (!chunks.length) return;
     const rows = chunks.map((c) => ({
       id: c.id,
@@ -228,8 +252,8 @@ export async function replaceChunks(shopId: string, chunks: TextChunk[]) {
   await local((s) => {
     if (!s.chunks) s.chunks = [];
     s.chunks = [
-      ...s.chunks.filter((x) => x.shop_id !== shopId),
-      ...chunks,
+      ...s.chunks.filter((x) => x.shop_id !== shopId || x.url.startsWith("welcly://")),
+      ...chunks.filter((c) => !c.url.startsWith("welcly://")),
     ];
   }, true);
 }
@@ -367,6 +391,10 @@ export async function updateShop(
       | "leads_enabled"
       | "booking_enabled"
       | "languages"
+      | "order_lookup_enabled"
+      | "shopify_domain"
+      | "setup"
+      | "paused"
     >
   >,
 ) {

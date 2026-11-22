@@ -6,29 +6,48 @@ import { MarketingMotion } from "@/components/marketing-motion";
 
 export const metadata: Metadata = {
   title: "Changelog",
-  description: "What shipped in Welcly — Mae, the shop chatbot.",
+  description: "What shipped in Welcly, the chatbot built from your website.",
   alternates: { canonical: "/changelog" },
 };
 
 const ENTRIES = [
   {
-    date: "2026-11-10",
-    title: "Mae design overhaul",
+    date: "2026-11-19",
+    title: "A new look, built around the counter",
     items: [
-      "The helper is named Mae everywhere.",
-      "Awwwards-aimed homepage: carousel, expanding shops, scroll story.",
-      "Branded create flow with live reading steps.",
-      "Dashboard and embed tightened around Mae.",
+      "A new look: enamel blue, porcelain, ink and brass, with a bolder typeface.",
+      "Homepage scene in 3D: the Welcly hub docks on a laptop, and the laptop becomes a live sample chatbot.",
+      "Sample business is now Northbank Coffee.",
+      "New logo, taken from the hub.",
+      "Clearer Pricing and How it works pages, a dark theme for your dashboard, and deleting a chatbot from Settings.",
+    ],
+  },
+  {
+    date: "2026-11-18",
+    title: "From one helper to many chatbots",
+    items: [
+      "Draft: 1 chatbot and 200 messages a month. Pro: 3 chatbots and 1,000 messages, shared.",
+      "Per-chatbot name, welcome message, tone, colour, domains, lead capture, booking and languages.",
+      "Embed with a script tag or an iframe.",
+    ],
+  },
+  {
+    date: "2026-11-10",
+    title: "Meet Mae",
+    items: [
+      "Your chatbot has a name, Mae, and a voice to match your shop.",
+      "A new create screen shows each page as Mae reads it.",
+      "Clearer Studio and a simpler embed.",
     ],
   },
   {
     date: "2026-11-09",
-    title: "Competitor feature gap",
+    title: "Stays up to date, hands over to you",
     items: [
-      "Re-crawl / scheduled resync",
-      "Conversation log, unanswered Q&A, extra knowledge",
-      "Human handoff, widget controls, auto-language, team seats",
-      "Billing scaffold for Lemon Squeezy / Polar",
+      "Resync reads your pages again, by hand or on a schedule.",
+      "Every conversation is saved, and questions Mae couldn’t answer are grouped for you.",
+      "Add your own answers, hand a chat to a person, and invite your team.",
+      "Mae replies in the visitor’s language.",
     ],
   },
   {

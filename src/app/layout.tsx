@@ -3,22 +3,15 @@ import localFont from "next/font/local";
 import { SiteChrome } from "@/components/site-chrome";
 import "./globals.css";
 import "./edition.css";
+import "./home.css";
 
 const display = localFont({
-  src: [
-    {
-      path: "../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2",
-      weight: "400",
-      style: "italic",
-    },
-  ],
+  src: "../../node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2",
   variable: "--font-display",
   display: "swap",
+  weight: "100 900",
+  style: "normal",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
 });
 const sans = localFont({
   src: "../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
@@ -31,7 +24,7 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
   ),
   title: {
-    default: "Welcly | Your shop’s AI chatbot.",
+    default: "Welcly | A chatbot for your business, built from your website",
     template: "%s | Welcly",
   },
   description:
@@ -46,7 +39,7 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   icons: {
-    icon: "/brand/favicon.ico",
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/brand/favicon.ico" }],
     apple: "/brand/welcly-app-icon-512.png",
   },
 };

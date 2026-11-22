@@ -20,7 +20,7 @@ import {
   updateShop,
 } from "@/lib/store";
 import { canCreateChatbot, chatbotLimitMessage } from "@/lib/plans";
-import { demoPages } from "@/lib/demo";
+import { DEMO_NAME, DEMO_SITE_URL, demoPages } from "@/lib/demo";
 import { authClient } from "@/lib/supabase";
 import { appUrl } from "@/lib/config";
 import type { Shop } from "@/lib/types";
@@ -29,10 +29,10 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 async function seedOrDemo(url: string, shopId: string) {
-  if (url === "https://stillroom.example") {
+  if (url === DEMO_SITE_URL) {
     const { demoCatalog, demoBrand } = await import("@/lib/demo");
     return {
-      name: "The Stillroom",
+      name: DEMO_NAME,
       url,
       pages: demoPages.map((p) => ({ ...p, id: randomUUID(), shop_id: shopId })),
       queue: [] as string[],
@@ -67,6 +67,23 @@ async function indexSeed(shopId: string, pages: Parameters<typeof createChatbot>
   }
 }
 
+/** One-pass reads never reach the crawl tick, so set up starter questions and tests here. */
+function firstRunLater(slug: string) {
+  after(async () => {
+    try {
+      const shop = await getShop(slug);
+      if (!shop) return;
+      const { prepareFirstRun } = await import("@/lib/setup");
+      await prepareFirstRun(shop);
+      const { runTests } = await import("@/lib/answer-tests");
+      const fresh = await getShop(slug);
+      if (fresh) await runTests(fresh);
+    } catch (error) {
+      console.error("Welcly first-run setup failed:", error);
+    }
+  });
+}
+
 function scheduleContinue(slug: string, token: string) {
   after(async () => {
     try {
@@ -96,8 +113,20 @@ export async function POST(req: Request) {
         allowed: z.literal(true, {
           error: "Please confirm you are allowed to use this website.",
         }),
+        storefrontPassword: z.string().max(200).optional(),
       }),
     );
+    if (process.env.NODE_ENV === "development")
+      console.info(`[welcly dev] create: storefront password ${data.storefrontPassword ? "provided" : "not provided"}`);
+    // Local testing only: unlock a password-protected Shopify test store first.
+    if (data.storefrontPassword && process.env.NODE_ENV === "development") {
+      const { unlockStorefront } = await import("@/lib/crawler");
+      try {
+        await unlockStorefront(data.url, data.storefrontPassword);
+      } catch (error) {
+        throw new HttpError(422, error instanceof Error ? error.message : "Could not unlock the store.");
+      }
+    }
     if (data.slug) {
       const existing = await getShop(data.slug);
       if (!existing) throw new HttpError(404, "This chatbot could not be found.");
@@ -169,7 +198,7 @@ export async function POST(req: Request) {
       greeting: `Hello, welcome to ${result.name}. What can I help you with?`,
       unknown_reply:
         "I don’t know from our website. Leave your email and the shop can follow up.",
-      brand_color: result.brand?.brand_color || "#3C5946",
+      brand_color: result.brand?.brand_color || "#2438A8",
       visits_enabled: false,
       notify_email: user?.email || null,
       owner_id: user?.id || null,
@@ -211,6 +240,7 @@ export async function POST(req: Request) {
       throw error;
     }
     await indexSeed(id, result.pages);
+    if (result.finished) firstRunLater(slug);
     if (!user)
       (await cookies()).set(`welcly-draft-${id}`, claimToken, {
         httpOnly: true,

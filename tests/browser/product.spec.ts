@@ -8,7 +8,7 @@ test("owner creates Mae, visitor gets grounded answers, email reaches the owner 
   await page
     .getByRole("button", { name: "Just looking? Start with our sample shop" })
     .click();
-  await expect(page).toHaveURL(/\/dashboard\/the-stillroom-/);
+  await expect(page).toHaveURL(/\/dashboard\/northbank-coffee-/);
   const slug = new URL(page.url()).pathname.split("/")[2];
   await expect(
     page.getByRole("heading", { name: "Meet Mae." }),
@@ -19,9 +19,9 @@ test("owner creates Mae, visitor gets grounded answers, email reaches the owner 
   await page.getByRole("button", { name: "Send message", exact: true }).click();
   await expect(page.locator(".catalog-card").first()).toBeVisible();
   await expect(page.locator(".catalog-card").first()).toContainText(
-    "Stoneware mug",
+    "Enamel mug",
   );
-  await expect(page.locator(".catalog-price").first()).toContainText("$28.00");
+  await expect(page.locator(".catalog-price").first()).toContainText("£14.00");
   await expect(page.locator(".catalog-price").first()).toContainText(
     "from the site",
   );
@@ -125,15 +125,15 @@ test("owner creates Mae, visitor gets grounded answers, email reaches the owner 
   );
   expect(deniedEmbed.status()).toBe(403);
   const allowedEmbed = await request.get(
-    `/api/embed/${slug}?origin=https://stillroom.example`,
+    `/api/embed/${slug}?origin=https://northbank.example`,
   );
   expect(allowedEmbed.status()).toBe(200);
   expect(allowedEmbed.headers()["access-control-allow-origin"]).toBe(
-    "https://stillroom.example",
+    "https://northbank.example",
   );
   const publicPage = await request.get(`/a/${slug}`);
   expect(publicPage.headers()["content-security-policy"]).toContain(
-    "frame-ancestors 'self' https://stillroom.example",
+    "frame-ancestors 'self' https://northbank.example",
   );
   await visitor.close();
   await page.goto("/demo-shop");
@@ -160,7 +160,7 @@ test("public pages render on mobile and respect reduced motion", async ({
     "/example",
     "/privacy",
     "/terms",
-    "/a/the-stillroom",
+    "/a/northbank-coffee",
     "/missing-page",
   ]) {
     const errors: string[] = [];
@@ -195,10 +195,10 @@ test("sample sources stay paired with their exact answers and marketing navigati
   });
   await tabs.getByRole("button", { name: "About", exact: true }).click();
   await expect(page.getByRole("log")).toContainText(
-    "Our stoneware mugs are dishwasher safe.",
+    "Our enamel mugs are dishwasher safe.",
   );
   await expect(page.locator(".quoted")).toContainText(
-    "Our stoneware mugs are dishwasher safe.",
+    "Our enamel mugs are dishwasher safe.",
   );
   await page
     .locator(".counter")

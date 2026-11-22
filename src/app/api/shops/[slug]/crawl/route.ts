@@ -16,8 +16,9 @@ import {
 import { continueCrawl, fingerprint } from "@/lib/crawl/runner";
 import { mergeCatalog } from "@/lib/catalog";
 import { indexPages } from "@/lib/crawl/index-pages";
-import { pageKind } from "@/lib/page-kinds";
 import { appUrl } from "@/lib/config";
+import { pageKind } from "@/lib/page-kinds";
+import { prepareFirstRun } from "@/lib/setup";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -65,6 +66,22 @@ async function runTick(slug: string, token?: string | null) {
       ? { catalog, catalog_fetched_at: new Date().toISOString() }
       : {}),
   });
+
+  // Fresh pages: re-run the owner's answer tests so a changed page can't quietly break an answer.
+  if (batch.finished) {
+    after(async () => {
+      try {
+        const { runTests } = await import("@/lib/answer-tests");
+        const fresh = await getShop(slug);
+        if (fresh) {
+          await prepareFirstRun(fresh);
+          await runTests(fresh);
+        }
+      } catch (error) {
+        console.error("Welcly answer tests after crawl failed:", error);
+      }
+    });
+  }
 
   if (!batch.finished && shop.crawl_token) {
     after(async () => {

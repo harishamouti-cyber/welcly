@@ -3,9 +3,8 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
-import { CustomCursor } from "./custom-cursor";
 
-/** Cursor fallback plus an ink page wipe on in-app navigation. */
+/** An ink page wipe on in-app navigation. The native cursor is always used. */
 export function SiteChrome() {
   const pathname = usePathname();
   const router = useRouter();
@@ -79,5 +78,5 @@ export function SiteChrome() {
     return () => document.removeEventListener("click", navigate, true);
   }, [pathname, router]);
 
-  return <CustomCursor />;
+  return null;
 }

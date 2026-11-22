@@ -1,7 +1,11 @@
 import { failure, HttpError } from "@/lib/security";
+import { DEMO_SITE_URL } from "@/lib/demo";
 import { adminDb } from "@/lib/supabase";
 import { hasDatabase, appUrl } from "@/lib/config";
-import { updateShop } from "@/lib/store";
+import { getPages, getShop, updateShop } from "@/lib/store";
+import { changeSummary, diffSite, type SiteChanges } from "@/lib/changes";
+import { markSetup } from "@/lib/setup";
+import type { CatalogItem } from "@/lib/types";
 import { randomBytes } from "node:crypto";
 
 export const runtime = "nodejs";
@@ -24,9 +28,9 @@ export async function GET(req: Request) {
     const { data, error } = await adminDb()
       .from("shops")
       .select(
-        "id,slug,site_url,brand_locked,brand_color,logo_url,brand_font,resync_interval,catalog_fetched_at,created_at,excluded_paths",
+        "id,slug,site_url,brand_locked,brand_color,logo_url,brand_font,resync_interval,catalog_fetched_at,created_at,excluded_paths,catalog",
       )
-      .not("site_url", "eq", "https://stillroom.example")
+      .not("site_url", "eq", DEMO_SITE_URL)
       .order("catalog_fetched_at", { ascending: true, nullsFirst: true })
       .limit(30);
     if (error) throw new Error(error.message);
@@ -37,8 +41,13 @@ export async function GET(req: Request) {
     const now = Date.now();
 
     for (const shop of data || []) {
+      const changes: SiteChanges = { prices: [], updated: [], added: [], removed: [] };
       try {
         const { catalog, brand } = await refreshCatalog(shop.site_url);
+        changes.prices = diffSite(
+          { pages: [], catalog: (shop.catalog || []) as CatalogItem[] },
+          { pages: [], catalog, finished: false },
+        ).prices;
         await updateShop(shop.id, {
           catalog,
           catalog_fetched_at: new Date().toISOString(),
@@ -57,10 +66,16 @@ export async function GET(req: Request) {
       }
 
       const interval = shop.resync_interval || "off";
-      if (interval === "off") continue;
+      if (interval === "off") {
+        await reportChanges(shop.slug, changes);
+        continue;
+      }
       const last = Date.parse(shop.catalog_fetched_at || shop.created_at);
       const dueMs = interval === "daily" ? 86400000 : 7 * 86400000;
-      if (Number.isFinite(last) && now - last < dueMs * 0.9) continue;
+      if (Number.isFinite(last) && now - last < dueMs * 0.9) {
+        await reportChanges(shop.slug, changes);
+        continue;
+      }
 
       try {
         const crawlToken = randomBytes(24).toString("hex");
@@ -79,7 +94,15 @@ export async function GET(req: Request) {
         // Owner-auth resync may 403 from cron; run seed directly.
         const { seedCrawl } = await import("@/lib/crawl/runner");
         const { replacePages } = await import("@/lib/store");
+        const oldPages = await getPages(shop.id);
         const result = await seedCrawl(shop.site_url, shop.id, shop.excluded_paths || []);
+        const pageChanges = diffSite(
+          { pages: oldPages, catalog: [] },
+          { pages: result.pages, catalog: [], finished: result.finished },
+        );
+        changes.updated = pageChanges.updated;
+        changes.added = pageChanges.added;
+        changes.removed = pageChanges.removed;
         await replacePages(shop.id, result.url, result.pages);
         await updateShop(shop.id, {
           crawl_status: result.finished ? "ready" : "running",
@@ -104,9 +127,40 @@ export async function GET(req: Request) {
       } catch (error) {
         console.error("Welcly resync cron failed for", shop.slug, error);
       }
+      await reportChanges(shop.slug, changes);
     }
     return Response.json({ ok: true, refreshed, resynced });
   } catch (error) {
     return failure(error);
+  }
+}
+
+/** Records what changed and, when something did, tells the owner by email. */
+async function reportChanges(slug: string, changes: SiteChanges) {
+  try {
+    const summary = changeSummary(changes);
+    if (!summary) return;
+    const shop = await getShop(slug);
+    if (!shop) return;
+    await markSetup(shop, { last_changes: summary, last_changes_at: new Date().toISOString() });
+    if (!shop.owner_id || !shop.notify_email || !process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) return;
+    const day = new Date().toISOString().slice(0, 10);
+    await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      signal: AbortSignal.timeout(8000),
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": `${shop.id}-changes-${day}`,
+      },
+      body: JSON.stringify({
+        from: process.env.EMAIL_FROM,
+        to: [shop.notify_email],
+        subject: `${shop.name}: your website changed, your chatbot is updated`,
+        text: `${summary}\n\nSee what your chatbot read: ${appUrl}/dashboard/${shop.slug}/knowledge\n\nWelcly`,
+      }),
+    });
+  } catch (error) {
+    console.error("Welcly change report failed for", slug, error);
   }
 }

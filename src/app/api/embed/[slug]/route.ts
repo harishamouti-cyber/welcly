@@ -2,6 +2,8 @@ import { getShop } from "@/lib/store";
 import { appUrl } from "@/lib/config";
 import { shopOrigins } from "@/lib/security";
 import { botName, isPro } from "@/lib/types";
+import { after } from "next/server";
+import { markSetup } from "@/lib/setup";
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ slug: string }> },
@@ -13,6 +15,15 @@ export async function GET(
   const allowed = shopOrigins(shop, [appUrl]);
   if (!origin || !allowed.has(origin))
     return Response.json({ error: "Origin not enabled" }, { status: 403 });
+  // First time the widget loads on a real site (not Welcly's own preview), tick "installed".
+  if (origin !== new URL(appUrl).origin && !shop.setup?.widget_seen_at) {
+    after(() =>
+      markSetup(shop, {
+        widget_seen_at: new Date().toISOString(),
+        widget_seen_host: new URL(origin).hostname,
+      }).catch(() => undefined),
+    );
+  }
   return Response.json(
     {
       name: shop.name,

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { getShop, getPages, consumeMessage } from "@/lib/store";
-import { answerQuestion } from "@/lib/answers";
+import { allowanceReply, answerQuestion, pausedReply } from "@/lib/answers";
 import { body, failure, HttpError, limited, sameOrigin } from "@/lib/security";
 import { dispatchShopEvent } from "@/lib/hooks";
 import {
@@ -33,11 +33,15 @@ export async function POST(
         lang: z.string().trim().max(16).optional(),
       }),
     );
-    if (!(await consumeMessage(shop)))
-      throw new HttpError(
-        429,
-        "This shop has reached its monthly message allowance. Please contact the shop through its website.",
-      );
+    if (shop.paused) return Response.json(pausedReply());
+    // At the monthly allowance the chatbot never goes silent: it hands over to the owner.
+    if (!(await consumeMessage(shop))) {
+      dispatchShopEvent(shop, "answer.missed", {
+        question: data.message,
+        reason: "allowance",
+      }).catch(() => {});
+      return Response.json(allowanceReply(shop));
+    }
 
     const pagesPromise = getPages(shop.id);
     let conversationId = data.conversation_id;

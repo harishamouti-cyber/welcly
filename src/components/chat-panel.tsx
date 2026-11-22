@@ -1,6 +1,12 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import type { Answer, CatalogItem, Citation, OpenSlot, PublicShop } from "@/lib/types";
+import type {
+  Answer,
+  CatalogItem,
+  Citation,
+  OpenSlot,
+  PublicShop,
+} from "@/lib/types";
 import { Mark, Arrow } from "./brand";
 import { CatalogCards } from "./catalog-cards";
 type Message = {
@@ -10,7 +16,7 @@ type Message = {
   unknown?: boolean;
   cards?: CatalogItem[];
   chips?: string[];
-  prompt?: "email" | "visit" | "handoff" | "booking";
+  prompt?: "email" | "visit" | "handoff" | "booking" | "order";
   slots?: OpenSlot[];
   ask_contact?: boolean;
   assistant_message_id?: string;
@@ -40,6 +46,7 @@ export function ChatPanel({
         { role: "assistant", ...initialAnswer },
       ]
     : [{ role: "assistant", content: shop.greeting }];
+  const [logoFailed, setLogoFailed] = useState(false);
   const [messages, setMessages] = useState<Message[]>(initial),
     [question, setQuestion] = useState(""),
     [busy, setBusy] = useState(false),
@@ -50,7 +57,9 @@ export function ChatPanel({
     [slotId, setSlotId] = useState<string | null>(null),
     [leadSent, setLeadSent] = useState(false),
     [leadBusy, setLeadBusy] = useState(false),
-    [conversationId, setConversationId] = useState<string | null>(null);
+    [conversationId, setConversationId] = useState<string | null>(null),
+    [orderOpen, setOrderOpen] = useState(false),
+    [orderBusy, setOrderBusy] = useState(false);
   const log = useRef<HTMLDivElement>(null),
     input = useRef<HTMLInputElement>(null);
   const id = useId();
@@ -93,6 +102,7 @@ export function ChatPanel({
       if (result.conversation_id) setConversationId(result.conversation_id);
       setMessages((m) => [...m, { role: "assistant", ...result }]);
       onSources?.(result.sources);
+      if (result.prompt === "order") setOrderOpen(true);
       if (result.unknown || result.ask_contact || result.prompt === "booking")
         setLeadMode(
           (mode) =>
@@ -113,6 +123,44 @@ export function ChatPanel({
     } finally {
       setBusy(false);
       input.current?.focus();
+    }
+  }
+  async function checkOrder(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const order = String(form.get("order") || "");
+    setOrderBusy(true);
+    setError("");
+    setMessages((m) => [...m, { role: "user", content: `Order ${order}` }]);
+    try {
+      const response = await fetch(`/api/shops/${shop.slug}/order-status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order, email: String(form.get("email") || "") }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      setMessages((m) => [
+        ...m,
+        { role: "assistant", content: result.content, unknown: !result.found },
+      ]);
+      setOrderOpen(false);
+      if (!result.found) setLeadMode((mode) => mode ?? "email");
+    } catch {
+      // Never strand the visitor on an error: hand over to the shop instead.
+      setMessages((m) => [
+        ...m,
+        {
+          role: "assistant",
+          content:
+            "I can’t check orders right now. Leave your email and the shop will reply.",
+          unknown: true,
+        },
+      ]);
+      setOrderOpen(false);
+      setLeadMode((mode) => mode ?? "email");
+    } finally {
+      setOrderBusy(false);
     }
   }
   async function leaveEmail(e: React.FormEvent<HTMLFormElement>) {
@@ -188,9 +236,20 @@ export function ChatPanel({
     >
       <div className="chat-header">
         <div className="mae-avatar">
-          {shop.logo_url ? (
+          {shop.logo_url && !logoFailed ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={shop.logo_url} alt="" width={40} height={40} />
+            <img
+              src={shop.logo_url}
+              alt=""
+              width={40}
+              height={40}
+              onError={() => setLogoFailed(true)}
+              ref={(img) => {
+                // A logo that failed before hydration never fires onError.
+                if (img?.complete && img.naturalWidth === 0)
+                  queueMicrotask(() => setLogoFailed(true));
+              }}
+            />
           ) : (
             <Mark inverse={luminance <= 0.3} />
           )}
@@ -210,6 +269,7 @@ export function ChatPanel({
           onClick={() => {
             setMessages([{ role: "assistant", content: shop.greeting }]);
             setLeadMode(null);
+            setOrderOpen(false);
             setLeadSent(false);
             setError("");
             input.current?.focus();
@@ -279,16 +339,24 @@ export function ChatPanel({
                 onRequestVisit={() => setLeadMode("visit")}
               />
             ) : null}
-            {message.role === "assistant" && message.chips?.length && !message.cards?.length ? (
+            {message.role === "assistant" &&
+            message.chips?.length &&
+            !message.cards?.length ? (
               <div className="catalog-chips" aria-label="Follow-up questions">
                 {message.chips.map((chip) => (
-                  <button key={chip} type="button" onClick={() => void ask(chip)}>
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => void ask(chip)}
+                  >
                     {chip}
                   </button>
                 ))}
               </div>
             ) : null}
-            {message.role === "assistant" && message.assistant_message_id && !example ? (
+            {message.role === "assistant" &&
+            message.assistant_message_id &&
+            !example ? (
               <div className="catalog-chips" aria-label="Was this helpful">
                 <button
                   type="button"
@@ -326,30 +394,37 @@ export function ChatPanel({
             ) : null}
             {message.sources?.length ? (
               <div className="citations">
-                {message.sources.map((source, i) => (
-                  <a
-                    key={i}
-                    href={source.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => onSources?.([source])}
-                  >
-                    <svg
-                      width="12"
-                      height="12"
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      aria-hidden="true"
+                {message.sources.map((source, i) =>
+                  source.url.startsWith("welcly://") ? (
+                    // Added by the shop in the Studio (a PDF, a note, a Q&A): there is no page to open.
+                    <span key={i} className="citation-internal">
+                      From the shop: {source.title}
+                    </span>
+                  ) : (
+                    <a
+                      key={i}
+                      href={source.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => onSources?.([source])}
                     >
-                      <path
-                        d="M4 2h6l3 3v9H4V2Zm5 0v4h4M6 9h5M6 11h4"
-                        stroke="currentColor"
-                      />
-                    </svg>
-                    {source.title}
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                ))}
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M4 2h6l3 3v9H4V2Zm5 0v4h4M6 9h5M6 11h4"
+                          stroke="currentColor"
+                        />
+                      </svg>
+                      {source.title}
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  ),
+                )}
               </div>
             ) : null}
           </div>
@@ -358,6 +433,43 @@ export function ChatPanel({
           <p className="chat-thinking" role="status">
             Finding the right page…
           </p>
+        )}
+        {orderOpen && (
+          <form className="lead-form order-form" onSubmit={checkOrder}>
+            <h3>Check an order</h3>
+            <p>
+              Both must match your order confirmation. Nothing else about the
+              order is shared.
+            </p>
+            <label className="sr-only" htmlFor={`${id}-order`}>
+              Order number
+            </label>
+            <input
+              id={`${id}-order`}
+              name="order"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="Order number, e.g. 1001"
+              required
+              maxLength={40}
+            />
+            <label className="sr-only" htmlFor={`${id}-order-email`}>
+              Email used for the order
+            </label>
+            <input
+              id={`${id}-order-email`}
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="Email used for the order"
+              required
+              maxLength={254}
+            />
+            <button className="btn" disabled={orderBusy}>
+              {orderBusy ? "Checking…" : "Check order"}
+            </button>
+          </form>
         )}
         {leadMode && !leadSent && (
           <form className="lead-form" key={leadMode} onSubmit={leaveEmail}>
@@ -474,11 +586,11 @@ export function ChatPanel({
                   : "Your sample email is saved. No email will be sent."
               : leadMode === "booking"
                 ? "Your time request is saved. The shop can confirm it."
-              : leadMode === "visit"
-                ? "Your request is saved. The shop can confirm a time with you."
-                : leadMode === "handoff"
-                  ? "A person at the shop can reply to you by email."
-                  : "Your email is saved. The shop can follow up with you."}
+                : leadMode === "visit"
+                  ? "Your request is saved. The shop can confirm a time with you."
+                  : leadMode === "handoff"
+                    ? "A person at the shop can reply to you by email."
+                    : "Your email is saved. The shop can follow up with you."}
           </p>
         )}
       </div>
@@ -490,7 +602,10 @@ export function ChatPanel({
                 ? shop.starter_questions
                 : prompts?.length
                   ? prompts
-                  : ["Do you ship to Canada?", "What are your opening hours?"]) as string[]
+                  : [
+                      "Do you ship to Canada?",
+                      "What are your opening hours?",
+                    ]) as string[]
             ).map((q) => (
               <button
                 key={q}
