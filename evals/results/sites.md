@@ -1,6 +1,6 @@
 # Answer accuracy
 
-Set: sites. Ran 2026-11-22T08:19:52.110Z using page-text fallback (no model). 60 questions across 4 sample businesses.
+Set: sites. Ran 2026-11-22T09:23:26.193Z using page-text fallback (no model). 60 questions across 4 sample businesses.
 
 | Result | Count |
 | --- | --- |

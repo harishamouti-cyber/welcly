@@ -28,6 +28,19 @@ export function shopOrigins(
       /* skip a bad host */
     }
   }
+  // The crawler stores the address the home page redirected to (often www.), while the owner
+  // may paste the widget on the bare domain, or the reverse. Both belong to the same shop.
+  try {
+    const site = new URL(shop.site_url);
+    const twin = site.hostname.startsWith("www.") ? site.hostname.slice(4) : `www.${site.hostname}`;
+    if (twin.includes(".") && !/^\d+(\.\d+){3}$/.test(site.hostname) && site.hostname !== "localhost") {
+      const alt = new URL(site.origin);
+      alt.hostname = twin;
+      origins.add(alt.origin);
+    }
+  } catch {
+    /* no site url */
+  }
   return origins;
 }
 

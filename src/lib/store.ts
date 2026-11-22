@@ -176,15 +176,25 @@ export async function replacePages(
   if (shopId === demoShop.id) return;
   if (hasDatabase) {
     const db = adminDb();
-    // Only website pages are replaced; the owner's uploads and Q&A (welcly:// pages) stay.
-    check(
-      (await db.from("page_chunks").delete().eq("shop_id", shopId).not("url", "like", "welcly://%"))
-        .error,
-    );
-    check(
-      (await db.from("pages").delete().eq("shop_id", shopId).not("url", "like", "welcly://%")).error,
-    );
-    check((await db.from("pages").insert(pages)).error);
+    // Pages are written before the old ones are removed, so a failed write leaves the chatbot
+    // with its old pages instead of none. (shop_id, url) is unique, so a page at an address the
+    // chatbot already has keeps that row's id and is updated in place. The ids are set on the
+    // caller's page objects too, because their search chunks are indexed against them next.
+    // The owner's uploads and Q&A (welcly:// pages) are never touched.
+    const existing = await db.from("pages").select("id,url").eq("shop_id", shopId);
+    check(existing.error);
+    const idByUrl = new Map((existing.data || []).map((row) => [row.url as string, row.id as string]));
+    for (const page of pages) {
+      const id = idByUrl.get(page.url);
+      if (id) page.id = id;
+    }
+    if (pages.length) check((await db.from("pages").upsert(pages, { onConflict: "id" })).error);
+    const keep = pages.map((p) => p.id);
+    const keepList = `(${keep.map((id) => `"${id}"`).join(",")})`;
+    const stalePages = db.from("pages").delete().eq("shop_id", shopId).not("url", "like", "welcly://%");
+    check((await (keep.length ? stalePages.not("id", "in", keepList) : stalePages)).error);
+    // Chunks of removed pages go with them (ON DELETE CASCADE); chunks of kept pages are rebuilt
+    // by indexPages right after.
     check(
       (await db.from("shops").update({ site_url: siteUrl }).eq("id", shopId))
         .error,
