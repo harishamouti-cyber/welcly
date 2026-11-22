@@ -79,6 +79,13 @@ export function shopifyProductToItem(
     ? new URL(`/products/${handle}`, origin).href
     : new URL("/", origin).href;
   const priceRaw = product.variants?.find((v) => v.price)?.price || null;
+  const variants = product.variants || [];
+  const known = variants.some((v) => typeof v.available === "boolean");
+  const available = known ? variants.some((v) => v.available) : null;
+  const soldOut = variants
+    .filter((v) => v.available === false && v.title && v.title !== "Default Title")
+    .map((v) => v.title as string)
+    .slice(0, 8);
   return {
     id: String(product.id || handle || product.title),
     kind: "product",
@@ -90,6 +97,8 @@ export function shopifyProductToItem(
     variant: variantLabel(product),
     description: line.replace(/^Product:\s*/i, "").slice(0, 220),
     fetched_at: fetchedAt,
+    available,
+    sold_out_options: available && soldOut.length ? soldOut.join(", ") : null,
   };
 }
 
@@ -101,6 +110,8 @@ export function catalogTextFromItems(items: CatalogItem[]) {
         item.title,
         item.variant ? `options ${item.variant}` : "",
         item.price_raw ? `price $${item.price_raw}` : item.price || "",
+        item.available === false ? "sold out" : item.available ? "in stock" : "",
+        item.sold_out_options ? `sold out in ${item.sold_out_options}` : "",
         item.description || "",
       ]
         .filter(Boolean)
@@ -508,4 +519,25 @@ export function answerCatalogQuery(
     content: `The ${priciest ? "most expensive" : "cheapest"}${kind ? ` ${kind}` : ""} is ${fmt(list[0])}${list.length > 1 ? `. Next: ${list.slice(1, 3).map(fmt).join(", ")}` : ""}.`,
     items: list.slice(0, 3),
   };
+}
+
+/**
+ * "Is the Sage Parka in stock?" answered from the store's own product data, with the date it
+ * was last checked. Null when the question isn't about stock or the product isn't known.
+ */
+export function stockAnswer(question: string, catalog: CatalogItem[], checkedAt?: string | null) {
+  if (!/\b(in stock|out of stock|sold out|back in stock|availab(le|ility))\b/i.test(question)) return null;
+  const products = catalog.filter((c) => c.kind === "product" && typeof c.available === "boolean");
+  const [item] = matchCatalogItems(question, products, 1);
+  if (!item) return null;
+  const when = checkedAt
+    ? ` (checked ${new Date(checkedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" })})`
+    : "";
+  const content =
+    item.available === false
+      ? `${item.title} is sold out right now${when}.`
+      : item.sold_out_options
+        ? `${item.title} is in stock${when}. Sold out: ${item.sold_out_options}.`
+        : `${item.title} is in stock${when}.`;
+  return { item, content };
 }

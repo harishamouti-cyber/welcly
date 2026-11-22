@@ -1,0 +1,41 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      WELCLY_LOCAL_MODE: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      # Answer accuracy without a model: fail the build if any answer is made up.
+      - run: npm run eval -- sites
+        env:
+          WELCLY_MODEL_OFF: "true"
+          EVAL_MAX_MADE_UP: "0"
+      - run: npm run eval -- holdout
+        env:
+          WELCLY_MODEL_OFF: "true"
+          EVAL_MAX_MADE_UP: "0"
+      - run: npm run build

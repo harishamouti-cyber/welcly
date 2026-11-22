@@ -67,6 +67,23 @@ async function indexSeed(shopId: string, pages: Parameters<typeof createChatbot>
   }
 }
 
+/** One-pass reads never reach the crawl tick, so set up starter questions and tests here. */
+function firstRunLater(slug: string) {
+  after(async () => {
+    try {
+      const shop = await getShop(slug);
+      if (!shop) return;
+      const { prepareFirstRun } = await import("@/lib/setup");
+      await prepareFirstRun(shop);
+      const { runTests } = await import("@/lib/answer-tests");
+      const fresh = await getShop(slug);
+      if (fresh) await runTests(fresh);
+    } catch (error) {
+      console.error("Welcly first-run setup failed:", error);
+    }
+  });
+}
+
 function scheduleContinue(slug: string, token: string) {
   after(async () => {
     try {
@@ -223,6 +240,7 @@ export async function POST(req: Request) {
       throw error;
     }
     await indexSeed(id, result.pages);
+    if (result.finished) firstRunLater(slug);
     if (!user)
       (await cookies()).set(`welcly-draft-${id}`, claimToken, {
         httpOnly: true,

@@ -9,7 +9,9 @@ import {
   requireOwner,
   sameOrigin,
 } from "@/lib/security";
-import { getShop, replacePages, updateShop } from "@/lib/store";
+import { getPages, getShop, replacePages, updateShop } from "@/lib/store";
+import { changeSummary, diffSite } from "@/lib/changes";
+import { markSetup } from "@/lib/setup";
 import { appUrl } from "@/lib/config";
 
 export const runtime = "nodejs";
@@ -41,7 +43,15 @@ export async function POST(
 
     const crawlToken = randomBytes(24).toString("hex");
     const { seedCrawl } = await import("@/lib/crawl/runner");
+    const before = { pages: await getPages(shop.id), catalog: shop.catalog || [] };
     const result = await seedCrawl(shop.site_url, shop.id, shop.excluded_paths || []);
+    const summary = changeSummary(
+      diffSite(before, {
+        pages: result.pages,
+        catalog: result.catalog || shop.catalog || [],
+        finished: result.finished,
+      }),
+    );
     await replacePages(shop.id, result.url, result.pages);
     try {
       const { indexPages } = await import("@/lib/crawl/index-pages");
@@ -69,6 +79,11 @@ export async function POST(
       catalog_fetched_at: new Date().toISOString(),
       last_synced_at: new Date().toISOString(),
       ...brandPatch,
+    });
+
+    await markSetup(shop, {
+      last_changes: summary || "Nothing changed since the last read.",
+      last_changes_at: new Date().toISOString(),
     });
 
     if (!result.finished) {

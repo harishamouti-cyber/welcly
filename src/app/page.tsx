@@ -3,12 +3,11 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { MarketingMotion } from "@/components/marketing-motion";
-import { CounterStory } from "@/components/scene/counter-story";
+import { ProductHero } from "@/components/home/product-hero";
 import { DevTabs } from "@/components/home/dev-tabs";
 import { StudioShots } from "@/components/home/studio-shots";
 import { Quotes } from "@/components/home/quotes";
 import { FeatureVisual, type FeatureId } from "@/components/home/feature-visual";
-import { Hub3D } from "@/components/three/hub-3d";
 import { AnswerPath } from "@/components/home/answer-path";
 import { Statement } from "@/components/home/statement";
 import { HomeMotion } from "@/components/home/home-motion";
@@ -105,7 +104,7 @@ export default function Home() {
     <div className="h2">
       <SiteHeader />
       <main id="main">
-        <CounterStory />
+        <ProductHero />
 
         <section className="band any" id="how" aria-labelledby="any-title">
           <div className="band-head">
@@ -186,10 +185,10 @@ export default function Home() {
           <Playground />
         </section>
 
-        <section className="band is-enamel" aria-labelledby="studio-title">
+        <section className="band" aria-labelledby="studio-title">
           <div className="band-head">
             <h2 id="studio-title">Your Studio, quiet by design</h2>
-            <p>Settings with a live preview, reading progress you can watch, and every conversation, lead and booking in one calm place. In light or dark.</p>
+            <p>A checklist that gets you live, every page it reads with a way to leave one out, and your chatbot beside every screen so you can try it as you go. In light or dark.</p>
           </div>
           <StudioShots />
           <p className="band-note">Real Studio screens, from a draft chatbot.</p>
@@ -249,7 +248,7 @@ export default function Home() {
           <DevTabs />
         </section>
 
-        <section className="band is-enamel" aria-labelledby="safe-title">
+        <section className="band" aria-labelledby="safe-title">
           <div className="band-head">
             <h2 id="safe-title">Careful by default</h2>
           </div>
@@ -303,7 +302,6 @@ export default function Home() {
           </div>
           <div className="plans">
             <article className="plan">
-              <Hub3D className="plan-hub" />
               <h3>Draft</h3>
               <p className="price" data-count="0">$0</p>
               <p className="plan-sub">While you try it</p>
@@ -319,7 +317,6 @@ export default function Home() {
               </Link>
             </article>
             <article className="plan is-pro">
-              <Hub3D className="plan-hub" layout="trio" dark />
               <h3>Pro</h3>
               <p className="price" data-count="24">$24</p>
               <p className="plan-sub">A month, planned price</p>
@@ -351,14 +348,13 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="closing has-hub" aria-labelledby="closing-title">
+        <section className="closing" aria-labelledby="closing-title">
           <div className="closing-copy">
-            <h2 id="closing-title">Your website already has the answers. Give them a counter.</h2>
-            <Link className="btn-h is-brass" href="/#shop-url">
+            <h2 id="closing-title">Your website already has the answers. Let it give them.</h2>
+            <Link className="btn-h is-light" href="/#shop-url">
               Create your chatbot
             </Link>
           </div>
-          <Hub3D className="closing-hub" dark />
         </section>
       </main>
       <SiteFooter />

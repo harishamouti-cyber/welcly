@@ -34,6 +34,7 @@ type Settings = Pick<
   | "bot_name"
   | "tone"
   | "leads_enabled"
+  | "paused"
   | "booking_enabled"
   | "languages"
 >;
@@ -94,6 +95,7 @@ export function SettingsForm({ shop }: { shop: Settings }) {
                 leads_enabled: form.getAll("leads_enabled").includes("true")
                   ? "true"
                   : "false",
+                paused: form.getAll("paused").includes("true") ? "true" : "false",
                 booking_enabled: form.getAll("booking_enabled").includes("true")
                   ? "true"
                   : "false",
@@ -165,6 +167,18 @@ export function SettingsForm({ shop }: { shop: Settings }) {
               </option>
             ))}
           </select>
+        </div>
+        <div className="field">
+          <label className="consent" htmlFor="paused">
+            <input
+              id="paused"
+              name="paused"
+              type="checkbox"
+              value="true"
+              defaultChecked={shop.paused === true}
+            />
+            <span>Pause the chatbot: it stops answering and only takes visitors’ emails</span>
+          </label>
         </div>
         <div className="field">
           <label className="consent" htmlFor="leads-enabled">

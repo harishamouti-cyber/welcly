@@ -14,7 +14,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 export function HomeMotion() {
   useGSAP(() => {
     const header = document.querySelector(".h2 .site-header");
-    const room = document.querySelector(".room");
+    const room = document.querySelector(".ph-story");
     const headerST =
       header && room
         ? ScrollTrigger.create({

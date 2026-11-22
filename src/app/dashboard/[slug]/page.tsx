@@ -1,16 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ownedShop } from "@/lib/dashboard";
-import { getLeads, getPages } from "@/lib/store";
-import { publicShop } from "@/lib/types";
+import {
+  getLeads,
+  getPages,
+  messagesUsed,
+  messageCapForPlan,
+} from "@/lib/store";
+import { listTests } from "@/lib/answer-tests";
+import { setupSteps } from "@/lib/setup";
 import { DashboardShell } from "@/components/dashboard-shell";
-import { ChatPanel } from "@/components/chat-panel";
 import { CopyBox } from "@/components/copy-box";
 import { CrawlProgress } from "@/components/crawl-progress";
 import { ResyncPanel } from "@/components/resync-panel";
+import { SetupChecklist } from "@/components/setup-checklist";
 import { Arrow } from "@/components/brand";
 import { appUrl } from "@/lib/config";
-import { groupPages, starterQuestions } from "@/lib/page-kinds";
+import { groupPages } from "@/lib/page-kinds";
+import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -18,42 +25,56 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const KIND_LABEL: Record<string, string> = {
-  products: "Products",
-  policies: "Policies",
-  pages: "Pages",
-};
-
-export default async function Preview({
+export default async function StudioHome({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
   const shop = await ownedShop(slug);
-  const [pages, leads] = await Promise.all([
+  const [pages, leads, tests, used] = await Promise.all([
     getPages(shop.id),
     getLeads(shop.id),
+    listTests(shop.id),
+    messagesUsed(shop),
   ]);
   const host = new URL(shop.site_url).hostname.replace(/^www\./, "");
-  const prompts = starterQuestions(pages);
-  const groups = groupPages(pages);
-  const publicLink = `${appUrl}/a/${slug}`;
+  const sitePages = pages.filter((p) => !p.url.startsWith("welcly://"));
+  const groups = groupPages(sitePages);
   const running =
     shop.crawl_status === "running" || shop.crawl_status === "pending";
+  const steps = setupSteps(shop, pages, tests);
+  const cap = messageCapForPlan(shop.plan, shop.plan_status);
+  const bot = shop.bot_name || "Mae";
+  // Drafts can be handed over as a demo: the link carries this browser's claim token.
+  const draftToken = !shop.owner_id ? (await cookies()).get(`welcly-draft-${shop.id}`)?.value : undefined;
+  const liveHost = shop.setup?.widget_seen_at
+    ? shop.setup.widget_seen_host || host
+    : null;
 
   return (
     <DashboardShell shop={shop} active="">
-      <section className="arrival arrival-rich">
-        <div className="arrival-mae-status">
-          <span className="status-dot" aria-hidden="true" />
-          <p className="small">
-            {running ? "Mae is still reading…" : "Mae is ready"}
-          </p>
-        </div>
+      <header className="studio-page-head">
+        <p className="studio-status">
+          <span
+            className={`status-dot${liveHost ? " is-live" : ""}`}
+            aria-hidden="true"
+          />
+          {shop.paused
+            ? `${bot} is paused and only taking emails. Turn it back on in Settings.`
+            : running
+              ? `${bot} is still reading your site`
+              : liveHost
+                ? `Live on ${liveHost}`
+                : `${bot} is ready, not on your site yet`}
+        </p>
         <h1>{shop.name}</h1>
-        <p className="arrival-host">Mae for {host}</p>
+        <p className="muted">
+          {bot} answers only from {host}. Try it in the panel beside this page.
+        </p>
+      </header>
 
+      {running && (
         <CrawlProgress
           slug={slug}
           initial={{
@@ -67,186 +88,116 @@ export default async function Preview({
               .slice(0, 5),
           }}
         />
+      )}
 
-        <ol className="mae-next-steps" aria-label="Next steps with Mae">
-          <li>
-            <span className="mae-step-n">1</span>
-            <div>
-              <h2>Preview Mae</h2>
-              <p>Ask a question below. Every answer should come from your pages.</p>
-              <a className="btn" href="#mae-preview">
-                Jump to preview
-                <Arrow />
-              </a>
-            </div>
-          </li>
-          <li>
-            <span className="mae-step-n">2</span>
-            <div>
-              <h2>Copy your link</h2>
-              <p>Share Mae anywhere — email, bio, or social.</p>
-              <div className="arrival-link-card">
-                <CopyBox
-                  text={publicLink}
-                  label="Copy public link"
-                  openHref={`/a/${slug}`}
-                  variant="inline"
-                />
-              </div>
-            </div>
-          </li>
-          <li>
-            <span className="mae-step-n">3</span>
-            <div>
-              <h2>Add Mae to your site</h2>
-              <p>One script for Shopify, Wix, WordPress, or plain HTML.</p>
-              <Link className="btn secondary" href={`/dashboard/${slug}/embed`}>
-                Open install steps
-                <Arrow />
-              </Link>
-            </div>
-          </li>
-        </ol>
+      <SetupChecklist steps={steps} />
+
+      <section className="studio-stats" aria-label="This month">
+        <div>
+          <p className="small muted">Messages this month</p>
+          <p className="studio-stat">
+            {used.toLocaleString("en-GB")}
+            <span> of {cap.toLocaleString("en-GB")}</span>
+          </p>
+        </div>
+        <div>
+          <p className="small muted">Leads</p>
+          <p className="studio-stat">{leads.length}</p>
+        </div>
+        <div>
+          <p className="small muted">Pages read</p>
+          <p className="studio-stat">
+            {sitePages.length}
+            <span>
+              {" "}
+              {groups.products.length} products, {groups.policies.length}{" "}
+              policies
+            </span>
+          </p>
+        </div>
       </section>
+
+      <div className="studio-two">
+        {draftToken ? (
+          <section className="studio-card">
+            <h2>Hand it over as a demo</h2>
+            <p className="small muted">
+              Made this for someone else&apos;s business? Send them this link. They can try it and keep
+              it with their own email. Anyone with the link can keep it, so send it only to the
+              owner.
+            </p>
+            <CopyBox
+              text={`${appUrl}/claim/${slug}/${draftToken}`}
+              label="Copy demo link"
+              openHref={`/demo/${slug}`}
+              variant="inline"
+            />
+          </section>
+        ) : null}
+
+        <section className="studio-card">
+          <h2>Share it without installing</h2>
+          <p className="small muted">
+            A page with just your chatbot, for an email, your bio or a QR code.
+          </p>
+          <CopyBox
+            text={`${appUrl}/a/${slug}`}
+            label="Copy public link"
+            openHref={`/a/${slug}`}
+            variant="inline"
+          />
+        </section>
+
+        <section className="studio-card">
+          <div className="studio-card-head">
+            <h2>Recent leads</h2>
+            <Link className="text-link" href={`/dashboard/${slug}/leads`}>
+              All leads
+              <Arrow />
+            </Link>
+          </div>
+          {leads.length ? (
+            <ul className="studio-leads">
+              {leads.slice(0, 4).map((lead) => (
+                <li key={lead.id}>
+                  <a href={`mailto:${lead.email}`}>{lead.email}</a>
+                  <span className="small muted">
+                    {lead.kind === "visit" ? "Visit" : "Email"},{" "}
+                    {new Date(lead.created_at).toLocaleDateString("en-GB", {
+                      day: "numeric",
+                      month: "short",
+                      timeZone: "UTC",
+                    })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="small muted">
+              When a visitor leaves an email, it shows up here.
+            </p>
+          )}
+        </section>
+      </div>
+
+      {shop.setup?.last_changes ? (
+        <p className="studio-changes small">
+          <strong>
+            Last re-read
+            {shop.setup.last_changes_at
+              ? `, ${new Date(shop.setup.last_changes_at).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`
+              : ""}
+            :
+          </strong>{" "}
+          {shop.setup.last_changes}
+        </p>
+      ) : null}
 
       <ResyncPanel
         slug={slug}
         interval={shop.resync_interval || "off"}
         lastSynced={shop.last_synced_at || shop.catalog_fetched_at}
       />
-
-      {prompts.length > 0 && (
-        <section className="suggest-strip" aria-label="Suggested questions">
-          <p className="small muted">Try asking</p>
-          <ul>
-            {prompts.map((q) => (
-              <li key={q}>
-                <span>“{q}”</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <div className="dashboard-heading" id="mae-preview">
-        <div>
-          <p className="small muted">Studio preview</p>
-          <h2>Meet Mae.</h2>
-          <p>
-            Ask a question you hear often. Every answer should come from your
-            pages.
-          </p>
-        </div>
-      </div>
-
-      <div className="preview-grid">
-        <div>
-          {pages.length === 0 && !running ? (
-            <div className="empty-state" role="status">
-              <h3>No pages yet</h3>
-              <p>
-                Mae needs at least one public page. Re-crawl your site, or add
-                a note under Knowledge.
-              </p>
-              <Link className="btn" href={`/dashboard/${slug}/knowledge`}>
-                Add knowledge
-                <Arrow />
-              </Link>
-            </div>
-          ) : (
-            <ChatPanel
-              shop={publicShop(shop)}
-              prompts={prompts}
-              autoAsk={prompts[0]}
-            />
-          )}
-        </div>
-
-        <div className="dashboard-side">
-          <section className="source-groups">
-            <h2>What Mae has read</h2>
-            <p className="small muted">
-              {pages.length} public {pages.length === 1 ? "page" : "pages"} from
-              your website
-              {running ? " — still growing." : "."}
-            </p>
-            {(
-              ["products", "policies", "pages"] as const
-            ).map((kind) =>
-              groups[kind].length ? (
-                <div key={kind} className="source-group">
-                  <h3>
-                    {KIND_LABEL[kind]}
-                    <span>{groups[kind].length}</span>
-                  </h3>
-                  <ul>
-                    {groups[kind].slice(0, 8).map((page) => (
-                      <li key={page.id}>
-                        <a
-                          href={page.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {page.title}
-                        </a>
-                      </li>
-                    ))}
-                    {groups[kind].length > 8 ? (
-                      <li className="muted small">
-                        +{groups[kind].length - 8} more
-                      </li>
-                    ) : null}
-                  </ul>
-                </div>
-              ) : null,
-            )}
-            <div className="source-note">
-              <h3>If something is missing</h3>
-              <p>
-                Add it to a public page on your website. Mae keeps reading
-                while the crawl is open; a later re-crawl picks up new pages.
-              </p>
-            </div>
-          </section>
-
-          <section className="recent-leads">
-            <div className="recent-leads-head">
-              <h2>Recent leads</h2>
-              <Link className="text-link" href={`/dashboard/${slug}/leads`}>
-                All leads
-                <Arrow />
-              </Link>
-            </div>
-            {leads.length ? (
-              <ul>
-                {leads.slice(0, 4).map((lead) => (
-                  <li key={lead.id}>
-                    <a href={`mailto:${lead.email}`}>{lead.email}</a>
-                    <span>
-                      {lead.kind === "visit" ? "Visit" : "Email"} ·{" "}
-                      {new Date(lead.created_at).toLocaleDateString("en-GB", {
-                        day: "numeric",
-                        month: "short",
-                        timeZone: "UTC",
-                      })}
-                    </span>
-                    <p>{lead.note || "No question included."}</p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="small muted">
-                When a visitor leaves an email, it will show up here.
-              </p>
-            )}
-          </section>
-
-          <Link className="btn" href={`/dashboard/${slug}/embed`}>
-            Put it on your site
-            <Arrow />
-          </Link>
-        </div>
-      </div>
     </DashboardShell>
   );
 }

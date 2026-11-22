@@ -4,6 +4,9 @@ import type { Shop } from "@/lib/types";
 import { SignOut } from "./sign-out";
 import { DeleteAccount } from "./delete-account";
 import { StudioTheme } from "./studio-theme";
+import { ChatPanel } from "./chat-panel";
+import { CommandMenu } from "./command-menu";
+import { publicShop } from "@/lib/types";
 export function DashboardShell({
   shop,
   active,
@@ -21,6 +24,7 @@ export function DashboardShell({
           Welcly
         </Link>
         <div className="app-header-right">
+          <CommandMenu slug={shop.slug} botName={shop.bot_name || "Mae"} />
           <StudioTheme />
           {shop.owner_id && (
             <>
@@ -40,7 +44,7 @@ export function DashboardShell({
           </Link>
         </div>
       </header>
-      <div className="dashboard-layout">
+      <div className={`dashboard-layout${["/settings", "/embed"].includes(active) ? "" : " has-rail"}`}>
         <aside className="dashboard-sidebar">
           <div className="shop-identity">
             <span className="shop-monogram" aria-hidden="true">
@@ -58,7 +62,7 @@ export function DashboardShell({
                 [
                   "Build",
                   [
-                    ["", "Preview"],
+                    ["", "Home"],
                     ["/knowledge", "Knowledge"],
                     ["/tests", "Answer tests"],
                     ["/booking", "Bookings"],
@@ -118,6 +122,14 @@ export function DashboardShell({
           )}
           {children}
         </main>
+        {!["/settings", "/embed"].includes(active) && (
+          <aside className="studio-rail" aria-label={`Try ${shop.bot_name || "Mae"}`}>
+            <p className="studio-rail-label small muted">
+              Live preview. This is what visitors see.
+            </p>
+            <ChatPanel shop={publicShop(shop)} prompts={shop.starter_questions || []} />
+          </aside>
+        )}
       </div>
     </div>
   );

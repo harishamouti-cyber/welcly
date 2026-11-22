@@ -18,11 +18,26 @@ export type CatalogItem = {
   variant: string | null;
   description: string | null;
   fetched_at: string;
+  /** From the store's public product data: in stock in at least one option. Null when unknown. */
+  available?: boolean | null;
+  /** Options that are sold out while others are in stock, e.g. "S, XL". */
+  sold_out_options?: string | null;
 };
 export type ShopBrand = {
   logo_url: string | null;
   brand_color: string | null;
   brand_font: string | null;
+};
+/** Setup checklist progress. Each field is set once, the first time the step happens. */
+export type SetupState = {
+  customized_at?: string;
+  widget_seen_at?: string;
+  widget_seen_host?: string;
+  /** Welcome emails already sent, as days after signup: "0,1,3". */
+  onboarding_sent?: string;
+  /** What changed on the website at the last re-read, in one sentence, and when. */
+  last_changes?: string;
+  last_changes_at?: string;
 };
 export type ResyncInterval = "off" | "daily" | "weekly";
 export type ShopPlan = "draft" | "pro";
@@ -74,6 +89,9 @@ export type Shop = {
   instructions?: string | null;
   /** Path fragments the crawler skips, such as /blogs or /account. */
   excluded_paths?: string[];
+  setup?: SetupState;
+  /** Owner switched the chatbot off: it takes emails instead of answering. */
+  paused?: boolean;
   webhook_url?: string | null;
   webhook_secret?: string | null;
   api_key_hash?: string | null;

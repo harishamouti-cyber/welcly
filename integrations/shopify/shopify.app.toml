@@ -1,0 +1,16 @@
+# Welcly for Shopify: a theme app extension only (no Admin API access, no app backend).
+# Fill client_id after creating the app in your Shopify Partner dashboard, then run
+#   shopify app deploy
+client_id = "REPLACE_WITH_YOUR_CLIENT_ID"
+name = "Welcly Chatbot"
+application_url = "https://welcly.vercel.app"
+embedded = false
+
+[access_scopes]
+scopes = ""
+
+[auth]
+redirect_urls = ["https://welcly.vercel.app/api/shopify/callback"]
+
+[webhooks]
+api_version = "2026-07"

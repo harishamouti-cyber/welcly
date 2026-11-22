@@ -16,8 +16,9 @@ import {
 import { continueCrawl, fingerprint } from "@/lib/crawl/runner";
 import { mergeCatalog } from "@/lib/catalog";
 import { indexPages } from "@/lib/crawl/index-pages";
-import { pageKind } from "@/lib/page-kinds";
 import { appUrl } from "@/lib/config";
+import { pageKind } from "@/lib/page-kinds";
+import { prepareFirstRun } from "@/lib/setup";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -72,7 +73,10 @@ async function runTick(slug: string, token?: string | null) {
       try {
         const { runTests } = await import("@/lib/answer-tests");
         const fresh = await getShop(slug);
-        if (fresh) await runTests(fresh);
+        if (fresh) {
+          await prepareFirstRun(fresh);
+          await runTests(fresh);
+        }
       } catch (error) {
         console.error("Welcly answer tests after crawl failed:", error);
       }

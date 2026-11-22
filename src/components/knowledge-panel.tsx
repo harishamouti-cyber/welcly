@@ -63,8 +63,8 @@ export function KnowledgePanel({
           <label htmlFor="content">Content or answer</label>
           <textarea id="content" name="content" required maxLength={100000} rows={8} />
           <p className="small muted">
-            PDF upload stores extracted text for now — paste the text from your
-            PDF. It is chunked into the same RAG index as your website.
+            Have the file? Use Upload a file above instead. Pasted text is searched the same way as
+            your website pages.
           </p>
         </div>
         <button className="btn" disabled={busy}>

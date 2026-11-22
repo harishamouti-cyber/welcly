@@ -24,6 +24,7 @@ export function SiteFooter() {
           </div>
           <div>
             <p className="small muted">Company</p>
+            <Link href="/about">About</Link>
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>
             <Link href="/login">Your chatbot</Link>

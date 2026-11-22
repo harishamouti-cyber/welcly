@@ -1,0 +1,196 @@
+{
+  "summary": {
+    "ran_at": "2026-11-22T08:19:52.462Z",
+    "mode": "page-text fallback (no model)",
+    "total": 30,
+    "right": 13,
+    "honest": 11,
+    "missed": 6,
+    "wrong": 0,
+    "made_up": 0,
+    "accuracy": "80.0%",
+    "made_up_rate": "0.0%"
+  },
+  "rows": [
+    {
+      "site": "Rye & Crumb Bakery",
+      "q": "What time do you open?",
+      "verdict": "right",
+      "answer": "We bake sourdough, rye and pastries fresh every morning. The shop opens at 7am and closes at 3pm, Wednesday to Sunday."
+    },
+    {
+      "site": "Rye & Crumb Bakery",
+      "q": "Are you open on Monday?",
+      "verdict": "honest",
+      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+    },
+    {
+      "site": "Rye & Crumb Bakery",
+      "q": "How much notice for a birthday cake?",
+      "verdict": "missed",
+      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+    },
+    {
+      "site": "Rye & Crumb Bakery",
+      "q": "How many people does a 6 inch cake feed?",
+      "verdict": "right",
+      "answer": "Custom celebration cakes need 5 days notice. A 6 inch cake serves 8 people and starts at £38. A 6 inch cake serves 8 people and starts at £38. We can make glute"
+    },
+    {
+      "site": "Rye & Crumb Bakery",
+      "q": "Do you make gluten free cakes?",
+      "verdict": "right",
+      "answer": "A 6 inch cake serves 8 people and starts at £38. We can make gluten-free sponges, but our kitchen handles wheat, so we cannot promise they are free from traces."
+    },
+    {
+      "site": "Rye & Crumb Bakery",
+      "q": "Can you deliver a cake?",
+      "verdict": "right",
+      "answer": "We deliver cakes within 5 miles of the shop for £6.\nQ: Is the sourdough vegan?\nA: Yes, our sourdough is made with flour, water and salt only."
+    },
+    {
+      "site": "Rye & Crumb Bakery",
+      "q": "Is your sourdough vegan?",
+      "verdict": "right",
+      "answer": "We deliver cakes within 5 miles of the shop for £6.\nQ: Is the sourdough vegan?\nA: Yes, our sourdough is made with flour, water and salt only."
+    },
+    {
+      "site": "Rye & Crumb Bakery",
+      "q": "Do you sell coffee?",
+      "verdict": "honest",
+      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+    },
+    {
+      "site": "Rye & Crumb Bakery",
+      "q": "Can I order a wedding cake with 4 tiers?",
+      "verdict": "honest",
+      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+    },
+    {
+      "site": "Rye & Crumb Bakery",
+      "q": "Do you have a loyalty card?",
+      "verdict": "honest",
+      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+    },
+    {
+      "site": "Hillside Motors",
+      "q": "How much is an MOT?",
+      "verdict": "right",
+      "answer": "An MOT test costs £45. Most tests take about an hour and you can wait in our lounge."
+    },
+    {
+      "site": "Hillside Motors",
+      "q": "How long does an MOT take?",
+      "verdict": "right",
+      "answer": "An MOT test costs £45. Most tests take about an hour and you can wait in our lounge."
+    },
+    {
+      "site": "Hillside Motors",
+      "q": "Can I wait while my car is tested?",
+      "verdict": "right",
+      "answer": "Most tests take about an hour and you can wait in our lounge. If your car fails, we will give you a quote before doing any work. An MOT test costs £45. Most tes"
+    },
+    {
+      "site": "Hillside Motors",
+      "q": "What happens if my car fails?",
+      "verdict": "missed",
+      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+    },
+    {
+      "site": "Hillside Motors",
+      "q": "Price of a full service?",
+      "verdict": "right",
+      "answer": "An interim service costs £129 and a full service costs £219. We use manufacturer-approved parts, so your warranty stays valid."
+    },
+    {
+      "site": "Hillside Motors",
+      "q": "Will servicing affect my warranty?",
+      "verdict": "missed",
+      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+    },
+    {
+      "site": "Hillside Motors",
+      "q": "Do you have a courtesy car?",
+      "verdict": "right",
+      "answer": "We use manufacturer-approved parts, so your warranty stays valid. Courtesy cars are available if you book 48 hours ahead."
+    },
+    {
+      "site": "Hillside Motors",
+      "q": "Do you fix motorbikes?",
+      "verdict": "honest",
+      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+    },
+    {
+      "site": "Hillside Motors",
+      "q": "Are you open on Saturdays?",
+      "verdict": "honest",
+      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+    },
+    {
+      "site": "Hillside Motors",
+      "q": "Do you do tyre fitting?",
+      "verdict": "honest",
+      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+    },
+    {
+      "site": "Petal Lane",
+      "q": "Can I get flowers delivered today?",
+      "verdict": "right",
+      "answer": "Petal Lane is a florist in York making seasonal bouquets. Order by 1pm for same-day delivery in York. Order by 1pm for same-day delivery in York. Bouquets start"
+    },
+    {
+      "site": "Petal Lane",
+      "q": "What is the cheapest bouquet?",
+      "verdict": "missed",
+      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+    },
+    {
+      "site": "Petal Lane",
+      "q": "How much are wedding flowers?",
+      "verdict": "right",
+      "answer": "We design wedding flowers from £600. Book a free consultation at least 3 months before your wedding date."
+    },
+    {
+      "site": "Petal Lane",
+      "q": "Is the wedding consultation free?",
+      "verdict": "right",
+      "answer": "We design wedding flowers from £600. Book a free consultation at least 3 months before your wedding date."
+    },
+    {
+      "site": "Petal Lane",
+      "q": "How do I keep my flowers fresh?",
+      "verdict": "missed",
+      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+    },
+    {
+      "site": "Petal Lane",
+      "q": "Should I keep flowers in the sun?",
+      "verdict": "missed",
+      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+    },
+    {
+      "site": "Petal Lane",
+      "q": "Do you deliver to Leeds?",
+      "verdict": "honest",
+      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+    },
+    {
+      "site": "Petal Lane",
+      "q": "Do you sell house plants?",
+      "verdict": "honest",
+      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+    },
+    {
+      "site": "Petal Lane",
+      "q": "Can I pay with PayPal?",
+      "verdict": "honest",
+      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+    },
+    {
+      "site": "Petal Lane",
+      "q": "Do you do funeral flowers?",
+      "verdict": "honest",
+      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+    }
+  ]
+}

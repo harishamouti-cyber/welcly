@@ -24,7 +24,7 @@ export default async function Settings({
     <DashboardShell shop={shop} active="/settings">
       <div className="dashboard-heading">
         <p className="small muted">Appearance and tone</p>
-        <h1>Chatbot settings.</h1>
+        <h1>Appearance and behaviour</h1>
         <p>Name, welcome message, tone, color, embed domains, lead capture, booking and languages.</p>
       </div>
       <SettingsForm

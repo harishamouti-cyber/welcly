@@ -26,7 +26,7 @@ export default async function Dashboard({
     <>
       <SiteHeader />
       <main id="main" className="simple-main wrap">
-        <h1>Your chatbots.</h1>
+        <h1>Your chatbots</h1>
         {user ? (
           <p className="muted">
             {PLAN_LIMITS[allowance.plan].label} plan: {allowance.used} of{" "}

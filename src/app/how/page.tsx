@@ -5,7 +5,6 @@ import { SiteFooter } from "@/components/site-footer";
 import { LiveDemo } from "@/components/live-demo";
 import { MarketingMotion } from "@/components/marketing-motion";
 import { AnswerPath } from "@/components/home/answer-path";
-import { Hub3D } from "@/components/three/hub-3d";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/how" },
@@ -58,12 +57,11 @@ export default function How() {
     <div className="h2">
       <SiteHeader />
       <main id="main">
-        <section className="page-hero has-hub">
+        <section className="page-hero">
           <div>
             <h1 data-hero>You already wrote the answers. Welcly puts them to work.</h1>
-            <p>No conversation trees to draw, no handbook to write, no documents to upload.</p>
+            <p>No conversation trees to draw and no handbook to write. Add a PDF or your own answers only if you want to.</p>
           </div>
-          <Hub3D className="hero-hub" />
         </section>
 
         <section className="band is-tight" aria-labelledby="steps-title">

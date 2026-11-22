@@ -1,0 +1,185 @@
+/**
+ * Accuracy test. Runs every question in evals/sites.json through the real answer pipeline and
+ * scores it:
+ *   right        answered, and the answer contains the expected facts
+ *   honest       said it doesn't know, and the pages really don't say
+ *   missed       said it doesn't know, but the pages do say
+ *   wrong        answered, but without the expected facts
+ *   made up      answered something the pages don't support (the number that matters most)
+ *
+ *   npm run eval              uses the model when an API key is set, otherwise the page-text fallback
+ *   WELCLY_MODEL_OFF=true npm run eval    forces the fallback
+ */
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+
+process.env.WELCLY_LOCAL_MODE = "true";
+process.env.WELCLY_DAILY_MODEL_CALLS_DRAFT ||= "100000";
+
+type Question = {
+  q: string;
+  expect?: string[];
+  unknown?: boolean;
+  unknown_or_not?: string[];
+};
+type Site = {
+  id: string;
+  name: string;
+  pages: { url: string; title: string; text: string }[];
+  questions: Question[];
+};
+type Verdict = "right" | "honest" | "missed" | "wrong" | "made up";
+
+async function main() {
+  const { answerQuestion } = await import("../src/lib/answers");
+  const { demoShop } = await import("../src/lib/demo");
+  const { hasChatModel } = await import("../src/lib/providers");
+  const { modelKilled } = await import("../src/lib/spend");
+  const root = process.cwd();
+  const setName = process.argv[2] || "sites";
+  const data = JSON.parse(
+    await readFile(path.join(root, `evals/${setName}.json`), "utf8"),
+  ) as { sites: Site[] };
+  const mode =
+    hasChatModel() && !modelKilled()
+      ? `model (${process.env.OPENROUTER_MODEL || "default"})`
+      : "page-text fallback (no model)";
+
+  const rows: { site: string; q: string; verdict: Verdict; answer: string }[] =
+    [];
+  for (const site of data.sites) {
+    const shopId = `eval-${site.id}`;
+    const pages = site.pages.map((p, i) => ({
+      id: `${shopId}-p${i}`,
+      shop_id: shopId,
+      url: p.url,
+      title: p.title,
+      text: p.text,
+      fetched_at: new Date(0).toISOString(),
+    }));
+    const catalog = site.pages.flatMap((p) =>
+      p.text.split("\n").flatMap((line) => {
+        const m = line.match(/^Product:\s*(.+?),\s*(£[\d,.]+)/);
+        return m
+          ? [
+              {
+                id: `${shopId}-${m[1]}`,
+                kind: "product" as const,
+                title: m[1],
+                url: p.url,
+                image: null,
+                price: m[2],
+                price_raw: m[2].replace(/[£,]/g, ""),
+                variant: null,
+                description: null,
+                fetched_at: new Date(0).toISOString(),
+              },
+            ]
+          : [];
+      }),
+    );
+    const shop = {
+      ...demoShop,
+      id: shopId,
+      slug: shopId,
+      name: site.name,
+      site_url: site.pages[0].url,
+      catalog,
+      starter_questions: [],
+      order_lookup_enabled: false,
+    };
+    for (const item of site.questions) {
+      const a = await answerQuestion(shop, pages, item.q);
+      const said = [
+        a.content,
+        ...(a.cards || []).map((c) => `${c.title} ${c.price || ""}`),
+      ]
+        .join(" ")
+        .toLowerCase();
+      let verdict: Verdict;
+      if (item.unknown) verdict = a.unknown ? "honest" : "made up";
+      else if (item.unknown_or_not)
+        verdict = item.unknown_or_not.some((bad) =>
+          said.includes(bad.toLowerCase()),
+        )
+          ? "made up"
+          : a.unknown
+            ? "honest"
+            : "right";
+      else if (a.unknown) verdict = "missed";
+      else
+        verdict = (item.expect || []).every((e) =>
+          said.includes(e.toLowerCase()),
+        )
+          ? "right"
+          : "wrong";
+      rows.push({
+        site: site.name,
+        q: item.q,
+        verdict,
+        answer: a.content.slice(0, 160),
+      });
+    }
+  }
+
+  const count = (v: Verdict) => rows.filter((r) => r.verdict === v).length;
+  const total = rows.length;
+  const good = count("right") + count("honest");
+  const pct = (n: number) => `${((100 * n) / total).toFixed(1)}%`;
+  const summary = {
+    ran_at: new Date().toISOString(),
+    mode,
+    total,
+    right: count("right"),
+    honest: count("honest"),
+    missed: count("missed"),
+    wrong: count("wrong"),
+    made_up: count("made up"),
+    accuracy: pct(good),
+    made_up_rate: pct(count("made up")),
+  };
+
+  const md = [
+    `# Answer accuracy`,
+    ``,
+    `Set: ${setName}. Ran ${summary.ran_at} using ${mode}. ${total} questions across ${data.sites.length} sample businesses.`,
+    ``,
+    `| Result | Count |`,
+    `| --- | --- |`,
+    `| Right answer | ${summary.right} |`,
+    `| Honest "I don't know" | ${summary.honest} |`,
+    `| Missed (said it didn't know, but the page says) | ${summary.missed} |`,
+    `| Wrong (answered without the fact) | ${summary.wrong} |`,
+    `| Made up | ${summary.made_up} |`,
+    ``,
+    `**Accuracy ${summary.accuracy}. Made-up answers ${summary.made_up_rate}.**`,
+    ``,
+    `## Every question that wasn't right`,
+    ``,
+    ...rows
+      .filter((r) => r.verdict !== "right" && r.verdict !== "honest")
+      .map(
+        (r) =>
+          `- **${r.verdict}**, ${r.site}: “${r.q}” → ${r.answer.replace(/\n/g, " ")}`,
+      ),
+  ].join("\n");
+
+  const out = path.join(root, "evals/results");
+  await mkdir(out, { recursive: true });
+  await writeFile(
+    path.join(out, `${setName}.json`),
+    JSON.stringify({ summary, rows }, null, 2),
+  );
+  await writeFile(path.join(out, `${setName}.md`), md + "\n");
+  console.log(md);
+  if (
+    process.env.EVAL_MAX_MADE_UP &&
+    count("made up") > Number(process.env.EVAL_MAX_MADE_UP)
+  )
+    process.exit(1);
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { getShop, getPages, consumeMessage } from "@/lib/store";
-import { allowanceReply, answerQuestion } from "@/lib/answers";
+import { allowanceReply, answerQuestion, pausedReply } from "@/lib/answers";
 import { body, failure, HttpError, limited, sameOrigin } from "@/lib/security";
 import { dispatchShopEvent } from "@/lib/hooks";
 import {
@@ -33,6 +33,7 @@ export async function POST(
         lang: z.string().trim().max(16).optional(),
       }),
     );
+    if (shop.paused) return Response.json(pausedReply());
     // At the monthly allowance the chatbot never goes silent: it hands over to the owner.
     if (!(await consumeMessage(shop))) {
       dispatchShopEvent(shop, "answer.missed", {

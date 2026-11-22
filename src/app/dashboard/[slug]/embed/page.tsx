@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ownedShop } from "@/lib/dashboard";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { EmbedInstall } from "@/components/embed-install";
+import { InstallCheck } from "@/components/install-check";
 import { appUrl } from "@/lib/config";
 import { embedSnippets } from "@/lib/embed";
 import { botName } from "@/lib/types";
@@ -21,9 +22,34 @@ export default async function Embed({
   const shop = await ownedShop(slug);
   const { snippet, iframe } = embedSnippets(appUrl, slug, shop.bot_name);
   const host = new URL(shop.site_url).hostname.replace(/^www\./, "");
+  // Opens the owner's own email app with the steps filled in. Nothing is sent by Welcly.
+  const devMail = `mailto:?subject=${encodeURIComponent(`Please add our chatbot to ${host}`)}&body=${encodeURIComponent(
+    [
+      "Hi,",
+      "",
+      `Could you add our chatbot to ${host}? Paste this one line just before the closing </body> tag, on every page:`,
+      "",
+      snippet,
+      "",
+      "Shopify: Online Store > Themes > Edit code > theme.liquid, just before </body>.",
+      "WordPress: Appearance > Theme file editor > footer.php, or any plugin that adds code to the footer.",
+      "Wix: Settings > Custom code > Add code to body end, all pages.",
+      "",
+      `It only loads on ${host}. Once it's live, the chat button appears in the bottom corner.`,
+      "",
+      "Thanks!",
+    ].join("\n"),
+  )}`;
 
   return (
     <DashboardShell shop={shop} active="/embed">
+      <a className="btn secondary dev-email" href={devMail}>
+        Email these steps to my developer
+      </a>
+      <InstallCheck
+        slug={slug}
+        seenHost={shop.setup?.widget_seen_at ? shop.setup.widget_seen_host || host : null}
+      />
       <EmbedInstall
         slug={slug}
         host={host}

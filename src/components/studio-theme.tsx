@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 type Theme = "light" | "dark";
 const KEY = "welcly-studio-theme";
 
-/** Light / dark switch for the Studio. With no saved choice it follows the system setting. */
+/** Light / dark switch for the Studio. With no saved choice it starts light. */
 export function StudioTheme() {
   const [theme, setTheme] = useState<Theme | null>(null);
 
@@ -16,8 +16,7 @@ export function StudioTheme() {
     } catch {
       /* private mode */
     }
-    const system: Theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    const id = window.setTimeout(() => setTheme(saved ?? system), 0);
+    const id = window.setTimeout(() => setTheme(saved ?? "light"), 0);
     return () => window.clearTimeout(id);
   }, []);
 

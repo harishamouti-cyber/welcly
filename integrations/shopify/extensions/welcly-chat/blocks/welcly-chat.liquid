@@ -1,0 +1,26 @@
+{% comment %}
+  Welcly app embed: adds the chat button to every page of the store.
+  Turned on in the theme editor under App embeds; the merchant pastes their chatbot ID.
+{% endcomment %}
+{%- assign welcly_id = block.settings.chatbot_id | strip | downcase -%}
+{%- if welcly_id contains '/a/' -%}
+  {%- assign welcly_id = welcly_id | split: '/a/' | last | split: '?' | first | split: '/' | first -%}
+{%- endif -%}
+{%- if welcly_id != blank -%}
+  <script src="https://welcly.vercel.app/embed.js" data-chatbot="{{ welcly_id | escape }}" defer></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Welcly chatbot",
+  "target": "body",
+  "settings": [
+    {
+      "type": "text",
+      "id": "chatbot_id",
+      "label": "Chatbot ID",
+      "info": "Find it in your Welcly Studio under “Put it on your site”. The public link works too."
+    }
+  ]
+}
+{% endschema %}

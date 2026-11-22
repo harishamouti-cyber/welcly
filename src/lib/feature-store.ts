@@ -8,7 +8,7 @@ import type {
   ShopMember,
   SourcePage,
 } from "./types";
-import { appendPages, getPages } from "./store";
+import { appendPages, getPages, removePage } from "./store";
 import { indexPages } from "./crawl/index-pages";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -347,6 +347,14 @@ export async function addKnowledgeDoc(input: {
   title: string;
   content: string;
 }): Promise<KnowledgeDoc> {
+  if (input.kind === "qa") {
+    // A newer answer to the same question replaces the old one, so a fix takes effect.
+    const norm = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const same = (await listKnowledge(input.shopId)).filter(
+      (k) => k.kind === "qa" && norm(k.title) === norm(input.title),
+    );
+    for (const old of same) await deleteKnowledgeDoc(input.shopId, old.id);
+  }
   const page: SourcePage = {
     id: randomUUID(),
     shop_id: input.shopId,
@@ -398,11 +406,15 @@ export async function deleteKnowledgeDoc(shopId: string, id: string) {
     }
     return;
   }
-  await localExtra((s) => {
+  const pageId = await localExtra((s) => {
+    const doc = s.knowledge.find((k) => k.shop_id === shopId && k.id === id);
     s.knowledge = s.knowledge.filter(
       (k) => !(k.shop_id === shopId && k.id === id),
     );
+    return doc?.page_id;
   }, true);
+  // The doc's text lives as a page with search chunks; remove those too so it stops answering.
+  if (pageId) await removePage(shopId, pageId);
 }
 
 export async function listMembers(shopId: string): Promise<ShopMember[]> {

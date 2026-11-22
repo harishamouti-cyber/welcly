@@ -4,6 +4,13 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## Version 3 changes (2026-11-22, approved by the owner)
+Direction A, "the product is the hero". The counter room, the laptop and the enamel hub are gone. The hero is one real chat window that tells the story as you scroll (docs/motion-spec-v5.md).
+- Most sections are white (`--raised`), alternating with porcelain. One ink section carries the product story; the closing band stays ink.
+- Enamel is for buttons, links and focus only. No enamel panels, cards, pills or page backgrounds.
+- Brass is no longer used on the marketing site.
+- The signature moment is the pinned conversation, not a 3D scene. No WebGL on the marketing site.
+
 ## Idea
 The shop counter, the moment a customer asks. Material vocabulary from real shopfronts: enamel signs, brass fittings, porcelain tiles, window light.
 

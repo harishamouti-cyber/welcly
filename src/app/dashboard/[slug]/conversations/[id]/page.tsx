@@ -9,6 +9,8 @@ import {
 } from "@/lib/feature-store";
 import { Arrow } from "@/components/brand";
 import { OwnerReply } from "@/components/owner-reply";
+import { FixAnswer } from "@/components/fix-answer";
+import { SaveAsTest } from "@/components/save-as-test";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -48,15 +50,28 @@ export default async function ConversationDetail({
         ) : null}
       </div>
       <div className="conversation-thread">
-        {messages.map((m) => (
-          <article key={m.id} className={`thread-${m.role}`}>
-            <p className="small muted">
-              {m.role === "user" ? "Visitor" : "Chatbot"}
-              {m.unknown ? " · Unanswered" : ""}
-            </p>
-            <p>{m.content}</p>
-          </article>
-        ))}
+        {messages.map((m, i) => {
+          const asked = m.role !== "user" ? messages.slice(0, i).reverse().find((x) => x.role === "user") : null;
+          return (
+            <article key={m.id} className={`thread-${m.role}`}>
+              <p className="small muted">
+                {m.role === "user" ? "Visitor" : "Chatbot"}
+                {m.unknown ? ", unanswered" : ""}
+              </p>
+              <p>{m.content}</p>
+              {m.role === "user" && String(m.content).trim().length >= 3 ? (
+                <SaveAsTest slug={slug} question={String(m.content)} />
+              ) : null}
+              {asked ? (
+                <FixAnswer
+                  slug={slug}
+                  question={String(asked.content)}
+                  current={m.unknown ? "" : String(m.content)}
+                />
+              ) : null}
+            </article>
+          );
+        })}
       </div>
       <OwnerReply slug={slug} conversationId={id} />
     </DashboardShell>

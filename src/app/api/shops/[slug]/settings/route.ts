@@ -33,6 +33,7 @@ export async function PATCH(
           bot_name: z.string().trim().min(1).max(40).optional(),
           tone: z.enum(CHATBOT_TONES as [string, ...string[]]).optional(),
           leads_enabled: boolish.optional(),
+          paused: boolish.optional(),
           booking_enabled: boolish.optional(),
           languages: z
             .union([z.array(z.string()), z.string().max(200)])
@@ -125,6 +126,7 @@ export async function PATCH(
     if (data.bot_name !== undefined) patch.bot_name = data.bot_name;
     if (data.tone !== undefined) patch.tone = data.tone as Shop["tone"];
     if (data.leads_enabled !== undefined) patch.leads_enabled = data.leads_enabled;
+    if (data.paused !== undefined) patch.paused = data.paused;
     if (data.booking_enabled !== undefined)
       patch.booking_enabled = data.booking_enabled;
     if (data.languages !== undefined) patch.languages = data.languages;
@@ -172,6 +174,13 @@ export async function PATCH(
         }
       }
     }
+    if (
+      ["name", "bot_name", "tone", "greeting", "brand_color", "logo_url", "starter_questions"].some(
+        (k) => (data as Record<string, unknown>)[k] !== undefined,
+      ) &&
+      !shop.setup?.customized_at
+    )
+      patch.setup = { ...(shop.setup || {}), customized_at: new Date().toISOString() };
     if (data.show_powered_by !== undefined) {
       // Paid plan can hide the badge; drafts always show it.
       patch.show_powered_by = isPro(shop) ? data.show_powered_by : true;
