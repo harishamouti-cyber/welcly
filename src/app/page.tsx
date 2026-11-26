@@ -2,335 +2,364 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { CreateClerk } from "@/components/create-clerk";
-import { ScrollStory } from "@/components/scroll-story";
-import { WebglHero } from "@/components/webgl-hero";
-import { QuestionMarquee } from "@/components/question-marquee";
-import { Statements } from "@/components/statements";
-import { OfferReel } from "@/components/offer-reel";
-import { PlaceSwitch } from "@/components/place-switch";
 import { MarketingMotion } from "@/components/marketing-motion";
-import { Arrow, Mark } from "@/components/brand";
+import { ProductHero } from "@/components/home/product-hero";
+import { DevTabs } from "@/components/home/dev-tabs";
+import { StudioShots } from "@/components/home/studio-shots";
+import { Quotes } from "@/components/home/quotes";
+import { FeatureVisual, type FeatureId } from "@/components/home/feature-visual";
+import { AnswerPath } from "@/components/home/answer-path";
+import { Statement } from "@/components/home/statement";
+import { HomeMotion } from "@/components/home/home-motion";
+import { Playground, EmbedTabs } from "@/components/home/playground";
+import { PLAN_LIMITS } from "@/lib/plans";
+
 export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+const FEATURES = [
+  {
+    id: "grounded",
+    title: "Answers only from your pages",
+    body: "Every reply is built from the text Welcly stored from your site, with the page it came from. Nothing from the open web.",
+    size: "wide",
+  },
+  {
+    id: "lead",
+    title: "Lead capture",
+    body: "When it can’t answer, when someone books, or after hours, it asks for an email or phone and sends it to you.",
+  },
+  {
+    id: "booking",
+    title: "Booking",
+    body: "Set your open slots. Visitors pick one in the chat, and both of you get the confirmation email.",
+  },
+  {
+    id: "product",
+    title: "Product cards",
+    body: "Ask about something you sell and the reply shows the product with its price and a link, read from your pages.",
+  },
+  {
+    id: "missed",
+    title: "Missed questions",
+    body: "Everything it couldn’t answer, grouped by meaning. Add an answer once and it becomes part of what it knows.",
+  },
+  {
+    id: "report",
+    title: "The Monday report",
+    body: "One email each Monday: conversations, leads, bookings, and the questions it missed last week.",
+  },
+  {
+    id: "resync",
+    title: "Resync",
+    body: "Changed a price or your hours? Press Resync and it reads your pages again, or set it to resync daily or weekly.",
+    size: "wide",
+  },
+] as const;
+
+const TOPICS = [
+  "Prices and plans",
+  "Opening hours",
+  "Delivery and shipping",
+  "Returns and refunds",
+  "Booking a visit",
+  "Where to find you",
+  "Parking and access",
+  "What you offer",
+  "Product details",
+  "Policies",
+  "Who to contact",
+  "Gift cards",
+  "Payment options",
+  "Lead times",
+  "Sizes and fit",
+  "Accessibility",
+];
+
+const BEFORE_AFTER = [
+  ["The same five questions arrive by email, DM and phone, every day.", "Visitors get those answers on your site, in your words, with the page they came from."],
+  ["A question at 11 at night waits until morning, and the visitor moves on.", "It answers at any hour, and takes an email when a person should reply."],
+  ["Bookings mean a back-and-forth to find a time.", "Visitors pick one of your open slots in the chat. Both of you get the email."],
+  ["You never learn what people wanted but couldn’t find.", "Every unanswered question is grouped in Missed questions, so you can add the answer once."],
+] as const;
+
+const PLATFORMS = ["Shopify", "Squarespace", "Wix", "WordPress", "Webflow", "Framer", "Your own HTML"];
+
+const FAQ = [
+  ["Do I need to write answers myself?", "No. Paste your website. Welcly reads the public pages you already published and the chatbot answers from those words."],
+  ["Will it invent prices or shipping rules?", "No. If a fact is not on your pages, it says it does not know and offers to take an email for you."],
+  ["Which pages does it read?", "Only public pages on the host you paste, up to a page cap, with timeouts. Nothing behind a login, nothing on other sites."],
+  ["What happens when my site changes?", "Press Resync and it reads your pages again. You can also set it to resync daily or weekly."],
+  ["Can I run more than one chatbot?", `Yes. Pro includes ${PLAN_LIMITS.pro.chatbots} chatbots on one account, for example one per site, location or brand, sharing one monthly message allowance.`],
+  ["Can I change its name and voice?", "Yes. It is called Mae unless you rename it. Each chatbot has its own welcome message, tone, brand colour, languages, allowed domains, and lead capture and booking switches."],
+  ["Which kinds of businesses is it for?", "Any business with a public website: stores, services, practices, studios, venues, agencies. If the answer is written on your pages, the chatbot can give it."],
+  ["Does it reply in other languages?", "Yes. By default it follows the visitor’s language. You can also set the languages each chatbot replies in."],
+  ["Does it work on Shopify?", "Yes. Paste the script into your theme, or use the iframe. It works on any site where you can add a line of HTML."],
+  ["Can I try before paying?", "Yes. Create a chatbot with no card. Claim it with your email when you want to keep it."],
+] as const;
+
 export default function Home() {
+  const draft = PLAN_LIMITS.draft;
+  const pro = PLAN_LIMITS.pro;
   return (
-    <>
+    <div className="h2">
       <SiteHeader />
       <main id="main">
-        <section className="hero wrap">
-          <div className="hero-heading-row">
-            <h1 data-hero>
-              Your shop,
-              <br />
-              ready to answer.
-            </h1>
-            <div className="hero-copy">
-              <span className="hero-note">
-                <span className="status-dot" />
-                For the people behind the shop
-              </span>
-              <p>
-                Paste your website. Welcly reads those pages and becomes a clerk
-                that can greet visitors, answer from your own words, and take an
-                email when it should not guess.
-              </p>
-            </div>
-          </div>
-          <div className="hero-shelf" aria-hidden="true">
-            <span />
-          </div>
-          <div className="hero-form-row" data-hero-form>
-            <CreateClerk />
-            <p className="hero-reassurance">
-              <span aria-hidden="true">↳</span>Your website already knows the
-              answers.
-              <br />
-              Give it someone to welcome the questions.
-            </p>
-          </div>
-        </section>
-        <WebglHero />
-        <section className="stance wrap" data-reveal aria-labelledby="stance-heading">
-          <p className="small muted">Not another AI chatbot</p>
-          <h2 id="stance-heading">
-            Not a chatbot builder.
-            <br />
-            A clerk for your shop.
-          </h2>
-          <div className="stance-points">
-            <div>
-              <h3>From your pages, not the web.</h3>
-              <p>
-                It answers from the words you already wrote — not a model
-                guessing to fill the silence.
-              </p>
-            </div>
-            <div>
-              <h3>One shop, one clerk.</h3>
-              <p>
-                Paste a link and it’s ready. No flows to build, no models to
-                pick, no credits to count down.
-              </p>
-            </div>
-            <div>
-              <h3>It knows its limits.</h3>
-              <p>
-                No invented stock, no fake tracking. When it can’t answer, it
-                takes an email and hands it to you.
-              </p>
-            </div>
-          </div>
-        </section>
-        <ScrollStory />
-        <section className="vow wrap" data-reveal>
-          <p className="small muted">The promise</p>
-          <h2>
-            If it isn’t on your page,
-            <br />
-            it isn’t in the answer.
-          </h2>
-          <p>
-            Most bots fill the gaps by inventing. Welcly stops, says it doesn’t
-            know, and passes the question to you. That restraint is the whole
-            product.
-          </p>
-        </section>
-        <QuestionMarquee />
-        <OfferReel />
-        <section className="places wrap" aria-labelledby="places-heading">
-          <div>
-            <p className="small muted">Any shop with a public website.</p>
-            <h2 id="places-heading">
-              It already knows
-              <br />
-              who it is for.
-            </h2>
-          </div>
-          <PlaceSwitch />
-        </section>
-        <section className="limits wrap" aria-labelledby="limits-heading">
-          <h2 id="limits-heading">
-            A clerk that will
-            <br />
-            not pretend.
-          </h2>
-          <ul>
-            <li>
-              <h3>No invented hours or prices.</h3>
-              <p>It quotes your page, word for word, or it says nothing.</p>
-            </li>
-            <li>
-              <h3>No live stock.</h3>
-              <p>
-                The clerk knows the pages it read, not the shelf in this minute.
-              </p>
-            </li>
-            <li>
-              <h3>No order lookup.</h3>
-              <p>It cannot see a parcel. It can take an email so you can.</p>
-            </li>
-            <li>
-              <h3>No payment.</h3>
-              <p>
-                Visitors still buy on your site. Welcly does not take a card.
-              </p>
-            </li>
-            <li>
-              <h3>No confirmed booking.</h3>
-              <p>A visit request is a note. The time is yours to accept.</p>
-            </li>
-            <li>
-              <h3>No second product.</h3>
-              <p>One shop, one clerk, one link, one line of code.</p>
-            </li>
-          </ul>
-        </section>
-        <section className="how-section wrap" aria-labelledby="how-heading">
-          <div className="section-intro">
-            <p className="small muted">From your website to your welcome.</p>
-            <h2 id="how-heading">
-              A helping hand.
-              <br />
-              Without the homework.
-            </h2>
-            <Link className="text-link" href="/how">
-              A closer look
-              <Arrow diagonal />
-            </Link>
-          </div>
-          <ol className="steps-list">
-            <li>
-              <span className="step-index">01</span>
-              <div>
-                <h3>Paste your site.</h3>
-                <p>
-                  Your hours, your shipping, your story. Welcly reads the public
-                  pages you already wrote.
-                </p>
-              </div>
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="m9 15 6-6M8 9 6 11a4 4 0 0 0 6 6l2-2m2-6 2-2a4 4 0 0 0-6-6l-2 2"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                />
-              </svg>
-            </li>
-            <li>
-              <span className="step-index">02</span>
-              <div>
-                <h3>Say hello to your clerk.</h3>
-                <p>
-                  Ask the questions your visitors ask. Every answer comes with
-                  the page it came from.
-                </p>
-              </div>
-              <Mark />
-            </li>
-            <li>
-              <span className="step-index">03</span>
-              <div>
-                <h3>Open your counter.</h3>
-                <p>
-                  Paste one line onto your site, or share a link. Your next
-                  visitor has someone to ask.
-                </p>
-              </div>
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                />
-              </svg>
-            </li>
-          </ol>
-        </section>
-        <section className="promise-section wrap">
-          <div className="promise-icon">
-            <Mark />
-          </div>
-          <h2>
-            A good clerk knows
-            <br />
-            when to ask the owner.
-          </h2>
-          <div className="promise-copy">
+        <ProductHero />
+
+        <section className="band any" id="how" aria-labelledby="any-title">
+          <div className="band-head">
+            <h2 id="any-title">If your website answers it, so does your chatbot</h2>
             <p>
-              Some answers need a person. If it isn’t on your website, Welcly
-              won’t make it up.
+              Welcly is not built for one trade. A store, a practice, a studio, a venue, an agency, a school:
+              anything you have written on your public pages becomes something visitors can simply ask.
             </p>
-            <p>
-              Instead, it takes an email. You pick up the conversation when
-              you’re ready.
-            </p>
-            <Link className="text-link" href="/example">
-              Ask it something it doesn’t know
-              <Arrow diagonal />
-            </Link>
           </div>
-        </section>
-        <Statements />
-        <section className="versus wrap" data-reveal aria-labelledby="versus-heading">
-          <div className="versus-intro">
-            <p className="small muted">The difference</p>
-            <h2 id="versus-heading">A clerk, not a chatbot.</h2>
-          </div>
-          <div className="versus-grid">
-            <div className="versus-head" aria-hidden="true">
-              <span />
-              <span>A generic AI chatbot</span>
-              <span className="versus-us-label">Welcly</span>
-            </div>
-            {[
-              {
-                dim: "Where answers come from",
-                them: "A model guessing to fill the gaps",
-                us: "Only the pages you published",
-              },
-              {
-                dim: "When it isn’t sure",
-                them: "Invents a plausible-sounding answer",
-                us: "Says “I don’t know” and takes an email",
-              },
-              {
-                dim: "Setup",
-                them: "Pick models, build flows, tune prompts",
-                us: "Paste your link. About a minute.",
-              },
-              {
-                dim: "Pricing",
-                them: "Tiers plus message credits to count",
-                us: "One flat price",
-              },
-              {
-                dim: "Built for",
-                them: "Any business, every channel",
-                us: "Your shop, your counter",
-              },
-            ].map((row) => (
-              <div className="versus-row" key={row.dim}>
-                <span className="versus-dim">{row.dim}</span>
-                <span className="versus-them">{row.them}</span>
-                <span className="versus-us">{row.us}</span>
+          <div className="topics" aria-label="Questions visitors often ask" role="list">
+            {[TOPICS.slice(0, 8), TOPICS.slice(8)].map((row, r) => (
+              <div className="topics-row" key={r} data-row={r}>
+                {row.map((t) => (
+                  <span role="listitem" key={t}>
+                    {t}
+                  </span>
+                ))}
               </div>
             ))}
           </div>
         </section>
-        <section className="home-pricing wrap">
-          <div>
-            <p className="small muted">One honest price</p>
-            <h2>
-              A small addition.
-              <br />A lighter day.
-            </h2>
-            <p>
-              Answers from your website, a clerk on your site,
-              <br />
-              and visitor emails waiting at your counter.
-            </p>
+
+        <section className="band ba" aria-labelledby="ba-title">
+          <div className="band-head">
+            <h2 id="ba-title">What changes on a normal day</h2>
           </div>
-          <div className="home-price">
-            <p>
-              <span>$24</span> / month
-            </p>
-            <p>
-              One shop, up to 1,000 messages a month. No credits to count
-              down, no surprise overage, no per-channel add-ons.
-            </p>
-            <Link className="text-link" href="/pricing">
-              See what’s included
-              <Arrow diagonal />
-            </Link>
+          <div className="ba-grid">
+            <p className="ba-k" aria-hidden="true">Before</p>
+            <p className="ba-k is-with" aria-hidden="true">With Welcly</p>
+            {BEFORE_AFTER.map(([before, after]) => (
+              <div className="ba-row" key={before}>
+                <p className="ba-before">
+                  <span className="sr-only">Before: </span>
+                  {before}
+                </p>
+                <p className="ba-after">
+                  <span className="sr-only">With Welcly: </span>
+                  {after}
+                </p>
+              </div>
+            ))}
           </div>
         </section>
-        <section className="closing-section wrap">
-          <h2>
-            You tend the shop.
-            <br />
-            We’ll mind the questions.
-          </h2>
-          <a href="#shop-url" className="btn">
-            Create my clerk
-            <Arrow />
-          </a>
-          <p>No card needed to make a draft.</p>
+
+        <section className="band is-ink" aria-labelledby="path-title">
+          <div className="band-head">
+            <h2 id="path-title">How an answer is made</h2>
+            <p>Four steps, every time. If step three finds nothing, it does not make something up.</p>
+          </div>
+          <AnswerPath />
+        </section>
+
+        <section className="band feat" aria-labelledby="features-title">
+          <div className="band-head">
+            <h2 id="features-title">Everything a business needs from a chatbot</h2>
+          </div>
+          <div className="features" data-hscroll>
+            {FEATURES.map((f) => (
+              <article key={f.title} className={`feature${"size" in f ? " is-wide" : ""}`}>
+                <div className="feature-visual" aria-hidden="true">
+                  <FeatureVisual id={f.id as FeatureId} />
+                </div>
+                <h3>{f.title}</h3>
+                <p>{f.body}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="band" aria-labelledby="settings-title">
+          <div className="band-head">
+            <h2 id="settings-title">One account, up to three chatbots, each with its own voice</h2>
+            <p>
+              One per site, location or brand. Name, welcome message, tone, brand colour, allowed domains,
+              lead capture, booking and languages are set per chatbot. Try it here.
+            </p>
+          </div>
+          <Playground />
+        </section>
+
+        <section className="band" aria-labelledby="studio-title">
+          <div className="band-head">
+            <h2 id="studio-title">Your Studio, quiet by design</h2>
+            <p>A checklist that gets you live, every page it reads with a way to leave one out, and your chatbot beside every screen so you can try it as you go. In light or dark.</p>
+          </div>
+          <StudioShots />
+          <p className="band-note">Real Studio screens, from a draft chatbot.</p>
+        </section>
+
+        <section className="band split" aria-labelledby="lang-title">
+          <div className="band-head">
+            <h2 id="lang-title">It replies in your visitor’s language</h2>
+            <p>
+              Your pages can be in one language and your visitors in many. By default the chatbot follows the
+              language the visitor writes in. Or choose the languages each chatbot uses.
+            </p>
+          </div>
+          <div className="langs" aria-hidden="true">
+            <p className="aw-msg is-visitor">Do you ship to Canada?</p>
+            <p className="aw-msg is-mae">Yes, across Canada in 3 to 5 working days.</p>
+            <p className="aw-msg is-visitor">¿Hacen envíos a México?</p>
+            <p className="aw-msg is-mae">La página de envíos no lo menciona. ¿Quiere dejar su correo?</p>
+            <p className="aw-msg is-visitor">Êtes-vous ouverts le dimanche ?</p>
+            <p className="aw-msg is-mae">Oui, de 11 h à 16 h le dimanche.</p>
+            <span className="band-note">Example conversation.</span>
+          </div>
+        </section>
+
+        <section className="band split is-ink" aria-labelledby="handoff-title">
+          <div className="band-head">
+            <h2 id="handoff-title">You step in when a person should</h2>
+            <p>
+              The chatbot handles the questions your pages answer. Everything else comes to you, with the
+              conversation attached.
+            </p>
+          </div>
+          <ul className="handoff">
+            <li>
+              <h3>An email for every lead</h3>
+              <p>When it can’t answer, when someone books, or after hours, you get the contact and the question.</p>
+            </li>
+            <li>
+              <h3>Conversations that need you are marked</h3>
+              <p>Open one in the Studio and write your reply in the same thread.</p>
+            </li>
+            <li>
+              <h3>Visitors rate answers</h3>
+              <p>A helpful or not helpful on each reply shows you which pages need more detail.</p>
+            </li>
+          </ul>
+        </section>
+
+        <section className="band split" aria-labelledby="dev-title">
+          <div className="band-head">
+            <h2 id="dev-title">Fits the tools you already use</h2>
+            <p>
+              Invite your team by email. Export leads as CSV. Send events to your own systems with signed
+              webhooks, or talk to your chatbot from your own code with the API.
+            </p>
+          </div>
+          <DevTabs />
+        </section>
+
+        <section className="band" aria-labelledby="safe-title">
+          <div className="band-head">
+            <h2 id="safe-title">Careful by default</h2>
+          </div>
+          <ul className="safe">
+            <li>
+              <h3>Public pages only</h3>
+              <p>Nothing behind a login, nothing on other sites. Only the host you paste.</p>
+            </li>
+            <li>
+              <h3>A page cap and timeouts</h3>
+              <p>Up to 220 pages per site, and you can skip paths you don’t want read.</p>
+            </li>
+            <li>
+              <h3>Your domains only</h3>
+              <p>The script and iframe load only on the domains you allow.</p>
+            </li>
+            <li>
+              <h3>Your words only</h3>
+              <p>Answers come from the stored text of your pages, with the source. Otherwise, “I don’t know.”</p>
+            </li>
+            <li>
+              <h3>Delete any time</h3>
+              <p>Delete one chatbot, or your whole account and everything in it, from the Studio.</p>
+            </li>
+          </ul>
+        </section>
+
+        <section className="band install" aria-labelledby="install-title">
+          <div className="band-head">
+            <h2 id="install-title">Put it on your site with one line</h2>
+            <p>
+              Paste the script before the closing body tag, or use the iframe. Both load only on the domains you
+              allow. Works anywhere you can add HTML:
+            </p>
+            <ul className="platforms">
+              {PLATFORMS.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+          </div>
+          <EmbedTabs />
+        </section>
+
+        <Statement />
+
+        <Quotes />
+
+        <section className="band" id="pricing" aria-labelledby="pricing-title">
+          <div className="band-head">
+            <h2 id="pricing-title">Start free, upgrade when it earns its place</h2>
+          </div>
+          <div className="plans">
+            <article className="plan">
+              <h3>Draft</h3>
+              <p className="price" data-count="0">$0</p>
+              <p className="plan-sub">While you try it</p>
+              <ul>
+                <li>{draft.chatbots} chatbot</li>
+                <li>{draft.messages} messages a month</li>
+                <li>Answers from your public pages</li>
+                <li>Leads, booking and missed questions</li>
+                <li>Script, iframe and public link</li>
+              </ul>
+              <Link className="btn-h secondary" href="/#shop-url">
+                Create a chatbot
+              </Link>
+            </article>
+            <article className="plan is-pro">
+              <h3>Pro</h3>
+              <p className="price" data-count="24">$24</p>
+              <p className="plan-sub">A month, planned price</p>
+              <ul>
+                <li>{pro.chatbots} chatbots on one account</li>
+                <li>{pro.messages.toLocaleString("en-US")} messages a month, shared</li>
+                <li>Everything in Draft</li>
+                <li>Hide “Powered by Welcly”</li>
+              </ul>
+              <Link className="btn-h" href="/pricing">
+                Compare plans
+              </Link>
+            </article>
+          </div>
+          <p className="band-note">Welcly is in early access. Drafts need no card. Paid plans open next.</p>
+        </section>
+
+        <section className="band faq" aria-labelledby="faq-title">
+          <div className="band-head">
+            <h2 id="faq-title">Questions owners ask us</h2>
+          </div>
+          <div className="faq-list">
+            {FAQ.map(([q, a]) => (
+              <details key={q}>
+                <summary>{q}</summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section className="closing" aria-labelledby="closing-title">
+          <div className="closing-copy">
+            <h2 id="closing-title">Your website already has the answers. Let it give them.</h2>
+            <Link className="btn-h is-light" href="/#shop-url">
+              Create your chatbot
+            </Link>
+          </div>
         </section>
       </main>
       <SiteFooter />
       <MarketingMotion />
-    </>
+      <HomeMotion />
+    </div>
   );
 }

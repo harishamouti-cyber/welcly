@@ -4,7 +4,7 @@ import { getLeads } from "@/lib/store";
 import { DashboardShell } from "@/components/dashboard-shell";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Visitor emails",
+  title: "Leads",
   robots: { index: false, follow: false },
 };
 export default async function Leads({
@@ -19,10 +19,15 @@ export default async function Leads({
     <DashboardShell shop={shop} active="/leads">
       <div className="dashboard-heading">
         <p className="small muted">The conversations to carry on</p>
-        <h1>A person would like a hand.</h1>
+        <h1>Leads</h1>
         <p>
-          Visitors who asked the shop to follow up. Reply to their email when
-          you have a moment.
+          Visitors who left an email or phone — after a missed answer, a
+          booking, or when the shop was closed.
+        </p>
+        <p>
+          <a className="btn secondary" href={`/api/shops/${slug}/leads/export`}>
+            Download CSV
+          </a>
         </p>
       </div>
       {leads.length ? (
@@ -34,6 +39,9 @@ export default async function Leads({
                   <a href={`mailto:${lead.email}`} className="lead-address">
                     {lead.email}
                   </a>
+                  {lead.phone ? (
+                    <span className="small muted">{lead.phone}</span>
+                  ) : null}
                   <span className="lead-kind">
                     {lead.kind === "visit" ? "Visit request" : "Email"}
                   </span>
@@ -55,7 +63,7 @@ export default async function Leads({
                     ? "Saved here. Email notification could not be delivered."
                     : lead.notification_status === "pending"
                       ? "Email notification pending"
-                      : "Saved at your counter"}
+                      : "Saved in this chatbot"}
               </span>
             </article>
           ))}

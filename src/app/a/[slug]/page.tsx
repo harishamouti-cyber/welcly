@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DEMO_SLUG } from "@/lib/demo";
 import { notFound } from "next/navigation";
 import { getShop } from "@/lib/store";
 import { publicShop } from "@/lib/types";
@@ -13,12 +14,12 @@ export async function generateMetadata({
   const { slug } = await params,
     shop = await getShop(slug);
   return {
-    title: shop ? `Ask ${shop.name}` : "Clerk not found",
-    description: "A welcoming clerk that answers from this shop’s own pages.",
+    title: shop ? `Ask ${shop.name}` : "Chatbot not found",
+    description: "A shop chatbot that answers from this shop’s own pages.",
     robots: { index: false, follow: false },
   };
 }
-export default async function PublicClerk({
+export default async function PublicChatbot({
   params,
   searchParams,
 }: {
@@ -30,13 +31,13 @@ export default async function PublicClerk({
   if (!shop) notFound();
   const embedded = (await searchParams).embed === "1";
   return (
-    <div className={embedded ? "public-clerk embedded" : "public-clerk"}>
+    <div className={embedded ? "public-mae embedded" : "public-mae"}>
       {!embedded && (
         <header className="public-header">
           <Brand />
           <a
             className="text-link"
-            href={shop.slug === "the-stillroom" ? "/demo-shop" : shop.site_url}
+            href={shop.slug === DEMO_SLUG ? "/demo-shop" : shop.site_url}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -54,7 +55,7 @@ export default async function PublicClerk({
         {embedded && <h1 className="sr-only">Ask {shop.name}</h1>}
         <ChatPanel
           shop={publicShop(shop)}
-          example={shop.slug === "the-stillroom"}
+          example={shop.slug === DEMO_SLUG}
         />
       </main>
       {!embedded && (

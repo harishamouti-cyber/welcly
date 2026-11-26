@@ -1,7 +1,12 @@
 import Link from "next/link";
-import { Brand, Arrow } from "./brand";
+import { Arrow, LogoMark } from "./brand";
 import type { Shop } from "@/lib/types";
 import { SignOut } from "./sign-out";
+import { DeleteAccount } from "./delete-account";
+import { StudioTheme } from "./studio-theme";
+import { ChatPanel } from "./chat-panel";
+import { CommandMenu } from "./command-menu";
+import { publicShop } from "@/lib/types";
 export function DashboardShell({
   shop,
   active,
@@ -12,24 +17,34 @@ export function DashboardShell({
   children: React.ReactNode;
 }) {
   return (
-    <>
+    <div className="studio-app">
       <header className="app-header">
-        <Brand />
+        <Link href="/" className="ed-wordmark" aria-label="Welcly home">
+          <LogoMark className="ed-mark" />
+          Welcly
+        </Link>
         <div className="app-header-right">
-          {shop.owner_id && <SignOut />}
-          <span className="small muted">Your counter</span>
+          <CommandMenu slug={shop.slug} botName={shop.bot_name || "Mae"} />
+          <StudioTheme />
+          {shop.owner_id && (
+            <>
+              <DeleteAccount />
+              <SignOut />
+            </>
+          )}
+          <span className="small muted">{shop.bot_name || "Mae"}</span>
           <Link
             className="text-link"
             href={`/a/${shop.slug}`}
             target="_blank"
             rel="noopener noreferrer"
           >
-            Open your clerk
+            Open Mae
             <Arrow diagonal />
           </Link>
         </div>
       </header>
-      <div className="dashboard-layout">
+      <div className={`dashboard-layout${["/settings", "/embed"].includes(active) ? "" : " has-rail"}`}>
         <aside className="dashboard-sidebar">
           <div className="shop-identity">
             <span className="shop-monogram" aria-hidden="true">
@@ -39,51 +54,83 @@ export function DashboardShell({
             <span className="small muted">
               {new URL(shop.site_url).hostname}
             </span>
+            <span className="studio-mark">Studio</span>
           </div>
-          <nav aria-label="Your clerk">
-            {[
-              ["", "Preview"],
-              ["/embed", "Put it on your site"],
-              ["/leads", "Visitor emails"],
-              ["/settings", "Settings"],
-            ].map(([suffix, label]) => (
-              <Link
-                href={`/dashboard/${shop.slug}${suffix}`}
-                key={label}
-                aria-current={active === suffix ? "page" : undefined}
-              >
-                {label}
-                <span aria-hidden="true">↗</span>
-              </Link>
+          <nav aria-label="Studio">
+            {(
+              [
+                [
+                  "Build",
+                  [
+                    ["", "Home"],
+                    ["/knowledge", "Knowledge"],
+                    ["/tests", "Answer tests"],
+                    ["/booking", "Bookings"],
+                    ["/settings", "Settings"],
+                  ],
+                ],
+                [
+                  "Listen",
+                  [
+                    ["/conversations", "Conversations"],
+                    ["/leads", "Leads"],
+                  ],
+                ],
+                [
+                  "Ship",
+                  [
+                    ["/embed", "Put it on your site"],
+                    ["/team", "Team"],
+                    ["/billing", "Billing"],
+                  ],
+                ],
+              ] as const
+            ).map(([group, items]) => (
+              <div key={group}>
+                <p className="studio-group">{group}</p>
+                {items.map(([suffix, label]) => (
+                  <Link
+                    href={`/dashboard/${shop.slug}${suffix}`}
+                    key={label}
+                    aria-current={active === suffix ? "page" : undefined}
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </div>
             ))}
           </nav>
           <Link className="sidebar-new" href="/">
-            Create another clerk
+            Create another chatbot
             <Arrow />
           </Link>
-          <p className="sidebar-note">
-            One shop.
-            <br />A warmer welcome.
-          </p>
         </aside>
         <main id="main" className="dashboard-main">
           {!shop.owner_id && (
             <div className="claim-banner">
               <p>
-                This is your draft counter. Keep it by claiming it with your
+                This is your draft chatbot. Keep it by claiming it with your
                 email.
               </p>
               <Link
                 href={`/login?next=${encodeURIComponent(`/dashboard/${shop.slug}`)}`}
               >
-                Claim my clerk
+                Claim Mae
                 <Arrow />
               </Link>
             </div>
           )}
           {children}
         </main>
+        {!["/settings", "/embed"].includes(active) && (
+          <aside className="studio-rail" aria-label={`Try ${shop.bot_name || "Mae"}`}>
+            <p className="studio-rail-label small muted">
+              Live preview. This is what visitors see.
+            </p>
+            <ChatPanel shop={publicShop(shop)} prompts={shop.starter_questions || []} />
+          </aside>
+        )}
       </div>
-    </>
+    </div>
   );
 }

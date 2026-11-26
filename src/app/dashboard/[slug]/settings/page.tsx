@@ -2,10 +2,15 @@ import type { Metadata } from "next";
 import { ownedShop } from "@/lib/dashboard";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { SettingsForm } from "@/components/settings-form";
-import { MESSAGE_CAP } from "@/lib/config";
+import { ApiKeyButton } from "@/components/api-key-button";
+import { DeleteChatbot } from "@/components/delete-chatbot";
+import { OrderLookupPanel } from "@/components/order-lookup-panel";
+import { getShopifyToken } from "@/lib/secrets";
+import { normalizeShopDomain } from "@/lib/shopify-orders";
+import { messageCapForPlan, messagesUsed } from "@/lib/store";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Clerk settings",
+  title: "Appearance",
   robots: { index: false, follow: false },
 };
 export default async function Settings({
@@ -18,12 +23,13 @@ export default async function Settings({
   return (
     <DashboardShell shop={shop} active="/settings">
       <div className="dashboard-heading">
-        <p className="small muted">A welcome in your own words</p>
-        <h1>Make yourself at home.</h1>
-        <p>A few small touches to make the clerk yours.</p>
+        <p className="small muted">Appearance and tone</p>
+        <h1>Appearance and behaviour</h1>
+        <p>Name, welcome message, tone, color, embed domains, lead capture, booking and languages.</p>
       </div>
       <SettingsForm
         shop={{
+          id: shop.id,
           slug: shop.slug,
           name: shop.name,
           greeting: shop.greeting,
@@ -31,15 +37,49 @@ export default async function Settings({
           brand_color: shop.brand_color,
           visits_enabled: shop.visits_enabled,
           notify_email: shop.notify_email,
+          logo_url: shop.logo_url || null,
+          brand_font: shop.brand_font || null,
+          brand_locked: Boolean(shop.brand_locked),
+          catalog_fetched_at: shop.catalog_fetched_at || null,
+          site_url: shop.site_url,
+          starter_questions: shop.starter_questions || [],
+          launcher_position: shop.launcher_position || "right",
+          show_powered_by: shop.show_powered_by !== false,
+          auto_language: shop.auto_language !== false,
+          plan: shop.plan || "draft",
+          allowed_domains: shop.allowed_domains || [],
+          instructions: shop.instructions || "",
+          excluded_paths: shop.excluded_paths || [],
+          webhook_url: shop.webhook_url || "",
+          api_key_prefix: shop.api_key_prefix || null,
+          bot_name: shop.bot_name || "Mae",
+          tone: shop.tone || "friendly",
+          leads_enabled: shop.leads_enabled !== false,
+          booking_enabled: shop.booking_enabled !== false,
+          languages: shop.languages || [],
         }}
       />
+      <OrderLookupPanel
+        slug={shop.slug}
+        enabled={shop.order_lookup_enabled === true}
+        connected={Boolean(await getShopifyToken(shop.id))}
+        domain={shop.shopify_domain || null}
+        suggestedDomain={normalizeShopDomain(shop.site_url)}
+      />
+      <ApiKeyButton slug={shop.slug} />
       <p className="allowance small muted">
-        {shop.message_period === new Date().toISOString().slice(0, 7)
-          ? shop.message_count
-          : 0}{" "}
-        of {MESSAGE_CAP.toLocaleString("en-US")} messages used this calendar
-        month.
+        {(await messagesUsed(shop)).toLocaleString("en-US")} of{" "}
+        {messageCapForPlan(shop.plan, shop.plan_status).toLocaleString("en-US")} messages used this calendar
+        month{shop.owner_id ? ", across all your chatbots" : ""}.
       </p>
+      {shop.owner_id ? (
+        <DeleteChatbot slug={shop.slug} name={shop.name} />
+      ) : (
+        <p className="small muted danger-note">
+          Claim this chatbot with your email to keep it, or to delete it. Without a claim, this
+          browser can open the draft for seven days.
+        </p>
+      )}
     </DashboardShell>
   );
 }

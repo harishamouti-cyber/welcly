@@ -14,6 +14,36 @@ export class HttpError extends Error {
     super(message);
   }
 }
+/** Origins allowed to frame or load this shop’s widget. */
+export function shopOrigins(
+  shop: Pick<Shop, "site_url" | "allowed_domains">,
+  extras: string[] = [],
+) {
+  const origins = new Set<string>();
+  for (const raw of [shop.site_url, ...(shop.allowed_domains || []), ...extras]) {
+    if (!raw) continue;
+    try {
+      origins.add(new URL(raw.includes("://") ? raw : `https://${raw}`).origin);
+    } catch {
+      /* skip a bad host */
+    }
+  }
+  // The crawler stores the address the home page redirected to (often www.), while the owner
+  // may paste the widget on the bare domain, or the reverse. Both belong to the same shop.
+  try {
+    const site = new URL(shop.site_url);
+    const twin = site.hostname.startsWith("www.") ? site.hostname.slice(4) : `www.${site.hostname}`;
+    if (twin.includes(".") && !/^\d+(\.\d+){3}$/.test(site.hostname) && site.hostname !== "localhost") {
+      const alt = new URL(site.origin);
+      alt.hostname = twin;
+      origins.add(alt.origin);
+    }
+  } catch {
+    /* no site url */
+  }
+  return origins;
+}
+
 export const hash = (text: string) =>
   createHash("sha256").update(text).digest("hex");
 export function validClaim(token: string | undefined, stored: string | null) {
@@ -37,15 +67,41 @@ export async function ownerAccess(shop: Shop) {
   const {
     data: { user },
   } = await client.auth.getUser();
-  return Boolean(user && shop.owner_id === user.id);
+  if (!user) return false;
+  if (shop.owner_id === user.id) return true;
+  // Team seats: invited members with matching email can access the counter.
+  if (user.email) {
+    try {
+      const { memberShopIdsForEmail } = await import("./feature-store");
+      const ids = await memberShopIdsForEmail(user.email);
+      if (ids.includes(shop.id)) return true;
+    } catch {
+      /* ignore member lookup failures */
+    }
+  }
+  return false;
 }
 export async function requireOwner(shop: Shop) {
   if (!(await ownerAccess(shop)))
-    throw new HttpError(403, "Sign in with the email that owns this clerk.");
+    throw new HttpError(403, "Sign in with the email that owns this chatbot.");
 }
 export function sameOrigin(req: Request) {
   const origin = req.headers.get("origin");
-  if (!origin || origin !== new URL(appUrl).origin)
+  if (!origin) throw new HttpError(403, "Please submit this form from Welcly.");
+  const allowed = new Set<string>();
+  try {
+    allowed.add(new URL(appUrl).origin);
+  } catch {
+    /* ignore bad app url */
+  }
+  try {
+    allowed.add(new URL(req.url).origin);
+  } catch {
+    /* ignore */
+  }
+  // Preview / branch deploys share the same app with a different host.
+  if (origin.endsWith(".vercel.app")) allowed.add(origin);
+  if (!allowed.has(origin))
     throw new HttpError(403, "Please submit this form from Welcly.");
 }
 export async function limited(
@@ -103,12 +159,23 @@ export async function body<T>(req: Request, schema: z.ZodType<T>): Promise<T> {
 export function failure(error: unknown) {
   if (error instanceof HttpError)
     return Response.json({ error: error.message }, { status: error.status });
-  console.error(
-    "Welcly request failed:",
-    error instanceof Error ? error.message : "Unknown error",
-  );
+  const message =
+    error instanceof Error ? error.message : "Unknown error";
+  console.error("Welcly request failed:", message);
+  // Pass through short, human messages (e.g. createShop / crawl) so the UI
+  // can show a specific retry instead of a generic dark failure.
+  const userFacing =
+    message.length > 0 &&
+    message.length < 220 &&
+    !/null value|violates|postgres|supabase|ECONN|stack|at\s+\//i.test(
+      message,
+    );
   return Response.json(
-    { error: "We could not finish that just now. Please try again." },
+    {
+      error: userFacing
+        ? message
+        : "We could not finish that just now. Please try again.",
+    },
     { status: 503 },
   );
 }

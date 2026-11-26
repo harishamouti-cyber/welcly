@@ -263,6 +263,8 @@ export function extractPage(html: string, url: string) {
       "",
   );
   const heading = ($("main h1").first().text() || $("h1").first().text())
+    .replace(/\.css-[a-z0-9_-]+\{[^}]*\}/gi, " ")
+    .replace(/\.css-[a-z0-9_-]+/gi, " ")
     .replace(/\s+/g, " ")
     .trim();
   // Collect links before chrome is removed. Shop menus usually live in header, nav, or footer.
@@ -401,20 +403,82 @@ async function getPinnedAgent(hostname: string): Promise<Agent> {
   return agent;
 }
 
-async function fetchPublicWithUrl(
+/**
+ * Local development only: cookies for a test store the owner unlocked with its
+ * storefront password. Never used in production builds.
+ */
+// Shared across route bundles in the same dev server process.
+const storefrontCookies: Map<string, string> = ((
+  globalThis as { __welclyStorefrontCookies?: Map<string, string> }
+).__welclyStorefrontCookies ??= new Map());
+const devOnly = process.env.NODE_ENV === "development";
+
+function mergeCookies(existing: string, setCookies: string[]) {
+  const jar = new Map<string, string>();
+  for (const part of existing.split(/;\s*/).filter(Boolean)) {
+    const [k, ...v] = part.split("=");
+    jar.set(k, v.join("="));
+  }
+  for (const line of setCookies) {
+    const [pair] = line.split(";");
+    const [k, ...v] = pair.split("=");
+    if (k) jar.set(k.trim(), v.join("="));
+  }
+  return [...jar].map(([k, v]) => `${k}=${v}`).join("; ");
+}
+
+/** Dev only: unlock a password-protected Shopify test store with the password its owner typed. */
+export async function unlockStorefront(site: string, password: string) {
+  if (!devOnly) throw new Error("Storefront passwords are only for local testing.");
+  const home = normalizeSite(site);
+  const hostname = home.hostname;
+  const agent = await getPinnedAgent(hostname);
+  const ua =
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+  const formUrl = new URL("/password", home.origin);
+  const page = await secureFetch(formUrl, {
+    dispatcher: agent,
+    redirect: "manual",
+    signal: AbortSignal.timeout(10000),
+    headers: { "user-agent": ua, accept: "text/html" },
+  });
+  let cookies = mergeCookies("", page.headers.getSetCookie());
+  const html = await page.text();
+  const token = html.match(/name="authenticity_token" value="([^"]+)"/)?.[1] ?? "";
+  const post = await secureFetch(formUrl, {
+    dispatcher: agent,
+    method: "POST",
+    redirect: "manual",
+    signal: AbortSignal.timeout(10000),
+    headers: {
+      "user-agent": ua,
+      accept: "text/html",
+      "content-type": "application/x-www-form-urlencoded",
+      cookie: cookies,
+    },
+    body: new URLSearchParams({ form_type: "storefront_password", utf8: "✓", authenticity_token: token, password }).toString(),
+  });
+  await post.body?.cancel();
+  const landed = post.headers.get("location") ?? "";
+  cookies = mergeCookies(cookies, post.headers.getSetCookie());
+  const names = cookies.split(/;\s*/).map((c) => c.split("=")[0]);
+  console.info(`[welcly dev] storefront unlock for ${hostname}: POST ${post.status} -> ${new URL(landed || "/", home).pathname}, token ${token ? "found" : "missing"}, cookies [${names.join(", ")}]`);
+  // Older stores set storefront_digest; newer ones keep the unlock in _shopify_essential.
+  // A wrong password sends you back to /password.
+  if (post.status !== 302 || /\/password/.test(landed))
+    throw new Error("That storefront password did not unlock the store.");
+  storefrontCookies.set(hostname, cookies);
+}
+
+export async function fetchPublicWithUrl(
   url: URL,
   host: string,
   redirects = 0,
   accept: "text/html" | "application/json" = "text/html",
   browserUa = false,
-  deadline = Infinity,
 ): Promise<{ body: string; finalUrl: URL }> {
   if (!sameSiteHost(url.hostname, host) || redirects > 5)
     throw new Error("A page redirected away from the shop website.");
-  // Never start or wait on a request past the crawl's overall time budget,
-  // so the create-clerk request finishes inside the hosting time limit.
-  const remaining = deadline - Date.now();
-  if (remaining < 1500) throw new Error("The website took too long to read.");
   normalizeSite(url.href);
   const hostname = url.hostname.replace(/^\[|\]$/g, "");
   const agent = await getPinnedAgent(hostname);
@@ -427,16 +491,19 @@ async function fetchPublicWithUrl(
     response = await secureFetch(url, {
       dispatcher: agent,
       redirect: "manual",
-      signal: AbortSignal.timeout(Math.min(10000, remaining)),
+      signal: AbortSignal.timeout(10000),
       headers: {
         "user-agent": ua,
         accept,
         "accept-language": "en-US,en;q=0.9",
+        ...(devOnly && storefrontCookies.has(hostname)
+          ? { cookie: storefrontCookies.get(hostname)! }
+          : {}),
       },
     });
   } catch (error) {
     if (!browserUa && accept === "text/html")
-      return fetchPublicWithUrl(url, host, redirects, accept, true, deadline);
+      return fetchPublicWithUrl(url, host, redirects, accept, true);
     throw error;
   }
   if (response.status >= 300 && response.status < 400) {
@@ -449,7 +516,6 @@ async function fetchPublicWithUrl(
       redirects + 1,
       accept,
       browserUa,
-      deadline,
     );
   }
   if (
@@ -459,19 +525,12 @@ async function fetchPublicWithUrl(
     (response.status === 403 || response.status === 406)
   ) {
     await response.body?.cancel();
-    return fetchPublicWithUrl(url, host, redirects, accept, true, deadline);
+    return fetchPublicWithUrl(url, host, redirects, accept, true);
   }
   if (response.status === 429 && redirects === 0 && !browserUa) {
     await response.body?.cancel();
     await new Promise((r) => setTimeout(r, 1200));
-    return fetchPublicWithUrl(
-      url,
-      host,
-      redirects + 1,
-      accept,
-      browserUa,
-      deadline,
-    );
+    return fetchPublicWithUrl(url, host, redirects + 1, accept, browserUa);
   }
   if (!response.ok) {
     await response.body?.cancel();
@@ -519,10 +578,8 @@ async function fetchPublic(
   host: string,
   redirects = 0,
   accept: "text/html" | "application/json" = "text/html",
-  deadline = Infinity,
 ): Promise<string> {
-  return (await fetchPublicWithUrl(url, host, redirects, accept, false, deadline))
-    .body;
+  return (await fetchPublicWithUrl(url, host, redirects, accept)).body;
 }
 
 type CatalogProduct = {
@@ -569,48 +626,7 @@ function cleanTags(rawTags?: string[] | string): string[] {
   return out;
 }
 
-const CURRENCY_SYMBOL: Record<string, string> = {
-  USD: "$",
-  GBP: "£",
-  EUR: "€",
-  CAD: "CA$",
-  AUD: "A$",
-  NZD: "NZ$",
-  JPY: "¥",
-  INR: "₹",
-};
-
-/** Reads the store's display currency from its homepage, if it says so. */
-export function detectCurrency(html: string): string | null {
-  const patterns = [
-    /Shopify\.currency\s*=\s*\{[^}]*"active"\s*:\s*"([A-Z]{3})"/,
-    /<meta[^>]+property=["']og:price:currency["'][^>]+content=["']([A-Z]{3})["']/i,
-    /<meta[^>]+content=["']([A-Z]{3})["'][^>]+property=["']og:price:currency["']/i,
-    /"priceCurrency"\s*:\s*"([A-Z]{3})"/,
-    /"currencyCode"\s*:\s*"([A-Z]{3})"/,
-  ];
-  for (const pattern of patterns) {
-    const match = html.match(pattern);
-    if (match?.[1]) return match[1].toUpperCase();
-  }
-  return null;
-}
-
-/**
- * Formats a catalog price. Shopify's products.json has no currency, so the
- * symbol only appears when the store's own pages named the currency. An
- * unknown currency is left as a bare number rather than guessed as dollars.
- */
-export function formatPrice(price: string, currency: string | null) {
-  if (!currency) return price;
-  const symbol = CURRENCY_SYMBOL[currency];
-  return symbol ? `${symbol}${price}` : `${currency} ${price}`;
-}
-
-export function productLine(
-  product: CatalogProduct,
-  currency: string | null = null,
-) {
+export function productLine(product: CatalogProduct) {
   if (!product.title) return "";
   const rawTagText = Array.isArray(product.tags)
     ? product.tags.join(" ")
@@ -639,7 +655,7 @@ export function productLine(
     product.title.trim(),
     typeText ? `type ${typeText}` : "",
     options.length ? `options ${options.join(", ")}` : "",
-    price ? `price ${formatPrice(price, currency)}` : "",
+    price ? `price $${price}` : "",
     tags.length ? `tags ${tags.join(", ")}` : "",
     plain,
   ]
@@ -648,12 +664,7 @@ export function productLine(
   return `Product: ${detail}.`;
 }
 
-async function readCatalog(
-  home: URL,
-  collectionHrefs: string[] = [],
-  currency: string | null = null,
-  deadline = Infinity,
-) {
+async function readCatalog(home: URL, collectionHrefs: string[] = []) {
   const origin = new URL("/", home.origin);
   const collectionHandles = new Set<string>();
   for (const href of collectionHrefs) {
@@ -680,12 +691,10 @@ async function readCatalog(
   const extraHandles: string[] = [];
 
   for (let i = 0; i < urls.length; i += 2) {
-    if (lines.length >= 120 || deadline - Date.now() < 4000) break;
+    if (lines.length >= 120) break;
     const batch = await Promise.allSettled(
       urls.slice(i, i + 2).map(async (u) =>
-        JSON.parse(
-          await fetchPublic(u, home.hostname, 0, "application/json", deadline),
-        ) as {
+        JSON.parse(await fetchPublic(u, home.hostname, 0, "application/json")) as {
           products?: CatalogProduct[];
         },
       ),
@@ -697,7 +706,7 @@ async function readCatalog(
           product.handle || product.id || product.title || "",
         ).toLowerCase();
         if (!key || seenKeys.has(key)) continue;
-        const line = productLine(product, currency);
+        const line = productLine(product);
         if (!line) continue;
         seenKeys.add(key);
         lines.push(line);
@@ -724,7 +733,26 @@ async function readCatalog(
   };
 }
 
-function buildCandidates(home: URL, linked: string[]): string[] {
+function looksLikeShopify(html: string, links: { href: string }[]) {
+  if (/cdn\.shopify\.com|Shopify\.theme|myshopify\.com/i.test(html)) return true;
+  return links.some((link) =>
+    /\/(products|collections|policies|pages)\//i.test(link.href),
+  );
+}
+
+function fingerprintText(text: string) {
+  return text
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/[^a-z0-9 ]/g, "")
+    .slice(0, 400);
+}
+
+function buildCandidates(
+  home: URL,
+  linked: string[],
+  shopifyLike: boolean,
+): string[] {
   const origin = new URL("/", home.origin);
   const out = [...linked];
   const add = (path: string) => {
@@ -732,10 +760,18 @@ function buildCandidates(home: URL, linked: string[]): string[] {
     if (href !== home.href && !out.includes(href)) out.push(href);
   };
   const joined = out.join(" ");
-  if (!/ship|deliver/i.test(joined)) add("/policies/shipping-policy");
-  if (!/return|refund|exchange/i.test(joined)) add("/policies/refund-policy");
-  if (!/faq|question|help/i.test(joined)) add("/pages/faq");
-  if (!/about|story/i.test(joined)) add("/pages/about");
+  // Shopify policy/page paths 404 or soft-redirect to promo shells on SFCC and similar platforms.
+  if (shopifyLike) {
+    if (!/ship|deliver/i.test(joined)) add("/policies/shipping-policy");
+    if (!/return|refund|exchange/i.test(joined)) add("/policies/refund-policy");
+    if (!/faq|question|help/i.test(joined)) add("/pages/faq");
+    if (!/about|story/i.test(joined)) add("/pages/about");
+  } else if (!out.length) {
+    for (const path of FALLBACK_PATHS.filter(
+      (p) => !p.startsWith("/policies/") && !p.startsWith("/pages/"),
+    ))
+      add(path);
+  }
   if (!out.length) {
     for (const path of FALLBACK_PATHS) add(path);
   }
@@ -744,29 +780,24 @@ function buildCandidates(home: URL, linked: string[]): string[] {
 
 export async function crawlSite(input: string, shopId: string) {
   const initialHome = normalizeSite(input),
-    started = Date.now(),
-    // Vercel stops the create request at 60 seconds; leave room to save.
-    deadline = started + 50000;
+    started = Date.now();
   try {
     const firstFetch = await fetchPublicWithUrl(
       initialHome,
       initialHome.hostname,
-      0,
-      "text/html",
-      false,
-      deadline,
     );
     const home = firstFetch.finalUrl;
     const first = extractPage(firstFetch.body, home.href);
-    const currency = detectCurrency(firstFetch.body);
     if (first.text.length < 60)
       throw new Error(
         "We could not find enough readable text. Try a public about, shipping, or FAQ page.",
       );
+    const shopifyLike = looksLikeShopify(firstFetch.body, first.links);
     const linked = selectShopPages(home, first.links);
-    const candidates = buildCandidates(home, linked);
+    const candidates = buildCandidates(home, linked, shopifyLike);
     const results = [{ ...first, url: home.href }];
     const crawledUrls = new Set<string>([home.href]);
+    const seenText = new Set<string>([fingerprintText(first.text)]);
     let skipped = 0;
 
     // Small batches keep the total crawl bounded and respect the origin server.
@@ -777,14 +808,7 @@ export async function crawlSite(input: string, shopId: string) {
       }
       const batch = await Promise.allSettled(
         candidates.slice(i, i + 3).map(async (u) => {
-          const fetched = await fetchPublicWithUrl(
-            new URL(u),
-            home.hostname,
-            0,
-            "text/html",
-            false,
-            deadline,
-          );
+          const fetched = await fetchPublicWithUrl(new URL(u), home.hostname);
           const finalHref = fetched.finalUrl.href;
           return {
             ...extractPage(fetched.body, finalHref),
@@ -793,70 +817,64 @@ export async function crawlSite(input: string, shopId: string) {
         }),
       );
       for (const result of batch) {
-        if (
-          result.status === "fulfilled" &&
-          result.value.text.length > 40 &&
-          !crawledUrls.has(result.value.url)
-        ) {
-          results.push(result.value);
-          crawledUrls.add(result.value.url);
-        } else skipped++;
+        if (result.status !== "fulfilled" || result.value.text.length <= 40) {
+          skipped++;
+          continue;
+        }
+        const fp = fingerprintText(result.value.text);
+        if (crawledUrls.has(result.value.url) || seenText.has(fp)) {
+          skipped++;
+          continue;
+        }
+        results.push(result.value);
+        crawledUrls.add(result.value.url);
+        seenText.add(fp);
       }
     }
 
-    const collectionHrefs = candidates.filter((href) =>
-      COLLECTION_PATH.test(new URL(href).pathname),
-    );
-    const catalog = await readCatalog(
-      home,
-      collectionHrefs,
-      currency,
-      deadline,
-    );
-    const catalogUrl = new URL("/products.json", home.origin).href;
-    if (catalog.text.length > 80 && !crawledUrls.has(catalogUrl)) {
-      results.push({
-        title: "Products",
-        siteName: first.siteName,
-        text: catalog.text,
-        links: [],
-        url: catalogUrl,
-      });
-      crawledUrls.add(catalogUrl);
-    }
-
-    const existingProducts = [...crawledUrls].filter((u) =>
-      PRODUCT_PATH.test(new URL(u).pathname),
-    ).length;
-    const detailTargets = catalog.productUrls
-      .filter((u) => !crawledUrls.has(u))
-      .slice(0, Math.max(0, 2 - existingProducts));
-    if (detailTargets.length && deadline - Date.now() > 6000) {
-      const detailBatch = await Promise.allSettled(
-        detailTargets.map(async (u) => {
-          const fetched = await fetchPublicWithUrl(
-            new URL(u),
-            home.hostname,
-            0,
-            "text/html",
-            false,
-            deadline,
-          );
-          const finalHref = fetched.finalUrl.href;
-          return {
-            ...extractPage(fetched.body, finalHref),
-            url: finalHref,
-          };
-        }),
+    let catalog = { text: "", productUrls: [] as string[] };
+    if (shopifyLike) {
+      const collectionHrefs = candidates.filter((href) =>
+        COLLECTION_PATH.test(new URL(href).pathname),
       );
-      for (const result of detailBatch) {
-        if (
-          result.status === "fulfilled" &&
-          result.value.text.length > 40 &&
-          !crawledUrls.has(result.value.url)
-        ) {
+      catalog = await readCatalog(home, collectionHrefs);
+      const catalogUrl = new URL("/products.json", home.origin).href;
+      if (catalog.text.length > 80 && !crawledUrls.has(catalogUrl)) {
+        results.push({
+          title: "Products",
+          siteName: first.siteName,
+          text: catalog.text,
+          links: [],
+          url: catalogUrl,
+        });
+        crawledUrls.add(catalogUrl);
+      }
+
+      const existingProducts = [...crawledUrls].filter((u) =>
+        PRODUCT_PATH.test(new URL(u).pathname),
+      ).length;
+      const detailTargets = catalog.productUrls
+        .filter((u) => !crawledUrls.has(u))
+        .slice(0, Math.max(0, 2 - existingProducts));
+      if (detailTargets.length && Date.now() - started < 48000) {
+        const detailBatch = await Promise.allSettled(
+          detailTargets.map(async (u) => {
+            const fetched = await fetchPublicWithUrl(new URL(u), home.hostname);
+            const finalHref = fetched.finalUrl.href;
+            return {
+              ...extractPage(fetched.body, finalHref),
+              url: finalHref,
+            };
+          }),
+        );
+        for (const result of detailBatch) {
+          if (result.status !== "fulfilled" || result.value.text.length <= 40)
+            continue;
+          const fp = fingerprintText(result.value.text);
+          if (crawledUrls.has(result.value.url) || seenText.has(fp)) continue;
           results.push(result.value);
           crawledUrls.add(result.value.url);
+          seenText.add(fp);
         }
       }
     }
@@ -865,7 +883,7 @@ export async function crawlSite(input: string, shopId: string) {
       id: randomUUID(),
       shop_id: shopId,
       url: x.url,
-      title: x.title,
+      title: x.title.replace(/\.css-[a-z0-9_-]+/gi, " ").replace(/\s+/g, " ").trim(),
       text: x.text,
       fetched_at: new Date().toISOString(),
     }));

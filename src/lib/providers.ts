@@ -1,0 +1,450 @@
+/**
+ * Ordered chat providers. A missing key is skipped. A 429, timeout, or
+ * upstream error falls through to the next configured provider.
+ *
+ * Order: Azure OpenAI, OrcaRouter, AgentRouter, Gemini, Groq, OpenRouter.
+ */
+
+import { logEvent } from "./log";
+
+export type ModelTier = "light" | "strong";
+export type ChatMessage = {
+  role: "system" | "user" | "assistant";
+  content: string;
+};
+
+export type ProviderId =
+  | "azure"
+  | "orcarouter"
+  | "agentrouter"
+  | "gemini"
+  | "groq"
+  | "openrouter";
+
+type FetchLike = typeof fetch;
+let fetchImpl: FetchLike = ((input, init) =>
+  fetch(input, init)) as FetchLike;
+
+/** Tests inject a fake fetch. Pass null to restore the real one. */
+export function setProviderFetch(next: FetchLike | null) {
+  fetchImpl = next || (((input, init) => fetch(input, init)) as FetchLike);
+}
+
+export function shouldFallback(status: number | null) {
+  if (status == null) return true;
+  if (status === 401 || status === 403 || status >= 500) return true;
+  return (
+    status === 400 ||
+    status === 402 ||
+    status === 404 ||
+    status === 408 ||
+    status === 409 ||
+    status === 422 ||
+    status === 425 ||
+    status === 429
+  );
+}
+
+function env(name: string) {
+  const value = process.env[name];
+  return value && value.trim() ? value.trim() : "";
+}
+
+function azureDeployment(tier: ModelTier) {
+  if (tier === "light" && env("AZURE_OPENAI_DEPLOYMENT_LIGHT"))
+    return env("AZURE_OPENAI_DEPLOYMENT_LIGHT");
+  return env("AZURE_OPENAI_DEPLOYMENT");
+}
+
+export function azureChatConfigured() {
+  return Boolean(
+    env("AZURE_OPENAI_ENDPOINT") &&
+      env("AZURE_OPENAI_API_KEY") &&
+      env("AZURE_OPENAI_DEPLOYMENT"),
+  );
+}
+
+type Provider = {
+  id: ProviderId;
+  complete: (opts: CompleteOpts) => Promise<string>;
+};
+
+type CompleteOpts = {
+  tier: ModelTier;
+  messages: ChatMessage[];
+  temperature?: number;
+  maxTokens?: number;
+  json?: boolean;
+};
+
+export function configuredProviders(): ProviderId[] {
+  return buildProviders().map((provider) => provider.id);
+}
+
+export function hasChatModel() {
+  return configuredProviders().length > 0;
+}
+
+function modelFor(tier: ModelTier, strongName: string, lightName: string, strongDefault: string, lightDefault: string) {
+  if (tier === "light") return env(lightName) || lightDefault;
+  return env(strongName) || strongDefault;
+}
+
+async function openAiCompatible(
+  id: ProviderId,
+  base: string,
+  key: string,
+  model: string,
+  opts: CompleteOpts,
+  extraHeaders: Record<string, string> = {},
+) {
+  const response = await fetchImpl(`${base.replace(/\/$/, "")}/chat/completions`, {
+    method: "POST",
+    signal: AbortSignal.timeout(20000),
+    headers: {
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+      ...extraHeaders,
+    },
+    body: JSON.stringify({
+      model,
+      temperature: opts.temperature ?? 0,
+      max_tokens: opts.maxTokens ?? 700,
+      response_format: opts.json ? { type: "json_object" } : undefined,
+      messages: opts.messages,
+    }),
+  });
+  if (!response.ok) {
+    const error = new Error(`${id} ${response.status}`) as Error & { status?: number };
+    error.status = response.status;
+    throw error;
+  }
+  const json = (await response.json()) as {
+    choices?: { message?: { content?: string } }[];
+  };
+  const text = json.choices?.[0]?.message?.content?.trim();
+  if (!text) {
+    const error = new Error(`${id} empty`) as Error & { status?: number };
+    error.status = 502;
+    throw error;
+  }
+  return text;
+}
+
+function buildProviders(): Provider[] {
+  const list: Provider[] = [];
+
+  if (azureChatConfigured()) {
+    list.push({
+      id: "azure",
+      complete: async (opts) => {
+        const endpoint = env("AZURE_OPENAI_ENDPOINT").replace(/\/$/, "");
+        const deployment = azureDeployment(opts.tier);
+        const version = env("AZURE_OPENAI_API_VERSION") || "2024-10-21";
+        const response = await fetchImpl(
+          `${endpoint}/openai/deployments/${deployment}/chat/completions?api-version=${version}`,
+          {
+            method: "POST",
+            signal: AbortSignal.timeout(20000),
+            headers: {
+              "api-key": env("AZURE_OPENAI_API_KEY"),
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              temperature: opts.temperature ?? 0,
+              max_tokens: opts.maxTokens ?? 700,
+              response_format: opts.json ? { type: "json_object" } : undefined,
+              messages: opts.messages,
+            }),
+          },
+        );
+        if (!response.ok) {
+          const error = new Error(`azure ${response.status}`) as Error & { status?: number };
+          error.status = response.status;
+          throw error;
+        }
+        const json = (await response.json()) as {
+          choices?: { message?: { content?: string } }[];
+        };
+        const text = json.choices?.[0]?.message?.content?.trim();
+        if (!text) throw Object.assign(new Error("azure empty"), { status: 502 });
+        return text;
+      },
+    });
+  }
+
+  const orca = env("ORCAROUTER_API_KEY");
+  if (orca) {
+    list.push({
+      id: "orcarouter",
+      complete: (opts) =>
+        openAiCompatible(
+          "orcarouter",
+          env("ORCAROUTER_BASE_URL") || "https://api.orcarouter.ai/v1",
+          orca,
+          modelFor(opts.tier, "ORCAROUTER_MODEL", "ORCAROUTER_LIGHT_MODEL", "gpt-4o-mini", "gpt-4o-mini"),
+          opts,
+        ),
+    });
+  }
+
+  const agentKey = env("AGENTROUTER_API_KEY");
+  const agentBase = env("AGENTROUTER_BASE_URL");
+  if (agentKey && agentBase) {
+    list.push({
+      id: "agentrouter",
+      complete: (opts) =>
+        openAiCompatible(
+          "agentrouter",
+          agentBase,
+          agentKey,
+          modelFor(opts.tier, "AGENTROUTER_MODEL", "AGENTROUTER_LIGHT_MODEL", "gpt-4o-mini", "gpt-4o-mini"),
+          opts,
+        ),
+    });
+  }
+
+  const gemini = env("GEMINI_API_KEY");
+  if (gemini) {
+    list.push({
+      id: "gemini",
+      complete: async (opts) => {
+        const model = modelFor(
+          opts.tier,
+          "GEMINI_MODEL",
+          "GEMINI_LIGHT_MODEL",
+          "gemini-2.0-flash",
+          "gemini-2.0-flash-lite",
+        );
+        const system = opts.messages.filter((m) => m.role === "system").map((m) => m.content).join("\n");
+        const contents = opts.messages
+          .filter((m) => m.role !== "system")
+          .map((m) => ({
+            role: m.role === "assistant" ? "model" : "user",
+            parts: [{ text: m.content }],
+          }));
+        const response = await fetchImpl(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+          {
+            method: "POST",
+            signal: AbortSignal.timeout(20000),
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": gemini,
+            },
+            body: JSON.stringify({
+              systemInstruction: system ? { parts: [{ text: system }] } : undefined,
+              contents,
+              generationConfig: {
+                temperature: opts.temperature ?? 0,
+                maxOutputTokens: opts.maxTokens ?? 700,
+                responseMimeType: opts.json ? "application/json" : undefined,
+              },
+            }),
+          },
+        );
+        if (!response.ok) {
+          throw Object.assign(new Error(`gemini ${response.status}`), { status: response.status });
+        }
+        const json = (await response.json()) as {
+          candidates?: { content?: { parts?: { text?: string }[] } }[];
+        };
+        const text = json.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("").trim();
+        if (!text) throw Object.assign(new Error("gemini empty"), { status: 502 });
+        return text;
+      },
+    });
+  }
+
+  const groq = env("GROQ_API_KEY");
+  if (groq) {
+    list.push({
+      id: "groq",
+      complete: (opts) =>
+        openAiCompatible(
+          "groq",
+          "https://api.groq.com/openai/v1",
+          groq,
+          modelFor(
+            opts.tier,
+            "GROQ_MODEL",
+            "GROQ_LIGHT_MODEL",
+            "llama-3.3-70b-versatile",
+            "llama-3.1-8b-instant",
+          ),
+          opts,
+        ),
+    });
+  }
+
+  const openrouter = env("OPENROUTER_API_KEY");
+  if (openrouter) {
+    list.push({
+      id: "openrouter",
+      complete: (opts) =>
+        openAiCompatible(
+          "openrouter",
+          "https://openrouter.ai/api/v1",
+          openrouter,
+          modelFor(
+            opts.tier,
+            "OPENROUTER_MODEL",
+            "OPENROUTER_LIGHT_MODEL",
+            "openai/gpt-4o-mini",
+            "openai/gpt-4o-mini",
+          ),
+          opts,
+          { "X-Title": "Welcly" },
+        ),
+    });
+  }
+
+  return list;
+}
+
+export async function completeChat(opts: CompleteOpts): Promise<string | null> {
+  const providers = buildProviders();
+  if (!providers.length) return null;
+  for (const provider of providers) {
+    try {
+      const text = await provider.complete(opts);
+      logEvent("llm", { provider: provider.id, tier: opts.tier, ok: true });
+      return text;
+    } catch (error) {
+      const status =
+        error && typeof error === "object" && "status" in error
+          ? Number((error as { status?: number }).status) || null
+          : null;
+      logEvent("llm", {
+        provider: provider.id,
+        tier: opts.tier,
+        ok: false,
+        status: status ?? 0,
+      });
+      if (!shouldFallback(status)) return null;
+    }
+  }
+  return null;
+}
+
+export async function embedTexts(texts: string[]): Promise<(number[] | null)[]> {
+  if (!texts.length) return [];
+  const attempts: Array<() => Promise<(number[] | null)[] | null>> = [];
+
+  const azureEndpoint = env("AZURE_OPENAI_ENDPOINT");
+  const azureKey = env("AZURE_OPENAI_API_KEY");
+  const azureEmbed = env("AZURE_OPENAI_EMBED_DEPLOYMENT");
+  if (azureEndpoint && azureKey && azureEmbed) {
+    attempts.push(() => embedAzure(texts, azureEndpoint, azureKey, azureEmbed));
+  }
+  const orca = env("ORCAROUTER_API_KEY");
+  if (orca) {
+    attempts.push(() =>
+      embedOpenAi(
+        texts,
+        env("ORCAROUTER_BASE_URL") || "https://api.orcarouter.ai/v1",
+        orca,
+        env("ORCAROUTER_EMBED_MODEL") || "text-embedding-3-small",
+        "orcarouter",
+      ),
+    );
+  }
+  const openrouter = env("OPENROUTER_API_KEY");
+  if (openrouter) {
+    attempts.push(() =>
+      embedOpenAi(
+        texts,
+        "https://openrouter.ai/api/v1",
+        openrouter,
+        env("OPENROUTER_EMBED_MODEL") || "openai/text-embedding-3-small",
+        "openrouter",
+      ),
+    );
+  }
+
+  for (const attempt of attempts) {
+    try {
+      const vectors = await attempt();
+      if (vectors && vectors.some(Boolean)) return vectors;
+    } catch (error) {
+      const status =
+        error && typeof error === "object" && "status" in error
+          ? Number((error as { status?: number }).status) || 0
+          : 0;
+      logEvent("embed", { ok: false, status });
+    }
+  }
+  return texts.map(() => null);
+}
+
+async function embedAzure(texts: string[], endpoint: string, key: string, deployment: string) {
+  const version = env("AZURE_OPENAI_API_VERSION") || "2024-10-21";
+  const out: (number[] | null)[] = [];
+  for (let i = 0; i < texts.length; i += 32) {
+    const batch = texts.slice(i, i + 32).map((t) => t.slice(0, 7000));
+    const response = await fetchImpl(
+      `${endpoint.replace(/\/$/, "")}/openai/deployments/${deployment}/embeddings?api-version=${version}`,
+      {
+        method: "POST",
+        signal: AbortSignal.timeout(30000),
+        headers: { "api-key": key, "Content-Type": "application/json" },
+        body: JSON.stringify({ input: batch }),
+      },
+    );
+    if (!response.ok) {
+      throw Object.assign(new Error(`azure embed ${response.status}`), { status: response.status });
+    }
+    const json = (await response.json()) as {
+      data?: { embedding?: number[]; index?: number }[];
+    };
+    const byIndex = new Map(
+      (json.data || []).map((row) => [row.index ?? 0, fitEmbedding(row.embedding)]),
+    );
+    batch.forEach((_, idx) => out.push(byIndex.get(idx) || null));
+  }
+  logEvent("embed", { provider: "azure", ok: true });
+  return out;
+}
+
+async function embedOpenAi(
+  texts: string[],
+  base: string,
+  key: string,
+  model: string,
+  provider: string,
+) {
+  const out: (number[] | null)[] = [];
+  for (let i = 0; i < texts.length; i += 32) {
+    const batch = texts.slice(i, i + 32).map((t) => t.slice(0, 7000));
+    const response = await fetchImpl(`${base.replace(/\/$/, "")}/embeddings`, {
+      method: "POST",
+      signal: AbortSignal.timeout(30000),
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+        "X-Title": "Welcly",
+      },
+      body: JSON.stringify({ model, input: batch }),
+    });
+    if (!response.ok) {
+      throw Object.assign(new Error(`${provider} embed ${response.status}`), {
+        status: response.status,
+      });
+    }
+    const json = (await response.json()) as {
+      data?: { embedding?: number[]; index?: number }[];
+    };
+    const byIndex = new Map(
+      (json.data || []).map((row) => [row.index ?? 0, fitEmbedding(row.embedding)]),
+    );
+    batch.forEach((_, idx) => out.push(byIndex.get(idx) || null));
+  }
+  logEvent("embed", { provider, ok: true });
+  return out;
+}
+
+/** pgvector column is vector(1536). Drop anything else. */
+export function fitEmbedding(vector: number[] | null | undefined) {
+  if (!vector || vector.length !== 1536) return null;
+  return vector;
+}

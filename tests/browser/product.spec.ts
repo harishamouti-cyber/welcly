@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-test("owner creates a clerk, visitor gets grounded answers, email reaches the owner list, and embed is restricted", async ({
+test("owner creates Mae, visitor gets grounded answers, email reaches the owner list, and embed is restricted", async ({
   page,
   browser,
 }) => {
@@ -8,10 +8,25 @@ test("owner creates a clerk, visitor gets grounded answers, email reaches the ow
   await page
     .getByRole("button", { name: "Just looking? Start with our sample shop" })
     .click();
-  await expect(page).toHaveURL(/\/dashboard\/the-stillroom-/);
+  await expect(page).toHaveURL(/\/dashboard\/northbank-coffee-/);
   const slug = new URL(page.url()).pathname.split("/")[2];
   await expect(
-    page.getByRole("heading", { name: "Meet your new helping hand." }),
+    page.getByRole("heading", { name: "Meet Mae." }),
+  ).toBeVisible();
+  await page
+    .getByRole("textbox", { name: "Ask the shop a question" })
+    .fill("What mugs do you sell?");
+  await page.getByRole("button", { name: "Send message", exact: true }).click();
+  await expect(page.locator(".catalog-card").first()).toBeVisible();
+  await expect(page.locator(".catalog-card").first()).toContainText(
+    "Enamel mug",
+  );
+  await expect(page.locator(".catalog-price").first()).toContainText("£14.00");
+  await expect(page.locator(".catalog-price").first()).toContainText(
+    "from the site",
+  );
+  await expect(
+    page.getByRole("button", { name: "Show more", exact: true }),
   ).toBeVisible();
   await page
     .getByRole("textbox", { name: "Ask the shop a question" })
@@ -48,7 +63,7 @@ test("owner creates a clerk, visitor gets grounded answers, email reaches the ow
     .getByRole("button", { name: "Leave my email", exact: true })
     .click();
   await expect(page.getByRole("log")).toContainText("Your email is saved.");
-  await page.getByRole("link", { name: "Visitor emails", exact: true }).click();
+  await page.getByRole("link", { name: "Leads", exact: true }).click();
   await expect(
     page.getByRole("link", { name: "welcly-browser-test@example.com" }),
   ).toBeVisible();
@@ -110,20 +125,20 @@ test("owner creates a clerk, visitor gets grounded answers, email reaches the ow
   );
   expect(deniedEmbed.status()).toBe(403);
   const allowedEmbed = await request.get(
-    `/api/embed/${slug}?origin=https://stillroom.example`,
+    `/api/embed/${slug}?origin=https://northbank.example`,
   );
   expect(allowedEmbed.status()).toBe(200);
   expect(allowedEmbed.headers()["access-control-allow-origin"]).toBe(
-    "https://stillroom.example",
+    "https://northbank.example",
   );
   const publicPage = await request.get(`/a/${slug}`);
   expect(publicPage.headers()["content-security-policy"]).toContain(
-    "frame-ancestors 'self' https://stillroom.example",
+    "frame-ancestors 'self' https://northbank.example",
   );
   await visitor.close();
   await page.goto("/demo-shop");
   await page.getByRole("button", { name: "Ask the shop", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Close clerk" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Close Mae" })).toBeVisible();
   await expect(
     page
       .frameLocator("iframe")
@@ -145,7 +160,7 @@ test("public pages render on mobile and respect reduced motion", async ({
     "/example",
     "/privacy",
     "/terms",
-    "/a/the-stillroom",
+    "/a/northbank-coffee",
     "/missing-page",
   ]) {
     const errors: string[] = [];
@@ -174,16 +189,16 @@ test("sample sources stay paired with their exact answers and marketing navigati
   page,
 }) => {
   mkdirSync(".shots/interaction", { recursive: true });
-  await page.goto("/");
+  await page.goto("/example");
   const tabs = page.getByRole("navigation", {
     name: "Sample shop source pages",
   });
   await tabs.getByRole("button", { name: "About", exact: true }).click();
   await expect(page.getByRole("log")).toContainText(
-    "Our stoneware mugs are dishwasher safe.",
+    "Our enamel mugs are dishwasher safe.",
   );
   await expect(page.locator(".quoted")).toContainText(
-    "Our stoneware mugs are dishwasher safe.",
+    "Our enamel mugs are dishwasher safe.",
   );
   await page
     .locator(".counter")

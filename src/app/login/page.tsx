@@ -3,8 +3,8 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { LoginForm } from "@/components/login-form";
 export const metadata: Metadata = {
-  title: "Come back to your counter",
-  description: "Sign in to your Welcly counter with one email link.",
+  title: "Come back to your chatbot",
+  description: "Sign in to your Welcly chatbot with one email link.",
   robots: { index: false, follow: false },
 };
 export default async function Login({
@@ -20,16 +20,15 @@ export default async function Login({
   return (
     <>
       <SiteHeader />
-      <main id="main" className="login-page wrap">
+      <main id="main" className="login-page">
         <div>
-          <p className="small muted">For the person behind the shop</p>
-          <h1>
+                    <h1>
             Welcome back
             <br />
-            to your counter.
+            to your chatbot.
           </h1>
           <p>
-            Sign in, or claim the clerk you just made.
+            Sign in, or claim the chatbot you just made.
             <br />
             We’ll send a link straight to your inbox.
           </p>

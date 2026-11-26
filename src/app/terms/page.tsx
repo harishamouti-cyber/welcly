@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/terms" },
   title: "Terms",
   description:
-    "The boundaries of Welcly’s early-access shop clerk: permitted websites, source-based answers, owner responsibilities, and pricing.",
+    "The boundaries of Welcly’s early-access Mae: permitted websites, source-based answers, owner responsibilities, and pricing.",
 };
 export default function Terms() {
   return (
@@ -27,7 +27,7 @@ export default function Terms() {
             counter. You remain responsible for the content of your website and
             how you handle visitor information.
           </p>
-          <h2>What the clerk can do</h2>
+          <h2>What Mae can do</h2>
           <p>
             Welcly answers using stored public website text and can collect a
             visitor’s email and note for follow-up. When the shop turns it on,
@@ -35,20 +35,20 @@ export default function Terms() {
             does not confirm a booking, hold a calendar, or take payment. It
             does not provide live inventory or access orders. Sources are
             snapshots and may become out of date. Review the preview before
-            sharing the clerk and refresh your clerk when your website changes.
+            sharing Mae and refresh Mae when your website changes.
           </p>
           <h2>Use it responsibly</h2>
           <p>
             Do not use Welcly to publish unlawful content, impersonate someone,
             send spam, collect sensitive personal information, or probe private
-            systems. Do not rely on the clerk for medical, legal, financial,
+            systems. Do not rely on Mae for medical, legal, financial,
             emergency, or other professional advice. The shop must provide a way
             for visitors to reach a person.
           </p>
           <h2>Price and availability</h2>
           <p>
-            The proposed plan is $24 per month for one shop and up to 1,000
-            messages per calendar month. The preview does not collect payment or
+            The proposed Pro plan is $24 per month for up to 3 chatbots and
+            1,000 messages per calendar month, shared between them. The preview does not collect payment or
             activate a paid subscription. Any future checkout must show its
             billing, cancellation, and refund terms before a charge. Rate limits
             and the monthly message allowance apply to protect the service.

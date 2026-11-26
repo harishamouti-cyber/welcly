@@ -1,72 +1,66 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ownedShop } from "@/lib/dashboard";
 import { DashboardShell } from "@/components/dashboard-shell";
-import { CopyBox } from "@/components/copy-box";
+import { EmbedInstall } from "@/components/embed-install";
+import { InstallCheck } from "@/components/install-check";
 import { appUrl } from "@/lib/config";
+import { embedSnippets } from "@/lib/embed";
+import { botName } from "@/lib/types";
+
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Put your clerk on your site",
+  title: "Embed your chatbot",
   robots: { index: false, follow: false },
 };
+
 export default async function Embed({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params,
-    shop = await ownedShop(slug);
-  const snippet = `<script src="${appUrl}/embed.js" data-shop="${slug}" defer></script>`;
+  const { slug } = await params;
+  const shop = await ownedShop(slug);
+  const { snippet, iframe } = embedSnippets(appUrl, slug, shop.bot_name);
   const host = new URL(shop.site_url).hostname.replace(/^www\./, "");
+  // Opens the owner's own email app with the steps filled in. Nothing is sent by Welcly.
+  const devMail = `mailto:?subject=${encodeURIComponent(`Please add our chatbot to ${host}`)}&body=${encodeURIComponent(
+    [
+      "Hi,",
+      "",
+      `Could you add our chatbot to ${host}? Paste this one line just before the closing </body> tag, on every page:`,
+      "",
+      snippet,
+      "",
+      "Shopify: Online Store > Themes > Edit code > theme.liquid, just before </body>.",
+      "WordPress: Appearance > Theme file editor > footer.php, or any plugin that adds code to the footer.",
+      "Wix: Settings > Custom code > Add code to body end, all pages.",
+      "",
+      `It only loads on ${host}. Once it's live, the chat button appears in the bottom corner.`,
+      "",
+      "Thanks!",
+    ].join("\n"),
+  )}`;
+
   return (
     <DashboardShell shop={shop} active="/embed">
-      <section className="arrival">
-        <p className="small">One line. Or one link.</p>
-        <h1>Open your counter.</h1>
-        <p className="arrival-host">
-          The widget opens on {host}. Anywhere else, share the link.
-        </p>
-      </section>
-      <div className="embed-content">
-        <section>
-          <span className="step-number">1</span>
-          <h2>Add the clerk to your site</h2>
-          <p>
-            Copy this line into your website, just before the closing{" "}
-            <code>&lt;/body&gt;</code> tag. Your clerk appears in the
-            bottom-right corner.
-          </p>
-          <CopyBox text={snippet} label="Copy embed code" />
-          <p className="small muted">
-            The widget opens only on {new URL(shop.site_url).hostname}. For
-            another domain, use the public link below.
-          </p>
-        </section>
-        <section>
-          <span className="step-number">2</span>
-          <h2>Or share a link</h2>
-          <p>
-            Put this in an email, your social profile, or anywhere visitors need
-            a hand.
-          </p>
-          <CopyBox text={`${appUrl}/a/${slug}`} label="Copy public link" />
-          <Link
-            className="text-link"
-            href={`/a/${slug}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Open your public clerk ↗
-          </Link>
-        </section>
-        <section className="quiet-note">
-          <h3>Make it feel like your shop</h3>
-          <p>
-            Change the greeting and clerk color in{" "}
-            <Link href={`/dashboard/${slug}/settings`}>Settings</Link>.
-          </p>
-        </section>
-      </div>
+      <a className="btn secondary dev-email" href={devMail}>
+        Email these steps to my developer
+      </a>
+      <InstallCheck
+        slug={slug}
+        seenHost={shop.setup?.widget_seen_at ? shop.setup.widget_seen_host || host : null}
+      />
+      <EmbedInstall
+        slug={slug}
+        host={host}
+        snippet={snippet}
+        iframeSnippet={iframe}
+        botName={botName(shop)}
+        publicLink={`${appUrl}/a/${slug}`}
+        greeting={shop.greeting}
+        brandColor={shop.brand_color}
+        settingsHref={`/dashboard/${slug}/settings`}
+      />
     </DashboardShell>
   );
 }

@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { randomBytes } from "node:crypto";
 import { getShop, updateShop } from "@/lib/store";
+import { normalizeSite } from "@/lib/crawler";
 import {
   body,
   failure,
@@ -7,6 +9,12 @@ import {
   requireOwner,
   sameOrigin,
 } from "@/lib/security";
+import { CHATBOT_TONES, isPro, type Shop } from "@/lib/types";
+
+const boolish = z
+  .union([z.boolean(), z.enum(["true", "false"])])
+  .transform((v) => v === true || v === "true");
+
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ slug: string }> },
@@ -15,26 +23,171 @@ export async function PATCH(
     sameOrigin(req);
     const { slug } = await params;
     const shop = await getShop(slug);
-    if (!shop) throw new HttpError(404, "This clerk could not be found.");
+    if (!shop) throw new HttpError(404, "This chatbot could not be found.");
     await requireOwner(shop);
     const data = await body(
       req,
-      z.object({
-        name: z.string().trim().min(1).max(80),
-        greeting: z.string().trim().min(1).max(300),
-        unknown_reply: z.string().trim().min(1).max(300),
-        brand_color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-        notify_email: z.union([z.email().max(254), z.literal("")]),
-        visits_enabled: z
-          .enum(["true", "false"])
-          .transform((value) => value === "true"),
-      }),
+      z
+        .object({
+          name: z.string().trim().min(1).max(80).optional(),
+          bot_name: z.string().trim().min(1).max(40).optional(),
+          tone: z.enum(CHATBOT_TONES as [string, ...string[]]).optional(),
+          leads_enabled: boolish.optional(),
+          paused: boolish.optional(),
+          booking_enabled: boolish.optional(),
+          languages: z
+            .union([z.array(z.string()), z.string().max(200)])
+            .optional()
+            .transform((value) => {
+              if (value === undefined) return undefined;
+              const list = Array.isArray(value) ? value : value.split(/[\n,]/);
+              return [
+                ...new Set(
+                  list
+                    .map((item) => item.trim())
+                    .filter((item) => /^[\p{L} -]{2,30}$/u.test(item)),
+                ),
+              ].slice(0, 8);
+            }),
+          greeting: z.string().trim().min(1).max(300).optional(),
+          unknown_reply: z.string().trim().min(1).max(300).optional(),
+          brand_color: z
+            .string()
+            .regex(/^#[0-9a-fA-F]{6}$/)
+            .optional(),
+          notify_email: z.union([z.email().max(254), z.literal("")]).optional(),
+          visits_enabled: boolish.optional(),
+          brand_locked: boolish.optional(),
+          logo_url: z
+            .string()
+            .trim()
+            .max(2000)
+            .optional()
+            .transform((value) => (value === undefined ? undefined : value || null)),
+          brand_font: z
+            .string()
+            .trim()
+            .max(80)
+            .optional()
+            .transform((value) => (value === undefined ? undefined : value || null)),
+          resync_interval: z.enum(["off", "daily", "weekly"]).optional(),
+          starter_questions: z
+            .union([
+              z.array(z.string().trim().min(1).max(120)).max(6),
+              z.string(),
+            ])
+            .optional()
+            .transform((value) => {
+              if (value === undefined) return undefined;
+              if (Array.isArray(value)) return value;
+              return value
+                .split("\n")
+                .map((s) => s.trim())
+                .filter(Boolean)
+                .slice(0, 6);
+            }),
+          launcher_position: z.enum(["left", "right"]).optional(),
+          show_powered_by: boolish.optional(),
+          auto_language: boolish.optional(),
+          allowed_domains: z
+            .string()
+            .max(1000)
+            .optional()
+            .transform((value) => {
+              if (value === undefined) return undefined;
+              return value
+                .split(/[\n,]/)
+                .map((item) => item.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, ""))
+                .filter(Boolean)
+                .slice(0, 12);
+            }),
+          instructions: z.string().trim().max(800).optional(),
+          excluded_paths: z
+            .string()
+            .max(1000)
+            .optional()
+            .transform((value) => {
+              if (value === undefined) return undefined;
+              return value
+                .split(/[\n,]/)
+                .map((item) => item.trim())
+                .filter((item) => item.length >= 2 && item !== "/")
+                .slice(0, 20);
+            }),
+          webhook_url: z.string().trim().max(500).optional(),
+        })
+        .refine((obj) => Object.keys(obj).length > 0, {
+          message: "No changes submitted.",
+        }),
     );
-    await updateShop(shop.id, {
-      ...data,
-      notify_email: data.notify_email || null,
-    });
-    return Response.json({ ok: true });
+
+    const patch: Parameters<typeof updateShop>[1] = {};
+    if (data.name !== undefined) patch.name = data.name;
+    if (data.bot_name !== undefined) patch.bot_name = data.bot_name;
+    if (data.tone !== undefined) patch.tone = data.tone as Shop["tone"];
+    if (data.leads_enabled !== undefined) patch.leads_enabled = data.leads_enabled;
+    if (data.paused !== undefined) patch.paused = data.paused;
+    if (data.booking_enabled !== undefined)
+      patch.booking_enabled = data.booking_enabled;
+    if (data.languages !== undefined) patch.languages = data.languages;
+    if (data.greeting !== undefined) patch.greeting = data.greeting;
+    if (data.unknown_reply !== undefined) patch.unknown_reply = data.unknown_reply;
+    if (data.brand_color !== undefined) patch.brand_color = data.brand_color;
+    if (data.notify_email !== undefined)
+      patch.notify_email = data.notify_email || null;
+    if (data.visits_enabled !== undefined)
+      patch.visits_enabled = data.visits_enabled;
+    if (data.brand_locked !== undefined) patch.brand_locked = data.brand_locked;
+    if (data.logo_url !== undefined) patch.logo_url = data.logo_url;
+    if (data.brand_font !== undefined) patch.brand_font = data.brand_font;
+    if (data.resync_interval !== undefined)
+      patch.resync_interval = data.resync_interval;
+    if (data.starter_questions !== undefined)
+      patch.starter_questions = data.starter_questions;
+    if (data.launcher_position !== undefined)
+      patch.launcher_position = data.launcher_position;
+    if (data.auto_language !== undefined)
+      patch.auto_language = data.auto_language;
+    if (data.allowed_domains !== undefined)
+      patch.allowed_domains = data.allowed_domains;
+    if (data.instructions !== undefined)
+      patch.instructions = data.instructions || null;
+    if (data.excluded_paths !== undefined)
+      patch.excluded_paths = data.excluded_paths;
+    let webhookSecret: string | undefined;
+    if (data.webhook_url !== undefined) {
+      if (!data.webhook_url) {
+        patch.webhook_url = null;
+        patch.webhook_secret = null;
+      } else {
+        try {
+          const parsed = new URL(data.webhook_url);
+          if (parsed.protocol !== "https:") throw new Error("https");
+          normalizeSite(parsed.origin);
+          patch.webhook_url = parsed.href;
+        } catch {
+          throw new HttpError(400, "Webhook address must be a public https URL.");
+        }
+        if (!shop.webhook_secret) {
+          webhookSecret = randomBytes(24).toString("hex");
+          patch.webhook_secret = webhookSecret;
+        }
+      }
+    }
+    if (
+      ["name", "bot_name", "tone", "greeting", "brand_color", "logo_url", "starter_questions"].some(
+        (k) => (data as Record<string, unknown>)[k] !== undefined,
+      ) &&
+      !shop.setup?.customized_at
+    )
+      patch.setup = { ...(shop.setup || {}), customized_at: new Date().toISOString() };
+    if (data.show_powered_by !== undefined) {
+      // Paid plan can hide the badge; drafts always show it.
+      patch.show_powered_by = isPro(shop) ? data.show_powered_by : true;
+    }
+
+    await updateShop(shop.id, patch);
+    return Response.json({ ok: true, webhook_secret: webhookSecret });
   } catch (error) {
     return failure(error);
   }

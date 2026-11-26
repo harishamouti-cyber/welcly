@@ -1,16 +1,21 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { SiteChrome } from "@/components/site-chrome";
 import "./globals.css";
+import "./edition.css";
+import "./home.css";
 
-const newsreader = localFont({
-  src: "../fonts/Newsreader-Regular.woff2",
-  variable: "--font-newsreader",
+const display = localFont({
+  src: "../../node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2",
+  variable: "--font-display",
   display: "swap",
-  weight: "400",
+  weight: "100 900",
+  style: "normal",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
 });
-const inter = localFont({
-  src: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
-  variable: "--font-inter",
+const sans = localFont({
+  src: "../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
+  variable: "--font-sans",
   display: "swap",
   weight: "100 900",
 });
@@ -19,14 +24,14 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
   ),
   title: {
-    default: "Welcly | Your shop, ready to answer.",
+    default: "Welcly | A chatbot for your business, built from your website",
     template: "%s | Welcly",
   },
   description:
-    "Paste your website. Get a welcoming shop clerk that answers from your pages and takes an email when it should not guess.",
+    "Paste your website. Create a shop AI chatbot named Mae. She answers from your pages and takes an email when she should not guess.",
   alternates: { canonical: "./" },
   openGraph: {
-    title: "Your shop, ready to answer.",
+    title: "Your shop’s AI chatbot.",
     description: "A little welcome. A lot off your plate.",
     type: "website",
     siteName: "Welcly",
@@ -34,7 +39,7 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   icons: {
-    icon: "/brand/favicon.ico",
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/brand/favicon.ico" }],
     apple: "/brand/welcly-app-icon-512.png",
   },
 };
@@ -51,16 +56,19 @@ export default function RootLayout({
     operatingSystem: "Web",
     url: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
     description:
-      "A shop clerk that answers from a shop’s public website pages.",
+      "Mae answers from a shop’s public website pages — grounded and embeddable.",
   };
   return (
-    <html lang="en" className={`${newsreader.variable} ${inter.variable}`}>
+    <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body>
         <a className="skip-link" href="#main">
           Skip to content
         </a>
         {children}
-        <div id="page-curtain" aria-hidden="true" />
+        <SiteChrome />
+        <div id="page-curtain" aria-hidden="true">
+          <span>Welcly</span>
+        </div>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

@@ -1,8 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getShop } from "@/lib/store";
-import { shopOrigins } from "@/lib/origins";
+import { shopOrigins } from "@/lib/security";
 import { createServerClient } from "@supabase/ssr";
+
 export async function proxy(req: NextRequest) {
+  // Magic links that land on /?code=… (Site URL fallback) → auth callback.
+  if (
+    req.nextUrl.pathname === "/" &&
+    (req.nextUrl.searchParams.has("code") ||
+      req.nextUrl.searchParams.has("token_hash"))
+  ) {
+    const target = req.nextUrl.clone();
+    target.pathname = "/auth/callback";
+    if (!target.searchParams.get("next")) {
+      target.searchParams.set("next", "/dashboard");
+    }
+    return NextResponse.redirect(target);
+  }
+
   let response = NextResponse.next();
   if (req.nextUrl.pathname.startsWith("/dashboard")) {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -27,8 +42,11 @@ export async function proxy(req: NextRequest) {
   const slug = req.nextUrl.pathname.split("/")[2];
   let ancestors = "'self'";
   try {
-    const shop = slug ? await getShop(slug) : null;
-    if (shop) ancestors += ` ${shopOrigins(shop.site_url).join(" ")}`;
+    const shop = await getShop(slug);
+    if (shop) {
+      const origins = shopOrigins(shop);
+      if (origins.size) ancestors += ` ${[...origins].join(" ")}`;
+    }
   } catch {
     /* Fail closed to same-origin framing. */
   }
@@ -38,4 +56,6 @@ export async function proxy(req: NextRequest) {
   );
   return response;
 }
-export const config = { matcher: ["/a/:path*", "/dashboard/:path*"] };
+export const config = {
+  matcher: ["/", "/a/:path*", "/dashboard/:path*"],
+};

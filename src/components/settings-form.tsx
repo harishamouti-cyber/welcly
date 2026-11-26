@@ -1,7 +1,11 @@
 "use client";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Shop } from "@/lib/types";
+import { CHATBOT_TONES } from "@/lib/types";
+import { publicShop } from "@/lib/types";
+import { ChatPanel } from "./chat-panel";
+
 type Settings = Pick<
   Shop,
   | "slug"
@@ -11,122 +15,453 @@ type Settings = Pick<
   | "notify_email"
   | "brand_color"
   | "visits_enabled"
+  | "logo_url"
+  | "brand_font"
+  | "brand_locked"
+  | "catalog_fetched_at"
+  | "site_url"
+  | "id"
+  | "starter_questions"
+  | "launcher_position"
+  | "show_powered_by"
+  | "auto_language"
+  | "plan"
+  | "allowed_domains"
+  | "instructions"
+  | "excluded_paths"
+  | "webhook_url"
+  | "api_key_prefix"
+  | "bot_name"
+  | "tone"
+  | "leads_enabled"
+  | "paused"
+  | "booking_enabled"
+  | "languages"
 >;
+
 export function SettingsForm({ shop }: { shop: Settings }) {
   const [busy, setBusy] = useState(false),
+    [refreshing, setRefreshing] = useState(false),
     [status, setStatus] = useState(""),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [name, setName] = useState(shop.name),
+    [greeting, setGreeting] = useState(shop.greeting),
+    [color, setColor] = useState(shop.brand_color),
+    [font, setFont] = useState(shop.brand_font || ""),
+    [logo, setLogo] = useState(shop.logo_url || ""),
+    [locked, setLocked] = useState(Boolean(shop.brand_locked)),
+    [visits, setVisits] = useState(shop.visits_enabled);
   const router = useRouter();
+
+  const previewShop = useMemo(
+    () =>
+      publicShop({
+        ...shop,
+        name,
+        greeting,
+        brand_color: color,
+        brand_font: font || null,
+        logo_url: logo || null,
+        visits_enabled: visits,
+        unknown_reply: shop.unknown_reply,
+        notify_email: shop.notify_email,
+        owner_id: null,
+        claim_hash: null,
+        created_at: shop.catalog_fetched_at || new Date().toISOString(),
+        message_count: 0,
+        message_period: "2026-11",
+      } as Shop),
+    [shop, name, greeting, color, font, logo, visits],
+  );
+
   return (
-    <form
-      className="form-stack settings-form"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        setBusy(true);
-        setStatus("");
-        setError("");
-        const form = new FormData(e.currentTarget);
-        try {
-          const response = await fetch(`/api/shops/${shop.slug}/settings`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(Object.fromEntries(form)),
-          });
-          const result = await response.json();
-          if (!response.ok) throw new Error(result.error);
-          setStatus("Your changes are saved.");
-          router.refresh();
-        } catch (e) {
-          setError(e instanceof Error ? e.message : "Please try again.");
-        } finally {
-          setBusy(false);
-        }
-      }}
-    >
-      <div className="field">
-        <label htmlFor="shop-name">Shop name</label>
-        <input
-          id="shop-name"
-          name="name"
-          defaultValue={shop.name}
-          required
-          maxLength={80}
-        />
-      </div>
-      <div className="field">
-        <label htmlFor="greeting">Welcome message</label>
-        <textarea
-          id="greeting"
-          name="greeting"
-          defaultValue={shop.greeting}
-          required
-          maxLength={300}
-        />
-      </div>
-      <div className="field">
-        <label htmlFor="unknown">When the answer is not on your website</label>
-        <textarea
-          id="unknown"
-          name="unknown_reply"
-          defaultValue={shop.unknown_reply}
-          required
-          maxLength={300}
-        />
-      </div>
-      <div className="field">
-        <label htmlFor="brand-color">Clerk color</label>
-        <input
-          className="color-input"
-          id="brand-color"
-          name="brand_color"
-          type="color"
-          defaultValue={shop.brand_color}
-        />
-      </div>
-      <div className="field">
-        <input type="hidden" name="visits_enabled" value="false" />
-        <label className="consent" htmlFor="visits-enabled">
+    <div className="settings-layout">
+      <form
+        className="form-stack settings-form"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setBusy(true);
+          setStatus("");
+          setError("");
+          const form = new FormData(e.currentTarget);
+          try {
+            const response = await fetch(`/api/shops/${shop.slug}/settings`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                name: form.get("name"),
+                bot_name: form.get("bot_name") || "Mae",
+                tone: form.get("tone") || "friendly",
+                leads_enabled: form.getAll("leads_enabled").includes("true")
+                  ? "true"
+                  : "false",
+                paused: form.getAll("paused").includes("true") ? "true" : "false",
+                booking_enabled: form.getAll("booking_enabled").includes("true")
+                  ? "true"
+                  : "false",
+                languages: String(form.get("languages") || ""),
+                greeting: form.get("greeting"),
+                unknown_reply: form.get("unknown_reply"),
+                brand_color: form.get("brand_color"),
+                notify_email: form.get("notify_email") || "",
+                visits_enabled: visits ? "true" : "false",
+                brand_locked: locked ? "true" : "false",
+                logo_url: logo,
+                brand_font: font,
+                starter_questions: String(form.get("starter_questions") || ""),
+                allowed_domains: String(form.get("allowed_domains") || ""),
+                instructions: String(form.get("instructions") || ""),
+                excluded_paths: String(form.get("excluded_paths") || ""),
+                webhook_url: String(form.get("webhook_url") || ""),
+                launcher_position: form.get("launcher_position") || "right",
+                auto_language: form.getAll("auto_language").includes("true")
+                  ? "true"
+                  : "false",
+                show_powered_by: form.getAll("show_powered_by").includes("true")
+                  ? "true"
+                  : "false",
+              }),
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error);
+            setStatus(
+              result.webhook_secret
+                ? `Saved. Webhook secret (copy it now): ${result.webhook_secret}`
+                : "Your changes are saved.",
+            );
+            router.refresh();
+          } catch (e) {
+            setError(e instanceof Error ? e.message : "Please try again.");
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <div className="field">
+          <label htmlFor="shop-name">Shop name</label>
           <input
-            id="visits-enabled"
-            name="visits_enabled"
-            type="checkbox"
-            value="true"
-            defaultChecked={shop.visits_enabled}
+            id="shop-name"
+            name="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            maxLength={80}
           />
-          <span>Let visitors request a visit</span>
-        </label>
-        <p className="small muted">
-          Welcly saves their email and a preferred time. It does not hold a
-          calendar or confirm the booking.
-        </p>
-      </div>
-      <div className="field">
-        <label htmlFor="notify-email">Send visitor emails to</label>
-        <input
-          id="notify-email"
-          name="notify_email"
-          type="email"
-          defaultValue={shop.notify_email || ""}
-          placeholder="you@your-shop.com"
-          maxLength={254}
-        />
-        <p className="small muted">
-          Your visitor emails also appear in the list at your counter.
-        </p>
-      </div>
-      <button className="btn" disabled={busy}>
-        {busy ? "Saving…" : "Save changes"}
-      </button>
-      {status && (
-        <p className="success" role="status">
-          {status}
-        </p>
-      )}
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-    </form>
+        </div>
+        <div className="field">
+          <label htmlFor="bot-name">Chatbot name</label>
+          <input
+            id="bot-name"
+            name="bot_name"
+            defaultValue={shop.bot_name || "Mae"}
+            required
+            maxLength={40}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="tone">Tone</label>
+          <select id="tone" name="tone" defaultValue={shop.tone || "friendly"}>
+            {CHATBOT_TONES.map((tone) => (
+              <option key={tone} value={tone}>
+                {tone[0].toUpperCase() + tone.slice(1)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field">
+          <label className="consent" htmlFor="paused">
+            <input
+              id="paused"
+              name="paused"
+              type="checkbox"
+              value="true"
+              defaultChecked={shop.paused === true}
+            />
+            <span>Pause the chatbot: it stops answering and only takes visitors’ emails</span>
+          </label>
+        </div>
+        <div className="field">
+          <label className="consent" htmlFor="leads-enabled">
+            <input
+              id="leads-enabled"
+              name="leads_enabled"
+              type="checkbox"
+              value="true"
+              defaultChecked={shop.leads_enabled !== false}
+            />
+            <span>Lead capture: let the chatbot ask for an email</span>
+          </label>
+        </div>
+        <div className="field">
+          <label className="consent" htmlFor="booking-enabled">
+            <input
+              id="booking-enabled"
+              name="booking_enabled"
+              type="checkbox"
+              value="true"
+              defaultChecked={shop.booking_enabled !== false}
+            />
+            <span>Booking: let the chatbot offer open times and visits</span>
+          </label>
+        </div>
+        <div className="field">
+          <label htmlFor="languages">Languages</label>
+          <input
+            id="languages"
+            name="languages"
+            defaultValue={shop.languages?.join(", ") || ""}
+            placeholder="Leave empty to follow the visitor. Or: English, French"
+            maxLength={200}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="greeting">Welcome message</label>
+          <textarea
+            id="greeting"
+            name="greeting"
+            value={greeting}
+            onChange={(e) => setGreeting(e.target.value)}
+            required
+            maxLength={300}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="unknown">When the answer is not on your website</label>
+          <textarea
+            id="unknown"
+            name="unknown_reply"
+            defaultValue={shop.unknown_reply}
+            required
+            maxLength={300}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="brand-color">Chatbot color</label>
+          <input
+            className="color-input"
+            id="brand-color"
+            name="brand_color"
+            type="color"
+            value={color}
+            onChange={(e) => setColor(e.target.value)}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="brand-font">Display font</label>
+          <input
+            id="brand-font"
+            name="brand_font"
+            value={font}
+            onChange={(e) => setFont(e.target.value)}
+            placeholder="Optional — from your site when available"
+            maxLength={80}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="logo-url">Logo URL</label>
+          <input
+            id="logo-url"
+            name="logo_url"
+            value={logo}
+            onChange={(e) => setLogo(e.target.value)}
+            placeholder="https://…"
+            maxLength={2000}
+          />
+        </div>
+        <div className="field">
+          <label className="consent" htmlFor="brand-locked">
+            <input
+              id="brand-locked"
+              type="checkbox"
+              checked={locked}
+              onChange={(e) => setLocked(e.target.checked)}
+            />
+            <span>Keep my color, logo, and font (don’t overwrite on crawl)</span>
+          </label>
+        </div>
+        <div className="field">
+          <input type="hidden" name="visits_enabled" value="false" />
+          <label className="consent" htmlFor="visits-enabled">
+            <input
+              id="visits-enabled"
+              name="visits_enabled"
+              type="checkbox"
+              value="true"
+              checked={visits}
+              onChange={(e) => setVisits(e.target.checked)}
+            />
+            <span>Let visitors request a visit</span>
+          </label>
+          <p className="small muted">
+            Welcly saves their email and a preferred time. It does not hold a
+            calendar or confirm the booking.
+          </p>
+        </div>
+        <div className="field">
+          <label htmlFor="notify-email">Send visitor emails to</label>
+          <input
+            id="notify-email"
+            name="notify_email"
+            type="email"
+            defaultValue={shop.notify_email || ""}
+            placeholder="you@your-shop.com"
+            maxLength={254}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="instructions">Extra voice notes</label>
+          <textarea
+            id="instructions"
+            name="instructions"
+            defaultValue={shop.instructions || ""}
+            placeholder="Short and warm. Offer a visit when the site does not say."
+            maxLength={800}
+            rows={3}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="excluded-paths">Pages the chatbot should skip</label>
+          <textarea
+            id="excluded-paths"
+            name="excluded_paths"
+            defaultValue={shop.excluded_paths?.join("\n") || ""}
+            placeholder={"/blogs\n/account"}
+            maxLength={1000}
+            rows={3}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="webhook-url">Webhook URL</label>
+          <input
+            id="webhook-url"
+            name="webhook_url"
+            type="url"
+            defaultValue={shop.webhook_url || ""}
+            placeholder="https://example.com/welcly"
+            maxLength={500}
+          />
+          {shop.api_key_prefix ? (
+            <p className="small muted">API key starts with {shop.api_key_prefix}</p>
+          ) : null}
+        </div>
+        <div className="field">
+          <label htmlFor="allowed-domains">Allowed domains for the embed</label>
+          <textarea
+            id="allowed-domains"
+            name="allowed_domains"
+            defaultValue={shop.allowed_domains?.join("\n") || ""}
+            placeholder={"shop.example\nwww.shop.example"}
+            maxLength={1000}
+            rows={3}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="starter-questions">Starter questions</label>
+          <textarea
+            id="starter-questions"
+            name="starter_questions"
+            defaultValue={shop.starter_questions?.join("\n") || ""}
+            placeholder={"Do you ship to Canada?\nWhat are your opening hours?"}
+            maxLength={800}
+            rows={4}
+          />
+          <p className="small muted">One question per line. Shown under the chat.</p>
+        </div>
+        <div className="field">
+          <label htmlFor="launcher-position">Launcher position</label>
+          <select
+            id="launcher-position"
+            name="launcher_position"
+            defaultValue={shop.launcher_position || "right"}
+          >
+            <option value="right">Bottom right</option>
+            <option value="left">Bottom left</option>
+          </select>
+        </div>
+        <div className="field">
+          <label className="consent" htmlFor="auto-language">
+            <input
+              id="auto-language"
+              name="auto_language"
+              type="checkbox"
+              value="true"
+              defaultChecked={shop.auto_language !== false}
+            />
+            <span>Reply in the visitor’s language (still grounded in your pages)</span>
+          </label>
+        </div>
+        <div className="field">
+          <label className="consent" htmlFor="show-powered">
+            <input
+              id="show-powered"
+              name="show_powered_by"
+              type="checkbox"
+              value="true"
+              defaultChecked={shop.show_powered_by !== false}
+            />
+            <span>Show “Powered by Welcly” (can hide on the paid plan)</span>
+          </label>
+        </div>
+        <div className="field catalog-refresh">
+          <p className="small muted">
+            Product prices come from the last crawl
+            {shop.catalog_fetched_at
+              ? ` (${new Date(shop.catalog_fetched_at).toLocaleDateString("en-GB", { timeZone: "UTC" })})`
+              : ""}
+            . They are never invented.
+          </p>
+          <button
+            className="btn secondary"
+            type="button"
+            disabled={refreshing}
+            onClick={async () => {
+              setRefreshing(true);
+              setError("");
+              try {
+                const response = await fetch(
+                  `/api/shops/${shop.slug}/catalog`,
+                  {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: "{}",
+                  },
+                );
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error);
+                setStatus(
+                  `Catalog refreshed · ${result.count} items from the site.`,
+                );
+                router.refresh();
+              } catch (e) {
+                setError(
+                  e instanceof Error ? e.message : "Catalog refresh failed.",
+                );
+              } finally {
+                setRefreshing(false);
+              }
+            }}
+          >
+            {refreshing ? "Refreshing products…" : "Refresh products now"}
+          </button>
+        </div>
+        <button className="btn" disabled={busy}>
+          {busy ? "Saving…" : "Save changes"}
+        </button>
+        {status && (
+          <p className="success" role="status">
+            {status}
+          </p>
+        )}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+      </form>
+      <aside className="settings-preview" aria-label="Live Mae preview">
+        <p className="small muted">Live preview</p>
+        <ChatPanel shop={previewShop} prompts={["Do you ship to Canada?"]} />
+      </aside>
+    </div>
   );
 }

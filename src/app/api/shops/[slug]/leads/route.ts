@@ -3,6 +3,8 @@ import { z } from "zod";
 import { getShop, saveLead } from "@/lib/store";
 import { body, failure, HttpError, limited, sameOrigin } from "@/lib/security";
 import { notifyOwner } from "@/lib/notify";
+import { dispatchShopEvent } from "@/lib/hooks";
+import { touchConversation } from "@/lib/feature-store";
 import type { Lead } from "@/lib/types";
 export async function POST(
   req: Request,
@@ -12,20 +14,26 @@ export async function POST(
     sameOrigin(req);
     const { slug } = await params;
     const shop = await getShop(slug);
-    if (!shop) throw new HttpError(404, "This clerk could not be found.");
+    if (!shop) throw new HttpError(404, "This chatbot could not be found.");
     await limited(req, `lead:${shop.id}`, 5, 3600);
-    const { email, note, when, kind } = await body(
+    const { email, phone, note, when, kind, conversation_id } = await body(
       req,
       z.object({
         email: z.email().max(254),
+        phone: z.string().trim().max(40).optional(),
         note: z.string().trim().max(1000).default(""),
         when: z.string().trim().max(120).default(""),
-        kind: z.enum(["email", "visit"]).default("email"),
+        kind: z.enum(["email", "visit", "handoff"]).default("email"),
+        conversation_id: z.string().uuid().optional(),
         consent: z.literal(true, {
           error: "Please agree to be contacted about your question.",
         }),
       }),
     );
+    if (kind !== "visit" && shop.leads_enabled === false)
+      throw new HttpError(400, "This chatbot is not collecting emails.");
+    if (kind === "visit" && shop.booking_enabled === false)
+      throw new HttpError(400, "This shop is not taking visit requests.");
     if (kind === "visit" && !shop.visits_enabled)
       throw new HttpError(400, "This shop is not taking visit requests.");
     if (kind === "visit" && when.length < 2)
@@ -34,6 +42,7 @@ export async function POST(
       id: randomUUID(),
       shop_id: shop.id,
       email,
+      phone: phone || null,
       kind,
       note:
         kind === "visit"
@@ -47,6 +56,18 @@ export async function POST(
     };
     await saveLead(lead);
     await notifyOwner(shop, lead);
+    void dispatchShopEvent(shop, "lead.created", {
+      lead_id: lead.id,
+      kind: lead.kind,
+      email: lead.email,
+    });
+    if (conversation_id) {
+      await touchConversation(conversation_id, {
+        needs_reply: true,
+        handoff_email: email,
+        handoff_note: lead.note,
+      });
+    }
     return Response.json({ ok: true });
   } catch (error) {
     return failure(error);

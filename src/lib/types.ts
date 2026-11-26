@@ -6,6 +6,43 @@ export type SourcePage = {
   text: string;
   fetched_at: string;
 };
+export type CrawlStatus = "pending" | "running" | "ready" | "failed";
+export type CatalogItem = {
+  id: string;
+  kind: "product" | "service";
+  title: string;
+  url: string;
+  image: string | null;
+  price: string | null;
+  price_raw: string | null;
+  variant: string | null;
+  description: string | null;
+  fetched_at: string;
+  /** From the store's public product data: in stock in at least one option. Null when unknown. */
+  available?: boolean | null;
+  /** Options that are sold out while others are in stock, e.g. "S, XL". */
+  sold_out_options?: string | null;
+};
+export type ShopBrand = {
+  logo_url: string | null;
+  brand_color: string | null;
+  brand_font: string | null;
+};
+/** Setup checklist progress. Each field is set once, the first time the step happens. */
+export type SetupState = {
+  customized_at?: string;
+  widget_seen_at?: string;
+  widget_seen_host?: string;
+  /** Welcome emails already sent, as days after signup: "0,1,3". */
+  onboarding_sent?: string;
+  /** What changed on the website at the last re-read, in one sentence, and when. */
+  last_changes?: string;
+  last_changes_at?: string;
+};
+export type ResyncInterval = "off" | "daily" | "weekly";
+export type ShopPlan = "draft" | "pro";
+export type ChatbotTone = "friendly" | "professional" | "playful" | "concise";
+export const CHATBOT_TONES: ChatbotTone[] = ["friendly", "professional", "playful", "concise"];
 export type Shop = {
   id: string;
   slug: string;
@@ -21,7 +58,62 @@ export type Shop = {
   created_at: string;
   message_count: number;
   message_period: string;
+  crawl_status?: CrawlStatus;
+  crawl_pages_done?: number;
+  crawl_pages_total?: number;
+  crawl_error?: string | null;
+  crawl_token?: string | null;
+  crawl_queue?: string[];
+  logo_url?: string | null;
+  brand_font?: string | null;
+  brand_locked?: boolean;
+  catalog?: CatalogItem[];
+  catalog_fetched_at?: string | null;
+  resync_interval?: ResyncInterval;
+  starter_questions?: string[];
+  launcher_position?: "left" | "right";
+  show_powered_by?: boolean;
+  auto_language?: boolean;
+  plan?: ShopPlan;
+  plan_status?: string;
+  billing_customer_id?: string | null;
+  billing_subscription_id?: string | null;
+  last_synced_at?: string | null;
+  booking_link?: string | null;
+  hours_open?: string | null;
+  hours_close?: string | null;
+  hours_tz?: string | null;
+  /** Extra origins allowed to embed the widget. Empty means the shop site only. */
+  allowed_domains?: string[];
+  /** Tone and rules. They cannot add facts that are not on the site. */
+  instructions?: string | null;
+  /** Path fragments the crawler skips, such as /blogs or /account. */
+  excluded_paths?: string[];
+  setup?: SetupState;
+  /** Owner switched the chatbot off: it takes emails instead of answering. */
+  paused?: boolean;
+  webhook_url?: string | null;
+  webhook_secret?: string | null;
+  api_key_hash?: string | null;
+  api_key_prefix?: string | null;
+  /** The chatbot's display name. Defaults to Mae. */
+  bot_name?: string | null;
+  tone?: ChatbotTone | null;
+  /** When false the chatbot never asks for an email or phone. */
+  leads_enabled?: boolean;
+  /** When false the chatbot never offers times, visits or a booking link. */
+  booking_enabled?: boolean;
+  /** Opt-in: visitors can look up a Shopify order with its number and email. */
+  order_lookup_enabled?: boolean;
+  shopify_domain?: string | null;
+  /** Reply languages. Empty means follow the visitor (auto). */
+  languages?: string[];
 };
+/**
+ * One chatbot. Stored in public.shops (one row per chatbot) and readable
+ * through the public.chatbots view. The owner is the shop account.
+ */
+export type Chatbot = Shop;
 export type PublicShop = Pick<
   Shop,
   | "id"
@@ -32,22 +124,76 @@ export type PublicShop = Pick<
   | "unknown_reply"
   | "brand_color"
   | "visits_enabled"
+  | "logo_url"
+  | "brand_font"
+  | "starter_questions"
+  | "launcher_position"
+  | "show_powered_by"
+  | "auto_language"
+  | "plan"
+  | "bot_name"
+  | "leads_enabled"
+  | "booking_enabled"
+  | "languages"
+  | "order_lookup_enabled"
 >;
 export type Lead = {
   id: string;
   shop_id: string;
   email: string;
+  phone?: string | null;
   note: string;
-  kind: "email" | "visit";
+  kind: "email" | "visit" | "handoff";
   created_at: string;
   notification_status: "pending" | "sent" | "unconfigured" | "failed";
+};
+export type BookingService = {
+  id: string;
+  shop_id: string;
+  name: string;
+  duration_min: number;
+  price: string | null;
+  created_at: string;
+};
+export type BookingSlot = {
+  id: string;
+  shop_id: string;
+  service_id: string;
+  starts_at: string;
+  created_at: string;
+};
+export type Booking = {
+  id: string;
+  shop_id: string;
+  service_id: string | null;
+  slot_id: string | null;
+  visitor_name: string | null;
+  email: string;
+  phone: string | null;
+  note: string | null;
+  status: "requested" | "cancelled";
+  created_at: string;
+};
+export type OpenSlot = {
+  id: string;
+  service_id: string;
+  service_name: string;
+  starts_at: string;
+  duration_min: number;
+  price: string | null;
 };
 export type Citation = { title: string; url: string; quote: string };
 export type Answer = {
   content: string;
   sources: Citation[];
   unknown: boolean;
-  prompt?: "email" | "visit";
+  prompt?: "email" | "visit" | "handoff" | "booking" | "order";
+  cards?: CatalogItem[];
+  chips?: string[];
+  slots?: OpenSlot[];
+  ask_contact?: boolean;
+  /** 0 to 1. Lower when the pages did not contain the answer. */
+  confidence?: number;
 };
 export type ChatMessage = {
   id: string;
@@ -55,6 +201,37 @@ export type ChatMessage = {
   role: "user" | "assistant";
   content: string;
   created_at: string;
+  conversation_id?: string | null;
+  unknown?: boolean;
+};
+export type ShopConversation = {
+  id: string;
+  shop_id: string;
+  started_at: string;
+  last_at: string;
+  visitor_lang: string | null;
+  needs_reply: boolean;
+  handoff_email: string | null;
+  handoff_note: string | null;
+  preview: string;
+};
+export type KnowledgeDoc = {
+  id: string;
+  shop_id: string;
+  kind: "text" | "pdf" | "qa";
+  title: string;
+  content: string;
+  page_id: string | null;
+  created_at: string;
+};
+export type ShopMember = {
+  id: string;
+  shop_id: string;
+  email: string;
+  user_id: string | null;
+  role: "owner" | "member";
+  invited_at: string;
+  accepted_at: string | null;
 };
 export function publicShop(s: Shop): PublicShop {
   return {
@@ -66,5 +243,23 @@ export function publicShop(s: Shop): PublicShop {
     unknown_reply: s.unknown_reply,
     brand_color: s.brand_color,
     visits_enabled: s.visits_enabled,
+    logo_url: s.logo_url || null,
+    brand_font: s.brand_font || null,
+    starter_questions: s.starter_questions || [],
+    launcher_position: s.launcher_position || "right",
+    show_powered_by: s.show_powered_by !== false,
+    auto_language: s.auto_language !== false,
+    plan: s.plan || "draft",
+    bot_name: botName(s),
+    leads_enabled: s.leads_enabled !== false,
+    booking_enabled: s.booking_enabled !== false,
+    languages: s.languages || [],
+    order_lookup_enabled: s.order_lookup_enabled === true,
   };
+}
+export function isPro(shop: Shop | PublicShop) {
+  return shop.plan === "pro";
+}
+export function botName(chatbot: Pick<Shop, "bot_name">) {
+  return chatbot.bot_name?.trim() || "Mae";
 }

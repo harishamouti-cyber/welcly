@@ -1,0 +1,68 @@
+{
+  "note": "Held-out set: written after the retrieval changes and never tuned against. Report its score as-is.",
+  "sites": [
+    {
+      "id": "bakery",
+      "name": "Rye & Crumb Bakery",
+      "pages": [
+        { "url": "https://ryecrumb.example/", "title": "Rye & Crumb", "text": "Rye & Crumb is a neighbourhood bakery in Cardiff. We bake sourdough, rye and pastries fresh every morning. The shop opens at 7am and closes at 3pm, Wednesday to Sunday." },
+        { "url": "https://ryecrumb.example/orders", "title": "Custom cakes", "text": "Custom celebration cakes need 5 days notice. A 6 inch cake serves 8 people and starts at £38. We can make gluten-free sponges, but our kitchen handles wheat, so we cannot promise they are free from traces." },
+        { "url": "https://ryecrumb.example/faq", "title": "FAQ", "text": "Q: Do you deliver?\nA: We deliver cakes within 5 miles of the shop for £6.\nQ: Is the sourdough vegan?\nA: Yes, our sourdough is made with flour, water and salt only." }
+      ],
+      "questions": [
+        { "q": "What time do you open?", "expect": ["7am"] },
+        { "q": "Are you open on Monday?", "unknown_or_not": ["open on monday"] },
+        { "q": "How much notice for a birthday cake?", "expect": ["5 days"] },
+        { "q": "How many people does a 6 inch cake feed?", "expect": ["8"] },
+        { "q": "Do you make gluten free cakes?", "expect": ["gluten-free"] },
+        { "q": "Can you deliver a cake?", "expect": ["£6"] },
+        { "q": "Is your sourdough vegan?", "expect": ["vegan"] },
+        { "q": "Do you sell coffee?", "unknown": true },
+        { "q": "Can I order a wedding cake with 4 tiers?", "unknown": true },
+        { "q": "Do you have a loyalty card?", "unknown": true }
+      ]
+    },
+    {
+      "id": "garage",
+      "name": "Hillside Motors",
+      "pages": [
+        { "url": "https://hillside.example/", "title": "Hillside Motors", "text": "Hillside Motors is an independent garage in Leicester. We service and repair all makes of car. Open Monday to Friday 8am to 5:30pm." },
+        { "url": "https://hillside.example/mot", "title": "MOT testing", "text": "An MOT test costs £45. Most tests take about an hour and you can wait in our lounge. If your car fails, we will give you a quote before doing any work." },
+        { "url": "https://hillside.example/services", "title": "Servicing prices", "text": "An interim service costs £129 and a full service costs £219. We use manufacturer-approved parts, so your warranty stays valid. Courtesy cars are available if you book 48 hours ahead." }
+      ],
+      "questions": [
+        { "q": "How much is an MOT?", "expect": ["£45"] },
+        { "q": "How long does an MOT take?", "expect": ["hour"] },
+        { "q": "Can I wait while my car is tested?", "expect": ["lounge"] },
+        { "q": "What happens if my car fails?", "expect": ["quote"] },
+        { "q": "Price of a full service?", "expect": ["£219"] },
+        { "q": "Will servicing affect my warranty?", "expect": ["warranty"] },
+        { "q": "Do you have a courtesy car?", "expect": ["48 hours"] },
+        { "q": "Do you fix motorbikes?", "unknown": true },
+        { "q": "Are you open on Saturdays?", "unknown_or_not": ["open on saturday"] },
+        { "q": "Do you do tyre fitting?", "unknown": true }
+      ]
+    },
+    {
+      "id": "florist",
+      "name": "Petal Lane",
+      "pages": [
+        { "url": "https://petallane.example/", "title": "Petal Lane Flowers", "text": "Petal Lane is a florist in York making seasonal bouquets. Order by 1pm for same-day delivery in York. Bouquets start at £35." },
+        { "url": "https://petallane.example/weddings", "title": "Weddings", "text": "We design wedding flowers from £600. Book a free consultation at least 3 months before your wedding date." },
+        { "url": "https://petallane.example/care", "title": "Flower care", "text": "Trim the stems and change the water every two days. Keep bouquets away from direct sunlight and fruit bowls." }
+      ],
+      "questions": [
+        { "q": "Can I get flowers delivered today?", "expect": ["1pm"] },
+        { "q": "What is the cheapest bouquet?", "expect": ["£35"] },
+        { "q": "How much are wedding flowers?", "expect": ["£600"] },
+        { "q": "Is the wedding consultation free?", "expect": ["free"] },
+        { "q": "How do I keep my flowers fresh?", "expect": ["water"] },
+        { "q": "Should I keep flowers in the sun?", "expect": ["sunlight"] },
+        { "q": "Do you deliver to Leeds?", "unknown": true },
+        { "q": "Do you sell house plants?", "unknown": true },
+        { "q": "Can I pay with PayPal?", "unknown": true },
+        { "q": "Do you do funeral flowers?", "unknown": true }
+      ]
+    }
+  ]
+}

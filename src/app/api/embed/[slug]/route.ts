@@ -1,6 +1,9 @@
 import { getShop } from "@/lib/store";
 import { appUrl } from "@/lib/config";
-import { shopOrigins } from "@/lib/origins";
+import { shopOrigins } from "@/lib/security";
+import { botName, isPro } from "@/lib/types";
+import { after } from "next/server";
+import { markSetup } from "@/lib/setup";
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ slug: string }> },
@@ -9,11 +12,28 @@ export async function GET(
     shop = await getShop(slug);
   if (!shop) return Response.json({ error: "Not found" }, { status: 404 });
   const origin = new URL(req.url).searchParams.get("origin");
-  const allowed = [new URL(appUrl).origin, ...shopOrigins(shop.site_url)];
-  if (!origin || !allowed.includes(origin))
+  const allowed = shopOrigins(shop, [appUrl]);
+  if (!origin || !allowed.has(origin))
     return Response.json({ error: "Origin not enabled" }, { status: 403 });
+  // First time the widget loads on a real site (not Welcly's own preview), tick "installed".
+  if (origin !== new URL(appUrl).origin && !shop.setup?.widget_seen_at) {
+    after(() =>
+      markSetup(shop, {
+        widget_seen_at: new Date().toISOString(),
+        widget_seen_host: new URL(origin).hostname,
+      }).catch(() => undefined),
+    );
+  }
   return Response.json(
-    { name: shop.name },
+    {
+      name: shop.name,
+      bot_name: botName(shop),
+      brand_color: shop.brand_color,
+      logo_url: shop.logo_url || null,
+      launcher_position: shop.launcher_position || "right",
+      show_powered_by: isPro(shop) ? shop.show_powered_by !== false : true,
+      greeting: shop.greeting,
+    },
     {
       headers: {
         "Access-Control-Allow-Origin": origin,

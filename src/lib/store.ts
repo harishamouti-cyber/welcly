@@ -2,16 +2,21 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { adminDb } from "./supabase";
-import { hasDatabase, requireStorage, MESSAGE_CAP } from "./config";
+import { hasDatabase, requireStorage } from "./config";
+import { effectivePlan, messageLimit } from "./plans";
 import { demoShop, demoPages } from "./demo";
 import type { Shop, SourcePage, Lead, ChatMessage } from "./types";
+import type { TextChunk } from "./rag/chunk";
 
 type State = {
   shops: Shop[];
   pages: SourcePage[];
   leads: Lead[];
   messages: ChatMessage[];
+  chunks: TextChunk[];
   limits: Record<string, { count: number; until: number }>;
+  /** Monthly message pool per owner, keyed `${owner_id}:${YYYY-MM}`. */
+  usage?: Record<string, number>;
 };
 const file = path.join(process.cwd(), ".data", "welcly.json");
 let queue: Promise<unknown> = Promise.resolve();
@@ -24,9 +29,17 @@ async function local<T>(
     let state: State;
     try {
       state = JSON.parse(await readFile(file, "utf8"));
+      if (!Array.isArray(state.chunks)) state.chunks = [];
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-      state = { shops: [], pages: [], leads: [], messages: [], limits: {} };
+      state = {
+        shops: [],
+        pages: [],
+        leads: [],
+        messages: [],
+        chunks: [],
+        limits: {},
+      };
     }
     const result = await fn(state);
     if (write) {
@@ -43,9 +56,27 @@ async function local<T>(
 function check(error: { message: string } | null) {
   if (error) {
     console.error("Welcly database operation failed:", error.message);
-    throw new Error("The clerk service is temporarily unavailable.");
+    // Surface a retryable user message — never raw Postgres/Supabase text.
+    throw new Error(
+      "We could not save your chatbot just now. Please try again in a moment.",
+    );
   }
 }
+export async function shopByApiKey(token: string): Promise<Shop | null> {
+  const { hash } = await import("./security");
+  const digest = hash(token);
+  if (hasDatabase) {
+    const { data, error } = await adminDb()
+      .from("shops")
+      .select("*")
+      .eq("api_key_hash", digest)
+      .maybeSingle();
+    check(error);
+    return data;
+  }
+  return local((s) => s.shops.find((shop) => shop.api_key_hash === digest) || null);
+}
+
 export async function getShop(slug: string): Promise<Shop | null> {
   if (slug === demoShop.slug) return demoShop;
   if (!/^[a-z0-9-]{1,90}$/.test(slug)) return null;
@@ -73,18 +104,68 @@ export async function getPages(shopId: string): Promise<SourcePage[]> {
   }
   return local((s) => s.pages.filter((x) => x.shop_id === shopId));
 }
-export async function createShop(shop: Shop, pages: SourcePage[]) {
+export class ChatbotLimitError extends Error {}
+
+/**
+ * Creates one chatbot and its first pages. When `maxChatbots` is set and the
+ * chatbot has an owner, the database refuses to go over that count.
+ */
+export async function createChatbot(
+  chatbot: Shop,
+  pages: SourcePage[],
+  maxChatbots?: number,
+) {
   if (hasDatabase) {
-    const { error } = await adminDb().rpc("create_clerk", {
-      shop_data: shop,
+    const { error } = await adminDb().rpc("create_chatbot", {
+      shop_data: chatbot,
       page_data: pages,
+      max_chatbots: maxChatbots ?? null,
     });
+    if (error && /chatbot_limit_reached/.test(error.message))
+      throw new ChatbotLimitError("Chatbot limit reached.");
     check(error);
     return;
   }
   await local((s) => {
-    s.shops.push(shop);
+    if (
+      chatbot.owner_id &&
+      maxChatbots != null &&
+      s.shops.filter((x) => x.owner_id === chatbot.owner_id).length >= maxChatbots
+    )
+      throw new ChatbotLimitError("Chatbot limit reached.");
+    s.shops.push(chatbot);
     s.pages.push(...pages);
+  }, true);
+}
+
+/** Removes one chatbot. Pages, chunks, leads and messages cascade. */
+export async function deleteChatbot(id: string) {
+  if (id === demoShop.id) return;
+  if (hasDatabase) {
+    check((await adminDb().from("shops").delete().eq("id", id)).error);
+    return;
+  }
+  await local((s) => {
+    s.shops = s.shops.filter((x) => x.id !== id);
+    s.pages = s.pages.filter((x) => x.shop_id !== id);
+    s.chunks = (s.chunks || []).filter((x) => x.shop_id !== id);
+    s.leads = s.leads.filter((x) => x.shop_id !== id);
+    s.messages = s.messages.filter((x) => x.shop_id !== id);
+  }, true);
+}
+
+/** Billing changes apply to every chatbot the owner has. */
+export async function setOwnerPlan(
+  ownerId: string,
+  patch: Pick<Shop, "plan" | "plan_status"> &
+    Partial<Pick<Shop, "show_powered_by" | "billing_customer_id" | "billing_subscription_id">>,
+) {
+  if (hasDatabase) {
+    check((await adminDb().from("shops").update(patch).eq("owner_id", ownerId)).error);
+    return;
+  }
+  await local((s) => {
+    for (const shop of s.shops) if (shop.owner_id === ownerId) Object.assign(shop, patch);
   }, true);
 }
 export async function replacePages(
@@ -94,24 +175,26 @@ export async function replacePages(
 ) {
   if (shopId === demoShop.id) return;
   if (hasDatabase) {
-    if (!pages.length) throw new Error("A re-crawl returned no pages.");
     const db = adminDb();
-    // Write the fresh pages first, so a failed write never leaves the clerk
-    // with nothing to answer from. Then remove pages that are no longer found.
-    check(
-      (await db.from("pages").upsert(pages, { onConflict: "shop_id,url" }))
-        .error,
-    );
+    // Pages are written before the old ones are removed, so a failed write leaves the chatbot
+    // with its old pages instead of none. (shop_id, url) is unique, so a page at an address the
+    // chatbot already has keeps that row's id and is updated in place. The ids are set on the
+    // caller's page objects too, because their search chunks are indexed against them next.
+    // The owner's uploads and Q&A (welcly:// pages) are never touched.
+    const existing = await db.from("pages").select("id,url").eq("shop_id", shopId);
+    check(existing.error);
+    const idByUrl = new Map((existing.data || []).map((row) => [row.url as string, row.id as string]));
+    for (const page of pages) {
+      const id = idByUrl.get(page.url);
+      if (id) page.id = id;
+    }
+    if (pages.length) check((await db.from("pages").upsert(pages, { onConflict: "id" })).error);
     const keep = pages.map((p) => p.id);
-    check(
-      (
-        await db
-          .from("pages")
-          .delete()
-          .eq("shop_id", shopId)
-          .not("id", "in", `(${keep.join(",")})`)
-      ).error,
-    );
+    const keepList = `(${keep.map((id) => `"${id}"`).join(",")})`;
+    const stalePages = db.from("pages").delete().eq("shop_id", shopId).not("url", "like", "welcly://%");
+    check((await (keep.length ? stalePages.not("id", "in", keepList) : stalePages)).error);
+    // Chunks of removed pages go with them (ON DELETE CASCADE); chunks of kept pages are rebuilt
+    // by indexPages right after.
     check(
       (await db.from("shops").update({ site_url: siteUrl }).eq("id", shopId))
         .error,
@@ -119,12 +202,153 @@ export async function replacePages(
     return;
   }
   await local((s) => {
+    if (!s.chunks) s.chunks = [];
     const shop = s.shops.find((x) => x.id === shopId);
     if (!shop) throw new Error("Shop not found.");
-    if (!pages.length) throw new Error("A re-crawl returned no pages.");
     shop.site_url = siteUrl;
-    s.pages = [...s.pages.filter((x) => x.shop_id !== shopId), ...pages];
+    const kept = (url: string) => url.startsWith("welcly://");
+    s.pages = [...s.pages.filter((x) => x.shop_id !== shopId || kept(x.url)), ...pages];
+    s.chunks = s.chunks.filter((x) => x.shop_id !== shopId || kept(x.url));
   }, true);
+}
+/** Removes one page and its search chunks (the owner excluded it). */
+export async function removePage(shopId: string, pageId: string) {
+  if (shopId === demoShop.id) return;
+  if (hasDatabase) {
+    const db = adminDb();
+    check((await db.from("page_chunks").delete().eq("shop_id", shopId).eq("page_id", pageId)).error);
+    check((await db.from("pages").delete().eq("shop_id", shopId).eq("id", pageId)).error);
+    return;
+  }
+  await local((s) => {
+    s.pages = s.pages.filter((x) => !(x.shop_id === shopId && x.id === pageId));
+    s.chunks = (s.chunks || []).filter((x) => !(x.shop_id === shopId && x.page_id === pageId));
+  }, true);
+}
+export async function appendPages(shopId: string, pages: SourcePage[]) {
+  if (!pages.length || shopId === demoShop.id) return;
+  if (hasDatabase) {
+    check((await adminDb().from("pages").insert(pages)).error);
+    return;
+  }
+  await local((s) => {
+    s.pages.push(...pages);
+  }, true);
+}
+export async function replaceChunks(shopId: string, chunks: TextChunk[]) {
+  if (shopId === demoShop.id) return;
+  if (hasDatabase) {
+    const db = adminDb();
+    check(
+      (await db.from("page_chunks").delete().eq("shop_id", shopId).not("url", "like", "welcly://%"))
+        .error,
+    );
+    if (!chunks.length) return;
+    const rows = chunks.map((c) => ({
+      id: c.id,
+      shop_id: c.shop_id,
+      page_id: c.page_id,
+      url: c.url,
+      title: c.title,
+      content: c.content,
+      token_estimate: c.token_estimate,
+      embedding: c.embedding || null,
+    }));
+    for (let i = 0; i < rows.length; i += 80) {
+      check((await db.from("page_chunks").insert(rows.slice(i, i + 80))).error);
+    }
+    return;
+  }
+  await local((s) => {
+    if (!s.chunks) s.chunks = [];
+    s.chunks = [
+      ...s.chunks.filter((x) => x.shop_id !== shopId || x.url.startsWith("welcly://")),
+      ...chunks.filter((c) => !c.url.startsWith("welcly://")),
+    ];
+  }, true);
+}
+export async function appendChunks(shopId: string, chunks: TextChunk[]) {
+  if (!chunks.length || shopId === demoShop.id) return;
+  if (hasDatabase) {
+    const rows = chunks.map((c) => ({
+      id: c.id,
+      shop_id: c.shop_id,
+      page_id: c.page_id,
+      url: c.url,
+      title: c.title,
+      content: c.content,
+      token_estimate: c.token_estimate,
+      embedding: c.embedding || null,
+    }));
+    for (let i = 0; i < rows.length; i += 80) {
+      check(
+        (await adminDb().from("page_chunks").insert(rows.slice(i, i + 80)))
+          .error,
+      );
+    }
+    return;
+  }
+  await local((s) => {
+    if (!s.chunks) s.chunks = [];
+    s.chunks.push(...chunks);
+  }, true);
+}
+export async function getChunks(shopId: string): Promise<TextChunk[]> {
+  if (shopId === demoShop.id) return [];
+  if (hasDatabase) {
+    const { data, error } = await adminDb()
+      .from("page_chunks")
+      .select("id,shop_id,page_id,url,title,content,token_estimate")
+      .eq("shop_id", shopId)
+      .limit(4000);
+    check(error);
+    return (data || []) as TextChunk[];
+  }
+  return local((s) => {
+    if (!s.chunks) s.chunks = [];
+    return s.chunks.filter((x) => x.shop_id === shopId);
+  });
+}
+export async function matchChunks(
+  shopId: string,
+  embedding: number[],
+  matchCount = 8,
+): Promise<
+  {
+    id: string;
+    page_id: string;
+    url: string;
+    title: string;
+    content: string;
+    similarity: number;
+  }[]
+> {
+  if (!hasDatabase) {
+    const chunks = await getChunks(shopId);
+    const { cosine } = await import("./rag/embed");
+    return chunks
+      .filter((c) => c.embedding)
+      .map((c) => ({
+        id: c.id,
+        page_id: c.page_id,
+        url: c.url,
+        title: c.title,
+        content: c.content,
+        similarity: cosine(embedding, c.embedding as number[]),
+      }))
+      .sort((a, b) => b.similarity - a.similarity)
+      .slice(0, matchCount);
+  }
+  const { data, error } = await adminDb().rpc("match_page_chunks", {
+    target_shop: shopId,
+    query_embedding: embedding,
+    match_count: matchCount,
+  });
+  if (error) {
+    console.error("Welcly vector match failed:", error.message);
+    return [];
+  }
+  return data || [];
 }
 export async function updateShop(
   id: string,
@@ -139,6 +363,48 @@ export async function updateShop(
       | "notify_email"
       | "owner_id"
       | "claim_hash"
+      | "crawl_status"
+      | "crawl_pages_done"
+      | "crawl_pages_total"
+      | "crawl_error"
+      | "crawl_token"
+      | "crawl_queue"
+      | "site_url"
+      | "logo_url"
+      | "brand_font"
+      | "brand_locked"
+      | "catalog"
+      | "catalog_fetched_at"
+      | "resync_interval"
+      | "starter_questions"
+      | "launcher_position"
+      | "show_powered_by"
+      | "auto_language"
+      | "plan"
+      | "plan_status"
+      | "billing_customer_id"
+      | "billing_subscription_id"
+      | "last_synced_at"
+      | "booking_link"
+      | "hours_open"
+      | "hours_close"
+      | "hours_tz"
+      | "allowed_domains"
+      | "instructions"
+      | "excluded_paths"
+      | "webhook_url"
+      | "webhook_secret"
+      | "api_key_hash"
+      | "api_key_prefix"
+      | "bot_name"
+      | "tone"
+      | "leads_enabled"
+      | "booking_enabled"
+      | "languages"
+      | "order_lookup_enabled"
+      | "shopify_domain"
+      | "setup"
+      | "paused"
     >
   >,
 ) {
@@ -163,8 +429,14 @@ export async function listShops(ownerId: string): Promise<Shop[]> {
     check(error);
     return data || [];
   }
-  return [];
+  return local((s) =>
+    s.shops
+      .filter((x) => x.owner_id === ownerId)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at)),
+  );
 }
+/** Every chatbot an owner has. */
+export const listChatbots = listShops;
 export async function getLeads(id: string): Promise<Lead[]> {
   if (hasDatabase) {
     const { data, error } = await adminDb()
@@ -248,26 +520,71 @@ export async function consumeLimit(
     return bucket.count <= limit;
   }, true);
 }
-export async function consumeMessage(shopId: string) {
-  if (shopId === demoShop.id) return true;
+export function messageCapForPlan(plan?: string | null, status?: string | null) {
+  return messageLimit(effectivePlan(plan, status));
+}
+
+/**
+ * Counts one visitor message. Owned chatbots share one monthly pool per
+ * owner (Draft 200, Pro 1,000). Unclaimed drafts use their own counter.
+ */
+export async function consumeMessage(
+  chatbot: Pick<Shop, "id" | "owner_id" | "plan" | "plan_status">,
+) {
+  if (chatbot.id === demoShop.id) return true;
+  const cap = messageCapForPlan(chatbot.plan, chatbot.plan_status);
   if (hasDatabase) {
-    const { data, error } = await adminDb().rpc("consume_shop_message", {
-      target_shop: shopId,
-      max_messages: MESSAGE_CAP,
-    });
+    const { data, error } = chatbot.owner_id
+      ? await adminDb().rpc("consume_account_message", {
+          target_owner: chatbot.owner_id,
+          target_chatbot: chatbot.id,
+          max_messages: cap,
+        })
+      : await adminDb().rpc("consume_shop_message", {
+          target_shop: chatbot.id,
+          max_messages: cap,
+        });
     check(error);
     return Boolean(data);
   }
   return local((s) => {
-    const shop = s.shops.find((x) => x.id === shopId);
+    const shop = s.shops.find((x) => x.id === chatbot.id);
     if (!shop) return false;
     const period = new Date().toISOString().slice(0, 7);
     if (shop.message_period !== period) {
       shop.message_period = period;
       shop.message_count = 0;
     }
-    if (shop.message_count >= MESSAGE_CAP) return false;
+    if (chatbot.owner_id) {
+      s.usage ||= {};
+      const key = `${chatbot.owner_id}:${period}`;
+      if ((s.usage[key] || 0) >= cap) return false;
+      s.usage[key] = (s.usage[key] || 0) + 1;
+    } else if (shop.message_count >= cap) return false;
     shop.message_count++;
     return true;
   }, true);
+}
+
+/** Messages used this month by an owner (all chatbots) or one unclaimed draft. */
+export async function messagesUsed(
+  chatbot: Pick<Shop, "id" | "owner_id" | "message_count" | "message_period">,
+) {
+  const period = new Date().toISOString().slice(0, 7);
+  if (!chatbot.owner_id)
+    return chatbot.message_period === period ? chatbot.message_count : 0;
+  if (hasDatabase) {
+    const { data, error } = await adminDb()
+      .from("account_usage")
+      .select("message_count")
+      .eq("owner_id", chatbot.owner_id)
+      .eq("period", period)
+      .maybeSingle();
+    if (error) {
+      console.error("Welcly usage read failed:", error.message);
+      return chatbot.message_period === period ? chatbot.message_count : 0;
+    }
+    return data?.message_count || 0;
+  }
+  return local((s) => s.usage?.[`${chatbot.owner_id}:${period}`] || 0);
 }
