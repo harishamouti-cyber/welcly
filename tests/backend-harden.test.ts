@@ -6,6 +6,10 @@ process.env.WELCLY_LOCAL_MODE = "true";
 delete process.env.NEXT_PUBLIC_SUPABASE_URL;
 delete process.env.SUPABASE_SERVICE_ROLE_KEY;
 for (const key of [
+  "TOKENROUTER_API_KEY",
+  "TOKENROUTER_BASE_URL",
+  "TOKENROUTER_MODEL",
+  "TOKENROUTER_LIGHT_MODEL",
   "AZURE_OPENAI_API_KEY",
   "AZURE_OPENAI_ENDPOINT",
   "AZURE_OPENAI_DEPLOYMENT",
@@ -146,6 +150,57 @@ test("a 400 from one provider falls through to the next", async () => {
   } finally {
     setProviderFetch(null);
     delete process.env.GROQ_API_KEY;
+    delete process.env.OPENROUTER_API_KEY;
+  }
+});
+
+test("token router goes first with its free model and falls back on error", async () => {
+  process.env.TOKENROUTER_API_KEY = "test-tokenrouter";
+  process.env.OPENROUTER_API_KEY = "test-openrouter";
+  const { completeChat, configuredProviders, setProviderFetch } = await import(
+    "../src/lib/providers"
+  );
+  const calls: { url: string; model: string; auth: string }[] = [];
+  let tokenRouterStatus = 200;
+  setProviderFetch(async (input, init) => {
+    const url = String(input);
+    const body = JSON.parse(String(init?.body || "{}")) as { model?: string };
+    const headers = (init?.headers || {}) as Record<string, string>;
+    calls.push({ url, model: body.model || "", auth: headers.Authorization || "" });
+    if (url.includes("tokenrouter.com") && tokenRouterStatus !== 200) {
+      return new Response("busy", { status: tokenRouterStatus });
+    }
+    const content = url.includes("tokenrouter.com") ? "from-tokenrouter" : "from-openrouter";
+    return new Response(JSON.stringify({ choices: [{ message: { content } }] }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  });
+  try {
+    assert.deepEqual(configuredProviders(), ["tokenrouter", "openrouter"]);
+    const first = await completeChat({ tier: "strong", messages: [{ role: "user", content: "hi" }] });
+    assert.equal(first, "from-tokenrouter");
+    assert.equal(calls[0].url, "https://api.tokenrouter.com/v1/chat/completions");
+    assert.equal(calls[0].model, "deepseek/deepseek-v4.1-flash-1017-free");
+    assert.equal(calls[0].auth, "Bearer test-tokenrouter");
+
+    process.env.TOKENROUTER_LIGHT_MODEL = "moonshotai/kimi-k3";
+    calls.length = 0;
+    await completeChat({ tier: "light", messages: [{ role: "user", content: "hi" }] });
+    assert.equal(calls[0].model, "moonshotai/kimi-k3");
+
+    tokenRouterStatus = 429;
+    calls.length = 0;
+    const fallback = await completeChat({
+      tier: "strong",
+      messages: [{ role: "user", content: "hi" }],
+    });
+    assert.equal(fallback, "from-openrouter");
+    assert.equal(calls.length, 2);
+  } finally {
+    setProviderFetch(null);
+    delete process.env.TOKENROUTER_API_KEY;
+    delete process.env.TOKENROUTER_LIGHT_MODEL;
     delete process.env.OPENROUTER_API_KEY;
   }
 });

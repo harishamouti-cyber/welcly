@@ -5,7 +5,7 @@ import { test } from "node:test";
 process.env.WELCLY_LOCAL_MODE = "true";
 delete process.env.NEXT_PUBLIC_SUPABASE_URL;
 delete process.env.SUPABASE_SERVICE_ROLE_KEY;
-for (const key of ["AZURE_OPENAI_API_KEY", "ORCAROUTER_API_KEY", "AGENTROUTER_API_KEY", "GEMINI_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY"])
+for (const key of ["TOKENROUTER_API_KEY", "AZURE_OPENAI_API_KEY", "ORCAROUTER_API_KEY", "AGENTROUTER_API_KEY", "GEMINI_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY"])
   delete process.env[key];
 
 type Shop = import("../src/lib/types").Shop;

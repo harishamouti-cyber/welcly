@@ -2,7 +2,8 @@
  * Ordered chat providers. A missing key is skipped. A 429, timeout, or
  * upstream error falls through to the next configured provider.
  *
- * Order: Azure OpenAI, OrcaRouter, AgentRouter, Gemini, Groq, OpenRouter.
+ * Order: Token Router, Azure OpenAI, OrcaRouter, AgentRouter, Gemini, Groq,
+ * OpenRouter.
  */
 
 import { logEvent } from "./log";
@@ -14,6 +15,7 @@ export type ChatMessage = {
 };
 
 export type ProviderId =
+  | "tokenrouter"
   | "azure"
   | "orcarouter"
   | "agentrouter"
@@ -131,8 +133,32 @@ async function openAiCompatible(
   return text;
 }
 
+/** Free DeepSeek V4.1 Flash on Token Router. Override with TOKENROUTER_MODEL. */
+const TOKENROUTER_FREE_MODEL = "deepseek/deepseek-v4.1-flash-1017-free";
+
 function buildProviders(): Provider[] {
   const list: Provider[] = [];
+
+  const tokenRouter = env("TOKENROUTER_API_KEY");
+  if (tokenRouter) {
+    list.push({
+      id: "tokenrouter",
+      complete: (opts) =>
+        openAiCompatible(
+          "tokenrouter",
+          env("TOKENROUTER_BASE_URL") || "https://api.tokenrouter.com/v1",
+          tokenRouter,
+          modelFor(
+            opts.tier,
+            "TOKENROUTER_MODEL",
+            "TOKENROUTER_LIGHT_MODEL",
+            TOKENROUTER_FREE_MODEL,
+            TOKENROUTER_FREE_MODEL,
+          ),
+          opts,
+        ),
+    });
+  }
 
   if (azureChatConfigured()) {
     list.push({
