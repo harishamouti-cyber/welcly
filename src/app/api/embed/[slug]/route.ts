@@ -2,6 +2,7 @@ import { getShop } from "@/lib/store";
 import { appUrl } from "@/lib/config";
 import { shopOrigins } from "@/lib/security";
 import { botName, isPro } from "@/lib/types";
+import { contrastInk } from "@/lib/contrast";
 import { after } from "next/server";
 import { markSetup } from "@/lib/setup";
 export async function GET(
@@ -29,6 +30,8 @@ export async function GET(
       name: shop.name,
       bot_name: botName(shop),
       brand_color: shop.brand_color,
+      brand_ink: contrastInk(shop.brand_color || "#2438A8"),
+      widget_theme: shop.setup?.widget_theme || "light",
       logo_url: shop.logo_url || null,
       launcher_position: shop.launcher_position || "right",
       show_powered_by: isPro(shop) ? shop.show_powered_by !== false : true,

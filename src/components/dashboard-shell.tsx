@@ -10,10 +10,12 @@ import { publicShop } from "@/lib/types";
 export function DashboardShell({
   shop,
   active,
+  badges,
   children,
 }: {
   shop: Shop;
   active: string;
+  badges?: { unanswered?: number; leads?: number };
   children: React.ReactNode;
 }) {
   return (
@@ -88,15 +90,24 @@ export function DashboardShell({
             ).map(([group, items]) => (
               <div key={group}>
                 <p className="studio-group">{group}</p>
-                {items.map(([suffix, label]) => (
-                  <Link
-                    href={`/dashboard/${shop.slug}${suffix}`}
-                    key={label}
-                    aria-current={active === suffix ? "page" : undefined}
-                  >
-                    {label}
-                  </Link>
-                ))}
+                {items.map(([suffix, label]) => {
+                  const count =
+                    suffix === "/conversations"
+                      ? badges?.unanswered
+                      : suffix === "/leads"
+                        ? badges?.leads
+                        : undefined;
+                  return (
+                    <Link
+                      href={`/dashboard/${shop.slug}${suffix}`}
+                      key={label}
+                      aria-current={active === suffix ? "page" : undefined}
+                    >
+                      <span>{label}</span>
+                      {count ? <span className="nav-badge">{count}</span> : null}
+                    </Link>
+                  );
+                })}
               </div>
             ))}
           </nav>

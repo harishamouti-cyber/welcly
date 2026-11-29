@@ -5,8 +5,10 @@ import { SettingsForm } from "@/components/settings-form";
 import { ApiKeyButton } from "@/components/api-key-button";
 import { DeleteChatbot } from "@/components/delete-chatbot";
 import { OrderLookupPanel } from "@/components/order-lookup-panel";
+import { PrivacyPanel } from "@/components/privacy-panel";
 import { getShopifyToken } from "@/lib/secrets";
 import { normalizeShopDomain } from "@/lib/shopify-orders";
+import { shopifyOAuthConfigured } from "@/lib/shopify-oauth";
 import { messageCapForPlan, messagesUsed } from "@/lib/store";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -66,8 +68,11 @@ export default async function Settings({
         connected={Boolean(await getShopifyToken(shop.id))}
         domain={shop.shopify_domain || null}
         suggestedDomain={normalizeShopDomain(shop.site_url)}
+        oauthReady={shopifyOAuthConfigured()}
+        webhooksRegisteredAt={shop.setup?.shopify_webhooks_registered_at || null}
       />
       <ApiKeyButton slug={shop.slug} />
+      <PrivacyPanel slug={shop.slug} />
       <p className="allowance small muted">
         {(await messagesUsed(shop)).toLocaleString("en-US")} of{" "}
         {messageCapForPlan(shop.plan, shop.plan_status).toLocaleString("en-US")} messages used this calendar

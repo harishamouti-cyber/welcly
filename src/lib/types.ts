@@ -63,6 +63,12 @@ export type SetupState = {
   /** Lightweight sales attribution counters (no visitor PII). */
   sales_clicks?: number;
   sales_carts?: number;
+  /** Widget surface appearance: light (default), dark, or auto (follows OS). */
+  widget_theme?: "light" | "dark" | "auto";
+  /** GDPR conversation retention window in days (0 = keep indefinitely). */
+  retention_days?: 0 | 30 | 90 | 365;
+  /** Timestamp when Shopify real-time webhooks were last registered. */
+  shopify_webhooks_registered_at?: string;
 };
 export type ResyncInterval = "off" | "daily" | "weekly";
 export type ShopPlan = "draft" | "pro";
@@ -161,7 +167,9 @@ export type PublicShop = Pick<
   | "booking_enabled"
   | "languages"
   | "order_lookup_enabled"
->;
+> & {
+  widget_theme?: "light" | "dark" | "auto";
+};
 export type Lead = {
   id: string;
   shop_id: string;
@@ -280,6 +288,7 @@ export function publicShop(s: Shop): PublicShop {
     booking_enabled: s.booking_enabled !== false,
     languages: s.languages || [],
     order_lookup_enabled: s.order_lookup_enabled === true,
+    widget_theme: s.setup?.widget_theme || "light",
   };
 }
 export function isPro(shop: Shop | PublicShop) {

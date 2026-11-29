@@ -27,3 +27,9 @@ Welcly is a standalone web SaaS that turns an online shop's public website into 
 - About: /about
 - Privacy: /privacy
 - Terms: /terms
+
+## Free Tool & Comparisons
+- Store Trust Grader: /grader
+- Welcly vs Chatbase: /vs/chatbase
+- Welcly vs Tidio: /vs/tidio
+- Welcly vs Gorgias: /vs/gorgias

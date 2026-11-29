@@ -91,6 +91,22 @@ export async function getShop(slug: string): Promise<Shop | null> {
   }
   return local((s) => s.shops.find((x) => x.slug === slug) || null);
 }
+export async function getShopByShopifyDomain(domain: string): Promise<Shop | null> {
+  const clean = domain.trim().toLowerCase();
+  if (!clean) return null;
+  if (hasDatabase) {
+    const { data, error } = await adminDb()
+      .from("shops")
+      .select("*")
+      .eq("shopify_domain", clean)
+      .maybeSingle();
+    check(error);
+    return data;
+  }
+  return local(
+    (s) => s.shops.find((x) => (x.shopify_domain || "").toLowerCase() === clean) || null,
+  );
+}
 export async function getPages(shopId: string): Promise<SourcePage[]> {
   if (shopId === demoShop.id) return demoPages;
   if (hasDatabase) {

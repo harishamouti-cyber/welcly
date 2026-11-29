@@ -9,6 +9,7 @@ import type {
 } from "@/lib/types";
 import { Mark, Arrow } from "./brand";
 import { CatalogCards } from "./catalog-cards";
+import { contrastInk } from "@/lib/contrast";
 type Message = {
   role: "user" | "assistant";
   content: string;
@@ -61,7 +62,8 @@ export function ChatPanel({
     [conversationId, setConversationId] = useState<string | null>(null),
     [pageUrl, setPageUrl] = useState<string | undefined>(undefined),
     [orderOpen, setOrderOpen] = useState(false),
-    [orderBusy, setOrderBusy] = useState(false);
+    [orderBusy, setOrderBusy] = useState(false),
+    [feedbackGiven, setFeedbackGiven] = useState<Record<string, "up" | "down">>({});
   useEffect(() => {
     if (typeof window === "undefined") return;
     const onMsg = (ev: MessageEvent) => {
@@ -69,8 +71,17 @@ export function ChatPanel({
         setPageUrl(String(ev.data.welclyPageUrl));
       }
     };
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape" && window.parent && window.parent !== window) {
+        window.parent.postMessage({ welclyClose: true }, "*");
+      }
+    };
     window.addEventListener("message", onMsg);
-    return () => window.removeEventListener("message", onMsg);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("message", onMsg);
+      window.removeEventListener("keydown", onKey);
+    };
   }, []);
   const log = useRef<HTMLDivElement>(null),
     input = useRef<HTMLInputElement>(null);
@@ -303,6 +314,15 @@ export function ChatPanel({
                       : "email",
                 consent: form.get("consent") === "on",
                 conversation_id: conversationId || undefined,
+                page_url:
+                  pageUrl ||
+                  (typeof window !== "undefined"
+                    ? new URLSearchParams(window.location.search).get("page") || undefined
+                    : undefined),
+                transcript: messages
+                  .slice(-6)
+                  .map((m) => `${m.role === "user" ? "Shopper" : shop.bot_name || "Mae"}: ${m.content.slice(0, 260)}`)
+                  .join("\n"),
               },
         ),
       });
@@ -317,21 +337,23 @@ export function ChatPanel({
       setLeadBusy(false);
     }
   }
-  const hex = shop.brand_color.replace("#", ""),
-    rgb = [0, 2, 4]
-      .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
-      .map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)),
-    luminance = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  const shopInk = contrastInk(shop.brand_color || "#2438A8");
+  const themeClass =
+    shop.widget_theme === "dark"
+      ? " theme-dark"
+      : shop.widget_theme === "auto"
+        ? " theme-auto"
+        : "";
   const shopStyle = {
     "--shop-color": shop.brand_color,
-    "--shop-ink": luminance > 0.3 ? "#202820" : "#FFFFFF",
+    "--shop-ink": shopInk,
     ...(shop.brand_font
       ? { "--shop-font": `"${shop.brand_font}", var(--display)` }
       : {}),
   } as React.CSSProperties;
   return (
     <section
-      className="chat-panel"
+      className={`chat-panel${themeClass}`}
       style={shopStyle}
       aria-label={`${shop.name} · ${shop.bot_name || "Mae"}`}
     >
@@ -352,7 +374,7 @@ export function ChatPanel({
               }}
             />
           ) : (
-            <Mark inverse={luminance <= 0.3} />
+            <Mark inverse={shopInk === "#FFFFFF"} />
           )}
         </div>
         <div>
@@ -459,39 +481,53 @@ export function ChatPanel({
             {message.role === "assistant" &&
             message.assistant_message_id &&
             !example ? (
-              <div className="catalog-chips" aria-label="Was this helpful">
-                <button
-                  type="button"
-                  onClick={() =>
-                    void fetch(`/api/shops/${shop.slug}/feedback`, {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({
-                        helpful: true,
-                        message_id: message.assistant_message_id,
-                        conversation_id: conversationId,
-                      }),
-                    })
-                  }
-                >
-                  Helpful
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    void fetch(`/api/shops/${shop.slug}/feedback`, {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({
-                        helpful: false,
-                        message_id: message.assistant_message_id,
-                        conversation_id: conversationId,
-                      }),
-                    })
-                  }
-                >
-                  Not helpful
-                </button>
+              <div className="catalog-chips feedback-row" aria-label="Was this helpful">
+                {feedbackGiven[message.assistant_message_id] ? (
+                  <span className="feedback-thanks">
+                    {feedbackGiven[message.assistant_message_id] === "up"
+                      ? "Thanks for the feedback."
+                      : "Noted — flagged for the shop team."}
+                  </span>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const mid = message.assistant_message_id!;
+                        setFeedbackGiven((prev) => ({ ...prev, [mid]: "up" }));
+                        void fetch(`/api/shops/${shop.slug}/feedback`, {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            helpful: true,
+                            message_id: mid,
+                            conversation_id: conversationId,
+                          }),
+                        });
+                      }}
+                    >
+                      Helpful
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const mid = message.assistant_message_id!;
+                        setFeedbackGiven((prev) => ({ ...prev, [mid]: "down" }));
+                        void fetch(`/api/shops/${shop.slug}/feedback`, {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            helpful: false,
+                            message_id: mid,
+                            conversation_id: conversationId,
+                          }),
+                        });
+                      }}
+                    >
+                      Not helpful
+                    </button>
+                  </>
+                )}
               </div>
             ) : null}
             {message.sources?.length ? (
@@ -544,9 +580,14 @@ export function ChatPanel({
           </div>
         ))}
         {busy && !streaming && (
-          <p className="chat-thinking" role="status">
-            {shop.bot_name || "Mae"} is typing…
-          </p>
+          <div className="chat-thinking" role="status" aria-label={`${shop.bot_name || "Mae"} is typing`}>
+            <span className="typing-dots" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
+            <span>{shop.bot_name || "Mae"} is checking the shop…</span>
+          </div>
         )}
         {orderOpen && (
           <form className="lead-form order-form" onSubmit={checkOrder}>
