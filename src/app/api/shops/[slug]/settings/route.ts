@@ -120,6 +120,17 @@ export async function PATCH(
           handoff_whatsapp: z.string().trim().max(200).optional(),
           proactive_enabled: boolish.optional(),
           proactive_message: z.string().trim().max(160).optional(),
+          widget_theme: z.enum(["light", "dark", "auto"]).optional(),
+          retention_days: z
+            .union([z.number(), z.string()])
+            .optional()
+            .transform((v) => {
+              if (v === undefined || v === "") return undefined;
+              const n = Number(v);
+              return ([0, 30, 90, 365] as const).includes(n as 0 | 30 | 90 | 365)
+                ? (n as 0 | 30 | 90 | 365)
+                : 0;
+            }),
         })
         .refine((obj) => Object.keys(obj).length > 0, {
           message: "No changes submitted.",
@@ -222,6 +233,14 @@ export async function PATCH(
     if (data.proactive_message !== undefined) {
       if (data.proactive_message) nextSetup.proactive_message = data.proactive_message;
       else delete nextSetup.proactive_message;
+      setupChanged = true;
+    }
+    if (data.widget_theme !== undefined) {
+      nextSetup.widget_theme = data.widget_theme;
+      setupChanged = true;
+    }
+    if (data.retention_days !== undefined) {
+      nextSetup.retention_days = data.retention_days;
       setupChanged = true;
     }
     if (setupChanged) patch.setup = nextSetup;

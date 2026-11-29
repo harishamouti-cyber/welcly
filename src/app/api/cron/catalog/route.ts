@@ -28,7 +28,7 @@ export async function GET(req: Request) {
     const { data, error } = await adminDb()
       .from("shops")
       .select(
-        "id,slug,site_url,brand_locked,brand_color,logo_url,brand_font,resync_interval,catalog_fetched_at,created_at,excluded_paths,catalog",
+        "id,slug,site_url,brand_locked,brand_color,logo_url,brand_font,resync_interval,catalog_fetched_at,created_at,excluded_paths,catalog,setup",
       )
       .not("site_url", "eq", DEMO_SITE_URL)
       .order("catalog_fetched_at", { ascending: true, nullsFirst: true })
@@ -128,6 +128,22 @@ export async function GET(req: Request) {
         console.error("Welcly resync cron failed for", shop.slug, error);
       }
       await reportChanges(shop.slug, changes);
+      const retentionDays = Number(
+        (shop.setup as { retention_days?: number } | null)?.retention_days || 0,
+      );
+      if (retentionDays > 0) {
+        const cutoff = new Date(now - retentionDays * 86400_000).toISOString();
+        await adminDb()
+          .from("shop_conversations")
+          .delete()
+          .eq("shop_id", shop.id)
+          .lt("last_at", cutoff);
+        await adminDb()
+          .from("messages")
+          .delete()
+          .eq("shop_id", shop.id)
+          .lt("created_at", cutoff);
+      }
     }
     return Response.json({ ok: true, refreshed, resynced });
   } catch (error) {

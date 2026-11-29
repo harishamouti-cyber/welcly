@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import type { CatalogItem } from "@/lib/types";
 
 function crawlLabel(iso: string) {
@@ -60,69 +61,131 @@ export function CatalogCards({
   onChip?: (text: string) => void;
   onRequestVisit?: () => void;
 }) {
+  const [cartState, setCartState] = useState<
+    Record<string, "adding" | "added" | "fallback">
+  >({});
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onMsg = (ev: MessageEvent) => {
+      const res = ev.data?.welclyCartResult;
+      if (!res || typeof res.variantId !== "string") return;
+      const vid = res.variantId;
+      if (res.ok) {
+        setCartState((prev) => ({ ...prev, [vid]: "added" }));
+      } else {
+        setCartState((prev) => ({ ...prev, [vid]: "fallback" }));
+        const match = cards.find((c) => c.variant_id === vid);
+        const fallback = match ? shopifyCartUrl(match) : null;
+        if (fallback) window.open(fallback, "_blank", "noopener,noreferrer");
+      }
+    };
+    window.addEventListener("message", onMsg);
+    return () => window.removeEventListener("message", onMsg);
+  }, [cards]);
+
   if (!cards.length) return null;
+
+  function handleAddToCart(card: CatalogItem, e: React.MouseEvent<HTMLAnchorElement>) {
+    trackSalesEvent(shopSlug, "add_to_cart");
+    const vid = card.variant_id;
+    if (!vid || typeof window === "undefined") return;
+    // When embedded in a storefront iframe, try in-page Shopify AJAX /cart/add.js first.
+    if (window.parent && window.parent !== window) {
+      e.preventDefault();
+      setCartState((prev) => ({ ...prev, [vid]: "adding" }));
+      window.parent.postMessage(
+        { welclyAddToCart: { variantId: vid, fallbackUrl: shopifyCartUrl(card) } },
+        "*",
+      );
+      window.setTimeout(() => {
+        setCartState((prev) => {
+          if (prev[vid] !== "adding") return prev;
+          const fallback = shopifyCartUrl(card);
+          if (fallback) window.open(fallback, "_blank", "noopener,noreferrer");
+          return { ...prev, [vid]: "fallback" };
+        });
+      }, 2200);
+    }
+  }
+
   return (
     <div className="catalog-block">
       <div className="catalog-row" role="list">
-        {cards.map((card) => (
-          <article className="catalog-card" role="listitem" key={`${card.kind}-${card.id}`}>
-            <div className="catalog-card-media" aria-hidden={!card.image}>
-              {card.image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={card.image} alt="" loading="lazy" />
-              ) : (
-                <span className="catalog-card-fallback">{card.title.slice(0, 1)}</span>
-              )}
-            </div>
-            <div className="catalog-card-body">
-              <h3>{card.title}</h3>
-              {card.variant ? <p className="catalog-variant">{card.variant}</p> : null}
-              {card.price ? (
-                <p
-                  className="catalog-price"
-                  title={`Price from the site · crawled ${crawlLabel(card.fetched_at)}`}
-                >
-                  {card.price}
-                  <span> from the site</span>
-                </p>
-              ) : (
-                <p className="catalog-price muted">Ask the shop for pricing</p>
-              )}
-              {card.kind === "service" && visitsEnabled ? (
-                <button
-                  type="button"
-                  className="btn catalog-card-btn"
-                  onClick={onRequestVisit}
-                >
-                  Request a visit
-                </button>
-              ) : (
-                <div className="catalog-card-actions">
-                  {shopifyCartUrl(card) ? (
+        {cards.map((card) => {
+          const cartUrl = shopifyCartUrl(card);
+          const state = card.variant_id ? cartState[card.variant_id] : undefined;
+          return (
+            <article className="catalog-card" role="listitem" key={`${card.kind}-${card.id}`}>
+              <div className="catalog-card-media" aria-hidden={!card.image}>
+                {card.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={card.image} alt="" loading="lazy" />
+                ) : (
+                  <span className="catalog-card-fallback">{card.title.slice(0, 1)}</span>
+                )}
+                {card.kind === "product" && card.available !== undefined && card.available !== null ? (
+                  <span
+                    className={`catalog-stock-badge${card.available ? "" : " out"}`}
+                  >
+                    {card.available ? "In stock" : "Sold out"}
+                  </span>
+                ) : null}
+              </div>
+              <div className="catalog-card-body">
+                <h3>{card.title}</h3>
+                {card.variant ? <p className="catalog-variant">{card.variant}</p> : null}
+                {card.price ? (
+                  <p
+                    className="catalog-price"
+                    title={`Price from the site, checked ${crawlLabel(card.fetched_at)}`}
+                  >
+                    {card.price}
+                    <span> from the site</span>
+                  </p>
+                ) : (
+                  <p className="catalog-price muted">Ask the shop for pricing</p>
+                )}
+                {card.kind === "service" && visitsEnabled ? (
+                  <button
+                    type="button"
+                    className="btn catalog-card-btn"
+                    onClick={onRequestVisit}
+                  >
+                    Request a visit
+                  </button>
+                ) : (
+                  <div className="catalog-card-actions">
+                    {cartUrl ? (
+                      <a
+                        className={`btn catalog-card-btn${state === "added" ? " added" : ""}`}
+                        href={cartUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => handleAddToCart(card, e)}
+                      >
+                        {state === "adding"
+                          ? "Adding..."
+                          : state === "added"
+                            ? "Added to cart"
+                            : "Add to cart"}
+                      </a>
+                    ) : null}
                     <a
-                      className="btn catalog-card-btn"
-                      href={shopifyCartUrl(card)!}
+                      className={`btn ${cartUrl ? "secondary " : ""}catalog-card-btn`}
+                      href={card.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => trackSalesEvent(shopSlug, "add_to_cart")}
+                      onClick={() => trackSalesEvent(shopSlug, "product_click")}
                     >
-                      Add to cart
+                      {card.kind === "service" ? "View details" : "View product"}
                     </a>
-                  ) : null}
-                  <a
-                    className={`btn ${shopifyCartUrl(card) ? "secondary " : ""}catalog-card-btn`}
-                    href={card.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => trackSalesEvent(shopSlug, "product_click")}
-                  >
-                    {card.kind === "service" ? "View details" : "View product"}
-                  </a>
-                </div>
-              )}
-            </div>
-          </article>
-        ))}
+                  </div>
+                )}
+              </div>
+            </article>
+          );
+        })}
       </div>
       {chips?.length ? (
         <div className="catalog-chips" aria-label="Quick replies">

@@ -42,9 +42,22 @@ export default async function StudioHome({
     unansweredQuestions(shop.id),
   ]);
   const weekAgoIso = daysAgoIso(7);
-  const conversationsThisWeek = convStats.byDay
-    .filter(([day]) => day >= weekAgoIso)
-    .reduce((sum, [, count]) => sum + count, 0);
+  const recentDays = Array.from({ length: 7 }, (_, i) => daysAgoIso(6 - i));
+  const dayMap = new Map(convStats.byDay);
+  const sparkCounts = recentDays.map((d) => dayMap.get(d) || 0);
+  const sparkMax = Math.max(1, ...sparkCounts);
+  const sparkPoints = sparkCounts
+    .map((val, idx) => {
+      const x = Math.round((idx / 6) * 140);
+      const y = Math.round(30 - (val / sparkMax) * 26);
+      return `${x},${y}`;
+    })
+    .join(" ");
+  const conversationsThisWeek = sparkCounts.reduce((sum, count) => sum + count, 0);
+  const totalAnswered = Math.max(0, convStats.total - missedRows.length);
+  const resolutionPct = convStats.total
+    ? Math.round((totalAnswered / convStats.total) * 100)
+    : null;
   const leadsThisWeek = leads.filter((l) => l.created_at.slice(0, 10) >= weekAgoIso).length;
   const host = new URL(shop.site_url).hostname.replace(/^www\./, "");
   const sitePages = pages.filter((p) => !p.url.startsWith("welcly://"));
@@ -62,7 +75,11 @@ export default async function StudioHome({
     : null;
 
   return (
-    <DashboardShell shop={shop} active="">
+    <DashboardShell
+      shop={shop}
+      active=""
+      badges={{ unanswered: missedRows.length, leads: leads.length }}
+    >
       <header className="studio-page-head">
         <p className="studio-status">
           <span
@@ -176,14 +193,44 @@ export default async function StudioHome({
             <Arrow />
           </Link>
         </div>
-        <p className="small muted">
-          {conversationsThisWeek} conversations · {missedRows.length} unanswered questions ·{" "}
-          {leadsThisWeek} {leadsThisWeek === 1 ? "lead" : "leads"} captured in the last 7 days.
-        </p>
-        <p className="small">
-          <strong>Sales from chat:</strong> {shop.setup?.sales_clicks || 0} products clicked ·{" "}
-          {shop.setup?.sales_carts || 0} add to carts from chat.
-        </p>
+        <div className="insights-grid">
+          <div className="insights-metric">
+            <p className="small muted">7-day conversations</p>
+            <p className="insights-number">{conversationsThisWeek}</p>
+            <svg
+              className="sparkline"
+              viewBox="0 0 140 34"
+              width="140"
+              height="34"
+              aria-label="Conversation activity over the last 7 days"
+            >
+              <polyline
+                fill="none"
+                stroke="var(--accent)"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                points={sparkPoints}
+              />
+            </svg>
+          </div>
+          <div className="insights-metric">
+            <p className="small muted">Grounded resolution</p>
+            <p className="insights-number">
+              {resolutionPct !== null ? `${resolutionPct}%` : "—"}
+            </p>
+            <p className="small muted">
+              {missedRows.length} unanswered · {leadsThisWeek} {leadsThisWeek === 1 ? "lead" : "leads"}
+            </p>
+          </div>
+          <div className="insights-metric">
+            <p className="small muted">Sales from chat</p>
+            <p className="insights-number">{shop.setup?.sales_carts || 0}</p>
+            <p className="small muted">
+              add to carts · {shop.setup?.sales_clicks || 0} product clicks
+            </p>
+          </div>
+        </div>
         {convStats.top.length ? (
           <ul className="studio-leads">
             {convStats.top.slice(0, 4).map((item) => (

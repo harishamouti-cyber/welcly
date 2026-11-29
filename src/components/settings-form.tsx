@@ -5,6 +5,7 @@ import type { Shop } from "@/lib/types";
 import { CHATBOT_TONES } from "@/lib/types";
 import { publicShop } from "@/lib/types";
 import { ChatPanel } from "./chat-panel";
+import { contrastInk, contrastRatio } from "@/lib/contrast";
 
 type Settings = Pick<
   Shop,
@@ -46,24 +47,49 @@ export function SettingsForm({ shop }: { shop: Settings }) {
     [status, setStatus] = useState(""),
     [error, setError] = useState(""),
     [name, setName] = useState(shop.name),
+    [botNameVal, setBotNameVal] = useState(shop.bot_name || "Mae"),
     [greeting, setGreeting] = useState(shop.greeting),
     [color, setColor] = useState(shop.brand_color),
+    [widgetTheme, setWidgetTheme] = useState<"light" | "dark" | "auto">(
+      shop.setup?.widget_theme || "light",
+    ),
+    [proactiveOn, setProactiveOn] = useState(shop.setup?.proactive_enabled === true),
+    [proactiveMsg, setProactiveMsg] = useState(
+      shop.setup?.proactive_message ||
+        "Questions about sizing or shipping for this item?",
+    ),
+    [starters, setStarters] = useState(shop.starter_questions?.join("\n") || ""),
     [font, setFont] = useState(shop.brand_font || ""),
     [logo, setLogo] = useState(shop.logo_url || ""),
     [locked, setLocked] = useState(Boolean(shop.brand_locked)),
     [visits, setVisits] = useState(shop.visits_enabled);
   const router = useRouter();
 
+  const starterList = useMemo(
+    () =>
+      starters
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 6),
+    [starters],
+  );
+  const brandInk = contrastInk(color || "#2438A8");
+  const brandContrast = contrastRatio(color || "#2438A8", brandInk);
+
   const previewShop = useMemo(
     () =>
       publicShop({
         ...shop,
         name,
+        bot_name: botNameVal || "Mae",
         greeting,
         brand_color: color,
         brand_font: font || null,
         logo_url: logo || null,
         visits_enabled: visits,
+        starter_questions: starterList,
+        setup: { ...(shop.setup || {}), widget_theme: widgetTheme },
         unknown_reply: shop.unknown_reply,
         notify_email: shop.notify_email,
         owner_id: null,
@@ -72,7 +98,7 @@ export function SettingsForm({ shop }: { shop: Settings }) {
         message_count: 0,
         message_period: "2026-11",
       } as Shop),
-    [shop, name, greeting, color, font, logo, visits],
+    [shop, name, botNameVal, greeting, color, font, logo, visits, starterList, widgetTheme],
   );
 
   return (
@@ -117,10 +143,10 @@ export function SettingsForm({ shop }: { shop: Settings }) {
                 handoff_email: String(form.get("handoff_email") || ""),
                 handoff_phone: String(form.get("handoff_phone") || ""),
                 handoff_whatsapp: String(form.get("handoff_whatsapp") || ""),
-                proactive_enabled: form.getAll("proactive_enabled").includes("true")
-                  ? "true"
-                  : "false",
-                proactive_message: String(form.get("proactive_message") || ""),
+                proactive_enabled: proactiveOn ? "true" : "false",
+                proactive_message: proactiveMsg,
+                widget_theme: widgetTheme,
+                retention_days: Number(form.get("retention_days") || 0),
                 launcher_position: form.get("launcher_position") || "right",
                 auto_language: form.getAll("auto_language").includes("true")
                   ? "true"
@@ -161,7 +187,8 @@ export function SettingsForm({ shop }: { shop: Settings }) {
           <input
             id="bot-name"
             name="bot_name"
-            defaultValue={shop.bot_name || "Mae"}
+            value={botNameVal}
+            onChange={(e) => setBotNameVal(e.target.value)}
             required
             maxLength={40}
           />
@@ -245,14 +272,35 @@ export function SettingsForm({ shop }: { shop: Settings }) {
         </div>
         <div className="field">
           <label htmlFor="brand-color">Chatbot color</label>
-          <input
-            className="color-input"
-            id="brand-color"
-            name="brand_color"
-            type="color"
-            value={color}
-            onChange={(e) => setColor(e.target.value)}
-          />
+          <div className="color-picker-row">
+            <input
+              className="color-input"
+              id="brand-color"
+              name="brand_color"
+              type="color"
+              value={color}
+              onChange={(e) => setColor(e.target.value)}
+            />
+            <span className="small muted">
+              {color.toUpperCase()} — {brandContrast.toFixed(1)}:1 WCAG contrast (auto{" "}
+              {brandInk === "#FFFFFF" ? "white" : "ink"} text)
+            </span>
+          </div>
+        </div>
+        <div className="field">
+          <label htmlFor="widget-theme">Widget appearance</label>
+          <select
+            id="widget-theme"
+            name="widget_theme"
+            value={widgetTheme}
+            onChange={(e) =>
+              setWidgetTheme(e.target.value as "light" | "dark" | "auto")
+            }
+          >
+            <option value="light">Light (porcelain and white)</option>
+            <option value="dark">Dark (deep navy ink)</option>
+            <option value="auto">Auto (follows visitor device)</option>
+          </select>
         </div>
         <div className="field">
           <label htmlFor="brand-font">Display font</label>
@@ -395,21 +443,33 @@ export function SettingsForm({ shop }: { shop: Settings }) {
               name="proactive_enabled"
               type="checkbox"
               value="true"
-              defaultChecked={shop.setup?.proactive_enabled === true}
+              checked={proactiveOn}
+              onChange={(e) => setProactiveOn(e.target.checked)}
             />
-            <span>Show one dismissible prompt on product pages (off by default)</span>
+            <span>Show one dismissible prompt on product &amp; cart pages (off by default)</span>
           </label>
           <input
             id="proactive-message"
             name="proactive_message"
             type="text"
-            defaultValue={
-              shop.setup?.proactive_message ||
-              "Questions about sizing or shipping for this item?"
-            }
+            value={proactiveMsg}
+            onChange={(e) => setProactiveMsg(e.target.value)}
             maxLength={160}
             aria-label="Proactive product page message"
           />
+        </div>
+        <div className="field">
+          <label htmlFor="retention-days">Conversation retention (GDPR)</label>
+          <select
+            id="retention-days"
+            name="retention_days"
+            defaultValue={String(shop.setup?.retention_days ?? 0)}
+          >
+            <option value="0">Keep until deleted manually</option>
+            <option value="30">Auto-delete conversations older than 30 days</option>
+            <option value="90">Auto-delete conversations older than 90 days</option>
+            <option value="365">Auto-delete conversations older than 365 days</option>
+          </select>
         </div>
         <div className="field">
           <label htmlFor="allowed-domains">Allowed domains for the embed</label>
@@ -427,7 +487,8 @@ export function SettingsForm({ shop }: { shop: Settings }) {
           <textarea
             id="starter-questions"
             name="starter_questions"
-            defaultValue={shop.starter_questions?.join("\n") || ""}
+            value={starters}
+            onChange={(e) => setStarters(e.target.value)}
             placeholder={"Do you ship to Canada?\nWhat are your opening hours?"}
             maxLength={800}
             rows={4}
@@ -525,9 +586,31 @@ export function SettingsForm({ shop }: { shop: Settings }) {
           </p>
         )}
       </form>
-      <aside className="settings-preview" aria-label="Live Mae preview">
-        <p className="small muted">Live preview</p>
-        <ChatPanel shop={previewShop} prompts={["Do you ship to Canada?"]} />
+      <aside className="settings-preview" aria-label="Live widget preview">
+        <div className="settings-preview-head">
+          <p className="small muted">Live preview — updates as you edit</p>
+          <span className="small muted">
+            {widgetTheme[0].toUpperCase() + widgetTheme.slice(1)} theme
+          </span>
+        </div>
+        <ChatPanel
+          key={`${botNameVal}-${greeting}-${widgetTheme}`}
+          shop={previewShop}
+          prompts={starterList.length ? starterList : ["Do you ship to Canada?"]}
+        />
+        <div className="launcher-preview-wrap" aria-label="Launcher button preview">
+          {proactiveOn ? (
+            <div className="launcher-nudge-preview">
+              <span>{proactiveMsg || "Questions about sizing or shipping for this item?"}</span>
+            </div>
+          ) : null}
+          <span
+            className="launcher-pill-preview"
+            style={{ background: color, color: brandInk }}
+          >
+            Ask {botNameVal || "Mae"}
+          </span>
+        </div>
       </aside>
     </div>
   );

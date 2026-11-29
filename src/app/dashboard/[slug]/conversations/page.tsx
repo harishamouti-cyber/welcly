@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ownedShop } from "@/lib/dashboard";
 import { DashboardShell } from "@/components/dashboard-shell";
 import {
@@ -8,7 +7,9 @@ import {
   unansweredQuestions,
 } from "@/lib/feature-store";
 import { UnansweredQa } from "@/components/unanswered-qa";
+import { ConversationsInbox } from "@/components/conversations-inbox";
 import { groupQuestions } from "@/lib/group-questions";
+import { botName } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -30,7 +31,11 @@ export default async function ConversationsPage({
   ]);
 
   return (
-    <DashboardShell shop={shop} active="/conversations">
+    <DashboardShell
+      shop={shop}
+      active="/conversations"
+      badges={{ unanswered: unanswered.length }}
+    >
       <div className="dashboard-heading">
         <p className="small muted">What visitors asked</p>
         <h1>Conversations</h1>
@@ -96,28 +101,11 @@ export default async function ConversationsPage({
         }))}
       />
 
-      <section className="conversation-list">
-        <h2>Recent chats</h2>
-        {conversations.length ? (
-          <ul>
-            {conversations.map((c) => (
-              <li key={c.id}>
-                <Link href={`/dashboard/${slug}/conversations/${c.id}`}>
-                  <span>{c.preview || "Conversation"}</span>
-                  <span className="small muted">
-                    {new Date(c.last_at).toLocaleString("en-GB", {
-                      timeZone: "UTC",
-                    })}
-                    {c.needs_reply ? " · Needs reply" : ""}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="small muted">Chats will appear here after visitors ask.</p>
-        )}
-      </section>
+      <ConversationsInbox
+        slug={slug}
+        botName={botName(shop)}
+        conversations={conversations}
+      />
     </DashboardShell>
   );
 }

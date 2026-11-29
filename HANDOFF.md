@@ -1,60 +1,35 @@
 # Welcly Handoff — 30 November 2026
 
-## Branch & Status
-- Active branch: `feat/token-router` (PR #19 open to `main`, NOT merged).
-- Verified checks: `npm run typecheck && npm run lint && npm test` passing (**133/133 tests**).
-- Note: `npm run build` was skipped locally because `/System/Volumes/Data` had only ~358 MiB free disk space — run `npm run build` (or let Vercel build) once disk space is freed.
+## Live Production Status
+- **Production URL**: `https://welcly.vercel.app` (deployed from `main`, commit `2c77b16`, PR #19 merged).
+- **Supabase**: `agenthost new2 latest` (`kxprfommvwqtnwowtcer`, `eu-west-1`) is `ACTIVE_HEALTHY`, all tables intact with RLS enabled.
+- **Vercel Production env vars**: `TOKENROUTER_API_KEY`, `TOKENROUTER_MODEL`, `TOKENROUTER_LIGHT_MODEL`, `WELCLY_SECRET_KEY`, `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_APP_URL`, and Supabase vars are all configured.
 
-## What Changed Across Phases 1–10
+## New Branch Ready for Review: `feat/world-class-upgrade`
+Built on top of `main` (skipping Resend, Paddle, and Lemon Squeezy per owner request). Verified with `npm run typecheck && npm run lint && npm test` (**138/138 tests passing**) and `eval -- sites` (**100.0% accuracy / 0.0% made up**).
 
-### Phase 1 — Configurable Token Router + Free DeepSeek Model
-- `src/lib/providers.ts`: Token Router (`https://api.tokenrouter.com/v1`) runs first with `deepseek/deepseek-v4.1-flash-1017-free`, 45 s timeout, and `max_tokens: 1200` (other providers unchanged at 20 s / 700).
-- Added generic configurable `LLM_BASE_URL`, `LLM_API_KEY`, and `LLM_MODEL` support while keeping full backward compatibility with `TOKENROUTER_*` and `OPENROUTER_*`.
-- Updated `.env.example` with placeholders only (no secrets).
-- Verified 55/55 live Token Router eval calls (`sites` 98.3%, `holdout` 80.0%, 0.0% made up, 0 timeouts/fallbacks).
+### What Changed on `feat/world-class-upgrade`
+1. **Shopper Widget & Storefront Craft**:
+   - `src/lib/contrast.ts`: Exact WCAG 2.1 contrast calculation (`contrastInk`, `contrastRatio`) guaranteeing readable Ink (`#121733`) or White (`#FFFFFF`) text for any merchant brand color across launcher, avatar, send button, and user bubbles.
+   - `src/app/embed.js/route.ts` & `src/app/api/embed/[slug]/route.ts`: Edge CDN caching (`s-maxage=3600, stale-while-revalidate=86400`), compact (< 6 KB) Shadow DOM embed, full-width mobile bottom sheet (`@media (max-width: 640px)`) with `env(safe-area-inset-bottom)`, SPA URL change forwarding (`popstate`/`hashchange`), optional proactive prompt on both `/products/` and `/cart`, and **in-page Shopify AJAX `/cart/add.js`** bridge via `postMessage` (adds to cart without navigating away from the store, falling back to `/cart/{variantId}:1` when needed).
+   - `src/components/catalog-cards.tsx` & `src/components/chat-panel.tsx`: Stock status badge (`In stock` / `Sold out`), inline `Adding...` -> `Added to cart` state, refined 3-dot CSS typing pulse (`prefers-reduced-motion` safe), adaptive `Light` / `Dark` / `Auto` widget themes, `Esc`-to-close in iframe, and immediate tactile confirmation on Helpful / Not helpful feedback buttons.
+2. **Studio Dashboard & Live Split-Screen Preview**:
+   - `src/components/settings-form.tsx` & `src/app/api/shops/[slug]/settings/route.ts`: Live-updating side-by-side widget preview (reflects bot name, greeting, brand color + WCAG contrast ratio, Light/Dark/Auto theme, starter questions, and launcher + proactive nudge bubble in real time) plus GDPR retention selector (`0` / `30` / `90` / `365` days).
+   - `src/components/dashboard-shell.tsx` & `src/app/dashboard/[slug]/page.tsx`: Unread count badges in Studio sidebar (`Conversations`, `Leads`), inline SVG 7-day conversation sparkline, Grounded resolution rate KPI, and Sales from chat attribution card.
+3. **Split-Pane Conversations Inbox & Full Transcript Handoff**:
+   - `src/components/conversations-inbox.tsx` & `src/app/dashboard/[slug]/conversations/page.tsx`: Filter pills (`All`, `Needs reply`, `With email`), instant search, split-pane thread preview with handoff transcript viewer, link to full Source-Verified Answer Audit, and inline "Teach Mae" knowledge form.
+   - `src/app/api/shops/[slug]/leads/route.ts` & `src/lib/notify.ts`: Automatically attaches the shopper's current `page_url` and last 6 conversation turns (`transcript`) to leads, owner notifications, and `lead.created` webhooks (with server-side shop ownership check).
+4. **Shopify OAuth Order Lookup & Real-Time Webhooks**:
+   - `src/lib/shopify-oauth.ts`, `src/app/api/shops/[slug]/shopify/connect/route.ts`, `src/app/api/shops/[slug]/shopify/callback/route.ts`: Full one-click Shopify OAuth (`read_orders,read_products`) with signed state cookie, constant-time HMAC verification, encrypted token storage, and automatic webhook registration.
+   - `src/app/api/webhooks/shopify/route.ts`: Constant-time `X-Shopify-Hmac-Sha256` verified webhook handler updating catalog prices/stock on `products/create`, `products/update`, `products/delete`, and revoking tokens on `app/uninstalled`.
+   - Updated `src/components/order-lookup-panel.tsx`, `src/app/dashboard/[slug]/settings/page.tsx`, `src/lib/store.ts`, and `.env.example`.
+5. **PLG Free Tool, Competitor Pages, GDPR Controls & Health Probe**:
+   - `src/app/grader/page.tsx`, `src/components/grader-tool.tsx`, `src/app/api/grader/route.ts`: Free **Store Chatbot Trust Grader** (`/grader`) running live policy/catalog readiness + zero-hallucination Trust check (plus instant Northbank Coffee sample mode).
+   - `src/app/vs/tidio/page.tsx`, `src/app/vs/gorgias/page.tsx`, and balanced 3-column `.ptable.vs-table` layout across all `/vs/*` pages, wired into `src/app/sitemap.ts`, `src/components/site-footer.tsx`, and `public/llms.txt`.
+   - `src/app/api/shops/[slug]/privacy/route.ts`, `src/components/privacy-panel.tsx`, and daily cron retention purge in `src/app/api/cron/catalog/route.ts`: Portable JSON data export and GDPR visitor erasure by email.
+   - `src/app/api/health/route.ts`: Live Supabase DB readiness + latency probe (`database_ok`, `database_latency_ms`, `shopify_oauth`, `providers`; zero secrets).
 
-### Phase 2 — Deep Shop Crawling
-- `src/lib/crawl/discover.ts` & `src/lib/crawler.ts`: Replaced unpinned `@crawlee/utils` sitemap fetches with an SSRF-safe, DNS-pinned XML sitemap parser (`parseSitemapXml`) that follows nested Shopify `<sitemapindex>` files (products, collections, pages, blogs) plus `robots.txt` in parallel.
-- Raised default page cap to **300** (configurable via `WELCLY_CRAWL_PAGE_CAP`, clamped 20–500) and raised `seedCrawl` discovery timeout from 2.5 s to 9 s.
-- `src/lib/catalog.ts` & `src/lib/crawl/runner.ts`: Added `detectCurrency()` + `formatPrice()` (preserves `£`/`€`/etc. or bare numbers when unknown), paginated `/products.json` + collection feeds up to 1,000 products, split large catalogs across multiple searchable `Products` pages, and added `detectJsHeavy()` notices for JS-rendered SPA shells.
-- `src/lib/page-kinds.ts` & `src/app/dashboard/[slug]/page.tsx`: Added "What {bot} learned" card showing pages read, products found, and key pages found vs missing.
-- 45-store live benchmark: **38 pass / 5 partial / 2 blocked (timeout)**, 411 pages read + 10,758 queued + 7,924 products captured.
-
-### Phase 3 — Friendly Human Shop Assistant (Zero Emojis)
-- `src/lib/answer-polish.ts`: Added varied `smallTalkReply()` (greetings, "how are you?", "thanks!", goodbyes, honest "are you a bot?") and `stripEmojis()` (including flag emojis) enforced on every reply path.
-- `src/lib/answers.ts`, `src/lib/demo.ts`, `src/app/api/shops/route.ts`: Conversational 1–3 sentence phone-friendly LLM prompt, helpful 2–3 product suggestions + follow-up questions, warm human "I don't know" handoff, cross-language retrieval fallback (Spanish/French/German/Portuguese/Urdu/Arabic/Hindi), and fixed loanword false-positives (e.g. "café" staying English).
-
-### Phase 4 — Core Product Excellence
-- **Conversation memory**: `chat/route.ts` loads the last 6 turns; `resolveFollowUpQuery()` expands short follow-ups ("what about the UK?") and passes recent turns to the LLM. Raised `chat/route.ts` `maxDuration` to 60 s.
-- **SSE streaming + typing indicator**: `chat/route.ts` emits immediate `status` typing event, verifies grounded output server-side, streams word chunks via `delta`, and finishes with `done`; `ChatPanel` consumes SSE progressively.
-- **Misuse protection** (`src/lib/untrusted.ts`): Blocks visitor prompt-injection/system-prompt/cross-shop probes and politely steers off-topic homework/essay/coding requests back to the shop without burning LLM calls.
-- **Owner Q&A citation**: `welcly://knowledge/` sources label cleanly as `"From the shop team"`.
-- **Direct human handoff contact**: Optional email, phone, and WhatsApp link (`https://wa.me/...`) in Settings (stored in `setup` JSONB — no DB migration required).
-- **Weekly insights, lazy widget, eval gate, monitoring**: Added weekly insights card in Studio, lazy iframe loading in `embed.js`, `npm run eval:gate`, and structured `latency_ms` logs (zero secrets/PII).
-
-### Phase 5 — Beat Chatbase
-- **Trust with proof**: Expandable inline highlighted `Source:` quotes in `ChatPanel`, automatic `Trust report` (`src/lib/trust-report.ts`) running on up to 30 shop questions + 10 unanswerables right after crawl, and source-verified Answer Audit in conversation details.
-- **Never goes silent at monthly limit**: `chat/route.ts` switches to `searchOnly: true` (verified quotes + product cards + email capture, zero LLM calls) when the monthly cap is reached and alerts the owner once per month.
-- **Built for selling**: Page awareness (`?page=` URL forwarding), size-chart advisor, side-by-side product comparison (`compareProductsAnswer`), Shopify `/cart/{variant_id}:1` Add to cart links, optional off-by-default proactive product-page prompt (`sessionStorage` once/visit), out-of-stock restock email capture, and PII-free sales attribution (`POST /api/shops/[slug]/events` → Studio insights).
-- **Honest comparison page**: Added `/vs/chatbase` (`src/app/vs/chatbase/page.tsx`) with verified 20 Nov 2026 facts and date disclaimer.
-
-### Phases 6, 7 & 10 — Live-Site Polish, SEO, Spec
-- Replaced all hardcoded `welcly.com` snippets/API examples with `NEXT_PUBLIC_SITE_URL` / `NEXT_PUBLIC_APP_URL`.
-- Unified all demo copy to match Northbank Coffee (`£12` Canada in `7 to 10 working days`, UK free over `£35`, Sunday `8am to 4pm`).
-- Removed the stray `Sound off` floating toggle from marketing pages.
-- Aligned Pro pricing copy (`$24/mo, coming soon`) and page cap (`up to 300 pages`).
-- Updated `src/app/sitemap.ts` (including `/vs/chatbase` & `/changelog`), `src/app/layout.tsx` metadata, and added `public/llms.txt`.
-- Wrote `SHOPIFY-ORDER-LOOKUP-SPEC.md` (Phase 10 spec).
-
-## What You Need To Do Yourself
-1. **Restore Supabase**: Project `agenthost new2 latest` (`kxprfommvwqtnwowtcer`) is currently **INACTIVE (paused)** — click **Restore project** in the Supabase dashboard.
-2. **Free disk space** on your Mac (currently ~358 MiB free) before running `npm run build`.
-3. **Set Production env vars in Vercel** (Project → Settings → Environment Variables → Production):
-   - `TOKENROUTER_API_KEY` = your Token Router key *(replace every 30 days)*
-   - `TOKENROUTER_MODEL` = `deepseek/deepseek-v4.1-flash-1017-free`
-   - `TOKENROUTER_LIGHT_MODEL` = `deepseek/deepseek-v4.1-flash-1017-free`
-   - `WELCLY_SECRET_KEY` = any long random string (32+ chars)
-   - `CRON_SECRET` = any long random string (32+ chars)
-   - Keep `OPENROUTER_API_KEY` as fallback, and set `NEXT_PUBLIC_SITE_URL` / `NEXT_PUBLIC_APP_URL` to your live domain.
-4. **Resend domain verification** (so real owners can receive magic links, not just your Gmail) and **custom domain setup** (step-by-step guides provided in chat).
-5. **Approve git commit, push to `feat/token-router`, and merge PR #19 → `main`** (and confirm Vercel Production deploys from `main`).
+## Remaining Later (Skipped for Now by Owner)
+- Resend domain verification (`RESEND_API_KEY`, `EMAIL_FROM`) for outbound magic links and lead emails.
+- Billing activation (`BILLING_PROVIDER` + Lemon Squeezy / Polar / Paddle keys) for Pro checkout.
+- Custom domain (`welcly.com`) & optional Shopify Partner App credentials (`SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET`, `SHOPIFY_WEBHOOK_SECRET`).

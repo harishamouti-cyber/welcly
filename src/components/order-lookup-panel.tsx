@@ -9,17 +9,22 @@ export function OrderLookupPanel({
   connected,
   domain,
   suggestedDomain,
+  oauthReady = false,
+  webhooksRegisteredAt = null,
 }: {
   slug: string;
   enabled: boolean;
   connected: boolean;
   domain: string | null;
   suggestedDomain: string | null;
+  oauthReady?: boolean;
+  webhooksRegisteredAt?: string | null;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
+  const [oauthDomain, setOauthDomain] = useState(domain || suggestedDomain || "");
 
   async function send(method: "PUT" | "DELETE", payload?: object) {
     setBusy(true);
@@ -63,6 +68,7 @@ export function OrderLookupPanel({
         <div className="order-lookup-state">
           <p>
             <strong>Connected</strong> to {domain}. Order lookup is {enabled ? "on" : "off"}.
+            {webhooksRegisteredAt ? " Real-time product webhooks active." : ""}
           </p>
           <div className="order-lookup-actions">
             <button
@@ -79,43 +85,67 @@ export function OrderLookupPanel({
           </div>
         </div>
       ) : (
-        <form
-          className="form-stack"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const form = e.currentTarget;
-            const data = new FormData(form);
-            const ok = await send("PUT", {
-              enabled: true,
-              domain: String(data.get("domain") || ""),
-              token: String(data.get("token") || ""),
-            });
-            if (ok) form.reset();
-          }}
-        >
-          <ol className="small muted order-lookup-steps">
-            <li>In Shopify admin: Settings › Apps and sales channels › Develop apps › Create an app.</li>
-            <li>Under Admin API scopes, tick only <code>read_orders</code>, then install the app.</li>
-            <li>Copy the Admin API access token and paste it below. Welcly stores it encrypted.</li>
-          </ol>
-          <div className="field">
-            <label htmlFor="shopify-domain">Your myshopify.com address</label>
-            <input
-              id="shopify-domain"
-              name="domain"
-              required
-              defaultValue={domain || suggestedDomain || ""}
-              placeholder="your-store.myshopify.com"
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="shopify-token">Admin API access token</label>
-            <input id="shopify-token" name="token" type="password" required autoComplete="off" minLength={10} />
-          </div>
-          <button className="btn" disabled={busy}>
-            {busy ? "Checking with Shopify…" : "Connect and turn on"}
-          </button>
-        </form>
+        <div className="form-stack">
+          {oauthReady ? (
+            <div className="oauth-connect-box">
+              <div className="field">
+                <label htmlFor="shopify-oauth-domain">One-click Shopify OAuth connect</label>
+                <input
+                  id="shopify-oauth-domain"
+                  value={oauthDomain}
+                  onChange={(e) => setOauthDomain(e.target.value)}
+                  placeholder="your-store.myshopify.com"
+                />
+              </div>
+              <a
+                className="btn"
+                href={`/api/shops/${slug}/shopify/connect?domain=${encodeURIComponent(oauthDomain)}`}
+              >
+                Connect Shopify (OAuth)
+              </a>
+              <p className="small muted">
+                Requests read-only order and product scopes and enables real-time price/stock sync webhooks.
+              </p>
+            </div>
+          ) : null}
+          <form
+            className="form-stack"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const form = e.currentTarget;
+              const data = new FormData(form);
+              const ok = await send("PUT", {
+                enabled: true,
+                domain: String(data.get("domain") || ""),
+                token: String(data.get("token") || ""),
+              });
+              if (ok) form.reset();
+            }}
+          >
+            <ol className="small muted order-lookup-steps">
+              <li>In Shopify admin: Settings › Apps and sales channels › Develop apps › Create an app.</li>
+              <li>Under Admin API scopes, tick only <code>read_orders</code>, then install the app.</li>
+              <li>Copy the Admin API access token and paste it below. Welcly stores it encrypted.</li>
+            </ol>
+            <div className="field">
+              <label htmlFor="shopify-domain">Your myshopify.com address</label>
+              <input
+                id="shopify-domain"
+                name="domain"
+                required
+                defaultValue={domain || suggestedDomain || ""}
+                placeholder="your-store.myshopify.com"
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="shopify-token">Admin API access token</label>
+              <input id="shopify-token" name="token" type="password" required autoComplete="off" minLength={10} />
+            </div>
+            <button className="btn" disabled={busy}>
+              {busy ? "Checking with Shopify…" : "Connect and turn on"}
+            </button>
+          </form>
+        </div>
       )}
       {status && (
         <p className="success" role="status">

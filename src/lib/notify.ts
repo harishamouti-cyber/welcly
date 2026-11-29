@@ -24,7 +24,11 @@ export async function notifyInvite(shop: Shop, email: string) {
   }
 }
 
-export async function notifyOwner(shop: Shop, lead: Lead) {
+export async function notifyOwner(
+  shop: Shop,
+  lead: Lead,
+  context?: { pageUrl?: string; transcript?: string },
+) {
   if (
     !process.env.RESEND_API_KEY ||
     !process.env.EMAIL_FROM ||
@@ -33,6 +37,12 @@ export async function notifyOwner(shop: Shop, lead: Lead) {
     await setLeadStatus(lead.id, "unconfigured");
     return;
   }
+  const extra = [
+    context?.pageUrl ? `Page: ${context.pageUrl}` : "",
+    context?.transcript ? `Recent conversation:\n${context.transcript}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -51,7 +61,7 @@ export async function notifyOwner(shop: Shop, lead: Lead) {
             : lead.kind === "handoff"
               ? `A visitor wants to talk to a person at ${shop.name}`
               : `A visitor left an email for ${shop.name}`,
-        text: `A visitor to ${shop.name} would like a reply.\n\nEmail: ${lead.email}\n${lead.phone ? `Phone: ${lead.phone}\n` : ""}${lead.kind === "visit" ? "This is a visit or booking request.\n" : ""}${lead.kind === "handoff" ? "This conversation is marked as needing a reply.\n" : ""}Note: ${lead.note || "No note provided."}\n\nThey agreed to be contacted about this question.`,
+        text: `A visitor to ${shop.name} would like a reply.\n\nEmail: ${lead.email}\n${lead.phone ? `Phone: ${lead.phone}\n` : ""}${lead.kind === "visit" ? "This is a visit or booking request.\n" : ""}${lead.kind === "handoff" ? "This conversation is marked as needing a reply.\n" : ""}Note: ${lead.note || "No note provided."}${extra ? `\n\n${extra}` : ""}\n\nThey agreed to be contacted about this question.`,
         reply_to: lead.email,
       }),
     });

@@ -1,40 +1,48 @@
 export async function GET() {
   const script = `(function(){
-  var script=document.currentScript;if(!script)return;
-  var shop=script.getAttribute('data-chatbot')||script.getAttribute('data-shop');if(!shop||!(/^[a-z0-9-]{1,90}$/).test(shop))return;
-  var base=new URL(script.src).origin;
-  if(document.querySelector('[data-welcly-widget]'))return;
-  fetch(base+'/api/embed/'+shop+'?origin='+encodeURIComponent(location.origin)).then(function(r){if(!r.ok)throw new Error('Origin not enabled');return r.json();}).then(function(data){
-    var color=data.brand_color||'#2438A8';var bot=data.bot_name||'Mae';
-    var side=data.launcher_position==='left'?'left':'right';
-    var host=document.createElement('div');host.setAttribute('data-welcly-widget','');
-    host.style.cssText='position:fixed;'+side+':16px;bottom:16px;z-index:2147483000';
-    document.body.appendChild(host);
-    var root=host.attachShadow({mode:'open'});
-    var style=document.createElement('style');
-    style.textContent=':host{all:initial}button{font:14px system-ui,sans-serif;cursor:pointer;background:'+color+';color:#FFFFFF;border:0;border-radius:8px;padding:16px 24px;box-shadow:0 4px 24px #20282018;min-height:48px}button:focus-visible{outline:3px solid #202820;outline-offset:4px}button:hover{filter:brightness(0.92)}button[aria-expanded="true"]{padding:12px 24px}section{position:relative;display:flex;flex-direction:column;align-items:'+(side==='left'?'flex-start':'flex-end')+';gap:12px}iframe{width:min(400px,calc(100vw - 32px));height:min(640px,calc(100dvh - 96px));border:1px solid #D5DAD4;border-radius:12px;background:#FFFFFF;box-shadow:0 8px 32px #20282018}iframe[hidden]{display:none}.powered{font:11px system-ui,sans-serif;color:#5C655D;text-decoration:none;margin-top:4px}.nudge{font:13px/1.4 system-ui,sans-serif;background:#FFFFFF;color:#121733;border:1px solid #D8DBE3;border-radius:12px;padding:12px 14px;max-width:260px;box-shadow:0 8px 24px #12173318;display:flex;gap:8px;align-items:flex-start}.nudge-close{background:transparent;color:#565C75;padding:0 4px;min-height:auto;box-shadow:none;font-size:16px;line-height:1}';
-    root.appendChild(style);
-    var section=document.createElement('section'),button=document.createElement('button'),frame=document.createElement('iframe');
-    function frameSrc(){return base+'/a/'+shop+'?embed=1&page='+encodeURIComponent(location.href);}
-    var frameUrl=frameSrc();
-    frame.id='welcly-frame';frame.title='Chat with '+bot+' at '+data.name;frame.hidden=true;frame.referrerPolicy='strict-origin';
-    button.type='button';button.textContent='Ask '+bot;button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls','welcly-frame');
-    var nudge=null;
-    function dismissNudge(){if(nudge){nudge.remove();nudge=null;}try{sessionStorage.setItem('welcly-nudge-'+shop,'1');}catch(e){}}
-    function openChat(){dismissNudge();if(!frame.src)frame.src=frameSrc();frame.hidden=false;button.textContent='Close '+bot;button.setAttribute('aria-expanded','true');frame.focus();}
-    function close(){frame.hidden=true;button.textContent='Ask '+bot;button.setAttribute('aria-expanded','false');button.focus();}
-    button.onclick=function(){if(!frame.hidden){close();return;}openChat();};
-    section.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
-    section.appendChild(frame);section.appendChild(button);
-    if(data.proactive_enabled&&/\/products?\//i.test(location.pathname)){try{if(!sessionStorage.getItem('welcly-nudge-'+shop)){setTimeout(function(){if(!frame.hidden||sessionStorage.getItem('welcly-nudge-'+shop))return;nudge=document.createElement('div');nudge.className='nudge';var msg=document.createElement('span');msg.textContent=data.proactive_message||'Questions about sizing or shipping for this item?';msg.style.cursor='pointer';msg.onclick=openChat;var x=document.createElement('button');x.type='button';x.className='nudge-close';x.setAttribute('aria-label','Dismiss');x.textContent='×';x.onclick=dismissNudge;nudge.appendChild(msg);nudge.appendChild(x);section.insertBefore(nudge,button);sessionStorage.setItem('welcly-nudge-'+shop,'1');},12000);}}catch(e){}}
-    if(data.show_powered_by!==false){var powered=document.createElement('a');powered.className='powered';powered.href=base;powered.target='_blank';powered.rel='noopener';powered.textContent='Powered by Welcly';section.appendChild(powered);}
-    root.appendChild(section);
-  }).catch(function(){console.warn('Welcly: this chatbot is not enabled on this website. Add the domain in the chatbot settings.');});
+var s=document.currentScript;if(!s)return;
+var shop=s.getAttribute('data-chatbot')||s.getAttribute('data-shop');if(!shop||!(/^[a-z0-9-]{1,90}$/).test(shop))return;
+var base=new URL(s.src).origin;if(document.querySelector('[data-welcly-widget]'))return;
+fetch(base+'/api/embed/'+shop+'?origin='+encodeURIComponent(location.origin)).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+var bg=d.brand_color||'#2438A8',ink=d.brand_ink||'#FFFFFF',bot=d.bot_name||'Mae',side=d.launcher_position==='left'?'left':'right',dk=d.widget_theme==='dark';
+var h=document.createElement('div');h.setAttribute('data-welcly-widget','');
+h.style.cssText='position:fixed;'+side+':16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483000';
+document.body.appendChild(h);
+var rt=h.attachShadow({mode:'open'}),st=document.createElement('style');
+st.textContent=':host{all:initial}button{font:500 14px/1 system-ui,-apple-system,sans-serif;cursor:pointer;background:'+bg+';color:'+ink+';border:0;border-radius:999px;padding:14px 20px;box-shadow:0 8px 28px rgb(18 23 51/.18);min-height:46px;transition:transform .2s,filter .2s}button:focus-visible{outline:2px solid #121733;outline-offset:3px}button:hover{filter:brightness(.94);transform:translateY(-1px)}section{position:relative;display:flex;flex-direction:column;align-items:'+(side==='left'?'flex-start':'flex-end')+';gap:10px}iframe{width:min(404px,calc(100vw - 32px));height:min(650px,calc(100dvh - 104px));border:1px solid '+(dk?'#262D4D':'#D8DBE3')+';border-radius:12px;background:'+(dk?'#121733':'#FFFFFF')+';box-shadow:0 20px 56px rgb(18 23 51/.18);transition:opacity .22s,transform .22s}iframe[hidden]{display:none;opacity:0;transform:translateY(8px)}.powered{font:11px system-ui,sans-serif;color:#565C75;text-decoration:none;margin-top:2px}.nudge{font:13px/1.45 system-ui,sans-serif;background:#FFFFFF;color:#121733;border:1px solid #D8DBE3;border-radius:12px;padding:12px 14px;max-width:268px;box-shadow:0 12px 32px rgb(18 23 51/.14);display:flex;gap:8px;align-items:flex-start}.nudge-close{background:transparent;color:#565C75;padding:0 4px;min-height:auto;box-shadow:none;font-size:16px;line-height:1}@media(max-width:640px){:host([data-open]){left:0!important;right:0!important;bottom:0!important;width:100vw}section[data-open]{width:100vw;gap:0;align-items:stretch}section[data-open] iframe{width:100vw;height:min(88dvh,calc(100dvh - 16px));border-radius:12px 12px 0 0;border:0}section[data-open] .launcher{position:fixed;top:12px;right:12px;min-height:36px;padding:8px 14px;font-size:13px;z-index:2}section[data-open] .powered{display:none}}@media(prefers-reduced-motion:reduce){button,iframe{transition:none}}';
+rt.appendChild(st);
+var sec=document.createElement('section'),btn=document.createElement('button'),frame=document.createElement('iframe');
+function frameSrc(){return base+'/a/'+shop+'?embed=1&page='+encodeURIComponent(location.href);}
+frame.id='welcly-frame';frame.title='Chat with '+bot+' at '+d.name;frame.hidden=true;frame.referrerPolicy='strict-origin';
+btn.type='button';btn.className='launcher';btn.textContent='Ask '+bot;btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls','welcly-frame');
+var n=null;
+function dismiss(){if(n){n.remove();n=null;}try{sessionStorage.setItem('welcly-nudge-'+shop,'1');}catch(e){}}
+function sendPage(){if(frame.src&&frame.contentWindow)frame.contentWindow.postMessage({welclyPageUrl:location.href},base);}
+function openChat(){dismiss();if(!frame.src)frame.src=frameSrc();frame.hidden=false;h.setAttribute('data-open','');sec.setAttribute('data-open','');btn.textContent='Close';btn.setAttribute('aria-expanded','true');frame.focus();sendPage();}
+function close(){frame.hidden=true;h.removeAttribute('data-open');sec.removeAttribute('data-open');btn.textContent='Ask '+bot;btn.setAttribute('aria-expanded','false');btn.focus();}
+btn.onclick=function(){if(!frame.hidden){close();return;}openChat();};
+sec.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+window.addEventListener('popstate',sendPage);window.addEventListener('hashchange',sendPage);
+window.addEventListener('message',function(e){
+if(e.origin!==base||!e.data||typeof e.data!=='object')return;
+if(e.data.welclyClose){close();return;}
+var add=e.data.welclyAddToCart;
+if(add&&/^[0-9]+$/.test(String(add.variantId||''))){
+var vid=String(add.variantId);
+fetch(location.origin+'/cart/add.js',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},credentials:'same-origin',body:JSON.stringify({items:[{id:Number(vid),quantity:1}]})}).then(function(r){
+if(frame.contentWindow)frame.contentWindow.postMessage({welclyCartResult:{variantId:vid,ok:r.ok}},base);
+}).catch(function(){if(frame.contentWindow)frame.contentWindow.postMessage({welclyCartResult:{variantId:vid,ok:false}},base);});
+}});
+sec.appendChild(frame);sec.appendChild(btn);
+if(d.proactive_enabled&&new RegExp('/products?/|/cart\\\\b','i').test(location.pathname)){try{if(!sessionStorage.getItem('welcly-nudge-'+shop)){setTimeout(function(){if(!frame.hidden||sessionStorage.getItem('welcly-nudge-'+shop))return;n=document.createElement('div');n.className='nudge';var m=document.createElement('span');m.textContent=d.proactive_message||'Questions about sizing or shipping for this item?';m.style.cursor='pointer';m.onclick=openChat;var x=document.createElement('button');x.type='button';x.className='nudge-close';x.setAttribute('aria-label','Dismiss');x.textContent='×';x.onclick=dismiss;n.appendChild(m);n.appendChild(x);sec.insertBefore(n,btn);sessionStorage.setItem('welcly-nudge-'+shop,'1');},12000);}}catch(e){}}
+if(d.show_powered_by!==false){var p=document.createElement('a');p.className='powered';p.href=base;p.target='_blank';p.rel='noopener';p.textContent='Powered by Welcly';sec.appendChild(p);}
+rt.appendChild(sec);
+}).catch(function(){console.warn('Welcly: domain not enabled in chatbot settings.');});
 })();`;
   return new Response(script, {
     headers: {
       "Content-Type": "application/javascript; charset=utf-8",
-      "Cache-Control": "public, max-age=3600",
+      "Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
       "Access-Control-Allow-Origin": "*",
     },
   });

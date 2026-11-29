@@ -73,7 +73,7 @@ export default function VsChatbasePage() {
           <div className="band-head">
             <h2 id="vs-table-title">Side-by-side comparison</h2>
           </div>
-          <table className="ptable">
+          <table className="ptable vs-table">
             <thead>
               <tr>
                 <th scope="col">Area</th>
