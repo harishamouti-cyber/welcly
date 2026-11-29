@@ -1155,7 +1155,8 @@ async function answerFromSite(
     const qWords = questionTokens(question).words;
     const catalogCovers =
       catalogHits.length > 0 &&
-      !qWords.some((w) => w.length >= 5 && !catalogVocab.has(w));
+      qWords.length > 0 &&
+      !qWords.some((w) => !catalogVocab.has(w));
     if (catalogCovers) {
       for (const item of catalogHits) {
         const line = [
