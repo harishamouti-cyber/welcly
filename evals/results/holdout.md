@@ -1,6 +1,6 @@
 # Answer accuracy
 
-Set: holdout. Ran 2026-11-22T09:23:26.461Z using page-text fallback (no model). 30 questions across 3 sample businesses.
+Set: holdout. Ran 2026-11-29T19:21:20.162Z using model (tokenrouter). 30 questions across 3 sample businesses.
 
 | Result | Count |
 | --- | --- |
@@ -14,9 +14,9 @@ Set: holdout. Ran 2026-11-22T09:23:26.461Z using page-text fallback (no model). 
 
 ## Every question that wasn't right
 
-- **missed**, Rye & Crumb Bakery: “How much notice for a birthday cake?” → I don’t know from our website. Leave your email and the team can follow up.
-- **missed**, Hillside Motors: “What happens if my car fails?” → I don’t know from our website. Leave your email and the team can follow up.
-- **missed**, Hillside Motors: “Will servicing affect my warranty?” → I don’t know from our website. Leave your email and the team can follow up.
-- **missed**, Petal Lane: “What is the cheapest bouquet?” → I don’t know from our website. Leave your email and the team can follow up.
-- **missed**, Petal Lane: “How do I keep my flowers fresh?” → I don’t know from our website. Leave your email and the team can follow up.
-- **missed**, Petal Lane: “Should I keep flowers in the sun?” → I don’t know from our website. Leave your email and the team can follow up.
+- **missed**, Rye & Crumb Bakery: “How much notice for a birthday cake?” → I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.
+- **missed**, Hillside Motors: “What happens if my car fails?” → I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.
+- **missed**, Hillside Motors: “Will servicing affect my warranty?” → I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.
+- **missed**, Petal Lane: “What is the cheapest bouquet?” → I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.
+- **missed**, Petal Lane: “How do I keep my flowers fresh?” → I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.
+- **missed**, Petal Lane: “Should I keep flowers in the sun?” → I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.

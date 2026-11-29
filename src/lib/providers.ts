@@ -2,7 +2,8 @@
  * Ordered chat providers. A missing key is skipped. A 429, timeout, or
  * upstream error falls through to the next configured provider.
  *
- * Order: Azure OpenAI, OrcaRouter, AgentRouter, Gemini, Groq, OpenRouter.
+ * Order: Token Router, Azure OpenAI, OrcaRouter, AgentRouter, Gemini, Groq,
+ * OpenRouter.
  */
 
 import { logEvent } from "./log";
@@ -14,6 +15,8 @@ export type ChatMessage = {
 };
 
 export type ProviderId =
+  | "tokenrouter"
+  | "llm"
   | "azure"
   | "orcarouter"
   | "agentrouter"
@@ -90,6 +93,11 @@ function modelFor(tier: ModelTier, strongName: string, lightName: string, strong
   return env(strongName) || strongDefault;
 }
 
+const DEFAULT_TIMEOUT_MS = 20000;
+/** Reasoning models on Token Router need more time and token headroom than standard chat models. */
+const TOKENROUTER_TIMEOUT_MS = 45000;
+const TOKENROUTER_MAX_TOKENS = 1200;
+
 async function openAiCompatible(
   id: ProviderId,
   base: string,
@@ -97,10 +105,11 @@ async function openAiCompatible(
   model: string,
   opts: CompleteOpts,
   extraHeaders: Record<string, string> = {},
+  timeoutMs = DEFAULT_TIMEOUT_MS,
 ) {
   const response = await fetchImpl(`${base.replace(/\/$/, "")}/chat/completions`, {
     method: "POST",
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(timeoutMs),
     headers: {
       Authorization: `Bearer ${key}`,
       "Content-Type": "application/json",
@@ -131,8 +140,56 @@ async function openAiCompatible(
   return text;
 }
 
+/** Free DeepSeek V4.1 Flash on Token Router. Override with TOKENROUTER_MODEL. */
+const TOKENROUTER_FREE_MODEL = "deepseek/deepseek-v4.1-flash-1017-free";
+
 function buildProviders(): Provider[] {
   const list: Provider[] = [];
+
+  const tokenRouter = env("TOKENROUTER_API_KEY");
+  const tokenRouterBase = env("TOKENROUTER_BASE_URL") || "https://api.tokenrouter.com/v1";
+  if (tokenRouter) {
+    list.push({
+      id: "tokenrouter",
+      complete: (opts) =>
+        openAiCompatible(
+          "tokenrouter",
+          tokenRouterBase,
+          tokenRouter,
+          modelFor(
+            opts.tier,
+            "TOKENROUTER_MODEL",
+            "TOKENROUTER_LIGHT_MODEL",
+            TOKENROUTER_FREE_MODEL,
+            TOKENROUTER_FREE_MODEL,
+          ),
+          { ...opts, maxTokens: opts.maxTokens ?? TOKENROUTER_MAX_TOKENS },
+          {},
+          TOKENROUTER_TIMEOUT_MS,
+        ),
+    });
+  }
+
+  const llmKey = env("LLM_API_KEY");
+  const llmBase = env("LLM_BASE_URL") || "https://api.tokenrouter.com/v1";
+  const sameAsTokenRouter = Boolean(tokenRouter && llmKey === tokenRouter && llmBase === tokenRouterBase);
+  if (llmKey && !sameAsTokenRouter) {
+    const llmModel = env("LLM_MODEL") || TOKENROUTER_FREE_MODEL;
+    const isTokenRouter = /tokenrouter\.com/i.test(llmBase) || /deepseek/i.test(llmModel);
+    list.push({
+      id: "llm",
+      complete: (opts) =>
+        openAiCompatible(
+          "llm",
+          llmBase,
+          llmKey,
+          modelFor(opts.tier, "LLM_MODEL", "LLM_LIGHT_MODEL", llmModel, llmModel),
+          isTokenRouter ? { ...opts, maxTokens: opts.maxTokens ?? TOKENROUTER_MAX_TOKENS } : opts,
+          {},
+          isTokenRouter ? TOKENROUTER_TIMEOUT_MS : DEFAULT_TIMEOUT_MS,
+        ),
+    });
+  }
 
   if (azureChatConfigured()) {
     list.push({
@@ -306,9 +363,15 @@ export async function completeChat(opts: CompleteOpts): Promise<string | null> {
   const providers = buildProviders();
   if (!providers.length) return null;
   for (const provider of providers) {
+    const started = Date.now();
     try {
       const text = await provider.complete(opts);
-      logEvent("llm", { provider: provider.id, tier: opts.tier, ok: true });
+      logEvent("llm", {
+        provider: provider.id,
+        tier: opts.tier,
+        ok: true,
+        latency_ms: Date.now() - started,
+      });
       return text;
     } catch (error) {
       const status =
@@ -320,6 +383,7 @@ export async function completeChat(opts: CompleteOpts): Promise<string | null> {
         tier: opts.tier,
         ok: false,
         status: status ?? 0,
+        latency_ms: Date.now() - started,
       });
       if (!shouldFallback(status)) return null;
     }

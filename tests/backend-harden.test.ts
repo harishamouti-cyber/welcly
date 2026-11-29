@@ -6,6 +6,14 @@ process.env.WELCLY_LOCAL_MODE = "true";
 delete process.env.NEXT_PUBLIC_SUPABASE_URL;
 delete process.env.SUPABASE_SERVICE_ROLE_KEY;
 for (const key of [
+  "TOKENROUTER_API_KEY",
+  "TOKENROUTER_BASE_URL",
+  "TOKENROUTER_MODEL",
+  "TOKENROUTER_LIGHT_MODEL",
+  "LLM_API_KEY",
+  "LLM_BASE_URL",
+  "LLM_MODEL",
+  "LLM_LIGHT_MODEL",
   "AZURE_OPENAI_API_KEY",
   "AZURE_OPENAI_ENDPOINT",
   "AZURE_OPENAI_DEPLOYMENT",
@@ -146,6 +154,148 @@ test("a 400 from one provider falls through to the next", async () => {
   } finally {
     setProviderFetch(null);
     delete process.env.GROQ_API_KEY;
+    delete process.env.OPENROUTER_API_KEY;
+  }
+});
+
+test("token router goes first with its free model and falls back on error", async () => {
+  process.env.TOKENROUTER_API_KEY = "test-tokenrouter";
+  process.env.OPENROUTER_API_KEY = "test-openrouter";
+  const { completeChat, configuredProviders, setProviderFetch } = await import(
+    "../src/lib/providers"
+  );
+  const calls: { url: string; model: string; auth: string; maxTokens?: number }[] = [];
+  const timeouts: number[] = [];
+  const originalTimeout = AbortSignal.timeout.bind(AbortSignal);
+  AbortSignal.timeout = (ms: number) => {
+    timeouts.push(ms);
+    return originalTimeout(ms);
+  };
+  let tokenRouterMode: "ok" | "429" | "empty" = "ok";
+  setProviderFetch(async (input, init) => {
+    const url = String(input);
+    const body = JSON.parse(String(init?.body || "{}")) as {
+      model?: string;
+      max_tokens?: number;
+    };
+    const headers = (init?.headers || {}) as Record<string, string>;
+    calls.push({
+      url,
+      model: body.model || "",
+      auth: headers.Authorization || "",
+      maxTokens: body.max_tokens,
+    });
+    if (url.includes("tokenrouter.com")) {
+      if (tokenRouterMode === "429") return new Response("busy", { status: 429 });
+      if (tokenRouterMode === "empty") {
+        return new Response(JSON.stringify({ choices: [{ message: { content: "" } }] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+    }
+    const content = url.includes("tokenrouter.com") ? "from-tokenrouter" : "from-openrouter";
+    return new Response(JSON.stringify({ choices: [{ message: { content } }] }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  });
+  try {
+    assert.deepEqual(configuredProviders(), ["tokenrouter", "openrouter"]);
+    const first = await completeChat({ tier: "strong", messages: [{ role: "user", content: "hi" }] });
+    assert.equal(first, "from-tokenrouter");
+    assert.equal(calls[0].url, "https://api.tokenrouter.com/v1/chat/completions");
+    assert.equal(calls[0].model, "deepseek/deepseek-v4.1-flash-1017-free");
+    assert.equal(calls[0].auth, "Bearer test-tokenrouter");
+    assert.equal(calls[0].maxTokens, 1200);
+    assert.equal(timeouts[0], 45000);
+
+    process.env.TOKENROUTER_LIGHT_MODEL = "moonshotai/kimi-k3";
+    calls.length = 0;
+    timeouts.length = 0;
+    await completeChat({ tier: "light", messages: [{ role: "user", content: "hi" }] });
+    assert.equal(calls[0].model, "moonshotai/kimi-k3");
+    assert.equal(calls[0].maxTokens, 1200);
+    assert.equal(timeouts[0], 45000);
+
+    tokenRouterMode = "429";
+    calls.length = 0;
+    timeouts.length = 0;
+    const fallback = await completeChat({
+      tier: "strong",
+      messages: [{ role: "user", content: "hi" }],
+    });
+    assert.equal(fallback, "from-openrouter");
+    assert.equal(calls.length, 2);
+    assert.equal(calls[1].maxTokens, 700);
+    assert.deepEqual(timeouts, [45000, 20000]);
+
+    tokenRouterMode = "empty";
+    calls.length = 0;
+    timeouts.length = 0;
+    const emptyFallback = await completeChat({
+      tier: "strong",
+      messages: [{ role: "user", content: "hi" }],
+    });
+    assert.equal(emptyFallback, "from-openrouter");
+    assert.equal(calls.length, 2);
+    assert.deepEqual(timeouts, [45000, 20000]);
+  } finally {
+    AbortSignal.timeout = originalTimeout;
+    setProviderFetch(null);
+    delete process.env.TOKENROUTER_API_KEY;
+    delete process.env.TOKENROUTER_LIGHT_MODEL;
+    delete process.env.OPENROUTER_API_KEY;
+  }
+});
+
+test("generic LLM_* env vars work and fall back to OpenRouter on error", async () => {
+  process.env.LLM_API_KEY = "test-llm-key";
+  process.env.LLM_BASE_URL = "https://api.tokenrouter.com/v1";
+  process.env.LLM_MODEL = "deepseek/deepseek-v4.1-flash-1017-free";
+  process.env.OPENROUTER_API_KEY = "test-openrouter";
+  const { completeChat, configuredProviders, setProviderFetch } = await import(
+    "../src/lib/providers"
+  );
+  const calls: { url: string; model: string; maxTokens?: number }[] = [];
+  let failLlm = false;
+  setProviderFetch(async (input, init) => {
+    const url = String(input);
+    const body = JSON.parse(String(init?.body || "{}")) as {
+      model?: string;
+      max_tokens?: number;
+    };
+    calls.push({ url, model: body.model || "", maxTokens: body.max_tokens });
+    if (failLlm && url.includes("tokenrouter.com")) {
+      return new Response("down", { status: 503 });
+    }
+    const content = url.includes("tokenrouter.com") ? "from-llm" : "from-openrouter";
+    return new Response(JSON.stringify({ choices: [{ message: { content } }] }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  });
+  try {
+    assert.deepEqual(configuredProviders(), ["llm", "openrouter"]);
+    const ok = await completeChat({ tier: "strong", messages: [{ role: "user", content: "hi" }] });
+    assert.equal(ok, "from-llm");
+    assert.equal(calls[0].url, "https://api.tokenrouter.com/v1/chat/completions");
+    assert.equal(calls[0].model, "deepseek/deepseek-v4.1-flash-1017-free");
+    assert.equal(calls[0].maxTokens, 1200);
+
+    failLlm = true;
+    calls.length = 0;
+    const recovered = await completeChat({
+      tier: "strong",
+      messages: [{ role: "user", content: "hi" }],
+    });
+    assert.equal(recovered, "from-openrouter");
+    assert.equal(calls.length, 2);
+  } finally {
+    setProviderFetch(null);
+    delete process.env.LLM_API_KEY;
+    delete process.env.LLM_BASE_URL;
+    delete process.env.LLM_MODEL;
     delete process.env.OPENROUTER_API_KEY;
   }
 });

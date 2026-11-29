@@ -14,6 +14,7 @@ type ShopifyProduct = {
   images?: Array<string | { src?: string }>;
   options?: { name?: string; values?: string[] }[];
   variants?: {
+    id?: number | string;
     title?: string;
     price?: string;
     compare_at_price?: string;
@@ -56,23 +57,112 @@ function variantLabel(product: ShopifyProduct) {
   return first?.title || null;
 }
 
-function money(price?: string | null) {
+const CURRENCY_SYMBOLS: Record<string, string> = {
+  USD: "$",
+  GBP: "£",
+  EUR: "€",
+  CAD: "CA$",
+  AUD: "A$",
+  NZD: "NZ$",
+  JPY: "¥",
+  CHF: "CHF ",
+  INR: "₹",
+  PKR: "Rs ",
+  SEK: "SEK ",
+  NOK: "NOK ",
+  DKK: "DKK ",
+  PLN: "PLN ",
+  MXN: "MX$",
+  BRL: "R$",
+  SGD: "S$",
+  HKD: "HK$",
+  AED: "AED ",
+  SAR: "SAR ",
+};
+
+/** Detects the store's ISO currency code from homepage/product HTML, or null if unknown. */
+export function detectCurrency(html: string): string | null {
+  if (!html) return null;
+  const shopifyActive = html.match(
+    /Shopify\.currency\s*=\s*\{[^}]*"active"\s*:\s*"([A-Z]{3})"/i,
+  );
+  if (shopifyActive?.[1]) return shopifyActive[1].toUpperCase();
+
+  const meta =
+    html.match(
+      /<meta[^>]+(?:property|name)=["'](?:og:price:currency|product:price:currency)["'][^>]+content=["']([A-Z]{3})["']/i,
+    ) ||
+    html.match(
+      /<meta[^>]+content=["']([A-Z]{3})["'][^>]+(?:property|name)=["'](?:og:price:currency|product:price:currency)["']/i,
+    );
+  if (meta?.[1]) return meta[1].toUpperCase();
+
+  const jsonLd = html.match(/"priceCurrency"\s*:\s*"([A-Z]{3})"/i);
+  if (jsonLd?.[1]) return jsonLd[1].toUpperCase();
+
+  const shopJson = html.match(/"(?:presentment_)?currency"\s*:\s*"([A-Z]{3})"/i);
+  if (shopJson?.[1]) return shopJson[1].toUpperCase();
+
+  // Strip scripts/styles before counting visible currency symbols.
+  const visible = html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ");
+  const counts: Array<[string, number]> = [
+    ["GBP", (visible.match(/£\s?\d/g) || []).length],
+    ["EUR", (visible.match(/€\s?\d/g) || []).length],
+    ["USD", (visible.match(/\$\s?\d/g) || []).length],
+    ["JPY", (visible.match(/¥\s?\d/g) || []).length],
+    ["INR", (visible.match(/₹\s?\d/g) || []).length],
+  ];
+  counts.sort((a, b) => b[1] - a[1]);
+  return counts[0][1] > 0 ? counts[0][0] : null;
+}
+
+export function currencyPrefix(currency?: string | null): string {
+  if (currency === undefined) return "$";
+  if (!currency) return "";
+  const code = currency.toUpperCase();
+  return CURRENCY_SYMBOLS[code] ?? `${code} `;
+}
+
+export function formatPrice(
+  price?: string | null,
+  currency?: string | null,
+): string | null {
   if (!price || price === "0" || price === "0.00") return null;
-  const n = Number(price);
-  if (!Number.isFinite(n)) return `$${price}`;
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 2,
-  }).format(n);
+  const cleaned = String(price).replace(/,/g, "").trim();
+  const n = Number(cleaned);
+  // Undefined defaults to USD for backward compatibility; explicit null keeps bare number.
+  const code = currency === undefined ? "USD" : currency;
+  if (!Number.isFinite(n)) {
+    const prefix = currencyPrefix(code);
+    return prefix ? `${prefix}${price}` : String(price);
+  }
+  if (!code) {
+    return Number.isInteger(n) ? String(n) : n.toFixed(2);
+  }
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: code.toUpperCase(),
+      maximumFractionDigits: 2,
+    }).format(n);
+  } catch {
+    return `${currencyPrefix(code)}${n.toFixed(2)}`;
+  }
 }
 
 export function shopifyProductToItem(
   product: ShopifyProduct,
   origin: string,
   fetchedAt: string,
+  currency?: string | null,
 ): CatalogItem | null {
-  const line = productLine(product as Parameters<typeof productLine>[0]);
+  const line = productLine(
+    product as Parameters<typeof productLine>[0],
+    currencyPrefix(currency),
+  );
   if (!line || !product.title) return null;
   const handle = product.handle?.trim();
   const url = handle
@@ -86,30 +176,39 @@ export function shopifyProductToItem(
     .filter((v) => v.available === false && v.title && v.title !== "Default Title")
     .map((v) => v.title as string)
     .slice(0, 8);
+  const firstAvailableVariant =
+    variants.find((v) => v.available !== false && v.id != null) ||
+    variants.find((v) => v.id != null);
   return {
     id: String(product.id || handle || product.title),
     kind: "product",
     title: product.title.trim().slice(0, 120),
     url,
     image: firstImage(product),
-    price: money(priceRaw),
+    price: formatPrice(priceRaw, currency),
     price_raw: priceRaw,
     variant: variantLabel(product),
-    description: line.replace(/^Product:\s*/i, "").slice(0, 220),
+    description: line.replace(/^Product:\s*/i, "").slice(0, 520),
     fetched_at: fetchedAt,
     available,
     sold_out_options: available && soldOut.length ? soldOut.join(", ") : null,
+    variant_id: firstAvailableVariant?.id != null ? String(firstAvailableVariant.id) : null,
   };
 }
 
-export function catalogTextFromItems(items: CatalogItem[]) {
+export function catalogTextFromItems(items: CatalogItem[], maxChars = 48000) {
   return items
     .filter((item) => item.kind === "product")
     .map((item) => {
+      const priceText = item.price
+        ? `price ${item.price}`
+        : item.price_raw
+          ? `price ${item.price_raw}`
+          : "";
       const bits = [
         item.title,
         item.variant ? `options ${item.variant}` : "",
-        item.price_raw ? `price $${item.price_raw}` : item.price || "",
+        priceText,
         item.available === false ? "sold out" : item.available ? "in stock" : "",
         item.sold_out_options ? `sold out in ${item.sold_out_options}` : "",
         item.description || "",
@@ -119,19 +218,56 @@ export function catalogTextFromItems(items: CatalogItem[]) {
       return `Product: ${bits}.`;
     })
     .join("\n")
-    .slice(0, 48000);
+    .slice(0, maxChars);
+}
+
+/** Splits a full product catalog into multiple searchable pages so large shops are never truncated. */
+export function catalogPageTextsFromItems(items: CatalogItem[], chunkChars = 36000): string[] {
+  const lines = items
+    .filter((item) => item.kind === "product")
+    .map((item) => {
+      const priceText = item.price
+        ? `price ${item.price}`
+        : item.price_raw
+          ? `price ${item.price_raw}`
+          : "";
+      const bits = [
+        item.title,
+        item.variant ? `options ${item.variant}` : "",
+        priceText,
+        item.available === false ? "sold out" : item.available ? "in stock" : "",
+        item.sold_out_options ? `sold out in ${item.sold_out_options}` : "",
+        item.description || "",
+      ]
+        .filter(Boolean)
+        .join(", ");
+      return `Product: ${bits}.`;
+    });
+  const chunks: string[] = [];
+  let current = "";
+  for (const line of lines) {
+    if (current && current.length + line.length + 1 > chunkChars) {
+      chunks.push(current);
+      current = line;
+    } else {
+      current = current ? `${current}\n${line}` : line;
+    }
+  }
+  if (current) chunks.push(current);
+  return chunks;
 }
 
 export function parseShopifyProductsJson(
   payload: unknown,
   origin: string,
   fetchedAt = new Date().toISOString(),
+  currency?: string | null,
 ): CatalogItem[] {
   const products = (payload as { products?: ShopifyProduct[] })?.products || [];
   const out: CatalogItem[] = [];
   const seen = new Set<string>();
   for (const product of products) {
-    const item = shopifyProductToItem(product, origin, fetchedAt);
+    const item = shopifyProductToItem(product, origin, fetchedAt, currency);
     if (!item) continue;
     const key = item.id.toLowerCase();
     if (seen.has(key)) continue;
@@ -172,15 +308,25 @@ function typeOf(node: Record<string, unknown>) {
   return t ? [String(t)] : [];
 }
 
-function offerPrice(node: Record<string, unknown>): string | null {
+function offerPrice(node: Record<string, unknown>): {
+  price: string | null;
+  currency: string | null;
+} {
   const offers = node.offers;
   const list = Array.isArray(offers) ? offers : offers ? [offers] : [];
   for (const offer of list) {
     if (!offer || typeof offer !== "object") continue;
-    const price = (offer as { price?: string | number }).price;
-    if (price != null && String(price) !== "") return String(price);
+    const rec = offer as { price?: string | number; lowPrice?: string | number; priceCurrency?: string };
+    const price = rec.price ?? rec.lowPrice;
+    if (price != null && String(price) !== "") {
+      const currency =
+        typeof rec.priceCurrency === "string" && /^[A-Z]{3}$/i.test(rec.priceCurrency.trim())
+          ? rec.priceCurrency.trim().toUpperCase()
+          : null;
+      return { price: String(price), currency };
+    }
   }
-  return null;
+  return { price: null, currency: null };
 }
 
 function imageOf(node: Record<string, unknown>): string | null {
@@ -199,12 +345,15 @@ export function extractJsonLdCatalog(
   fetchedAt = new Date().toISOString(),
 ): CatalogItem[] {
   const origin = new URL(pageUrl).origin;
+  const fallbackCurrency = detectCurrency(html);
   const items: CatalogItem[] = [];
   for (const node of jsonLdNodes(html)) {
     const types = typeOf(node).map((t) => t.toLowerCase());
     const name = String(node.name || "").trim();
     if (!name) continue;
-    const priceRaw = offerPrice(node);
+    const offer = offerPrice(node);
+    const priceRaw = offer.price;
+    const currency = offer.currency ?? fallbackCurrency;
     const url =
       typeof node.url === "string"
         ? new URL(node.url, origin).href
@@ -216,10 +365,10 @@ export function extractJsonLdCatalog(
         title: name.slice(0, 120),
         url,
         image: imageOf(node),
-        price: money(priceRaw),
+        price: formatPrice(priceRaw, currency),
         price_raw: priceRaw,
         variant: null,
-        description: String(node.description || "").slice(0, 220) || null,
+        description: String(node.description || "").slice(0, 520) || null,
         fetched_at: fetchedAt,
       });
     }
@@ -236,10 +385,10 @@ export function extractJsonLdCatalog(
         title: name.slice(0, 120),
         url,
         image: imageOf(node),
-        price: money(priceRaw),
+        price: formatPrice(priceRaw, currency),
         price_raw: priceRaw,
         variant: null,
-        description: String(node.description || "").slice(0, 220) || null,
+        description: String(node.description || "").slice(0, 520) || null,
         fetched_at: fetchedAt,
       });
     }
@@ -265,19 +414,13 @@ export function extractOpenGraphProduct(
     prop("og:price:amount") ||
     "";
   const currency =
-    prop("product:price:currency") || prop("og:price:currency") || "USD";
+    prop("product:price:currency") ||
+    prop("og:price:currency") ||
+    detectCurrency(html);
   if (!title) return null;
   if (!type.includes("product") && !amount && !/\/products?\//i.test(pageUrl))
     return null;
-  const price =
-    amount && Number.isFinite(Number(amount))
-      ? new Intl.NumberFormat("en-US", {
-          style: "currency",
-          currency: currency.length === 3 ? currency : "USD",
-        }).format(Number(amount))
-      : amount
-        ? `$${amount}`
-        : null;
+  const price = formatPrice(amount || null, currency);
   return {
     id: pageUrl,
     kind: "product",
@@ -439,7 +582,7 @@ export function mergeCatalog(existing: CatalogItem[], next: CatalogItem[]) {
     const key = `${item.kind}:${item.url || item.id}`.toLowerCase();
     map.set(key, item);
   }
-  return [...map.values()].slice(0, 400);
+  return [...map.values()].slice(0, 1000);
 }
 
 const PRICE_WORDS = new Set(
@@ -522,22 +665,70 @@ export function answerCatalogQuery(
 }
 
 /**
- * "Is the Sage Parka in stock?" answered from the store's own product data, with the date it
- * was last checked. Null when the question isn't about stock or the product isn't known.
+ * "What's the difference between X and Y?" / "Compare X and Y" / "X vs Y".
+ * Side-by-side comparison strictly from stored catalog facts.
  */
-export function stockAnswer(question: string, catalog: CatalogItem[], checkedAt?: string | null) {
-  if (!/\b(in stock|out of stock|sold out|back in stock|availab(le|ility))\b/i.test(question)) return null;
+export function compareProductsAnswer(
+  question: string,
+  catalog: CatalogItem[],
+): { content: string; items: CatalogItem[] } | null {
+  const match =
+    question.match(/(?:difference between|compare)\s+(.+?)\s+(?:and|vs\.?|versus)\s+(.+?)[?.!]*$/i) ||
+    question.match(/^(.+?)\s+(?:vs\.?|versus)\s+(.+?)[?.!]*$/i);
+  if (!match) return null;
+  const products = catalog.filter((c) => c.kind === "product");
+  if (products.length < 2) return null;
+  const left = matchCatalogItems(match[1].trim(), products, 1)[0];
+  const right = matchCatalogItems(match[2].trim(), products, 2).find(
+    (c) => !left || c.id !== left.id,
+  );
+  if (!left || !right) return null;
+  const lineFor = (c: CatalogItem) => {
+    const bits = [
+      c.price ? c.price : null,
+      c.variant ? `options: ${c.variant}` : null,
+      c.available === false ? "currently sold out" : c.available ? "in stock" : null,
+      c.description ? c.description.slice(0, 140) : null,
+    ].filter(Boolean);
+    return `${c.title}: ${bits.join(" — ")}.`;
+  };
+  return {
+    content: `Here is how they compare from our catalog:\n- ${lineFor(left)}\n- ${lineFor(right)}`,
+    items: [left, right],
+  };
+}
+
+/**
+ * "Is the Sage Parka in stock?" answered from the store's own product data, with the date it
+ * was last checked. Offers restock email capture when out of stock.
+ */
+export function stockAnswer(
+  question: string,
+  catalog: CatalogItem[],
+  checkedAt?: string | null,
+) {
+  if (!/\b(in stock|out of stock|sold out|back in stock|availab(le|ility))\b/i.test(question))
+    return null;
   const products = catalog.filter((c) => c.kind === "product" && typeof c.available === "boolean");
   const [item] = matchCatalogItems(question, products, 1);
   if (!item) return null;
   const when = checkedAt
     ? ` (checked ${new Date(checkedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" })})`
     : "";
+  const askedSoldOutVariant =
+    item.sold_out_options
+      ?.split(/,\s*/)
+      .find((opt) =>
+        new RegExp(`\\b${opt.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(question),
+      ) || null;
+  const outOfStock = item.available === false || Boolean(askedSoldOutVariant);
   const content =
     item.available === false
       ? `${item.title} is sold out right now${when}.`
-      : item.sold_out_options
-        ? `${item.title} is in stock${when}. Sold out: ${item.sold_out_options}.`
-        : `${item.title} is in stock${when}.`;
-  return { item, content };
+      : askedSoldOutVariant
+        ? `${item.title} in ${askedSoldOutVariant} is sold out right now${when}.`
+        : item.sold_out_options
+          ? `${item.title} is in stock${when}. Sold out: ${item.sold_out_options}.`
+          : `${item.title} is in stock${when}.`;
+  return { item, content, outOfStock };
 }

@@ -9,9 +9,9 @@ export async function markSetup(shop: Shop, patch: SetupState) {
   const current = shop.setup || {};
   const next: SetupState = { ...current };
   let changed = false;
-  for (const [key, value] of Object.entries(patch) as [keyof SetupState, string | undefined][]) {
-    if (value && current[key] !== value) {
-      next[key] = value;
+  for (const [key, value] of Object.entries(patch) as [keyof SetupState, unknown][]) {
+    if (value !== undefined && JSON.stringify(current[key]) !== JSON.stringify(value)) {
+      (next as Record<string, unknown>)[key] = value;
       changed = true;
     }
   }
@@ -131,5 +131,9 @@ export async function prepareFirstRun(shop: Shop) {
     await addTest({ shopId: shop.id, question, expect: "", expectUnknown: false });
   // One question no shop page answers, so the "I don't know" path is tested from day one.
   await addTest({ shopId: shop.id, question: "Do you sell plane tickets?", expect: "", expectUnknown: true });
+  // Run the automatic Trust report so the owner sees grounded proof before installing.
+  const { runTrustCheck } = await import("./trust-report");
+  const report = await runTrustCheck(shop, pages);
+  await markSetup(shop, { trust_report: report });
 }
 

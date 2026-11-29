@@ -50,6 +50,7 @@ export function ChatPanel({
   const [messages, setMessages] = useState<Message[]>(initial),
     [question, setQuestion] = useState(""),
     [busy, setBusy] = useState(false),
+    [streaming, setStreaming] = useState(false),
     [error, setError] = useState(""),
     [leadMode, setLeadMode] = useState<
       null | "email" | "visit" | "handoff" | "booking"
@@ -58,8 +59,19 @@ export function ChatPanel({
     [leadSent, setLeadSent] = useState(false),
     [leadBusy, setLeadBusy] = useState(false),
     [conversationId, setConversationId] = useState<string | null>(null),
+    [pageUrl, setPageUrl] = useState<string | undefined>(undefined),
     [orderOpen, setOrderOpen] = useState(false),
     [orderBusy, setOrderBusy] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onMsg = (ev: MessageEvent) => {
+      if (ev.data && typeof ev.data === "object" && ev.data.welclyPageUrl) {
+        setPageUrl(String(ev.data.welclyPageUrl));
+      }
+    };
+    window.addEventListener("message", onMsg);
+    return () => window.removeEventListener("message", onMsg);
+  }, []);
   const log = useRef<HTMLDivElement>(null),
     input = useRef<HTMLInputElement>(null);
   const id = useId();
@@ -83,25 +95,18 @@ export function ChatPanel({
     setQuestion("");
     setError("");
     setBusy(true);
+    setStreaming(false);
     setMessages((m) => [...m, { role: "user", content: text }]);
-    try {
-      const response = await fetch(`/api/shops/${shop.slug}/chat`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: text,
-          conversation_id: conversationId || undefined,
-          lang:
-            typeof navigator !== "undefined"
-              ? navigator.language?.slice(0, 2)
-              : undefined,
-        }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error);
+    const applyFinal = (result: Omit<Message, "role"> & { error?: string }) => {
       if (result.conversation_id) setConversationId(result.conversation_id);
-      setMessages((m) => [...m, { role: "assistant", ...result }]);
-      onSources?.(result.sources);
+      setMessages((m) => {
+        const last = m[m.length - 1];
+        if (last?.role === "assistant" && !last.assistant_message_id && streaming) {
+          return [...m.slice(0, -1), { ...result, role: "assistant" }];
+        }
+        return [...m, { ...result, role: "assistant" }];
+      });
+      if (result.sources) onSources?.(result.sources);
       if (result.prompt === "order") setOrderOpen(true);
       if (result.unknown || result.ask_contact || result.prompt === "booking")
         setLeadMode(
@@ -115,6 +120,101 @@ export function ChatPanel({
                   ? "handoff"
                   : "email"),
         );
+    };
+    try {
+      const response = await fetch(`/api/shops/${shop.slug}/chat`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "text/event-stream, application/json",
+        },
+        body: JSON.stringify({
+          message: text,
+          conversation_id: conversationId || undefined,
+          page_url:
+            pageUrl ||
+            (typeof window !== "undefined"
+              ? new URLSearchParams(window.location.search).get("page") || undefined
+              : undefined),
+          lang:
+            typeof navigator !== "undefined"
+              ? navigator.language?.slice(0, 2)
+              : undefined,
+        }),
+      });
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("text/event-stream") && response.body) {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let startedStream = false;
+        let streamedText = "";
+        let finalPayload: (Omit<Message, "role"> & { error?: string }) | null = null;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const frames = buffer.split("\n\n");
+          buffer = frames.pop() || "";
+          for (const frame of frames) {
+            const eventLine = frame.match(/^event:\s*(.+)$/m)?.[1]?.trim() || "message";
+            const dataLine = frame.match(/^data:\s*(.+)$/m)?.[1];
+            if (!dataLine) continue;
+            const parsed = JSON.parse(dataLine) as Record<string, unknown>;
+            if (eventLine === "status" && typeof parsed.conversation_id === "string") {
+              setConversationId(parsed.conversation_id);
+            } else if (eventLine === "delta" && typeof parsed.text === "string") {
+              streamedText += parsed.text;
+              if (!startedStream) {
+                startedStream = true;
+                setStreaming(true);
+                setMessages((m) => [...m, { role: "assistant", content: streamedText }]);
+              } else {
+                const snapshot = streamedText;
+                setMessages((m) => [
+                  ...m.slice(0, -1),
+                  { role: "assistant", content: snapshot },
+                ]);
+              }
+            } else if (eventLine === "done") {
+              finalPayload = parsed as Message;
+            } else if (eventLine === "error") {
+              throw new Error(String(parsed.error || "Your message could not be sent."));
+            }
+          }
+        }
+        if (finalPayload) {
+          if (finalPayload.conversation_id) setConversationId(finalPayload.conversation_id);
+          setMessages((m) =>
+            startedStream
+              ? [...m.slice(0, -1), { ...finalPayload!, role: "assistant" }]
+              : [...m, { ...finalPayload!, role: "assistant" }],
+          );
+          if (finalPayload.sources) onSources?.(finalPayload.sources);
+          if (finalPayload.prompt === "order") setOrderOpen(true);
+          if (
+            finalPayload.unknown ||
+            finalPayload.ask_contact ||
+            finalPayload.prompt === "booking"
+          ) {
+            setLeadMode(
+              (mode) =>
+                mode ??
+                (finalPayload!.prompt === "booking"
+                  ? "booking"
+                  : finalPayload!.prompt === "visit"
+                    ? "visit"
+                    : finalPayload!.prompt === "handoff"
+                      ? "handoff"
+                      : "email"),
+            );
+          }
+        }
+      } else {
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error);
+        applyFinal(result);
+      }
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Your message could not be sent.",
@@ -122,6 +222,7 @@ export function ChatPanel({
       setQuestion(text);
     } finally {
       setBusy(false);
+      setStreaming(false);
       input.current?.focus();
     }
   }
@@ -335,6 +436,7 @@ export function ChatPanel({
                 cards={message.cards}
                 chips={message.chips}
                 visitsEnabled={shop.visits_enabled}
+                shopSlug={example ? undefined : shop.slug}
                 onChip={(text) => void ask(text)}
                 onRequestVisit={() => setLeadMode("visit")}
               />
@@ -398,8 +500,32 @@ export function ChatPanel({
                   source.url.startsWith("welcly://") ? (
                     // Added by the shop in the Studio (a PDF, a note, a Q&A): there is no page to open.
                     <span key={i} className="citation-internal">
-                      From the shop: {source.title}
+                      {source.title === "From the shop team"
+                        ? source.title
+                        : `From the shop: ${source.title}`}
                     </span>
+                  ) : source.quote ? (
+                    <details
+                      key={i}
+                      className="citation-detail"
+                      onToggle={(e) => {
+                        if ((e.currentTarget as HTMLDetailsElement).open) onSources?.([source]);
+                      }}
+                    >
+                      <summary>Source: {source.title}</summary>
+                      <blockquote className="citation-quote">
+                        <mark>{source.quote}</mark>
+                      </blockquote>
+                      <a
+                        href={source.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => onSources?.([source])}
+                      >
+                        Open page
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    </details>
                   ) : (
                     <a
                       key={i}
@@ -408,18 +534,6 @@ export function ChatPanel({
                       rel="noopener noreferrer"
                       onClick={() => onSources?.([source])}
                     >
-                      <svg
-                        width="12"
-                        height="12"
-                        viewBox="0 0 16 16"
-                        fill="none"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M4 2h6l3 3v9H4V2Zm5 0v4h4M6 9h5M6 11h4"
-                          stroke="currentColor"
-                        />
-                      </svg>
                       {source.title}
                       <span aria-hidden="true">↗</span>
                     </a>
@@ -429,9 +543,9 @@ export function ChatPanel({
             ) : null}
           </div>
         ))}
-        {busy && (
+        {busy && !streaming && (
           <p className="chat-thinking" role="status">
-            Finding the right page…
+            {shop.bot_name || "Mae"} is typing…
           </p>
         )}
         {orderOpen && (

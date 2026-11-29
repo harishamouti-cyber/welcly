@@ -19,6 +19,7 @@ export function SiteFooter() {
             <p className="small muted">Product</p>
             <Link href="/#how">How it works</Link>
             <Link href="/pricing">Pricing</Link>
+            <Link href="/vs/chatbase">Welcly vs Chatbase</Link>
             <Link href="/example">Sample shop</Link>
             <Link href="/changelog">Changelog</Link>
           </div>

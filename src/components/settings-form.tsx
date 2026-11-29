@@ -37,6 +37,7 @@ type Settings = Pick<
   | "paused"
   | "booking_enabled"
   | "languages"
+  | "setup"
 >;
 
 export function SettingsForm({ shop }: { shop: Settings }) {
@@ -113,6 +114,13 @@ export function SettingsForm({ shop }: { shop: Settings }) {
                 instructions: String(form.get("instructions") || ""),
                 excluded_paths: String(form.get("excluded_paths") || ""),
                 webhook_url: String(form.get("webhook_url") || ""),
+                handoff_email: String(form.get("handoff_email") || ""),
+                handoff_phone: String(form.get("handoff_phone") || ""),
+                handoff_whatsapp: String(form.get("handoff_whatsapp") || ""),
+                proactive_enabled: form.getAll("proactive_enabled").includes("true")
+                  ? "true"
+                  : "false",
+                proactive_message: String(form.get("proactive_message") || ""),
                 launcher_position: form.get("launcher_position") || "right",
                 auto_language: form.getAll("auto_language").includes("true")
                   ? "true"
@@ -343,6 +351,65 @@ export function SettingsForm({ shop }: { shop: Settings }) {
           {shop.api_key_prefix ? (
             <p className="small muted">API key starts with {shop.api_key_prefix}</p>
           ) : null}
+        </div>
+        <div className="field">
+          <label htmlFor="handoff-email">Human handoff email (optional)</label>
+          <input
+            id="handoff-email"
+            name="handoff_email"
+            type="email"
+            defaultValue={shop.setup?.handoff_email || ""}
+            placeholder="support@your-shop.com"
+            maxLength={254}
+          />
+          <p className="small muted">
+            Shared when a shopper asks to speak with a real person.
+          </p>
+        </div>
+        <div className="field">
+          <label htmlFor="handoff-phone">Human handoff phone (optional)</label>
+          <input
+            id="handoff-phone"
+            name="handoff_phone"
+            type="tel"
+            defaultValue={shop.setup?.handoff_phone || ""}
+            placeholder="+44 20 7946 0958"
+            maxLength={40}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="handoff-whatsapp">Human handoff WhatsApp link (optional)</label>
+          <input
+            id="handoff-whatsapp"
+            name="handoff_whatsapp"
+            type="url"
+            defaultValue={shop.setup?.handoff_whatsapp || ""}
+            placeholder="https://wa.me/442079460958"
+            maxLength={200}
+          />
+        </div>
+        <div className="field">
+          <label className="consent" htmlFor="proactive-enabled">
+            <input
+              id="proactive-enabled"
+              name="proactive_enabled"
+              type="checkbox"
+              value="true"
+              defaultChecked={shop.setup?.proactive_enabled === true}
+            />
+            <span>Show one dismissible prompt on product pages (off by default)</span>
+          </label>
+          <input
+            id="proactive-message"
+            name="proactive_message"
+            type="text"
+            defaultValue={
+              shop.setup?.proactive_message ||
+              "Questions about sizing or shipping for this item?"
+            }
+            maxLength={160}
+            aria-label="Proactive product page message"
+          />
         </div>
         <div className="field">
           <label htmlFor="allowed-domains">Allowed domains for the embed</label>

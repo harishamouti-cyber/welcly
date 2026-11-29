@@ -33,6 +33,10 @@ export async function GET(
       launcher_position: shop.launcher_position || "right",
       show_powered_by: isPro(shop) ? shop.show_powered_by !== false : true,
       greeting: shop.greeting,
+      proactive_enabled: shop.setup?.proactive_enabled === true,
+      proactive_message:
+        shop.setup?.proactive_message ||
+        "Questions about sizing or shipping for this item?",
     },
     {
       headers: {

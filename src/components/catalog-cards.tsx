@@ -14,16 +14,49 @@ function crawlLabel(iso: string) {
   }
 }
 
+function shopifyCartUrl(card: CatalogItem): string | null {
+  if (card.kind !== "product" || card.available === false || !card.variant_id) return null;
+  if (!/^\d+$/.test(card.variant_id)) return null;
+  try {
+    const u = new URL(card.url);
+    return `${u.origin}/cart/${card.variant_id}:1`;
+  } catch {
+    return null;
+  }
+}
+
+function trackSalesEvent(shopSlug: string | undefined, kind: "product_click" | "add_to_cart") {
+  if (!shopSlug || typeof window === "undefined") return;
+  const payload = JSON.stringify({ kind });
+  const endpoint = `/api/shops/${shopSlug}/events`;
+  try {
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(endpoint, new Blob([payload], { type: "application/json" }));
+      return;
+    }
+  } catch {
+    /* fall back to fetch */
+  }
+  void fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: payload,
+    keepalive: true,
+  }).catch(() => {});
+}
+
 export function CatalogCards({
   cards,
   chips,
   visitsEnabled,
+  shopSlug,
   onChip,
   onRequestVisit,
 }: {
   cards: CatalogItem[];
   chips?: string[];
   visitsEnabled?: boolean;
+  shopSlug?: string;
   onChip?: (text: string) => void;
   onRequestVisit?: () => void;
 }) {
@@ -64,14 +97,28 @@ export function CatalogCards({
                   Request a visit
                 </button>
               ) : (
-                <a
-                  className="btn catalog-card-btn"
-                  href={card.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {card.kind === "service" ? "View details" : "View product"}
-                </a>
+                <div className="catalog-card-actions">
+                  {shopifyCartUrl(card) ? (
+                    <a
+                      className="btn catalog-card-btn"
+                      href={shopifyCartUrl(card)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackSalesEvent(shopSlug, "add_to_cart")}
+                    >
+                      Add to cart
+                    </a>
+                  ) : null}
+                  <a
+                    className={`btn ${shopifyCartUrl(card) ? "secondary " : ""}catalog-card-btn`}
+                    href={card.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackSalesEvent(shopSlug, "product_click")}
+                  >
+                    {card.kind === "service" ? "View details" : "View product"}
+                  </a>
+                </div>
               )}
             </div>
           </article>

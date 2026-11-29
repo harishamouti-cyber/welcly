@@ -57,6 +57,7 @@ export default async function Settings({
           leads_enabled: shop.leads_enabled !== false,
           booking_enabled: shop.booking_enabled !== false,
           languages: shop.languages || [],
+          setup: shop.setup,
         }}
       />
       <OrderLookupPanel

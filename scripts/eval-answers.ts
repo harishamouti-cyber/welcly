@@ -9,6 +9,7 @@
  *
  *   npm run eval              uses the model when an API key is set, otherwise the page-text fallback
  *   WELCLY_MODEL_OFF=true npm run eval    forces the fallback
+ *   WELCLY_EVAL_PAUSE_MS=4000 npm run eval   waits between questions (free-tier rate limits)
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -33,7 +34,7 @@ type Verdict = "right" | "honest" | "missed" | "wrong" | "made up";
 async function main() {
   const { answerQuestion } = await import("../src/lib/answers");
   const { demoShop } = await import("../src/lib/demo");
-  const { hasChatModel } = await import("../src/lib/providers");
+  const { configuredProviders, hasChatModel } = await import("../src/lib/providers");
   const { modelKilled } = await import("../src/lib/spend");
   const root = process.cwd();
   const setName = process.argv[2] || "sites";
@@ -42,9 +43,11 @@ async function main() {
   ) as { sites: Site[] };
   const mode =
     hasChatModel() && !modelKilled()
-      ? `model (${process.env.OPENROUTER_MODEL || "default"})`
+      ? `model (${configuredProviders().join(" → ")})`
       : "page-text fallback (no model)";
 
+  // Free model tiers lock a key after a burst. WELCLY_EVAL_PAUSE_MS spaces the questions out.
+  const pauseMs = Number(process.env.WELCLY_EVAL_PAUSE_MS) || 0;
   const rows: { site: string; q: string; verdict: Verdict; answer: string }[] =
     [];
   for (const site of data.sites) {
@@ -89,6 +92,7 @@ async function main() {
       order_lookup_enabled: false,
     };
     for (const item of site.questions) {
+      if (pauseMs) await new Promise((r) => setTimeout(r, pauseMs));
       const a = await answerQuestion(shop, pages, item.q);
       const said = [
         a.content,

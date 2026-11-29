@@ -1,5 +1,126 @@
 /** Small, testable steps applied to every answer after it is made. */
 
+/** Removes all emojis, flags, and pictographic symbols from a reply. */
+export function stripEmojis(text: string): string {
+  return text
+    .replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0E\uFE0F\u200D]/gu, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/ +([.,!?;:])/g, "$1")
+    .trim();
+}
+
+let smallTalkTurn = 0;
+function pickVariant(options: string[]): string {
+  const chosen = options[smallTalkTurn % options.length];
+  smallTalkTurn = (smallTalkTurn + 1) % 10000;
+  return chosen;
+}
+
+/**
+ * Handles pure small talk warmly and naturally while steering back to the shop.
+ * Returns null if the message contains an actual shop question or request.
+ */
+export function smallTalkReply(
+  question: string,
+  shopName: string,
+  botName: string,
+): string | null {
+  const cleaned = question
+    .trim()
+    .toLowerCase()
+    .replace(/[!.,?¡¿]+$/g, "")
+    .replace(/\s+/g, " ");
+  if (!cleaned || cleaned.length > 64) return null;
+
+  // Spanish / French / Urdu greetings
+  if (/^(hola|buenos d[ií]as|buenas tardes|buenas noches)(\s+\w{1,12})?$/i.test(cleaned)) {
+    return pickVariant([
+      `Hola, bienvenido a ${shopName}. En que puedo ayudarte hoy?`,
+      `Hola, gracias por visitar ${shopName}. Buscas algun producto o tienes alguna pregunta sobre envios o devoluciones?`,
+    ]);
+  }
+  if (/^(bonjour|salut|bonsoir|coucou)(\s+\w{1,12})?$/i.test(cleaned)) {
+    return pickVariant([
+      `Bonjour et bienvenue chez ${shopName}. Comment puis-je vous aider aujourd'hui?`,
+      `Bonjour, merci de visiter ${shopName}. Cherchez-vous un article en particulier ou avez-vous une question sur la livraison ou les retours?`,
+    ]);
+  }
+  if (/^(salam|salaam|assalam ?o ?alaikum|as-salamu alaykum)$/i.test(cleaned)) {
+    return pickVariant([
+      `Wa alaikum assalam, welcome to ${shopName}. How can I help you today?`,
+      `Salam, welcome to ${shopName}. Are you looking for anything in particular, or do you have a question about products or shipping?`,
+    ]);
+  }
+
+  // English greetings (must be pure greeting, not "hi do you ship to Canada")
+  if (
+    /^(hi|hello|hey|hiya|yo|howdy|good morning|good afternoon|good evening)( there| mae| everyone| team)?$/i.test(
+      cleaned,
+    )
+  ) {
+    return pickVariant([
+      `Hi there, welcome to ${shopName}. What can I help you find today?`,
+      `Hello, and welcome to ${shopName}. Looking for anything in particular, or do you have a question about shipping or returns?`,
+      `Hey, thanks for stopping by ${shopName}. I can help with products, sizing, shipping, or store policies — what are you looking for?`,
+    ]);
+  }
+
+  // "How are you?"
+  if (
+    /^(how are you( doing| today)?|how'?s it going|how are things|how do you do|how r u|what'?s up|sup)( today)?$/i.test(
+      cleaned,
+    )
+  ) {
+    return pickVariant([
+      `I'm doing well, thanks for asking. Are you looking for anything in particular today? I can help with products, sizes, shipping or returns.`,
+      `Doing great, thank you. What brings you to ${shopName} today? Happy to help with products or any store questions.`,
+      `All good on my end, thanks for asking. Is there anything I can help you find at ${shopName} today?`,
+    ]);
+  }
+
+  // "Thanks!"
+  if (
+    /^(thanks( a lot| so much| very much)?|thank you( so much| very much)?|thx|ty|cheers|appreciate it|much appreciated)$/i.test(
+      cleaned,
+    )
+  ) {
+    return pickVariant([
+      `You're welcome. Is there anything else I can help you find?`,
+      `Happy to help. Let me know if any other questions come up.`,
+      `Anytime. Just ask if there is anything else you need from ${shopName}.`,
+    ]);
+  }
+  if (/^(gracias|muchas gracias)$/i.test(cleaned)) {
+    return `De nada. Hay algo mas en lo que pueda ayudarte en ${shopName}?`;
+  }
+  if (/^(merci|merci beaucoup)$/i.test(cleaned)) {
+    return `Avec plaisir. Puis-je vous aider avec autre chose chez ${shopName}?`;
+  }
+
+  // Goodbyes
+  if (/^(bye|goodbye|see you|see ya|take care|have a (good|great|nice) day)$/i.test(cleaned)) {
+    return pickVariant([
+      `Thanks for visiting ${shopName}. Come back anytime if you have more questions.`,
+      `Have a great day, and feel free to stop back by ${shopName} whenever you need a hand.`,
+    ]);
+  }
+
+  // "Are you a bot / AI / real person?"
+  if (
+    /^(are you (a )?(bot|robot|ai|an ai|chatbot|human|real person|real)|who are you|what are you|am i talking to (a )?(bot|ai|human))$/i.test(
+      cleaned,
+    )
+  ) {
+    return pickVariant([
+      `I'm ${botName}, ${shopName}'s AI assistant. I answer using the shop's own pages, and if you ever want a real person, I can pass your message to the team.`,
+      `Yes, I'm ${shopName}'s AI assistant, ${botName}. Everything I share comes straight from the store's website, and I can hand your question over to the team anytime.`,
+      `I'm an AI assistant for ${shopName} (${botName}). I can help with products, shipping, and returns right away, or connect you with the team if you'd prefer.`,
+    ]);
+  }
+
+  return null;
+}
+
 /**
  * A link that opens the source page scrolled to the quoted sentence (a URL text fragment).
  * Browsers that don't support it simply open the page.

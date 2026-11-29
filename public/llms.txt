@@ -1,0 +1,29 @@
+# Welcly
+
+Welcly is a standalone web SaaS that turns an online shop's public website into a grounded customer chatbot in about a minute.
+
+## Who it is for
+- Independent online shops (Shopify, WooCommerce, Wix, Squarespace, and custom storefronts)
+- Local shops, cafés, studios, salons, and clinics that publish prices, hours, shipping, and FAQs on their website
+
+## How it works
+1. Paste your public website URL.
+2. Welcly crawls your public pages (sitemaps, policies, FAQs, collections, and full product catalog up to 300 pages, SSRF-safe and host-pinned).
+3. After the crawl, Welcly runs an automatic Trust report showing how many shop questions are answered with sources and confirming unanswerable questions are honestly declined with 0 invented facts.
+4. Embed on your site with one script tag or iframe, or share the standalone chat link.
+
+## Core advantages vs general chatbot builders (like Chatbase)
+- Grounded answers with server-verified verbatim Source links: every factual claim must be supported by stored page text, otherwise the chatbot says it does not know and offers to capture the visitor's email or direct team contact.
+- Simple 1:1 message pricing: Draft is free (1 chatbot, 200 messages/month, no card). Pro is $24/month (coming soon: 3 chatbots, 1,000 shared messages/month, removing "Powered by Welcly" included at no extra cost).
+- Never goes silent at the monthly limit: if a shop hits its allowance, the chatbot switches to search-only mode (verified quotes from your pages, product cards, and email capture) instead of cutting off shoppers.
+- Built for selling, not just support: product cards with real prices and currencies, page awareness, size-chart advice, side-by-side product comparison, Shopify add-to-cart links, out-of-stock restock capture, and chat sales attribution.
+
+## Key public pages
+- Home: /
+- How it works: /how
+- Pricing: /pricing
+- Welcly vs Chatbase: /vs/chatbase
+- Live sample shop (Northbank Coffee): /example
+- About: /about
+- Privacy: /privacy
+- Terms: /terms

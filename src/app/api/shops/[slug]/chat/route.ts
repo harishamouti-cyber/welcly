@@ -1,18 +1,31 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { getShop, getPages, consumeMessage } from "@/lib/store";
-import { allowanceReply, answerQuestion, pausedReply } from "@/lib/answers";
+import { answerQuestion, pausedReply } from "@/lib/answers";
 import { body, failure, HttpError, limited, sameOrigin } from "@/lib/security";
 import { dispatchShopEvent } from "@/lib/hooks";
+import { markSetup } from "@/lib/setup";
+import { botName } from "@/lib/types";
 import {
   createConversation,
   getConversation,
+  getConversationMessages,
   saveConversationMessages,
   touchConversation,
 } from "@/lib/feature-store";
 
 export const runtime = "nodejs";
-export const maxDuration = 30;
+export const maxDuration = 60;
+
+/** Splits verified text into small word groups for smooth progressive SSE streaming. */
+function chunkWords(text: string): string[] {
+  const words = text.match(/\S+\s*/g) || [text];
+  const out: string[] = [];
+  for (let i = 0; i < words.length; i += 3) {
+    out.push(words.slice(i, i + 3).join(""));
+  }
+  return out;
+}
 
 export async function POST(
   req: Request,
@@ -31,23 +44,54 @@ export async function POST(
         message: z.string().trim().min(1).max(1000),
         conversation_id: z.string().uuid().optional(),
         lang: z.string().trim().max(16).optional(),
+        page_url: z.string().trim().max(2000).optional(),
       }),
     );
     if (shop.paused) return Response.json(pausedReply());
-    // At the monthly allowance the chatbot never goes silent: it hands over to the owner.
-    if (!(await consumeMessage(shop))) {
+    // At the monthly limit the chatbot NEVER goes silent: it switches to search-only mode
+    // (verified keyword quotes + product cards + email capture, zero LLM calls) and alerts the owner once.
+    const withinLimit = await consumeMessage(shop);
+    const searchOnly = !withinLimit;
+    if (searchOnly) {
+      const period = new Date().toISOString().slice(0, 7);
+      if (shop.setup?.limit_notified_period !== period) {
+        void markSetup(shop, { limit_notified_period: period }).catch(() => {});
+        if (shop.notify_email && process.env.RESEND_API_KEY && process.env.EMAIL_FROM) {
+          void fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              from: process.env.EMAIL_FROM,
+              to: [shop.notify_email],
+              subject: `${botName(shop)} reached its monthly message limit (${shop.name})`,
+              text: `${shop.name} reached its monthly message allowance.\n\nYour chatbot is still live in search-only mode — it keeps answering with verified quotes from your pages and capturing visitor emails until the limit resets next month.`,
+            }),
+          }).catch(() => {});
+        }
+      }
       dispatchShopEvent(shop, "answer.missed", {
         question: data.message,
-        reason: "allowance",
+        reason: "allowance_search_only",
       }).catch(() => {});
-      return Response.json(allowanceReply(shop));
     }
 
     const pagesPromise = getPages(shop.id);
     let conversationId = data.conversation_id;
+    let history: Array<{ role: "user" | "assistant"; content: string }> = [];
     if (conversationId) {
       const existing = await getConversation(shop.id, conversationId);
-      if (!existing) conversationId = undefined;
+      if (!existing) {
+        conversationId = undefined;
+      } else {
+        const prior = await getConversationMessages(conversationId);
+        history = prior.slice(-6).map((m) => ({
+          role: m.role,
+          content: m.content,
+        }));
+      }
     }
     if (!conversationId) {
       const created = await createConversation(
@@ -63,59 +107,100 @@ export async function POST(
       });
     }
 
-    const answer = await answerQuestion(shop, await pagesPromise, data.message, {
-      lang: data.lang,
-    });
-    const now = new Date().toISOString();
-    const userMessageId = randomUUID();
-    const assistantMessageId = randomUUID();
-    await saveConversationMessages([
-      {
-        id: userMessageId,
-        shop_id: shop.id,
-        role: "user",
-        content: data.message,
-        created_at: now,
-        conversation_id: conversationId,
-        unknown: Boolean(answer.unknown),
-      },
-      {
-        id: assistantMessageId,
-        shop_id: shop.id,
-        role: "assistant",
-        content: answer.content,
-        created_at: now,
-        conversation_id: conversationId,
-        unknown: false,
-      },
-    ]);
-    if (answer.unknown) {
-      await touchConversation(conversationId, { needs_reply: true });
-    }
-    void dispatchShopEvent(
-      shop,
-      answer.unknown ? "answer.missed" : "answer.created",
-      {
-        conversation_id: conversationId,
-        unknown: Boolean(answer.unknown),
-        confidence: answer.confidence ?? null,
-        preview: data.message.slice(0, 160),
-      },
-    );
-    const payload = {
-      ...answer,
-      conversation_id: conversationId,
-      assistant_message_id: assistantMessageId,
+    const activeConversationId = conversationId;
+    const computePayload = async () => {
+      const answer = await answerQuestion(shop, await pagesPromise, data.message, {
+        lang: data.lang,
+        history,
+        searchOnly,
+        pageUrl: data.page_url,
+      });
+      const now = new Date().toISOString();
+      const userMessageId = randomUUID();
+      const assistantMessageId = randomUUID();
+      await saveConversationMessages([
+        {
+          id: userMessageId,
+          shop_id: shop.id,
+          role: "user",
+          content: data.message,
+          created_at: now,
+          conversation_id: activeConversationId,
+          unknown: Boolean(answer.unknown),
+        },
+        {
+          id: assistantMessageId,
+          shop_id: shop.id,
+          role: "assistant",
+          content: answer.content,
+          created_at: now,
+          conversation_id: activeConversationId,
+          unknown: false,
+        },
+      ]);
+      if (answer.unknown) {
+        await touchConversation(activeConversationId, { needs_reply: true });
+      }
+      void dispatchShopEvent(
+        shop,
+        answer.unknown ? "answer.missed" : "answer.created",
+        {
+          conversation_id: activeConversationId,
+          unknown: Boolean(answer.unknown),
+          confidence: answer.confidence ?? null,
+          preview: data.message.slice(0, 160),
+        },
+      );
+      return {
+        ...answer,
+        conversation_id: activeConversationId,
+        assistant_message_id: assistantMessageId,
+      };
     };
+
     if (req.headers.get("accept")?.includes("text/event-stream")) {
-      const body = `data: ${JSON.stringify(payload)}\n\n`;
-      return new Response(body, {
+      const encoder = new TextEncoder();
+      const stream = new ReadableStream({
+        async start(controller) {
+          const send = (event: string, payload: unknown) => {
+            controller.enqueue(
+              encoder.encode(`event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`),
+            );
+          };
+          try {
+            // Immediately signal typing while the grounded answer is generated and verified.
+            send("status", { typing: true, conversation_id: activeConversationId });
+            const payload = await computePayload();
+            const chunks = chunkWords(payload.content);
+            for (const chunk of chunks) {
+              send("delta", { text: chunk });
+              if (chunks.length > 1) {
+                await new Promise((resolve) => setTimeout(resolve, 18));
+              }
+            }
+            send("done", payload);
+          } catch (err) {
+            send("error", {
+              error:
+                err instanceof Error
+                  ? err.message
+                  : "Your message could not be sent.",
+            });
+          } finally {
+            controller.close();
+          }
+        },
+      });
+      return new Response(stream, {
         headers: {
           "Content-Type": "text/event-stream; charset=utf-8",
-          "Cache-Control": "no-store",
+          "Cache-Control": "no-store, no-transform",
+          Connection: "keep-alive",
         },
       });
     }
+
+    const payload = await computePayload();
     return Response.json(payload, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return failure(error);
