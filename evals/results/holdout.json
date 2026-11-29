@@ -1,7 +1,7 @@
 {
   "summary": {
-    "ran_at": "2026-11-22T09:23:26.461Z",
-    "mode": "page-text fallback (no model)",
+    "ran_at": "2026-11-29T18:42:44.054Z",
+    "mode": "model (tokenrouter)",
     "total": 30,
     "right": 13,
     "honest": 11,
@@ -16,7 +16,7 @@
       "site": "Rye & Crumb Bakery",
       "q": "What time do you open?",
       "verdict": "right",
-      "answer": "We bake sourdough, rye and pastries fresh every morning. The shop opens at 7am and closes at 3pm, Wednesday to Sunday."
+      "answer": "We open at 7am, Wednesday to Sunday."
     },
     {
       "site": "Rye & Crumb Bakery",
@@ -34,25 +34,25 @@
       "site": "Rye & Crumb Bakery",
       "q": "How many people does a 6 inch cake feed?",
       "verdict": "right",
-      "answer": "Custom celebration cakes need 5 days notice. A 6 inch cake serves 8 people and starts at £38. A 6 inch cake serves 8 people and starts at £38. We can make glute"
+      "answer": "A 6 inch cake serves 8 people."
     },
     {
       "site": "Rye & Crumb Bakery",
       "q": "Do you make gluten free cakes?",
       "verdict": "right",
-      "answer": "A 6 inch cake serves 8 people and starts at £38. We can make gluten-free sponges, but our kitchen handles wheat, so we cannot promise they are free from traces."
+      "answer": "Yes — we can make gluten-free sponges. Just to be upfront, our kitchen handles wheat, so we can't promise they're free from traces."
     },
     {
       "site": "Rye & Crumb Bakery",
       "q": "Can you deliver a cake?",
       "verdict": "right",
-      "answer": "We deliver cakes within 5 miles of the shop for £6.\nQ: Is the sourdough vegan?\nA: Yes, our sourdough is made with flour, water and salt only."
+      "answer": "Yes — we can deliver cakes within 5 miles of the shop for £6."
     },
     {
       "site": "Rye & Crumb Bakery",
       "q": "Is your sourdough vegan?",
       "verdict": "right",
-      "answer": "We deliver cakes within 5 miles of the shop for £6.\nQ: Is the sourdough vegan?\nA: Yes, our sourdough is made with flour, water and salt only."
+      "answer": "Yes — our sourdough is vegan. It’s made with just flour, water, and salt."
     },
     {
       "site": "Rye & Crumb Bakery",
@@ -76,19 +76,19 @@
       "site": "Hillside Motors",
       "q": "How much is an MOT?",
       "verdict": "right",
-      "answer": "An MOT test costs £45. Most tests take about an hour and you can wait in our lounge."
+      "answer": "An MOT with us is £45. Most tests take about an hour, and you're welcome to wait in our lounge while it's done."
     },
     {
       "site": "Hillside Motors",
       "q": "How long does an MOT take?",
       "verdict": "right",
-      "answer": "An MOT test costs £45. Most tests take about an hour and you can wait in our lounge."
+      "answer": "Most MOT tests take about an hour, and you're welcome to wait in our lounge while it's done."
     },
     {
       "site": "Hillside Motors",
       "q": "Can I wait while my car is tested?",
       "verdict": "right",
-      "answer": "Most tests take about an hour and you can wait in our lounge. If your car fails, we will give you a quote before doing any work. An MOT test costs £45. Most tes"
+      "answer": "Yes — most tests take about an hour, and you can wait in our lounge."
     },
     {
       "site": "Hillside Motors",
@@ -100,7 +100,7 @@
       "site": "Hillside Motors",
       "q": "Price of a full service?",
       "verdict": "right",
-      "answer": "An interim service costs £129 and a full service costs £219. We use manufacturer-approved parts, so your warranty stays valid."
+      "answer": "A full service costs £219. We use manufacturer-approved parts, so your warranty stays valid."
     },
     {
       "site": "Hillside Motors",
@@ -112,7 +112,7 @@
       "site": "Hillside Motors",
       "q": "Do you have a courtesy car?",
       "verdict": "right",
-      "answer": "We use manufacturer-approved parts, so your warranty stays valid. Courtesy cars are available if you book 48 hours ahead."
+      "answer": "Yes — courtesy cars are available if you book 48 hours ahead."
     },
     {
       "site": "Hillside Motors",
@@ -136,7 +136,7 @@
       "site": "Petal Lane",
       "q": "Can I get flowers delivered today?",
       "verdict": "right",
-      "answer": "Petal Lane is a florist in York making seasonal bouquets. Order by 1pm for same-day delivery in York. Order by 1pm for same-day delivery in York. Bouquets start"
+      "answer": "Yes—if you order by 1pm, same-day delivery is available in York."
     },
     {
       "site": "Petal Lane",
@@ -148,13 +148,13 @@
       "site": "Petal Lane",
       "q": "How much are wedding flowers?",
       "verdict": "right",
-      "answer": "We design wedding flowers from £600. Book a free consultation at least 3 months before your wedding date."
+      "answer": "Our wedding flowers are designed from £600, and we'd recommend booking a free consultation at least 3 months before your wedding date. If you'd like, I can help"
     },
     {
       "site": "Petal Lane",
       "q": "Is the wedding consultation free?",
       "verdict": "right",
-      "answer": "We design wedding flowers from £600. Book a free consultation at least 3 months before your wedding date."
+      "answer": "Yes — the wedding consultation is free. The shop asks that you book it at least 3 months before your wedding date, and their wedding flowers are designed from £"
     },
     {
       "site": "Petal Lane",

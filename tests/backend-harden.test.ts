@@ -160,15 +160,35 @@ test("token router goes first with its free model and falls back on error", asyn
   const { completeChat, configuredProviders, setProviderFetch } = await import(
     "../src/lib/providers"
   );
-  const calls: { url: string; model: string; auth: string }[] = [];
-  let tokenRouterStatus = 200;
+  const calls: { url: string; model: string; auth: string; maxTokens?: number }[] = [];
+  const timeouts: number[] = [];
+  const originalTimeout = AbortSignal.timeout.bind(AbortSignal);
+  AbortSignal.timeout = (ms: number) => {
+    timeouts.push(ms);
+    return originalTimeout(ms);
+  };
+  let tokenRouterMode: "ok" | "429" | "empty" = "ok";
   setProviderFetch(async (input, init) => {
     const url = String(input);
-    const body = JSON.parse(String(init?.body || "{}")) as { model?: string };
+    const body = JSON.parse(String(init?.body || "{}")) as {
+      model?: string;
+      max_tokens?: number;
+    };
     const headers = (init?.headers || {}) as Record<string, string>;
-    calls.push({ url, model: body.model || "", auth: headers.Authorization || "" });
-    if (url.includes("tokenrouter.com") && tokenRouterStatus !== 200) {
-      return new Response("busy", { status: tokenRouterStatus });
+    calls.push({
+      url,
+      model: body.model || "",
+      auth: headers.Authorization || "",
+      maxTokens: body.max_tokens,
+    });
+    if (url.includes("tokenrouter.com")) {
+      if (tokenRouterMode === "429") return new Response("busy", { status: 429 });
+      if (tokenRouterMode === "empty") {
+        return new Response(JSON.stringify({ choices: [{ message: { content: "" } }] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
     }
     const content = url.includes("tokenrouter.com") ? "from-tokenrouter" : "from-openrouter";
     return new Response(JSON.stringify({ choices: [{ message: { content } }] }), {
@@ -183,21 +203,41 @@ test("token router goes first with its free model and falls back on error", asyn
     assert.equal(calls[0].url, "https://api.tokenrouter.com/v1/chat/completions");
     assert.equal(calls[0].model, "deepseek/deepseek-v4.1-flash-1017-free");
     assert.equal(calls[0].auth, "Bearer test-tokenrouter");
+    assert.equal(calls[0].maxTokens, 1200);
+    assert.equal(timeouts[0], 45000);
 
     process.env.TOKENROUTER_LIGHT_MODEL = "moonshotai/kimi-k3";
     calls.length = 0;
+    timeouts.length = 0;
     await completeChat({ tier: "light", messages: [{ role: "user", content: "hi" }] });
     assert.equal(calls[0].model, "moonshotai/kimi-k3");
+    assert.equal(calls[0].maxTokens, 1200);
+    assert.equal(timeouts[0], 45000);
 
-    tokenRouterStatus = 429;
+    tokenRouterMode = "429";
     calls.length = 0;
+    timeouts.length = 0;
     const fallback = await completeChat({
       tier: "strong",
       messages: [{ role: "user", content: "hi" }],
     });
     assert.equal(fallback, "from-openrouter");
     assert.equal(calls.length, 2);
+    assert.equal(calls[1].maxTokens, 700);
+    assert.deepEqual(timeouts, [45000, 20000]);
+
+    tokenRouterMode = "empty";
+    calls.length = 0;
+    timeouts.length = 0;
+    const emptyFallback = await completeChat({
+      tier: "strong",
+      messages: [{ role: "user", content: "hi" }],
+    });
+    assert.equal(emptyFallback, "from-openrouter");
+    assert.equal(calls.length, 2);
+    assert.deepEqual(timeouts, [45000, 20000]);
   } finally {
+    AbortSignal.timeout = originalTimeout;
     setProviderFetch(null);
     delete process.env.TOKENROUTER_API_KEY;
     delete process.env.TOKENROUTER_LIGHT_MODEL;

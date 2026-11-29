@@ -92,6 +92,11 @@ function modelFor(tier: ModelTier, strongName: string, lightName: string, strong
   return env(strongName) || strongDefault;
 }
 
+const DEFAULT_TIMEOUT_MS = 20000;
+/** Reasoning models on Token Router need more time and token headroom than standard chat models. */
+const TOKENROUTER_TIMEOUT_MS = 45000;
+const TOKENROUTER_MAX_TOKENS = 1200;
+
 async function openAiCompatible(
   id: ProviderId,
   base: string,
@@ -99,10 +104,11 @@ async function openAiCompatible(
   model: string,
   opts: CompleteOpts,
   extraHeaders: Record<string, string> = {},
+  timeoutMs = DEFAULT_TIMEOUT_MS,
 ) {
   const response = await fetchImpl(`${base.replace(/\/$/, "")}/chat/completions`, {
     method: "POST",
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(timeoutMs),
     headers: {
       Authorization: `Bearer ${key}`,
       "Content-Type": "application/json",
@@ -155,7 +161,9 @@ function buildProviders(): Provider[] {
             TOKENROUTER_FREE_MODEL,
             TOKENROUTER_FREE_MODEL,
           ),
-          opts,
+          { ...opts, maxTokens: opts.maxTokens ?? TOKENROUTER_MAX_TOKENS },
+          {},
+          TOKENROUTER_TIMEOUT_MS,
         ),
     });
   }
