@@ -8,7 +8,13 @@ import { botName, type Answer, type CatalogItem, type Shop, type SourcePage } fr
 import { getChunks } from "./store";
 import { hasDatabase } from "./config";
 import { hybridRetrieve } from "./rag/retrieve";
-import { answerCatalogQuery, compareProductsAnswer, matchCatalogItems, stockAnswer } from "./catalog";
+import {
+  answerCatalogQuery,
+  compareProductsAnswer,
+  guidedSellingReply,
+  matchCatalogItems,
+  stockAnswer,
+} from "./catalog";
 import { completeChat, hasChatModel } from "./models";
 import { shopIsClosed } from "./hours";
 import { listOpenSlots } from "./booking";
@@ -252,6 +258,64 @@ function splitPassages(pageText: string): string[] {
   return passages;
 }
 
+/**
+ * True when two words differ by at most one typo (insertion, deletion,
+ * substitution, or adjacent transposition). Used only for 5+ char words
+ * so shoppers typing "espreso" or "canda" still match the shop's real terms
+ * without ever matching unrelated concepts.
+ */
+export function isOneTypoAway(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  let j = 0;
+  let diffs = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      i++;
+      j++;
+      continue;
+    }
+    diffs++;
+    if (diffs > 1) return false;
+    // Adjacent transposition applies only to equal-length words ("retunr" vs "return").
+    if (
+      a.length === b.length &&
+      i + 1 < a.length &&
+      j + 1 < b.length &&
+      a[i] === b[j + 1] &&
+      a[i + 1] === b[j]
+    ) {
+      i += 2;
+      j += 2;
+      continue;
+    }
+    if (a.length > b.length) i++;
+    else if (b.length > a.length) j++;
+    else {
+      i++;
+      j++;
+    }
+  }
+  if (i < a.length || j < b.length) diffs++;
+  return diffs === 1;
+}
+
+function snapTypoToVocab(word: string, vocab: Set<string>): string {
+  if (word.length < 5 || vocab.has(word)) return word;
+  let match: string | null = null;
+  for (const candidate of vocab) {
+    if (candidate.length < 5 || Math.abs(candidate.length - word.length) > 1)
+      continue;
+    if (candidate[0] !== word[0]) continue;
+    if (isOneTypoAway(word, candidate)) {
+      if (match && match !== candidate) return word; // ambiguous: do not guess
+      match = candidate;
+    }
+  }
+  return match || word;
+}
+
 export function retrieve(question: string, pages: SourcePage[], shopName = "") {
   const parsed = questionTokens(question);
   // Words from the shop's own name ("coffee" in Northbank Coffee) say nothing about the topic.
@@ -263,8 +327,9 @@ export function retrieve(question: string, pages: SourcePage[], shopName = "") {
   if (!words.length && /\bwhere\b/i.test(question)) words = [stem("address")];
   if (!words.length) return [];
   // A specific word the site never uses ("trial" in "free trial class") means the site doesn't
-  // cover the question. Matching only the generic words would invent an answer, so decline.
+  // cover the question. Snap unambiguous 1-character typos ("espreso" -> "espresso") to vocab first.
   const vocab = new Set(pages.flatMap((p) => tokens(`${p.title} ${p.text}`)));
+  words = words.map((w) => snapTypoToVocab(w, vocab));
   if (words.some((w) => w.length >= 5 && !vocab.has(w))) return [];
   const minScore = /\bor\b/i.test(question) ? 0.5 : 0.55;
   const candidates = pages
@@ -1034,6 +1099,23 @@ async function answerFromSite(
       cards: catalogAnswer.items,
       chips: ["Show more", "Cheaper options"],
     });
+
+  // Guided Selling Quiz / Product Finder for broad gift/recommendation queries.
+  const guided = guidedSellingReply(question, shop.catalog || []);
+  if (guided) {
+    return finish({
+      content: guided.content,
+      sources: guided.items.map((c) => ({
+        title: c.title,
+        url: c.url,
+        quote: [c.title, c.price, c.variant].filter(Boolean).join(" · "),
+      })),
+      unknown: false,
+      cards: guided.items,
+      chips: guided.chips,
+      confidence: 0.9,
+    });
+  }
 
   const directKeyword = retrieve(question, pages, shop.name);
   const effectiveKeyword =

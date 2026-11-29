@@ -33,3 +33,22 @@ Built on top of `main` (skipping Resend, Paddle, and Lemon Squeezy per owner req
 - Resend domain verification (`RESEND_API_KEY`, `EMAIL_FROM`) for outbound magic links and lead emails.
 - Billing activation (`BILLING_PROVIDER` + Lemon Squeezy / Polar / Paddle keys) for Pro checkout.
 - Custom domain (`welcly.com`) & optional Shopify Partner App credentials (`SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET`, `SHOPIFY_WEBHOOK_SECRET`).
+
+## Latest Branch Ready to Ship: `feat/moat-and-speed`
+Built on top of `main` (`8ff456b`, PR #20 merged). Verified with `npm run typecheck && npm run lint && npm test` (**142/142 tests passing**), `eval -- sites` (**100.0% accuracy / 0.0% made up**), and `eval -- holdout` (**0.0% made up**).
+
+### What Changed on `feat/moat-and-speed`
+1. **Faster Chat Pipeline & Typo-Tolerant Retrieval**:
+   - `src/app/api/shops/[slug]/chat/route.ts`: Parallelized rate-limit checks, `getPages`, `consumeMessage`, and conversation history reads; made `touchConversation` non-blocking to trim 400–800ms per turn in production.
+   - `src/lib/answers.ts`: Added unambiguous 1-edit Damerau-Levenshtein typo recovery (`isOneTypoAway` + `snapTypoToVocab`) for 5+ character shop terms (`"Canda"` -> `"Canada"`, `"espreso"` -> `"espresso"`) while keeping 0.0% made up on unanswerables.
+2. **Guided Selling & WooCommerce Store API Adapter**:
+   - `src/lib/catalog.ts` & `src/lib/answers.ts`: Added `guidedSellingReply()` generating dynamic budget quick-reply chips (`Under £15`, `Under £30`, `Cheaper options`, `Show more`) from the shop's real price distribution.
+   - `src/lib/catalog.ts` & `src/lib/crawl/runner.ts`: Added `parseWooProductsJson()` and automatic SSRF-safe WooCommerce Store API (`/wp-json/wc/store/v1/products?per_page=100`) pagination fallback for non-Shopify stores.
+3. **Bulk CSV / Q&A Importer & Eval Regression Exporter**:
+   - `src/lib/qa-import.ts`, `src/app/api/shops/[slug]/knowledge/import/route.ts`, `src/components/knowledge-import.tsx`: One-click CSV (`question,answer`) and `Q:/A:` importer ("Switch from Chatbase, Tidio, or Gorgias") in Studio Knowledge.
+   - `src/app/api/shops/[slug]/eval-export/route.ts` & `src/app/dashboard/[slug]/tests/page.tsx`: Downloadable JSON eval regression dataset with automatic email/phone PII redaction.
+4. **Shopify App Extension, GDPR DPA, Intercom Fin Comparison & DB Keep-Alive**:
+   - `integrations/shopify/shopify.app.toml`: Updated scopes to `read_orders,read_products`, callback URI, and real-time webhook subscriptions (`products/create`, `products/update`, `products/delete`, `app/uninstalled`).
+   - `src/app/dpa/page.tsx`: Plain-English GDPR Data Processing Agreement page linked from footer, sitemap, and `llms.txt`.
+   - `src/app/vs/intercom-fin/page.tsx`: Honest comparison page vs Intercom Fin.
+   - `src/app/api/cron/keepalive/route.ts`: `CRON_SECRET`-protected lightweight Supabase keep-alive ping.

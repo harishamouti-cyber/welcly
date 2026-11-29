@@ -13,6 +13,7 @@ import {
   extractOpenGraphProduct,
   mergeCatalog,
   parseShopifyProductsJson,
+  parseWooProductsJson,
 } from "@/lib/catalog";
 import { extractReadable } from "./extract";
 import {
@@ -137,6 +138,31 @@ async function readShopifyCatalogItems(
         addBatch(parseShopifyProductsJson(payload, home.origin, fetchedAt, currency));
       } catch {
         /* collection feed unavailable */
+      }
+    }
+  }
+
+  // WooCommerce Store API fallback when the site is not Shopify.
+  if (!items.length && Date.now() - started < 12000) {
+    for (let page = 1; page <= 5 && items.length < CRAWL_PRODUCT_CAP; page++) {
+      if (Date.now() - started > 14000) break;
+      try {
+        const payload = JSON.parse(
+          (
+            await fetchPublicWithUrl(
+              new URL(`/wp-json/wc/store/v1/products?per_page=100&page=${page}`, home.origin),
+              host,
+              0,
+              "application/json",
+            )
+          ).body,
+        );
+        const batch = parseWooProductsJson(payload, home.origin, fetchedAt);
+        if (!batch.length) break;
+        addBatch(batch);
+        if (batch.length < 100) break;
+      } catch {
+        break;
       }
     }
   }

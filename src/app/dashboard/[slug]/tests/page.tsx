@@ -26,6 +26,20 @@ export default async function TestsPage({ params }: { params: Promise<{ slug: st
         </p>
       </div>
       <TestsPanel slug={slug} tests={tests} />
+      <section className="studio-card" aria-label="Export eval dataset">
+        <h2>Continuous eval regression export</h2>
+        <p className="small muted">
+          Download your saved tests plus anonymized missed visitor questions as JSON to run
+          against future changes before deploying.
+        </p>
+        <a
+          className="btn secondary"
+          href={`/api/shops/${slug}/eval-export`}
+          download={`welcly-${slug}-evals.json`}
+        >
+          Export regression evals (JSON)
+        </a>
+      </section>
     </DashboardShell>
   );
 }

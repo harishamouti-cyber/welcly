@@ -5,6 +5,7 @@ import { listKnowledge } from "@/lib/feature-store";
 import { KnowledgePanel } from "@/components/knowledge-panel";
 import { PageList } from "@/components/page-list";
 import { KnowledgeUpload } from "@/components/knowledge-upload";
+import { KnowledgeImport } from "@/components/knowledge-import";
 import { getPages } from "@/lib/store";
 import { pageKind } from "@/lib/page-kinds";
 
@@ -49,6 +50,7 @@ export default async function KnowledgePage({
         <p>Text, a price list, or a question and its answer. It is used exactly like your pages.</p>
       </div>
       <KnowledgeUpload slug={slug} />
+      <KnowledgeImport slug={slug} />
       <KnowledgePanel slug={slug} docs={docs} />
     </DashboardShell>
   );

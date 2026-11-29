@@ -9,10 +9,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/vs/chatbase",
     "/vs/tidio",
     "/vs/gorgias",
+    "/vs/intercom-fin",
     "/about",
     "/example",
     "/changelog",
     "/privacy",
+    "/dpa",
     "/terms",
   ].map((path) => ({
     url: `${appUrl}${path}`,

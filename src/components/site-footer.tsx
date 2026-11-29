@@ -23,6 +23,7 @@ export function SiteFooter() {
             <Link href="/vs/chatbase">Welcly vs Chatbase</Link>
             <Link href="/vs/tidio">Welcly vs Tidio</Link>
             <Link href="/vs/gorgias">Welcly vs Gorgias</Link>
+            <Link href="/vs/intercom-fin">Welcly vs Intercom Fin</Link>
             <Link href="/example">Sample shop</Link>
             <Link href="/changelog">Changelog</Link>
           </div>
@@ -30,6 +31,7 @@ export function SiteFooter() {
             <p className="small muted">Company</p>
             <Link href="/about">About</Link>
             <Link href="/privacy">Privacy</Link>
+            <Link href="/dpa">GDPR DPA</Link>
             <Link href="/terms">Terms</Link>
             <Link href="/login">Your chatbot</Link>
           </div>
