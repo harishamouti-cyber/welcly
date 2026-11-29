@@ -8,7 +8,7 @@ import { PLAN_LIMITS } from "@/lib/plans";
 export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },
   title: "Pricing",
-  description: `Build a chatbot for your business free. Pro is planned at $24 a month for ${PLAN_LIMITS.pro.chatbots} chatbots and ${PLAN_LIMITS.pro.messages.toLocaleString("en-US")} messages.`,
+  description: `Build a Welcly chatbot for your shop free. Pro is $24 a month (coming soon) for ${PLAN_LIMITS.pro.chatbots} chatbots, ${PLAN_LIMITS.pro.messages.toLocaleString("en-US")} flat 1:1 messages, and badge removal included.`,
 };
 
 const draft = PLAN_LIMITS.draft;
@@ -35,11 +35,11 @@ const ROWS: [string, boolean | string, boolean | string][] = [
 
 const FAQ = [
   ["Is there a free plan?", `Yes. Draft is free while you try it: ${draft.chatbots} chatbot and ${draft.messages} messages a month. No card.`],
-  ["Do I need a Shopify store?", "No. Welcly works from the public pages of any website: a store, a practice, a studio, an agency, a venue."],
-  ["What counts as a message?", "One visitor question answered by your chatbot. The allowance is shared across all chatbots on your account and resets at the start of each calendar month."],
-  ["What happens when the allowance runs out?", "The chatbot stops taking questions until the next month and points visitors to your website to get in touch."],
-  ["Can it check orders or take payments?", "No. It answers questions your pages answer, takes leads and books visits. Live stock, order lookup and checkout are not part of Welcly."],
-  ["When can I pay for Pro?", "Welcly is in early access. Paid plans open next; $24 a month is the planned price."],
+  ["Do I need a Shopify store?", "No. Welcly works from the public pages of any website: a store, a practice, a studio, an agency, a venue. Shopify stores also get product cards, add-to-cart links, and optional order lookup."],
+  ["What counts as a message?", "One visitor message counts as one message. No credits, no model multipliers, and no surprises. The allowance is shared across all chatbots on your account and resets each calendar month."],
+  ["What happens when the allowance runs out?", "Your chatbot never goes silent. It switches to search-only mode (verified quotes directly from your pages, product cards, and email capture) and lets you know until the limit resets next month."],
+  ["Is removing the Welcly badge extra?", "No. Removing “Powered by Welcly” is included in Pro at $24/month — no separate branding add-on."],
+  ["When can I pay for Pro?", "Pro ($24/month) is coming soon. Start free with Draft now — no payment is collected yet."],
 ] as const;
 
 function Cell({ v }: { v: boolean | string }) {
@@ -83,7 +83,7 @@ export default function Pricing() {
             <article className="plan is-pro">
               <h2>Pro</h2>
               <p className="price">$24</p>
-              <p className="plan-sub">A month, planned price</p>
+              <p className="plan-sub">A month, coming soon</p>
               <ul>
                 <li>{pro.chatbots} chatbots on one account</li>
                 <li>{pro.messages.toLocaleString("en-US")} messages a month, shared</li>
@@ -94,7 +94,10 @@ export default function Pricing() {
               </Link>
             </article>
           </div>
-          <p className="band-note">Welcly is in early access. No payment is collected yet.</p>
+          <p className="band-note">
+            Pro ($24/mo) is coming soon — no payment is collected yet. Comparing tools?{" "}
+            <Link href="/vs/chatbase">See Welcly vs Chatbase</Link>.
+          </p>
         </section>
 
         <section className="band is-tight" aria-labelledby="compare-title">

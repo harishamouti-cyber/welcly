@@ -6,7 +6,8 @@ import {
 } from "@/lib/crawler";
 import type { CatalogItem, ShopBrand, SourcePage } from "@/lib/types";
 import {
-  catalogTextFromItems,
+  catalogPageTextsFromItems,
+  detectCurrency,
   extractBrandTheme,
   extractJsonLdCatalog,
   extractOpenGraphProduct,
@@ -14,7 +15,12 @@ import {
   parseShopifyProductsJson,
 } from "@/lib/catalog";
 import { extractReadable } from "./extract";
-import { discoverSiteUrls, urlExcluded, CRAWL_BATCH_SIZE, CRAWL_PAGE_CAP } from "./discover";
+import {
+  discoverSiteUrls,
+  urlExcluded,
+  CRAWL_BATCH_SIZE,
+  crawlPageCap,
+} from "./discover";
 import { readViaJina } from "./jina";
 
 export type CrawlBatchResult = {
@@ -28,9 +34,15 @@ export type CrawlBatchResult = {
   finished: boolean;
   catalog?: CatalogItem[];
   brand?: ShopBrand;
-  /** Soft notice when the site blocked some reads but Mae still started. */
+  jsHeavy?: boolean;
+  /** Soft notice when the site blocked some reads or rendered mostly via JS. */
   notice?: string;
 };
+
+const CRAWL_PRODUCT_CAP = Math.max(
+  100,
+  Math.min(2500, Number(process.env.WELCLY_CRAWL_PRODUCT_CAP) || 1000),
+);
 
 function fingerprint(text: string) {
   return text
@@ -40,11 +52,46 @@ function fingerprint(text: string) {
     .slice(0, 360);
 }
 
-async function readShopifyCatalogItems(home: URL, host: string) {
+/**
+ * Detects JavaScript-rendered SPA shells where static HTML has almost no real
+ * readable shop content (e.g. empty #root / #__next containers + many scripts).
+ */
+export function detectJsHeavy(html: string, staticTextLength: number): boolean {
+  if (!html || staticTextLength >= 320) return false;
+  const scriptCount = (html.match(/<script[\s>]/gi) || []).length;
+  const hasSpaRoot =
+    /<div[^>]+id=["'](?:root|app|__next|__nuxt)["'][^>]*>\s*<\/div>/i.test(html) ||
+    /__NEXT_DATA__|window\.__INITIAL_STATE__|enable javascript|javascript is required|you need to enable javascript/i.test(
+      html,
+    );
+  return (staticTextLength < 140 && scriptCount >= 4) || (hasSpaRoot && staticTextLength < 260);
+}
+
+async function readShopifyCatalogItems(
+  home: URL,
+  host: string,
+  currency: string | null,
+  collectionHandles: string[] = [],
+) {
   const items: CatalogItem[] = [];
   const seen = new Set<string>();
   const fetchedAt = new Date().toISOString();
-  for (let page = 1; page <= 6 && items.length < 200; page++) {
+  const started = Date.now();
+  const addBatch = (batch: CatalogItem[]) => {
+    let added = 0;
+    for (const item of batch) {
+      const key = item.id.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      items.push(item);
+      added++;
+      if (items.length >= CRAWL_PRODUCT_CAP) break;
+    }
+    return added;
+  };
+
+  for (let page = 1; page <= 10 && items.length < CRAWL_PRODUCT_CAP; page++) {
+    if (Date.now() - started > 12000) break;
     try {
       const payload = JSON.parse(
         (
@@ -55,19 +102,45 @@ async function readShopifyCatalogItems(home: URL, host: string) {
             "application/json",
           )
         ).body,
-      );
-      const batch = parseShopifyProductsJson(payload, home.origin, fetchedAt);
-      if (!batch.length) break;
-      for (const item of batch) {
-        const key = item.id.toLowerCase();
-        if (seen.has(key)) continue;
-        seen.add(key);
-        items.push(item);
-      }
+      ) as { products?: unknown[] };
+      const rawCount = Array.isArray(payload.products) ? payload.products.length : 0;
+      if (!rawCount) break;
+      addBatch(parseShopifyProductsJson(payload, home.origin, fetchedAt, currency));
+      if (rawCount < 250) break;
     } catch {
       break;
     }
   }
+
+  // Supplement from collection product feeds when /products.json was partial or hidden.
+  if (items.length < 250 && Date.now() - started < 12000) {
+    const handles = [
+      ...new Set(
+        collectionHandles
+          .map((h) => h.trim().toLowerCase())
+          .filter((h) => h && /^[a-z0-9-_]+$/i.test(h)),
+      ),
+    ].slice(0, 6);
+    for (const handle of handles) {
+      if (items.length >= CRAWL_PRODUCT_CAP || Date.now() - started > 14000) break;
+      try {
+        const payload = JSON.parse(
+          (
+            await fetchPublicWithUrl(
+              new URL(`/collections/${handle}/products.json?limit=250`, home.origin),
+              host,
+              0,
+              "application/json",
+            )
+          ).body,
+        );
+        addBatch(parseShopifyProductsJson(payload, home.origin, fetchedAt, currency));
+      } catch {
+        /* collection feed unavailable */
+      }
+    }
+  }
+
   return items;
 }
 
@@ -124,14 +197,15 @@ async function fetchPage(
 
 /**
  * Fast first pass so create can open the dashboard quickly.
- * Homepage (+ Shopify catalog when present). Full URL discovery
- * and deeper page reads continue in background crawl ticks.
+ * Homepage (+ full Shopify catalog when present) + sitemap discovery.
+ * Deeper page reads continue in background crawl ticks.
  */
 export async function seedCrawl(
   input: string,
   shopId: string,
   excluded: string[] = [],
 ): Promise<CrawlBatchResult> {
+  const cap = crawlPageCap();
   const initial = normalizeSite(input);
   let home = initial;
   let host = initial.hostname;
@@ -160,9 +234,14 @@ export async function seedCrawl(
     blocked = true;
   }
 
+  const staticTextLength = extracted.text.length;
+  const jsHeavy = !blocked && detectJsHeavy(html, staticTextLength);
+  let usedJina = false;
+
   if (extracted.text.length < 60) {
     const jina = await readViaJina(home.href);
     if (jina && jina.length > extracted.text.length) {
+      usedJina = true;
       extracted = {
         ...extracted,
         text: jina,
@@ -172,11 +251,21 @@ export async function seedCrawl(
   }
 
   const fetchedAt = new Date().toISOString();
+  const detectedCurrency = detectCurrency(html);
   let catalog = html
     ? mergeCatalog(extractJsonLdCatalog(html, home.href, fetchedAt), [])
     : [];
 
-  const shopifyItems = await readShopifyCatalogItems(home, host);
+  const collectionHandlesFromLinks = extracted.links
+    .map((l) => l.href.match(/\/collections\/([^/?#]+)/i)?.[1] || "")
+    .filter(Boolean);
+
+  const shopifyItems = await readShopifyCatalogItems(
+    home,
+    host,
+    detectedCurrency,
+    collectionHandlesFromLinks,
+  );
   catalog = mergeCatalog(catalog, shopifyItems);
 
   const pages: SourcePage[] = [];
@@ -193,13 +282,20 @@ export async function seedCrawl(
   }
 
   if (catalog.some((item) => item.kind === "product")) {
-    pages.push({
-      id: randomUUID(),
-      shop_id: shopId,
-      url: new URL("/products.json", home.origin).href,
-      title: "Products",
-      text: catalogTextFromItems(catalog),
-      fetched_at: fetchedAt,
+    const chunks = catalogPageTextsFromItems(catalog);
+    chunks.forEach((text, idx) => {
+      const partUrl =
+        idx === 0
+          ? new URL("/products.json", home.origin).href
+          : new URL(`/products.json?part=${idx + 1}`, home.origin).href;
+      pages.push({
+        id: randomUUID(),
+        shop_id: shopId,
+        url: partUrl,
+        title: idx === 0 ? "Products" : `Products (${idx + 1})`,
+        text,
+        fetched_at: fetchedAt,
+      });
     });
   }
 
@@ -207,18 +303,20 @@ export async function seedCrawl(
     throw new Error(
       gated
         ? "This store is password protected, so its pages are not public yet. Remove the storefront password in Shopify (Online Store > Preferences), then try again."
-        : blocked
-        ? "That site blocked our first read. Try a public shipping or FAQ page, or our sample shop."
-        : "We could not find enough readable text. Try a public about, shipping, or FAQ page.",
+        : jsHeavy
+          ? "This site renders its content in JavaScript, so its static pages were empty and no public product feed was found. Paste a static FAQ/policy page or upload your policies in Knowledge."
+          : blocked
+            ? "That site blocked our first read. Try a public shipping or FAQ page, or our sample shop."
+            : "We could not find enough readable text. Try a public about, shipping, or FAQ page.",
     );
   }
 
   let discovered: string[] = extracted.links.map((l) => l.href).filter(Boolean);
-  if (html) {
+  if (html || !blocked) {
     discovered = await Promise.race([
       discoverSiteUrls(home, html, extracted.links, excluded),
       new Promise<string[]>((resolve) =>
-        setTimeout(() => resolve(discovered.slice(0, 40)), 2500),
+        setTimeout(() => resolve(discovered.slice(0, 80)), 9000),
       ),
     ]);
   }
@@ -230,18 +328,30 @@ export async function seedCrawl(
       !urlExcluded(u, excluded),
   );
   const priority = remaining.filter((u) =>
-    /shipping|return|refund|faq|about|policy|contact|hours|delivery|service|menu|treatment/i.test(
+    /shipping|return|refund|exchange|faq|about|our-story|policy|terms|privacy|contact|hours|delivery|size-guide|sizing|care|warranty|service|menu|treatment/i.test(
       u,
     ),
   );
   const rest = remaining.filter((u) => !priority.includes(u));
-  const queue = [...priority, ...rest].slice(0, CRAWL_PAGE_CAP);
+  const queue = [...priority, ...rest].slice(0, cap);
 
-  const notice = blocked
-    ? "Some pages were blocked. Mae started from what was public — products and reachable pages."
-    : extracted.text.length < 120 && catalog.length
-      ? "Homepage text was thin. Mae leaned on the product catalog and will keep reading."
-      : undefined;
+  const productCount = catalog.filter((c) => c.kind === "product").length;
+  let notice: string | undefined;
+  if (jsHeavy) {
+    const readable: string[] = [];
+    if (usedJina) readable.push("a rendered copy of the homepage");
+    if (productCount) readable.push(`${productCount} products from the catalog feed`);
+    if (queue.length) readable.push(`${queue.length} queued links`);
+    notice = readable.length
+      ? `This site renders most pages with JavaScript, so static HTML was nearly empty. Readable so far: ${readable.join(", ")}. Client-rendered pages may still be missed — add key policies or FAQs in Knowledge if needed.`
+      : "This site renders most pages with JavaScript, so static HTML was nearly empty. Add your shipping, returns, and FAQ text in Knowledge so your chatbot can answer reliably.";
+  } else if (blocked) {
+    notice =
+      "Some pages were blocked by the site. Your chatbot started from the public product catalog and reachable pages — add any missing policies in Knowledge.";
+  } else if (staticTextLength < 120 && productCount) {
+    notice =
+      "Homepage text was thin. Your chatbot leaned on the product catalog and will keep reading queued pages.";
+  }
 
   return {
     name: shopNameFrom(extracted.siteName || extracted.title || host),
@@ -249,11 +359,12 @@ export async function seedCrawl(
     pages,
     queue,
     done: pages.length,
-    total: Math.min(CRAWL_PAGE_CAP, pages.length + queue.length),
+    total: Math.min(cap, pages.length + queue.length),
     skipped: 0,
     finished: queue.length === 0,
     catalog,
     brand,
+    jsHeavy,
     notice,
   };
 }
@@ -267,6 +378,7 @@ export async function continueCrawl(opts: {
   existingFingerprints: string[];
   excluded?: string[];
 }): Promise<CrawlBatchResult & { newCatalog: CatalogItem[] }> {
+  const cap = crawlPageCap();
   const home = normalizeSite(opts.siteUrl);
   const host = home.hostname;
   const fps = new Set(opts.existingFingerprints);
@@ -306,7 +418,7 @@ export async function continueCrawl(opts: {
     queue,
     done: opts.existingUrls.length + pages.length,
     total: Math.min(
-      CRAWL_PAGE_CAP,
+      cap,
       opts.existingUrls.length + pages.length + queue.length,
     ),
     skipped,
@@ -325,13 +437,18 @@ export async function refreshCatalog(siteUrl: string): Promise<{
   const home = normalizeSite(siteUrl);
   const first = await fetchPublicWithUrl(home, home.hostname);
   const brand = extractBrandTheme(first.body, first.finalUrl.href);
+  const currency = detectCurrency(first.body);
   const fetchedAt = new Date().toISOString();
   const fromHtml = extractJsonLdCatalog(
     first.body,
     first.finalUrl.href,
     fetchedAt,
   );
-  const shopify = await readShopifyCatalogItems(first.finalUrl, home.hostname);
+  const shopify = await readShopifyCatalogItems(
+    first.finalUrl,
+    home.hostname,
+    currency,
+  );
   return {
     catalog: mergeCatalog(fromHtml, shopify),
     brand,

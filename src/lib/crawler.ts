@@ -474,7 +474,7 @@ export async function fetchPublicWithUrl(
   url: URL,
   host: string,
   redirects = 0,
-  accept: "text/html" | "application/json" = "text/html",
+  accept: "text/html" | "application/json" | "application/xml" | "text/plain" = "text/html",
   browserUa = false,
 ): Promise<{ body: string; finalUrl: URL }> {
   if (!sameSiteHost(url.hostname, host) || redirects > 5)
@@ -547,7 +547,21 @@ export async function fetchPublicWithUrl(
     await response.body?.cancel();
     throw new Error("This shop did not publish a product list.");
   }
-  const maxBytes = accept === "application/json" ? 3_000_000 : 2_500_000;
+  if (
+    accept === "application/xml" &&
+    !/(xml|text\/plain)/i.test(contentType)
+  ) {
+    await response.body?.cancel();
+    throw new Error("This shop did not publish an XML sitemap.");
+  }
+  if (accept === "text/plain" && contentType.includes("text/html")) {
+    await response.body?.cancel();
+    throw new Error("Expected plain text.");
+  }
+  const maxBytes =
+    accept === "application/json" || accept === "application/xml"
+      ? 3_000_000
+      : 2_500_000;
   const reader = response.body?.getReader();
   if (!reader) throw new Error("This page was empty.");
   const chunks: Uint8Array[] = [];
@@ -626,7 +640,7 @@ function cleanTags(rawTags?: string[] | string): string[] {
   return out;
 }
 
-export function productLine(product: CatalogProduct) {
+export function productLine(product: CatalogProduct, currencySymbol = "$") {
   if (!product.title) return "";
   const rawTagText = Array.isArray(product.tags)
     ? product.tags.join(" ")
@@ -649,13 +663,13 @@ export function productLine(product: CatalogProduct) {
   const plain = cleanText(product.body_html || "")
     .replace(/\.\s+/g, "; ")
     .replace(/\.$/, "")
-    .slice(0, 200);
+    .slice(0, 480);
   const typeText = product.product_type?.trim();
   const detail = [
     product.title.trim(),
     typeText ? `type ${typeText}` : "",
     options.length ? `options ${options.join(", ")}` : "",
-    price ? `price $${price}` : "",
+    price ? `price ${currencySymbol}${price}` : "",
     tags.length ? `tags ${tags.join(", ")}` : "",
     plain,
   ]

@@ -7,6 +7,8 @@ import {
   getConversation,
   getConversationMessages,
 } from "@/lib/feature-store";
+import { getPages } from "@/lib/store";
+import { retrieve } from "@/lib/answers";
 import { Arrow } from "@/components/brand";
 import { OwnerReply } from "@/components/owner-reply";
 import { FixAnswer } from "@/components/fix-answer";
@@ -27,7 +29,10 @@ export default async function ConversationDetail({
   const shop = await ownedShop(slug);
   const conversation = await getConversation(shop.id, id);
   if (!conversation) notFound();
-  const messages = await getConversationMessages(id);
+  const [messages, pages] = await Promise.all([
+    getConversationMessages(id),
+    getPages(shop.id),
+  ]);
 
   return (
     <DashboardShell shop={shop} active="/conversations">
@@ -52,6 +57,10 @@ export default async function ConversationDetail({
       <div className="conversation-thread">
         {messages.map((m, i) => {
           const asked = m.role !== "user" ? messages.slice(0, i).reverse().find((x) => x.role === "user") : null;
+          const matchedSource =
+            asked && !m.unknown
+              ? retrieve(String(asked.content), pages, shop.name)[0] || null
+              : null;
           return (
             <article key={m.id} className={`thread-${m.role}`}>
               <p className="small muted">
@@ -59,6 +68,13 @@ export default async function ConversationDetail({
                 {m.unknown ? ", unanswered" : ""}
               </p>
               <p>{m.content}</p>
+              {matchedSource ? (
+                <p className="small muted">
+                  <strong>Source verified:</strong> {matchedSource.page.title} — “
+                  {matchedSource.text.slice(0, 180)}
+                  {matchedSource.text.length > 180 ? "…" : ""}”
+                </p>
+              ) : null}
               {m.role === "user" && String(m.content).trim().length >= 3 ? (
                 <SaveAsTest slug={slug} question={String(m.content)} />
               ) : null}

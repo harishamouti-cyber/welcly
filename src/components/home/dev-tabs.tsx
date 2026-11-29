@@ -2,10 +2,16 @@
 
 import { useState } from "react";
 
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  process.env.NEXT_PUBLIC_APP_URL ||
+  "https://welcly.vercel.app"
+).replace(/\/$/, "");
+
 const TABS = {
   api: {
     label: "REST API",
-    code: `curl https://welcly.com/api/v1/chat \\
+    code: `curl ${SITE_URL}/api/v1/chat \\
   -H "Authorization: Bearer $WELCLY_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"message": "Do you ship to Canada?"}'`,

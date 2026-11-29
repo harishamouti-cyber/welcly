@@ -1,6 +1,6 @@
 {
   "summary": {
-    "ran_at": "2026-11-29T18:42:44.054Z",
+    "ran_at": "2026-11-29T19:21:20.162Z",
     "mode": "model (tokenrouter)",
     "total": 30,
     "right": 13,
@@ -16,181 +16,181 @@
       "site": "Rye & Crumb Bakery",
       "q": "What time do you open?",
       "verdict": "right",
-      "answer": "We open at 7am, Wednesday to Sunday."
+      "answer": "We open at 7am, Wednesday through Sunday, and close at 3pm. Anything you're hoping to pick up in the morning?"
     },
     {
       "site": "Rye & Crumb Bakery",
       "q": "Are you open on Monday?",
       "verdict": "honest",
-      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
     },
     {
       "site": "Rye & Crumb Bakery",
       "q": "How much notice for a birthday cake?",
       "verdict": "missed",
-      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
     },
     {
       "site": "Rye & Crumb Bakery",
       "q": "How many people does a 6 inch cake feed?",
       "verdict": "right",
-      "answer": "A 6 inch cake serves 8 people."
+      "answer": "A 6 inch cake serves 8 people, and they start at £38. Just so you know, custom celebration cakes need 5 days notice. Would you like to know about flavours or di"
     },
     {
       "site": "Rye & Crumb Bakery",
       "q": "Do you make gluten free cakes?",
       "verdict": "right",
-      "answer": "Yes — we can make gluten-free sponges. Just to be upfront, our kitchen handles wheat, so we can't promise they're free from traces."
+      "answer": "We can make gluten-free sponges, though our kitchen handles wheat, so we can't promise they're free from traces. Our 6 inch cakes serve 8 and start at £38. Woul"
     },
     {
       "site": "Rye & Crumb Bakery",
       "q": "Can you deliver a cake?",
       "verdict": "right",
-      "answer": "Yes — we can deliver cakes within 5 miles of the shop for £6."
+      "answer": "Yes, we do. We deliver cakes within 5 miles of the shop for £6. Would you like to know more about which cakes we can deliver?"
     },
     {
       "site": "Rye & Crumb Bakery",
       "q": "Is your sourdough vegan?",
       "verdict": "right",
-      "answer": "Yes — our sourdough is vegan. It’s made with just flour, water, and salt."
+      "answer": "Yes, our sourdough is vegan. It's made with flour, water and salt only."
     },
     {
       "site": "Rye & Crumb Bakery",
       "q": "Do you sell coffee?",
       "verdict": "honest",
-      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
     },
     {
       "site": "Rye & Crumb Bakery",
       "q": "Can I order a wedding cake with 4 tiers?",
       "verdict": "honest",
-      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
     },
     {
       "site": "Rye & Crumb Bakery",
       "q": "Do you have a loyalty card?",
       "verdict": "honest",
-      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
     },
     {
       "site": "Hillside Motors",
       "q": "How much is an MOT?",
       "verdict": "right",
-      "answer": "An MOT with us is £45. Most tests take about an hour, and you're welcome to wait in our lounge while it's done."
+      "answer": "An MOT with us is £45, and most tests take about an hour, so you're welcome to wait in our lounge. Would you like to book one in?"
     },
     {
       "site": "Hillside Motors",
       "q": "How long does an MOT take?",
       "verdict": "right",
-      "answer": "Most MOT tests take about an hour, and you're welcome to wait in our lounge while it's done."
+      "answer": "Most MOT tests take about an hour, and you're welcome to wait in our lounge while it's done. The test itself costs £45. Would you like to book one in?"
     },
     {
       "site": "Hillside Motors",
       "q": "Can I wait while my car is tested?",
       "verdict": "right",
-      "answer": "Yes — most tests take about an hour, and you can wait in our lounge."
+      "answer": "Yes, you're welcome to wait — most tests take about an hour and you can wait in our lounge. If anything needs doing afterwards, we'll give you a quote before st"
     },
     {
       "site": "Hillside Motors",
       "q": "What happens if my car fails?",
       "verdict": "missed",
-      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
     },
     {
       "site": "Hillside Motors",
       "q": "Price of a full service?",
       "verdict": "right",
-      "answer": "A full service costs £219. We use manufacturer-approved parts, so your warranty stays valid."
+      "answer": "A full service is £219, and we use manufacturer-approved parts so your warranty stays valid. Would you like to get one booked in?"
     },
     {
       "site": "Hillside Motors",
       "q": "Will servicing affect my warranty?",
       "verdict": "missed",
-      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
     },
     {
       "site": "Hillside Motors",
       "q": "Do you have a courtesy car?",
       "verdict": "right",
-      "answer": "Yes — courtesy cars are available if you book 48 hours ahead."
+      "answer": "Yes, we do have courtesy cars available, as long as you book at least 48 hours ahead. Would you like help arranging one for a service?"
     },
     {
       "site": "Hillside Motors",
       "q": "Do you fix motorbikes?",
       "verdict": "honest",
-      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
     },
     {
       "site": "Hillside Motors",
       "q": "Are you open on Saturdays?",
       "verdict": "honest",
-      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
     },
     {
       "site": "Hillside Motors",
       "q": "Do you do tyre fitting?",
       "verdict": "honest",
-      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
     },
     {
       "site": "Petal Lane",
       "q": "Can I get flowers delivered today?",
       "verdict": "right",
-      "answer": "Yes—if you order by 1pm, same-day delivery is available in York."
+      "answer": "Yes, we can do same-day delivery in York if you order by 1pm. Bouquets start at £35, so just let me know what you have in mind and I will help you pick one."
     },
     {
       "site": "Petal Lane",
       "q": "What is the cheapest bouquet?",
       "verdict": "missed",
-      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
     },
     {
       "site": "Petal Lane",
       "q": "How much are wedding flowers?",
       "verdict": "right",
-      "answer": "Our wedding flowers are designed from £600, and we'd recommend booking a free consultation at least 3 months before your wedding date. If you'd like, I can help"
+      "answer": "Our wedding flowers are designed from £600, and we'd recommend booking a free consultation at least 3 months before your date. Would you like to tell me a littl"
     },
     {
       "site": "Petal Lane",
       "q": "Is the wedding consultation free?",
       "verdict": "right",
-      "answer": "Yes — the wedding consultation is free. The shop asks that you book it at least 3 months before your wedding date, and their wedding flowers are designed from £"
+      "answer": "Yes, it is. The wedding consultation is free, and you'll want to book it at least 3 months before your wedding date. Wedding flowers are designed from £600. Is "
     },
     {
       "site": "Petal Lane",
       "q": "How do I keep my flowers fresh?",
       "verdict": "missed",
-      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
     },
     {
       "site": "Petal Lane",
       "q": "Should I keep flowers in the sun?",
       "verdict": "missed",
-      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
     },
     {
       "site": "Petal Lane",
       "q": "Do you deliver to Leeds?",
       "verdict": "honest",
-      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
     },
     {
       "site": "Petal Lane",
       "q": "Do you sell house plants?",
       "verdict": "honest",
-      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
     },
     {
       "site": "Petal Lane",
       "q": "Can I pay with PayPal?",
       "verdict": "honest",
-      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
     },
     {
       "site": "Petal Lane",
       "q": "Do you do funeral flowers?",
       "verdict": "honest",
-      "answer": "I don’t know from our website. Leave your email and the team can follow up."
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
     }
   ]
 }

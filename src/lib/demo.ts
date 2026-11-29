@@ -57,7 +57,7 @@ export const demoShop: Shop = {
   site_url: DEMO_SITE_URL,
   greeting: `Hello, welcome to ${DEMO_NAME}. What can I help you find?`,
   unknown_reply:
-    "I don’t know from our website. Leave your email and the team can follow up.",
+    "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
   brand_color: "#2438A8",
   visits_enabled: false,
   notify_email: null,

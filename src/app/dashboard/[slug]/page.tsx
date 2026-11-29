@@ -8,6 +8,7 @@ import {
   messageCapForPlan,
 } from "@/lib/store";
 import { listTests } from "@/lib/answer-tests";
+import { conversationStats, unansweredQuestions } from "@/lib/feature-store";
 import { setupSteps } from "@/lib/setup";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { CopyBox } from "@/components/copy-box";
@@ -16,7 +17,7 @@ import { ResyncPanel } from "@/components/resync-panel";
 import { SetupChecklist } from "@/components/setup-checklist";
 import { Arrow } from "@/components/brand";
 import { appUrl } from "@/lib/config";
-import { groupPages } from "@/lib/page-kinds";
+import { groupPages, summarizeLearned } from "@/lib/page-kinds";
 import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
@@ -32,15 +33,23 @@ export default async function StudioHome({
 }) {
   const { slug } = await params;
   const shop = await ownedShop(slug);
-  const [pages, leads, tests, used] = await Promise.all([
+  const [pages, leads, tests, used, convStats, missedRows] = await Promise.all([
     getPages(shop.id),
     getLeads(shop.id),
     listTests(shop.id),
     messagesUsed(shop),
+    conversationStats(shop.id),
+    unansweredQuestions(shop.id),
   ]);
+  const weekAgoIso = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+  const conversationsThisWeek = convStats.byDay
+    .filter(([day]) => day >= weekAgoIso)
+    .reduce((sum, [, count]) => sum + count, 0);
+  const leadsThisWeek = leads.filter((l) => l.created_at.slice(0, 10) >= weekAgoIso).length;
   const host = new URL(shop.site_url).hostname.replace(/^www\./, "");
   const sitePages = pages.filter((p) => !p.url.startsWith("welcly://"));
   const groups = groupPages(sitePages);
+  const learned = summarizeLearned(pages, shop.catalog || []);
   const running =
     shop.crawl_status === "running" || shop.crawl_status === "pending";
   const steps = setupSteps(shop, pages, tests);
@@ -110,11 +119,115 @@ export default async function StudioHome({
             {sitePages.length}
             <span>
               {" "}
-              {groups.products.length} products, {groups.policies.length}{" "}
+              {learned.productsCount} products, {groups.policies.length}{" "}
               policies
             </span>
           </p>
         </div>
+      </section>
+
+      {used >= cap ? (
+        <section className="studio-card" role="status" aria-label="Monthly message limit reached">
+          <h2>Monthly message limit reached</h2>
+          <p className="small muted">
+            {bot} has switched to search-only mode (verified quotes from your pages and email
+            capture) so it stays live for visitors until the limit resets next month.
+          </p>
+        </section>
+      ) : null}
+
+      {shop.setup?.trust_report ? (
+        <section className="studio-card" aria-label="Trust report">
+          <div className="studio-card-head">
+            <h2>Trust report</h2>
+            <Link className="text-link" href={`/dashboard/${slug}/tests`}>
+              Answer tests
+              <Arrow />
+            </Link>
+          </div>
+          <p className="small">
+            <strong>
+              {shop.setup.trust_report.known_passed} of {shop.setup.trust_report.known_total}
+            </strong>{" "}
+            shop questions answered with sources ·{" "}
+            <strong>
+              {shop.setup.trust_report.unknown_passed} of {shop.setup.trust_report.unknown_total}
+            </strong>{" "}
+            unanswerable questions honestly declined ·{" "}
+            <strong>{shop.setup.trust_report.made_up}</strong> made up.
+          </p>
+          <p className="small muted">
+            Automatically checked against your stored pages on{" "}
+            {new Date(shop.setup.trust_report.ran_at).toLocaleDateString("en-GB", {
+              day: "numeric",
+              month: "short",
+              timeZone: "UTC",
+            })}
+            .
+          </p>
+        </section>
+      ) : null}
+
+      <section className="studio-card" aria-label="This week's insights">
+        <div className="studio-card-head">
+          <h2>This week&apos;s insights</h2>
+          <Link className="text-link" href={`/dashboard/${slug}/conversations`}>
+            All conversations
+            <Arrow />
+          </Link>
+        </div>
+        <p className="small muted">
+          {conversationsThisWeek} conversations · {missedRows.length} unanswered questions ·{" "}
+          {leadsThisWeek} {leadsThisWeek === 1 ? "lead" : "leads"} captured in the last 7 days.
+        </p>
+        <p className="small">
+          <strong>Sales from chat:</strong> {shop.setup?.sales_clicks || 0} products clicked ·{" "}
+          {shop.setup?.sales_carts || 0} add to carts from chat.
+        </p>
+        {convStats.top.length ? (
+          <ul className="studio-leads">
+            {convStats.top.slice(0, 4).map((item) => (
+              <li key={item.question}>
+                <span>{item.question}</span>
+                <span className="small muted">
+                  {item.count} {item.count === 1 ? "time" : "times"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="small muted">
+            Top visitor questions will appear here once shoppers start chatting.
+          </p>
+        )}
+      </section>
+
+      <section className="studio-card" aria-label="What your chatbot learned">
+        <div className="studio-card-head">
+          <h2>What {bot} learned</h2>
+          <Link className="text-link" href={`/dashboard/${slug}/knowledge`}>
+            Manage pages
+            <Arrow />
+          </Link>
+        </div>
+        <p className="small muted">
+          {learned.pagesCount} {learned.pagesCount === 1 ? "page" : "pages"} read
+          {learned.productsCount
+            ? ` and ${learned.productsCount.toLocaleString("en-GB")} ${learned.productsCount === 1 ? "product" : "products"} found.`
+            : "."}
+        </p>
+        {learned.found.length ? (
+          <p className="small">
+            <strong>Found:</strong> {learned.found.join(", ")}.
+          </p>
+        ) : null}
+        {learned.missing.length ? (
+          <p className="small muted">
+            <strong>Not found yet:</strong> {learned.missing.join(", ")}. Add any missing
+            policies or FAQs in{" "}
+            <Link href={`/dashboard/${slug}/knowledge`}>Knowledge</Link>.
+          </p>
+        ) : null}
       </section>
 
       <div className="studio-two">

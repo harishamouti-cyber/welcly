@@ -204,11 +204,11 @@ export default function Home() {
           </div>
           <div className="langs" aria-hidden="true">
             <p className="aw-msg is-visitor">Do you ship to Canada?</p>
-            <p className="aw-msg is-mae">Yes, across Canada in 3 to 5 working days.</p>
+            <p className="aw-msg is-mae">Yes, we ship to Canada for £12 in 7 to 10 working days.</p>
             <p className="aw-msg is-visitor">¿Hacen envíos a México?</p>
             <p className="aw-msg is-mae">La página de envíos no lo menciona. ¿Quiere dejar su correo?</p>
             <p className="aw-msg is-visitor">Êtes-vous ouverts le dimanche ?</p>
-            <p className="aw-msg is-mae">Oui, de 11 h à 16 h le dimanche.</p>
+            <p className="aw-msg is-mae">Oui, de 8 h à 16 h le dimanche.</p>
             <span className="band-note">Example conversation.</span>
           </div>
         </section>
@@ -259,7 +259,7 @@ export default function Home() {
             </li>
             <li>
               <h3>A page cap and timeouts</h3>
-              <p>Up to 220 pages per site, and you can skip paths you don’t want read.</p>
+              <p>Up to 300 pages per site, and you can skip paths you don’t want read.</p>
             </li>
             <li>
               <h3>Your domains only</h3>
@@ -319,19 +319,22 @@ export default function Home() {
             <article className="plan is-pro">
               <h3>Pro</h3>
               <p className="price" data-count="24">$24</p>
-              <p className="plan-sub">A month, planned price</p>
+              <p className="plan-sub">A month, coming soon</p>
               <ul>
                 <li>{pro.chatbots} chatbots on one account</li>
-                <li>{pro.messages.toLocaleString("en-US")} messages a month, shared</li>
-                <li>Everything in Draft</li>
-                <li>Hide “Powered by Welcly”</li>
+                <li>{pro.messages.toLocaleString("en-US")} flat 1:1 messages a month, shared</li>
+                <li>Never goes silent at the limit (switches to search-only mode)</li>
+                <li>Hide “Powered by Welcly” included</li>
               </ul>
               <Link className="btn-h" href="/pricing">
                 Compare plans
               </Link>
             </article>
           </div>
-          <p className="band-note">Welcly is in early access. Drafts need no card. Paid plans open next.</p>
+          <p className="band-note">
+            Pro ($24/mo) is coming soon. Start free with Draft — no card needed.{" "}
+            <Link href="/vs/chatbase">See Welcly vs Chatbase</Link>.
+          </p>
         </section>
 
         <section className="band faq" aria-labelledby="faq-title">

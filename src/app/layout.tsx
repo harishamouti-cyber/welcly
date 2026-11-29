@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { SiteChrome } from "@/components/site-chrome";
+import { appUrl } from "@/lib/config";
 import "./globals.css";
 import "./edition.css";
 import "./home.css";
@@ -20,19 +21,18 @@ const sans = localFont({
   weight: "100 900",
 });
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
-  ),
+  metadataBase: new URL(appUrl),
   title: {
-    default: "Welcly | A chatbot for your business, built from your website",
+    default: "Welcly | A chatbot for your shop, built from your website",
     template: "%s | Welcly",
   },
   description:
-    "Paste your website. Create a shop AI chatbot named Mae. She answers from your pages and takes an email when she should not guess.",
+    "Welcly turns your public website pages into a shop chatbot that cites its sources, recommends products, and takes an email when it should not guess.",
   alternates: { canonical: "./" },
   openGraph: {
-    title: "Your shop’s AI chatbot.",
-    description: "A little welcome. A lot off your plate.",
+    title: "Welcly | A chatbot for your shop, built from your website",
+    description:
+      "Answers only from your pages with verbatim sources, simple 1:1 pricing that never cuts off your chatbot, and tools built to help shops sell.",
     type: "website",
     siteName: "Welcly",
     images: ["/opengraph-image"],
@@ -54,9 +54,9 @@ export default function RootLayout({
     name: "Welcly",
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
-    url: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+    url: appUrl,
     description:
-      "Mae answers from a shop’s public website pages — grounded and embeddable.",
+      "Welcly answers from a shop’s public website pages with verified sources, product cards, and lead capture.",
   };
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>

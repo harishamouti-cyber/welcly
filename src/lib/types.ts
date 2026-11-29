@@ -22,11 +22,22 @@ export type CatalogItem = {
   available?: boolean | null;
   /** Options that are sold out while others are in stock, e.g. "S, XL". */
   sold_out_options?: string | null;
+  /** Shopify first available variant ID for public /cart/{id}:1 add-to-cart links. */
+  variant_id?: string | null;
 };
 export type ShopBrand = {
   logo_url: string | null;
   brand_color: string | null;
   brand_font: string | null;
+};
+export type TrustReportSummary = {
+  ran_at: string;
+  total: number;
+  known_total: number;
+  known_passed: number;
+  unknown_total: number;
+  unknown_passed: number;
+  made_up: number;
 };
 /** Setup checklist progress. Each field is set once, the first time the step happens. */
 export type SetupState = {
@@ -38,6 +49,20 @@ export type SetupState = {
   /** What changed on the website at the last re-read, in one sentence, and when. */
   last_changes?: string;
   last_changes_at?: string;
+  /** Optional direct contact options offered when a shopper asks for a real person. */
+  handoff_email?: string;
+  handoff_phone?: string;
+  handoff_whatsapp?: string;
+  /** Optional proactive prompt on product pages (off by default). */
+  proactive_enabled?: boolean;
+  proactive_message?: string;
+  /** Latest automatic Trust check summary after crawl. */
+  trust_report?: TrustReportSummary;
+  /** Calendar month (YYYY-MM) when limit-reached notice was last recorded. */
+  limit_notified_period?: string;
+  /** Lightweight sales attribution counters (no visitor PII). */
+  sales_clicks?: number;
+  sales_carts?: number;
 };
 export type ResyncInterval = "off" | "daily" | "weekly";
 export type ShopPlan = "draft" | "pro";

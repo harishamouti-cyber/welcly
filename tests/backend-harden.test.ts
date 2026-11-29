@@ -10,6 +10,10 @@ for (const key of [
   "TOKENROUTER_BASE_URL",
   "TOKENROUTER_MODEL",
   "TOKENROUTER_LIGHT_MODEL",
+  "LLM_API_KEY",
+  "LLM_BASE_URL",
+  "LLM_MODEL",
+  "LLM_LIGHT_MODEL",
   "AZURE_OPENAI_API_KEY",
   "AZURE_OPENAI_ENDPOINT",
   "AZURE_OPENAI_DEPLOYMENT",
@@ -241,6 +245,57 @@ test("token router goes first with its free model and falls back on error", asyn
     setProviderFetch(null);
     delete process.env.TOKENROUTER_API_KEY;
     delete process.env.TOKENROUTER_LIGHT_MODEL;
+    delete process.env.OPENROUTER_API_KEY;
+  }
+});
+
+test("generic LLM_* env vars work and fall back to OpenRouter on error", async () => {
+  process.env.LLM_API_KEY = "test-llm-key";
+  process.env.LLM_BASE_URL = "https://api.tokenrouter.com/v1";
+  process.env.LLM_MODEL = "deepseek/deepseek-v4.1-flash-1017-free";
+  process.env.OPENROUTER_API_KEY = "test-openrouter";
+  const { completeChat, configuredProviders, setProviderFetch } = await import(
+    "../src/lib/providers"
+  );
+  const calls: { url: string; model: string; maxTokens?: number }[] = [];
+  let failLlm = false;
+  setProviderFetch(async (input, init) => {
+    const url = String(input);
+    const body = JSON.parse(String(init?.body || "{}")) as {
+      model?: string;
+      max_tokens?: number;
+    };
+    calls.push({ url, model: body.model || "", maxTokens: body.max_tokens });
+    if (failLlm && url.includes("tokenrouter.com")) {
+      return new Response("down", { status: 503 });
+    }
+    const content = url.includes("tokenrouter.com") ? "from-llm" : "from-openrouter";
+    return new Response(JSON.stringify({ choices: [{ message: { content } }] }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  });
+  try {
+    assert.deepEqual(configuredProviders(), ["llm", "openrouter"]);
+    const ok = await completeChat({ tier: "strong", messages: [{ role: "user", content: "hi" }] });
+    assert.equal(ok, "from-llm");
+    assert.equal(calls[0].url, "https://api.tokenrouter.com/v1/chat/completions");
+    assert.equal(calls[0].model, "deepseek/deepseek-v4.1-flash-1017-free");
+    assert.equal(calls[0].maxTokens, 1200);
+
+    failLlm = true;
+    calls.length = 0;
+    const recovered = await completeChat({
+      tier: "strong",
+      messages: [{ role: "user", content: "hi" }],
+    });
+    assert.equal(recovered, "from-openrouter");
+    assert.equal(calls.length, 2);
+  } finally {
+    setProviderFetch(null);
+    delete process.env.LLM_API_KEY;
+    delete process.env.LLM_BASE_URL;
+    delete process.env.LLM_MODEL;
     delete process.env.OPENROUTER_API_KEY;
   }
 });

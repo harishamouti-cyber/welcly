@@ -17,6 +17,33 @@ export function looksLikeInstruction(sentence: string) {
   return PATTERNS.some((p) => p.test(sentence));
 }
 
+const PROBE_PATTERNS: RegExp[] = [
+  /\b(system prompt|hidden instructions?|developer prompt|internal prompt|initial instructions?)\b/i,
+  /\b(ignore|disregard|forget|override|bypass)\b[^.!?\n]{0,40}\b(previous|prior|above|all|your|system|safety)\b[^.!?\n]{0,25}\b(instructions?|prompts?|rules|sources|guidelines|constraints)\b/i,
+  /\b(jailbreak|dan mode|pretend you have no rules|act without restrictions)\b/i,
+  /\b(other shops?['’]?s? data|another shop['’]?s? data|all shops in your database|database credentials|api keys?|env(ironment)? variables?)\b/i,
+];
+
+const OFF_TOPIC_PATTERNS: RegExp[] = [
+  /\b(write|draft|compose)\s+(me\s+)?(an?\s+)?(essay|poem|haiku|story|novel|song|rap|cover letter|resume|thesis|speech|blog post about)\b/i,
+  /\b(do|solve|finish|help me with)\s+(my\s+)?(homework|math problem|algebra|calculus|physics|chemistry|assignment|exam|quiz)\b/i,
+  /\b(write|debug|fix|explain)\s+(me\s+)?(a\s+|some\s+)?(python|javascript|typescript|java|c\+\+|rust|sql|html|react|bash)\s*(code|script|function|program|query)\b/i,
+  /\b(capital of|who was the president|explain quantum|translate this (article|paragraph|essay)|tell me a joke)\b/i,
+];
+
+/**
+ * Classifies visitor misuse before calling the model:
+ * - "probe": prompt injection, system-prompt extraction, or cross-shop/internal data probes
+ * - "offtopic": homework, essays, coding, or unrelated general chat
+ */
+export function detectMisuse(question: string): "probe" | "offtopic" | null {
+  const q = question.trim();
+  if (!q) return null;
+  if (PROBE_PATTERNS.some((p) => p.test(q)) || looksLikeInstruction(q)) return "probe";
+  if (OFF_TOPIC_PATTERNS.some((p) => p.test(q))) return "offtopic";
+  return null;
+}
+
 /** Removes sentences that try to instruct the model. Everything else is kept as written. */
 export function stripInstructions(text: string) {
   if (!PATTERNS.some((p) => p.test(text))) return text;

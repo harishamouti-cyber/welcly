@@ -1,4 +1,3 @@
-import { Sitemap } from "@crawlee/utils";
 import {
   fetchPublicWithUrl,
   normalizeSite,
@@ -6,7 +5,14 @@ import {
   selectShopPages,
 } from "@/lib/crawler";
 
-export const CRAWL_PAGE_CAP = 220;
+/** Configurable page cap (default 300, clamped 20..500). */
+export function crawlPageCap() {
+  const raw = Number(process.env.WELCLY_CRAWL_PAGE_CAP);
+  if (Number.isFinite(raw) && raw > 0) return Math.max(20, Math.min(500, Math.floor(raw)));
+  return 300;
+}
+
+export const CRAWL_PAGE_CAP = crawlPageCap();
 export const CRAWL_BATCH_SIZE = 28;
 
 /** True when a shop asked the crawler to skip this path. */
@@ -29,18 +35,100 @@ export function urlExcluded(href: string, patterns?: string[]) {
 const SKIP =
   /\/(cart|checkout|account|login|signin|register|wishlist|admin|cdn\/|assets\/|\.jpg|\.png|\.gif|\.webp|\.svg|\.css|\.js|\.pdf)(\?|$)/i;
 
-function scoreUrl(href: string) {
+export function scoreUrl(href: string) {
   try {
     const path = new URL(href).pathname.toLowerCase();
-    if (/polic|shipping|return|refund|faq|about|contact|help|hours/.test(path))
-      return 120;
+    if (
+      /shipping|delivery|return|refund|exchange|faq|faqs|about|our-story|contact|help|hours|size-guide|sizing|size-chart|care-guide|care-instructions|warranty|guarantee/.test(
+        path,
+      )
+    )
+      return 130;
+    if (/polic|terms-of-service|terms|privacy/.test(path)) return 115;
     if (/\/pages?\//.test(path)) return 100;
     if (/\/collections?\//.test(path)) return 85;
     if (/\/products?\//.test(path)) return 70;
-    if (/blog|news|article/.test(path)) return 20;
+    if (/\/(blogs?|news|journal|articles?|guides?)\//.test(path)) return 45;
     return 40;
   } catch {
     return 0;
+  }
+}
+
+/** Parses <loc> entries from an XML sitemap or sitemap index. */
+export function parseSitemapXml(xml: string): {
+  kind: "index" | "urlset";
+  locs: string[];
+} {
+  const isIndex = /<sitemapindex[\s>]/i.test(xml);
+  const locs: string[] = [];
+  const seen = new Set<string>();
+  const re = /<loc>\s*(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?\s*<\/loc>/gi;
+  for (const match of xml.matchAll(re)) {
+    const raw = match[1]
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .trim();
+    if (!raw || seen.has(raw)) continue;
+    seen.add(raw);
+    locs.push(raw);
+    if (locs.length >= 1200) break;
+  }
+  return { kind: isIndex ? "index" : "urlset", locs };
+}
+
+/** SSRF-safe XML sitemap reader with 1-level nested sitemapindex support. */
+async function readSitemapSafe(
+  url: URL,
+  host: string,
+  depth = 0,
+  visited = new Set<string>(),
+): Promise<string[]> {
+  if (!sameSiteHost(url.hostname, host) || visited.has(url.href)) return [];
+  visited.add(url.href);
+  try {
+    const res = await fetchPublicWithUrl(url, host, 0, "application/xml");
+    const parsed = parseSitemapXml(res.body);
+    if (parsed.kind === "urlset") {
+      return parsed.locs.filter((u) => {
+        try {
+          return sameSiteHost(new URL(u).hostname, host);
+        } catch {
+          return false;
+        }
+      });
+    }
+    if (depth >= 1) return [];
+    // Prioritize Shopify's pages, policies, collections, products, and blogs sitemaps.
+    const children = parsed.locs
+      .filter((loc) => {
+        try {
+          return sameSiteHost(new URL(loc).hostname, host);
+        } catch {
+          return false;
+        }
+      })
+      .sort((a, b) => {
+        const rank = (u: string) =>
+          /page|polic/i.test(u)
+            ? 4
+            : /collection/i.test(u)
+              ? 3
+              : /product/i.test(u)
+                ? 2
+                : /blog/i.test(u)
+                  ? 1
+                  : 0;
+        return rank(b) - rank(a);
+      })
+      .slice(0, 8);
+    const nested = await Promise.all(
+      children.map((loc) => readSitemapSafe(new URL(loc), host, depth + 1, visited)),
+    );
+    return nested.flat();
+  } catch {
+    return [];
   }
 }
 
@@ -70,110 +158,148 @@ function uniqueCap(urls: string[], cap: number) {
   return out;
 }
 
-/** Discover same-site URLs via Crawlee Sitemap + robots + nav + Shopify indexes. */
+/** Discover same-site URLs via SSRF-safe sitemaps, robots.txt, nav links, and Shopify indexes. */
 export async function discoverSiteUrls(
   home: URL,
   _html: string,
   links: { href: string; text: string }[],
   excluded: string[] = [],
 ) {
-  const found: string[] = [home.href, ...selectShopPages(home, links)];
+  const cap = crawlPageCap();
   const host = home.hostname;
-
-  try {
-    const robots = await fetchPublicWithUrl(
-      new URL("/robots.txt", home.origin),
-      host,
-      0,
-      "text/html",
-    );
-    const maps = robots.body
-      .split(/\n/)
-      .map((l) => l.match(/^\s*sitemap:\s*(\S+)/i)?.[1])
-      .filter(Boolean) as string[];
-    for (const map of maps.slice(0, 6)) {
-      try {
-        const u = new URL(map);
-        if (!sameSiteHost(u.hostname, host)) continue;
-        const { urls } = await Sitemap.load(u.href);
-        found.push(
-          ...urls.filter((x) => sameSiteHost(new URL(x).hostname, host)),
-        );
-      } catch {
-        /* Skip broken sitemap entries. */
-      }
-    }
-  } catch {
-    /* Many shops omit robots.txt. */
-  }
-
-  for (const path of [
-    "/sitemap.xml",
-    "/sitemap_products_1.xml",
-    "/sitemap_pages_1.xml",
-  ]) {
+  const found: string[] = [home.href, ...selectShopPages(home, links)];
+  for (const link of links) {
     try {
-      const { urls } = await Sitemap.load(new URL(path, home.origin).href);
-      found.push(
-        ...urls.filter((x) => sameSiteHost(new URL(x).hostname, host)),
-      );
-      if (found.length > CRAWL_PAGE_CAP * 3) break;
+      const u = new URL(link.href, home);
+      if (sameSiteHost(u.hostname, host) && ["http:", "https:"].includes(u.protocol)) {
+        found.push(u.href);
+      }
     } catch {
-      /* try next */
+      /* ignore malformed href */
     }
   }
 
-  try {
-    const collections = JSON.parse(
-      (
-        await fetchPublicWithUrl(
-          new URL("/collections.json?limit=250", home.origin),
+  const visitedMaps = new Set<string>();
+
+  const robotsTask = (async () => {
+    try {
+      const robots = await fetchPublicWithUrl(
+        new URL("/robots.txt", home.origin),
+        host,
+        0,
+        "text/plain",
+      );
+      const maps = robots.body
+        .split(/\n/)
+        .map((l) => l.match(/^\s*sitemap:\s*(\S+)/i)?.[1])
+        .filter(Boolean) as string[];
+      const mapResults = await Promise.all(
+        maps.slice(0, 6).map(async (map) => {
+          try {
+            return await readSitemapSafe(new URL(map), host, 0, visitedMaps);
+          } catch {
+            return [];
+          }
+        }),
+      );
+      return mapResults.flat();
+    } catch {
+      return [];
+    }
+  })();
+
+  const standardSitemapsTask = (async () => {
+    const paths = [
+      "/sitemap.xml",
+      "/sitemap_pages_1.xml",
+      "/sitemap_collections_1.xml",
+      "/sitemap_products_1.xml",
+      "/sitemap_blogs_1.xml",
+    ];
+    const results = await Promise.all(
+      paths.map((p) => readSitemapSafe(new URL(p, home.origin), host, 0, visitedMaps)),
+    );
+    return results.flat();
+  })();
+
+  const collectionsTask = (async () => {
+    const out: string[] = [];
+    for (let page = 1; page <= 2; page++) {
+      try {
+        const res = await fetchPublicWithUrl(
+          new URL(`/collections.json?limit=250&page=${page}`, home.origin),
           host,
           0,
           "application/json",
-        )
-      ).body,
-    ) as { collections?: { handle?: string }[] };
-    for (const c of collections.collections || []) {
-      if (c.handle)
-        found.push(new URL(`/collections/${c.handle}`, home.origin).href);
-    }
-  } catch {
-    /* Not Shopify or blocked. */
-  }
-
-  try {
-    for (let page = 1; page <= 4; page++) {
-      const payload = JSON.parse(
-        (
-          await fetchPublicWithUrl(
-            new URL(`/products.json?limit=250&page=${page}`, home.origin),
-            host,
-            0,
-            "application/json",
-          )
-        ).body,
-      ) as { products?: { handle?: string }[] };
-      const products = payload.products || [];
-      if (!products.length) break;
-      for (const p of products) {
-        if (p.handle)
-          found.push(new URL(`/products/${p.handle}`, home.origin).href);
+        );
+        const payload = JSON.parse(res.body) as {
+          collections?: { handle?: string }[];
+        };
+        const list = payload.collections || [];
+        if (!list.length) break;
+        for (const c of list) {
+          if (c.handle)
+            out.push(new URL(`/collections/${c.handle}`, home.origin).href);
+        }
+        if (list.length < 250) break;
+      } catch {
+        break;
       }
     }
-  } catch {
-    /* Not Shopify or blocked. */
-  }
+    return out;
+  })();
+
+  const productsTask = (async () => {
+    const out: string[] = [];
+    for (let page = 1; page <= 4; page++) {
+      try {
+        const res = await fetchPublicWithUrl(
+          new URL(`/products.json?limit=250&page=${page}`, home.origin),
+          host,
+          0,
+          "application/json",
+        );
+        const payload = JSON.parse(res.body) as {
+          products?: { handle?: string }[];
+        };
+        const products = payload.products || [];
+        if (!products.length) break;
+        for (const p of products) {
+          if (p.handle)
+            out.push(new URL(`/products/${p.handle}`, home.origin).href);
+        }
+        if (products.length < 250) break;
+      } catch {
+        break;
+      }
+    }
+    return out;
+  })();
+
+  const [fromRobots, fromMaps, fromCollections, fromProducts] = await Promise.all([
+    robotsTask,
+    standardSitemapsTask,
+    collectionsTask,
+    productsTask,
+  ]);
+  found.push(...fromRobots, ...fromMaps, ...fromCollections, ...fromProducts);
 
   for (const path of [
     "/policies/shipping-policy",
     "/policies/refund-policy",
-    "/pages/contact",
+    "/policies/terms-of-service",
+    "/policies/privacy-policy",
+    "/pages/shipping",
+    "/pages/returns",
     "/pages/faq",
     "/pages/about",
-    "/pages/shipping",
-  ])
+    "/pages/about-us",
+    "/pages/contact",
+    "/pages/size-guide",
+    "/pages/care",
+  ]) {
     found.push(new URL(path, home.origin).href);
+  }
 
   return uniqueCap(
     found
@@ -185,6 +311,6 @@ export async function discoverSiteUrls(
         }
       })
       .filter((u) => u && !urlExcluded(u, excluded)),
-    CRAWL_PAGE_CAP,
+    cap,
   );
 }

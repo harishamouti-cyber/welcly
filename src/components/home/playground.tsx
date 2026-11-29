@@ -13,10 +13,16 @@ const BOTS = [
   { id: "clinic", name: "Ada", site: "northside-physio.com", welcome: "Hi, I’m Ada. Ask about treatments, prices or opening times." },
 ] as const;
 
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  process.env.NEXT_PUBLIC_APP_URL ||
+  "https://welcly.vercel.app"
+).replace(/\/$/, "");
+
 const TONES = {
-  warm: "Of course! We ship across Canada in 3 to 5 days, and it’s free over $60.",
-  brief: "Yes. Canada, 3 to 5 days. Free over $60.",
-  formal: "Yes, we deliver throughout Canada within 3–5 working days. Orders over $60 ship free.",
+  warm: "Yes, we ship to Canada for £12 in 7 to 10 working days, and UK orders over £35 ship free.",
+  brief: "Yes. Canada is £12 (7 to 10 working days); UK delivery is free over £35.",
+  formal: "Yes, we deliver to Canada for £12 within 7 to 10 working days. UK orders over £35 ship free.",
 } as const;
 
 type Tone = keyof typeof TONES;
@@ -189,8 +195,8 @@ export function EmbedTabs() {
   const [tab, setTab] = useState<"script" | "iframe">("script");
   const code =
     tab === "script"
-      ? `<script src="https://welcly.com/embed.js"\n  data-chatbot="maple-and-moss" async></script>`
-      : `<iframe src="https://welcly.com/a/maple-and-moss"\n  title="Chat with Mae" width="380" height="600"></iframe>`;
+      ? `<script src="${SITE_URL}/embed.js"\n  data-chatbot="northbank-coffee" async></script>`
+      : `<iframe src="${SITE_URL}/a/northbank-coffee"\n  title="Chat with Mae" width="380" height="600"></iframe>`;
   return (
     <div className="aw-embed">
       <div className="aw-seg" role="tablist" aria-label="Embed type">

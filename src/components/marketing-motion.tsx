@@ -6,7 +6,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Flip } from "gsap/Flip";
 import Lenis from "lenis";
 import { usePathname } from "next/navigation";
-import { UiSounds } from "./ui-sounds";
 import { EasterEgg } from "./easter-egg";
 gsap.registerPlugin(useGSAP, SplitText, ScrollTrigger, Flip);
 export function MarketingMotion() {
@@ -155,7 +154,6 @@ export function MarketingMotion() {
   );
   return (
     <>
-      <UiSounds />
       <EasterEgg />
       <div className="paper-grain" aria-hidden="true" />
     </>

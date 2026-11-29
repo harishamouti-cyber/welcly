@@ -115,6 +115,11 @@ export async function PATCH(
                 .slice(0, 20);
             }),
           webhook_url: z.string().trim().max(500).optional(),
+          handoff_email: z.union([z.email().max(254), z.literal("")]).optional(),
+          handoff_phone: z.string().trim().max(40).optional(),
+          handoff_whatsapp: z.string().trim().max(200).optional(),
+          proactive_enabled: boolish.optional(),
+          proactive_message: z.string().trim().max(160).optional(),
         })
         .refine((obj) => Object.keys(obj).length > 0, {
           message: "No changes submitted.",
@@ -174,13 +179,52 @@ export async function PATCH(
         }
       }
     }
+    const nextSetup = { ...(shop.setup || {}) };
+    let setupChanged = false;
     if (
       ["name", "bot_name", "tone", "greeting", "brand_color", "logo_url", "starter_questions"].some(
         (k) => (data as Record<string, unknown>)[k] !== undefined,
       ) &&
-      !shop.setup?.customized_at
-    )
-      patch.setup = { ...(shop.setup || {}), customized_at: new Date().toISOString() };
+      !nextSetup.customized_at
+    ) {
+      nextSetup.customized_at = new Date().toISOString();
+      setupChanged = true;
+    }
+    if (data.handoff_email !== undefined) {
+      if (data.handoff_email) nextSetup.handoff_email = data.handoff_email;
+      else delete nextSetup.handoff_email;
+      setupChanged = true;
+    }
+    if (data.handoff_phone !== undefined) {
+      if (data.handoff_phone) nextSetup.handoff_phone = data.handoff_phone;
+      else delete nextSetup.handoff_phone;
+      setupChanged = true;
+    }
+    if (data.handoff_whatsapp !== undefined) {
+      if (!data.handoff_whatsapp) {
+        delete nextSetup.handoff_whatsapp;
+      } else {
+        const wa = data.handoff_whatsapp;
+        if (!/^https:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(wa)) {
+          throw new HttpError(
+            400,
+            "WhatsApp link must start with https://wa.me/ or https://api.whatsapp.com/.",
+          );
+        }
+        nextSetup.handoff_whatsapp = wa;
+      }
+      setupChanged = true;
+    }
+    if (data.proactive_enabled !== undefined) {
+      nextSetup.proactive_enabled = data.proactive_enabled;
+      setupChanged = true;
+    }
+    if (data.proactive_message !== undefined) {
+      if (data.proactive_message) nextSetup.proactive_message = data.proactive_message;
+      else delete nextSetup.proactive_message;
+      setupChanged = true;
+    }
+    if (setupChanged) patch.setup = nextSetup;
     if (data.show_powered_by !== undefined) {
       // Paid plan can hide the badge; drafts always show it.
       patch.show_powered_by = isPro(shop) ? data.show_powered_by : true;
