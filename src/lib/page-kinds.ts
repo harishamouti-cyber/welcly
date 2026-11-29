@@ -18,6 +18,11 @@ const KEY_PAGE_CHECKS: Array<{ label: string; pattern: RegExp }> = [
   { label: "Size & care", pattern: /\b(size guide|size chart|sizing|care instructions|care guide|washing)\b/i },
 ];
 
+/** ISO date string (YYYY-MM-DD) for N days ago. */
+export function daysAgoIso(days: number): string {
+  return new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+}
+
 /** Summarizes what a chatbot learned from a crawl: pages, products, and key topics found vs missing. */
 export function summarizeLearned(
   pages: SourcePage[],

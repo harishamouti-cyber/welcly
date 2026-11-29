@@ -64,8 +64,6 @@ export function ChatPanel({
     [orderBusy, setOrderBusy] = useState(false);
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const initialPage = new URLSearchParams(window.location.search).get("page");
-    if (initialPage) setPageUrl(initialPage);
     const onMsg = (ev: MessageEvent) => {
       if (ev.data && typeof ev.data === "object" && ev.data.welclyPageUrl) {
         setPageUrl(String(ev.data.welclyPageUrl));
@@ -133,7 +131,11 @@ export function ChatPanel({
         body: JSON.stringify({
           message: text,
           conversation_id: conversationId || undefined,
-          page_url: pageUrl,
+          page_url:
+            pageUrl ||
+            (typeof window !== "undefined"
+              ? new URLSearchParams(window.location.search).get("page") || undefined
+              : undefined),
           lang:
             typeof navigator !== "undefined"
               ? navigator.language?.slice(0, 2)

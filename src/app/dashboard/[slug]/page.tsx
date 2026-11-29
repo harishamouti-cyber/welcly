@@ -17,7 +17,7 @@ import { ResyncPanel } from "@/components/resync-panel";
 import { SetupChecklist } from "@/components/setup-checklist";
 import { Arrow } from "@/components/brand";
 import { appUrl } from "@/lib/config";
-import { groupPages, summarizeLearned } from "@/lib/page-kinds";
+import { daysAgoIso, groupPages, summarizeLearned } from "@/lib/page-kinds";
 import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
@@ -41,7 +41,7 @@ export default async function StudioHome({
     conversationStats(shop.id),
     unansweredQuestions(shop.id),
   ]);
-  const weekAgoIso = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+  const weekAgoIso = daysAgoIso(7);
   const conversationsThisWeek = convStats.byDay
     .filter(([day]) => day >= weekAgoIso)
     .reduce((sum, [, count]) => sum + count, 0);
