@@ -36,8 +36,10 @@ export async function POST(
     const { slug } = await params;
     const shop = await getShop(slug);
     if (!shop) throw new HttpError(404, "This chatbot could not be found.");
-    await limited(req, `chat:${shop.id}`, 20, 60);
-    await limited(req, `shop-total:${shop.id}`, 200, 3600);
+    await Promise.all([
+      limited(req, `chat:${shop.id}`, 20, 60),
+      limited(req, `shop-total:${shop.id}`, 200, 3600),
+    ]);
     const data = await body(
       req,
       z.object({
@@ -48,9 +50,17 @@ export async function POST(
       }),
     );
     if (shop.paused) return Response.json(pausedReply());
-    // At the monthly limit the chatbot NEVER goes silent: it switches to search-only mode
-    // (verified keyword quotes + product cards + email capture, zero LLM calls) and alerts the owner once.
-    const withinLimit = await consumeMessage(shop);
+    // Start pages read, monthly allowance check, and prior conversation load in parallel.
+    const pagesPromise = getPages(shop.id);
+    const [withinLimit, existingConv, priorMsgs] = await Promise.all([
+      consumeMessage(shop),
+      data.conversation_id
+        ? getConversation(shop.id, data.conversation_id)
+        : Promise.resolve(null),
+      data.conversation_id
+        ? getConversationMessages(data.conversation_id)
+        : Promise.resolve([]),
+    ]);
     const searchOnly = !withinLimit;
     if (searchOnly) {
       const period = new Date().toISOString().slice(0, 7);
@@ -78,21 +88,14 @@ export async function POST(
       }).catch(() => {});
     }
 
-    const pagesPromise = getPages(shop.id);
-    let conversationId = data.conversation_id;
-    let history: Array<{ role: "user" | "assistant"; content: string }> = [];
-    if (conversationId) {
-      const existing = await getConversation(shop.id, conversationId);
-      if (!existing) {
-        conversationId = undefined;
-      } else {
-        const prior = await getConversationMessages(conversationId);
-        history = prior.slice(-6).map((m) => ({
-          role: m.role,
-          content: m.content,
-        }));
-      }
-    }
+    let conversationId = existingConv ? data.conversation_id : undefined;
+    const history: Array<{ role: "user" | "assistant"; content: string }> =
+      existingConv
+        ? priorMsgs.slice(-6).map((m) => ({
+            role: m.role,
+            content: m.content,
+          }))
+        : [];
     if (!conversationId) {
       const created = await createConversation(
         shop.id,
@@ -101,10 +104,10 @@ export async function POST(
       );
       conversationId = created.id;
     } else {
-      await touchConversation(conversationId, {
+      void touchConversation(conversationId, {
         preview: data.message,
         visitor_lang: data.lang || null,
-      });
+      }).catch(() => {});
     }
 
     const activeConversationId = conversationId;

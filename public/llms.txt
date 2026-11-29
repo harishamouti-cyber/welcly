@@ -33,3 +33,5 @@ Welcly is a standalone web SaaS that turns an online shop's public website into 
 - Welcly vs Chatbase: /vs/chatbase
 - Welcly vs Tidio: /vs/tidio
 - Welcly vs Gorgias: /vs/gorgias
+- Welcly vs Intercom Fin: /vs/intercom-fin
+- GDPR Data Processing Agreement: /dpa

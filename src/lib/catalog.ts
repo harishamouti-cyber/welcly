@@ -732,3 +732,127 @@ export function stockAnswer(
           : `${item.title} is in stock${when}.`;
   return { item, content, outOfStock };
 }
+
+
+type WooProduct = {
+  id?: number | string;
+  name?: string;
+  permalink?: string;
+  short_description?: string;
+  description?: string;
+  is_in_stock?: boolean;
+  images?: Array<{ src?: string | null }>;
+  prices?: {
+    price?: string;
+    currency_minor_unit?: number;
+    currency_symbol?: string;
+    currency_code?: string;
+  };
+  attributes?: Array<{ name?: string; terms?: Array<{ name?: string }> }>;
+};
+
+/** Parses WooCommerce public Store API (/wp-json/wc/store/v1/products) into CatalogItems. */
+export function parseWooProductsJson(
+  payload: unknown,
+  origin: string,
+  fetchedAt = new Date().toISOString(),
+): CatalogItem[] {
+  if (!Array.isArray(payload)) return [];
+  const items: CatalogItem[] = [];
+  for (const raw of payload as WooProduct[]) {
+    const title = stripSiteSuffix(
+      String(raw?.name || "")
+        .replace(/<[^>]+>/g, "")
+        .replace(/&amp;/g, "&")
+        .replace(/&#8211;/g, "-")
+        .trim(),
+    );
+    if (!title || !raw?.id) continue;
+    const minor = typeof raw.prices?.currency_minor_unit === "number" ? raw.prices.currency_minor_unit : 2;
+    const rawInt = Number(raw.prices?.price);
+    const amount = Number.isFinite(rawInt) && rawInt > 0 ? (rawInt / 10 ** minor).toFixed(minor) : null;
+    const sym = (raw.prices?.currency_symbol || "").replace(/&#x?[0-9a-f]+;/gi, "").trim();
+    const price =
+      amount !== null
+        ? sym && /^[$£€¥₹]$/.test(sym)
+          ? `${sym}${amount}`
+          : formatPrice(amount, raw.prices?.currency_code || sym || null)
+        : null;
+    const desc = String(raw.short_description || raw.description || "")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 280);
+    const options = (raw.attributes || [])
+      .flatMap((a) => (a.terms || []).map((t) => t.name || ""))
+      .filter(Boolean)
+      .slice(0, 8);
+    let url = origin;
+    try {
+      url = raw.permalink ? new URL(raw.permalink, origin).href : origin;
+    } catch {
+      url = origin;
+    }
+    items.push({
+      id: `woo-${raw.id}`,
+      kind: "product",
+      title,
+      url,
+      image: raw.images?.[0]?.src || null,
+      price,
+      price_raw: amount,
+      variant: options.length ? options.join(", ") : null,
+      description: desc || null,
+      fetched_at: fetchedAt,
+      available: typeof raw.is_in_stock === "boolean" ? raw.is_in_stock : null,
+      sold_out_options: null,
+      variant_id: null,
+    });
+  }
+  return items;
+}
+
+/**
+ * Guided Selling Quiz / Product Finder for broad shopping questions
+ * ("help me choose", "gift ideas", "what should I buy", "recommend something").
+ * Generates real budget chips from the shop's actual price distribution.
+ */
+export function guidedSellingReply(
+  question: string,
+  catalog: CatalogItem[],
+): { content: string; items: CatalogItem[]; chips: string[] } | null {
+  const q = question.trim();
+  if (
+    !/\b(help me (?:choose|pick|decide|shop)|gift ideas?|looking for a gift|what should i (?:buy|get|order)|recommend something|not sure what to (?:buy|pick|get)|browse|best ?sellers?)\b/i.test(
+      q,
+    )
+  ) {
+    return null;
+  }
+  const products = catalog.filter(
+    (c) => c.kind === "product" && c.available !== false,
+  );
+  if (products.length < 2) return null;
+  const priceOf = (c: CatalogItem) =>
+    Number(String(c.price_raw ?? c.price ?? "").replace(/[^0-9.]/g, ""));
+  const priced = products
+    .filter((c) => priceOf(c) > 0)
+    .sort((a, b) => priceOf(a) - priceOf(b));
+  const symbol = (priced[0]?.price || "").match(/^[^\d\s]+/)?.[0] || "";
+  const chips: string[] = [];
+  if (priced.length >= 2) {
+    const mid = priceOf(priced[Math.floor(priced.length / 2)]);
+    const lowTier = Math.max(5, Math.ceil(mid / 5) * 5);
+    const highTier = Math.max(lowTier + 10, Math.ceil((priceOf(priced[priced.length - 1]) * 0.8) / 5) * 5);
+    chips.push(`Under ${symbol}${lowTier}`);
+    if (highTier > lowTier) chips.push(`Under ${symbol}${highTier}`);
+  }
+  chips.push("Cheaper options", "Show more");
+  const picks = products.slice(0, 3);
+  const list = picks.map((c) => (c.price ? `${c.title} (${c.price})` : c.title)).join(", ");
+  return {
+    content: `Happy to help you pick something out. A few popular options from our catalog are ${list}. Do you have a budget in mind, or is this for a specific occasion?`,
+    items: picks,
+    chips: chips.slice(0, 4),
+  };
+}
