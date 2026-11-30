@@ -30,6 +30,13 @@ export type ShopBrand = {
   brand_color: string | null;
   brand_font: string | null;
 };
+export type TrustReportSample = {
+  q: string;
+  expectUnknown: boolean;
+  passed: boolean;
+  preview: string;
+  sourceTitle?: string;
+};
 export type TrustReportSummary = {
   ran_at: string;
   total: number;
@@ -38,6 +45,7 @@ export type TrustReportSummary = {
   unknown_total: number;
   unknown_passed: number;
   made_up: number;
+  samples?: TrustReportSample[];
 };
 /** Setup checklist progress. Each field is set once, the first time the step happens. */
 export type SetupState = {

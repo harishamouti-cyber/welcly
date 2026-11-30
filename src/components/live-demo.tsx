@@ -20,7 +20,7 @@ const samples = [
   },
 ];
 const beat = 3400;
-export function LiveDemo() {
+export function LiveDemo({ hideFullLink = false }: { hideFullLink?: boolean } = {}) {
   const frame = useRef<HTMLElement>(null);
   const paused = useRef(false);
   const [hold, setHold] = useState<{
@@ -211,10 +211,12 @@ export function LiveDemo() {
           It only answers from your pages. If the answer is not there, it says
           so.
         </p>
-        <Link href="/example">
-          Open the full example
-          <Arrow diagonal />
-        </Link>
+        {!hideFullLink ? (
+          <Link href="/example">
+            Open the full example
+            <Arrow diagonal />
+          </Link>
+        ) : null}
       </div>
     </section>
   );

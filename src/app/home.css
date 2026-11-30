@@ -306,6 +306,7 @@
   border: 1px solid var(--line);
 }
 .plan.is-pro { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.plan h2 { font-size: clamp(1.35rem, 2.2vw, 1.85rem); line-height: 1.15; }
 .plan h3 { font-size: 1.5rem; }
 .price { margin: 0; font-family: var(--display); font-stretch: 118%; font-weight: 640; font-size: clamp(4rem, 7vw, 6rem); line-height: 0.9; letter-spacing: -0.04em; }
 .plan-sub { margin: 0; color: var(--mute); font-size: 14px; }
@@ -409,15 +410,29 @@
 }
 .dev, .aw-embed { grid-template-columns: minmax(0, 1fr); width: 100%; }
 
-/* ---------- Inner pages (pricing, how) ---------- */
-.page-hero { padding: 128px var(--margin) 64px; max-width: 1100px; }
-.page-hero h1 {
-  font-size: clamp(2.8rem, 6vw, 6rem);
-  line-height: 0.95;
-  max-width: 16ch;
+/* ---------- Inner pages (pricing, how, vs, grader, docs) ---------- */
+.page-hero {
+  padding: 128px max(var(--margin), calc((100% - 1040px) / 2)) 64px;
+  width: 100%;
 }
-.page-hero p { margin: 32px 0 0; max-width: 52ch; font-size: 1.125rem; line-height: 1.5; color: var(--mute); }
-.band.is-tight { min-height: 0; padding-top: 64px; padding-bottom: 96px; align-content: start; }
+.page-hero h1 {
+  font-size: clamp(2.6rem, 5.4vw, 5.25rem);
+  line-height: 1.06;
+  max-width: 18ch;
+}
+.page-hero p { margin: 28px 0 0; max-width: 56ch; font-size: 1.125rem; line-height: 1.55; color: var(--mute); }
+.band.is-tight {
+  min-height: 0;
+  padding-inline: max(var(--margin), calc((100% - 1040px) / 2));
+  padding-top: 64px;
+  padding-bottom: 96px;
+  align-content: start;
+  border-top: 1px solid var(--line);
+}
+.h2 .band-note .text-link {
+  color: var(--accent);
+  padding-block: 4px;
+}
 
 .ptable { width: 100%; max-width: 1040px; border-collapse: collapse; font-size: 15px; }
 .ptable th,
@@ -456,7 +471,8 @@
 .steps ul li { padding: 12px 16px; border-radius: 8px; background: var(--raised); border: 1px solid var(--line); font-size: 15px; }
 
 @media (max-width: 900px) {
-  .page-hero { padding: 64px var(--margin) 32px; }
+  .page-hero { padding: 72px var(--margin) 40px; }
+  .band.is-tight { padding-inline: var(--margin); padding-top: 48px; padding-bottom: 72px; }
   .steps > li { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 32px 0; }
   .ptable td,
   .ptable thead th:not(:first-child) { width: 64px; }

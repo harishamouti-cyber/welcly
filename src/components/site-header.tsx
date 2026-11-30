@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 const links = [
   ["/#how", "How it works"],
   ["/pricing", "Pricing"],
+  ["/grader", "Store grader"],
   ["/example", "Try the sample shop"],
 ];
 
@@ -36,6 +37,7 @@ export function SiteHeader({ tone = "paper" }: { tone?: "paper" | "ink" }) {
             href={href}
             key={href}
             aria-current={path === href ? "page" : undefined}
+            onClick={() => setOpenPath(null)}
           >
             {label}
           </Link>

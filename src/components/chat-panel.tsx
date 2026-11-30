@@ -604,7 +604,13 @@ export function ChatPanel({
                       key={i}
                       className="citation-detail"
                       onToggle={(e) => {
-                        if ((e.currentTarget as HTMLDetailsElement).open) onSources?.([source]);
+                        const el = e.currentTarget as HTMLDetailsElement;
+                        if (el.open) {
+                          onSources?.([source]);
+                          requestAnimationFrame(() => {
+                            el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+                          });
+                        }
                       }}
                     >
                       <summary>Source: {source.title}</summary>

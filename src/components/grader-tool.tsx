@@ -23,6 +23,13 @@ type GradeResult = {
     unknown_total: number;
     unknown_passed: number;
     made_up: number;
+    samples?: Array<{
+      q: string;
+      expectUnknown: boolean;
+      passed: boolean;
+      preview: string;
+      sourceTitle?: string;
+    }>;
   };
   sample?: boolean;
 };
@@ -132,15 +139,45 @@ export function GraderTool() {
               {result.trust.unknown_total} unanswerable questions honestly declined, and{" "}
               <strong>{result.trust.made_up} made up</strong>.
             </p>
-            {result.learned.found.length ? (
-              <p className="small">
-                <strong>Key pages found:</strong> {result.learned.found.join(", ")}.
-              </p>
+            {result.learned.found.length || result.learned.missing.length ? (
+              <div className="grader-pills" aria-label="Policy and page coverage">
+                {result.learned.found.map((item) => (
+                  <span key={`found-${item}`} className="grader-pill is-found">
+                    Found: {item}
+                  </span>
+                ))}
+                {result.learned.missing.map((item) => (
+                  <span key={`missing-${item}`} className="grader-pill is-missing">
+                    Missing: {item}
+                  </span>
+                ))}
+              </div>
             ) : null}
-            {result.learned.missing.length ? (
-              <p className="small muted">
-                <strong>Missing or not linked yet:</strong> {result.learned.missing.join(", ")}.
-              </p>
+            {result.trust.samples?.length ? (
+              <details className="grader-proof">
+                <summary>
+                  Inspect {result.trust.samples.length} verified check samples
+                </summary>
+                <ul className="grader-proof-list">
+                  {result.trust.samples.map((s) => (
+                    <li key={s.q} className="grader-proof-item">
+                      <div className="grader-proof-q">
+                        <span>{s.q}</span>
+                        <span className={`grader-proof-tag${s.passed ? " is-pass" : ""}`}>
+                          {s.expectUnknown
+                            ? s.passed
+                              ? "Honestly declined"
+                              : "Needs review"
+                            : s.sourceTitle
+                              ? `Source: ${s.sourceTitle}`
+                              : "Verified"}
+                        </span>
+                      </div>
+                      <p className="small muted">{s.preview}</p>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             ) : null}
             {result.js_heavy && result.js_note ? (
               <p className="small error">{result.js_note}</p>

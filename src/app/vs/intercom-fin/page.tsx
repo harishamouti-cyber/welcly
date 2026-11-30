@@ -74,8 +74,8 @@ export default function VsIntercomFinPage() {
               {COMPARE_ROWS.map(([area, welcly, fin]) => (
                 <tr key={area}>
                   <th scope="row">{area}</th>
-                  <td>{welcly}</td>
-                  <td>{fin}</td>
+                  <td data-label="Welcly">{welcly}</td>
+                  <td data-label="Intercom Fin">{fin}</td>
                 </tr>
               ))}
             </tbody>

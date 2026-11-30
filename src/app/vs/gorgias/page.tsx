@@ -74,8 +74,8 @@ export default function VsGorgiasPage() {
               {COMPARE_ROWS.map(([area, welcly, gorgias]) => (
                 <tr key={area}>
                   <th scope="row">{area}</th>
-                  <td>{welcly}</td>
-                  <td>{gorgias}</td>
+                  <td data-label="Welcly">{welcly}</td>
+                  <td data-label="Gorgias">{gorgias}</td>
                 </tr>
               ))}
             </tbody>

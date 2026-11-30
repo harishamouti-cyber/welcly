@@ -34,7 +34,7 @@ export default function Example() {
             <Arrow diagonal />
           </Link>
         </section>
-        <LiveDemo />
+        <LiveDemo hideFullLink />
         <section className="example-notes wrap">
           <h2>
             Try a question

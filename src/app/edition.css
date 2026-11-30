@@ -479,42 +479,48 @@
 }
 
 .login-page {
-  min-height: calc(100dvh - 72px);
+  min-height: calc(100dvh - 112px);
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 0;
-  gap: 0;
-  align-items: stretch;
-  background: var(--accent);
+  padding: 96px max(var(--margin), calc((100% - 1040px) / 2));
+  gap: 64px;
+  align-items: center;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 420px);
+  background: var(--raised);
 }
 .login-page > div:first-child {
-  color: var(--paper);
-  padding: 12vh 8vw;
+  color: var(--ink);
+  padding: 0;
   display: flex;
   flex-direction: column;
-  justify-content: end;
+  justify-content: center;
 }
 .login-page h1 {
-  color: var(--paper);
+  color: var(--ink);
   font-family: var(--display);
-  font-stretch: 118%;
+  font-stretch: 112%;
   font-weight: 620;
-  font-size: clamp(2.8rem, 5vw, 5.4rem);
-  line-height: 0.95;
-  letter-spacing: -0.035em;
+  font-size: clamp(2.25rem, 4.4vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin-block: 0 20px;
 }
 .login-page > div:first-child p,
 .login-page .small {
-  color: color-mix(in srgb, var(--paper) 70%, transparent);
+  color: var(--mute);
+  font-size: 16px;
+  line-height: 1.55;
 }
 .login-page .login-card {
-  margin: auto;
+  margin: 0;
+  width: 100%;
+  max-width: 420px;
   background: var(--paper);
-  border: 0;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  padding: 40px;
-  box-shadow: 0 48px 96px -48px color-mix(in srgb, var(--ink) 70%, transparent);
+  padding: 32px;
+  box-shadow: 0 24px 48px -32px color-mix(in srgb, var(--ink) 28%, transparent);
 }
 
 #page-curtain {
@@ -779,10 +785,15 @@
     padding: 24px var(--margin) 48px;
   }
   .login-page {
-    grid-template-columns: 1fr;
+    min-height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 48px var(--margin) 64px;
+    gap: 28px;
   }
   .login-page .login-card {
-    margin: 0 16px 32px;
+    margin: 0;
+    max-width: none;
+    padding: 24px;
   }
   .studio-app .dashboard-main {
     border-radius: 0;

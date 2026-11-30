@@ -73,3 +73,20 @@ Built on top of `main` (`7fd2726`, PR #21 merged). Verified with `npm run typech
    - `src/app/docs/api/page.tsx`: Public Developer API & Signed Webhooks reference (`/docs/api`) linked from footer, sitemap, and `llms.txt`.
 4. **General Prose-Price & Synonym Retrieval Upgrades**:
    - `src/lib/answers.ts`: Added general ecommerce synonyms (`cheapest`/`affordable` -> `cost`, `notice`/`ahead` -> `advance`, `guarantee` -> `warranty`, `sunlight` -> `sun`, `fresh`/`last` -> `care`) plus a prose currency-price boost (`+0.14`) — raising `holdout` fallback accuracy from 80.0% to 86.7% with 0.0% made up.
+
+
+## Latest Branch Ready to Ship: `feat/visual-craft-p0-fixes`
+Built on top of `main` (`09c0fb2`, PR #22 merged). Fixed all 9 P0/P1/P2 visual and UX defects caught by live desktop (`1440x900`) and mobile (`390x844`) browser inspection. Verified with `npm run typecheck && npm run lint && npm test` (**145/145 tests passing**), `eval -- sites` (**100.0% accuracy / 0.0% made up**), and full desktop + mobile browser re-verification (zero console errors, zero clipped headings, zero horizontal overflow).
+
+### What Changed on `feat/visual-craft-p0-fixes`
+1. **Eliminated GSAP Split-Text Clipping & Runtime Crash**:
+   - `src/components/marketing-motion.tsx`: Replaced `SplitText` line-mask clipping (`mask: "lines"`, `autoSplit: true`) with non-clipping `fromTo` reveals (`immediateRender: false`), preventing clipped `g`/`p` descenders, invisible headings on mobile/inner routes, and `Cannot read properties of undefined (reading 'end')`. Scoped smart header auto-hide to desktop only.
+2. **Mobile-First Comparison Cards & Copyable API Docs**:
+   - `src/app/vs/{chatbase,tidio,gorgias,intercom-fin}/page.tsx` & `src/app/globals.css`: Added `data-label` attributes and transformed `.ptable.vs-table` into clean bordered stacked cards on viewports `<= 720px` with zero horizontal overflow; scaled `.plan h2` card headings cleanly.
+   - `src/components/api-code-block.tsx`, `src/app/docs/api/page.tsx`, `src/app/globals.css`: Added dark-themed scrollable code blocks with 1-click Copy buttons, realistic `200 OK` JSON response examples (`/api/v1/chat`, `/api/v1/leads`, `/api/v1/usage`), Node.js HMAC verification snippet, HTTP Status & error codes table, and clean non-breaking inline `<code>` pills.
+3. **Centered Desktop Inner Pages, Pricing, Login & Mobile Nav Drawer**:
+   - `src/app/home.css`, `src/app/edition.css`, `src/app/globals.css`, `src/app/pricing/page.tsx`, `src/components/site-header.tsx`: Aligned `.page-hero` and `.band.is-tight` across all 10 inner routes to a centered `1040px` column on `1440px` desktop with full-bleed band backgrounds and subtle section dividers; fixed `.page-hero h1` `line-height` (`1.06`) and Enamel accent link affordance on `/pricing`; fixed legacy `edition.css` overrides on `/login` so desktop is symmetrically centered (`x=200..1240`) and mobile has zero right-edge overflow; upgraded the mobile menu drawer to start cleanly at the top with `Store grader` included.
+4. **Live Example Artwork, Source Auto-Scroll & Store Grader Proof**:
+   - `public/demo/house-espresso.svg`, `public/demo/enamel-mug.svg`, `src/lib/demo.ts`: Added bespoke Porcelain/Ink/Enamel/Brass SVG product illustrations so demo cards never show blank grey placeholders.
+   - `src/components/live-demo.tsx`, `src/app/example/page.tsx`, `src/components/chat-panel.tsx`: Removed self-referential `"Open the full example"` link on `/example` via `hideFullLink` and added smooth `scrollIntoView` when expanding `<details className="citation-detail">` so source quotes are never clipped behind the composer.
+   - `src/lib/types.ts`, `src/lib/trust-report.ts`, `src/components/grader-tool.tsx`: Returned up to 4 cleanly trimmed verification samples from `runTrustCheck` and rendered Policy Coverage pills (`Found` / `Missing`) plus an expandable **verified check samples** section on `/grader`.

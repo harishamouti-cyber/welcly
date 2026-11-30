@@ -80,8 +80,8 @@ export default function VsTidioPage() {
               {COMPARE_ROWS.map(([area, welcly, tidio]) => (
                 <tr key={area}>
                   <th scope="row">{area}</th>
-                  <td>{welcly}</td>
-                  <td>{tidio}</td>
+                  <td data-label="Welcly">{welcly}</td>
+                  <td data-label="Tidio">{tidio}</td>
                 </tr>
               ))}
             </tbody>
