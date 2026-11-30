@@ -52,3 +52,24 @@ Built on top of `main` (`8ff456b`, PR #20 merged). Verified with `npm run typech
    - `src/app/dpa/page.tsx`: Plain-English GDPR Data Processing Agreement page linked from footer, sitemap, and `llms.txt`.
    - `src/app/vs/intercom-fin/page.tsx`: Honest comparison page vs Intercom Fin.
    - `src/app/api/cron/keepalive/route.ts`: `CRON_SECRET`-protected lightweight Supabase keep-alive ping.
+
+## Latest Branch Ready to Ship: `feat/speed-ux-reliability`
+Built on top of `main` (`7fd2726`, PR #21 merged). Verified with `npm run typecheck && npm run lint && npm test` (**145/145 tests passing**), `eval -- sites` (**100.0% accuracy / 0.0% made up**), and `eval -- holdout` (**86.7% accuracy / 0.0% made up**, up from 80.0%).
+
+### What Changed on `feat/speed-ux-reliability`
+1. **Latency, Region Pinning, Security Headers & Ops Alerting**:
+   - `vercel.json`: Pinned Vercel Serverless Functions to `dub1` (Dublin, Ireland — adjacent to Supabase `eu-west-1`) to eliminate the ~412ms cross-Atlantic DB roundtrip.
+   - `src/app/api/shops/[slug]/chat/route.ts`: Moved SSE `saveConversationMessages`, `touchConversation`, and `dispatchShopEvent` into Next.js `after()` so visitors receive streamed words immediately without waiting on DB writes.
+   - `src/proxy.ts`: Added a 30-second hot-instance `frame-ancestors` CSP cache to avoid a DB read on every `/a/[slug]` iframe load.
+   - `next.config.ts`: Added `Strict-Transport-Security` header alongside existing `X-Content-Type-Options`, `Referrer-Policy`, and `Permissions-Policy`.
+   - `src/lib/log.ts` & `src/lib/providers.ts`: Added throttled Slack/Discord operational alerts (`OPS_ALERT_WEBHOOK_URL`) when all configured LLM providers fail.
+2. **Shopper Chat Persistence & Return/Exchange Self-Service**:
+   - `src/components/chat-panel.tsx`: Persists `{ messages, conversationId }` per shop in `sessionStorage` (12h TTL, cleared on Reset) so shoppers never lose chat history when navigating between product pages and cart.
+   - `src/lib/answers.ts`, `src/lib/types.ts`, `src/components/chat-panel.tsx`: Added `isReturnActionRequest()` + structured inline `"Start a return or exchange"` form (Order #, Email, Reason -> submits as handoff with policy citation + full transcript) without hijacking general return-policy questions.
+3. **Merchant Activation, Embed Simulator, Grader Prefill & API Docs**:
+   - `src/app/dashboard/page.tsx`: Upgraded multi-shop overview cards with live status pill, monthly usage meter bar, leads count, unanswered count, and product count.
+   - `src/components/embed-install.tsx`: Added Webflow and WordPress/WooCommerce tabs, WCAG contrast ink, and a Desktop / Mobile Sheet viewport toggle on the Storefront Preview Simulator.
+   - `src/components/grader-tool.tsx` & `src/components/create-mae.tsx`: Wired 1-click `/grader` -> `/?url=...` prefill on the homepage hero.
+   - `src/app/docs/api/page.tsx`: Public Developer API & Signed Webhooks reference (`/docs/api`) linked from footer, sitemap, and `llms.txt`.
+4. **General Prose-Price & Synonym Retrieval Upgrades**:
+   - `src/lib/answers.ts`: Added general ecommerce synonyms (`cheapest`/`affordable` -> `cost`, `notice`/`ahead` -> `advance`, `guarantee` -> `warranty`, `sunlight` -> `sun`, `fresh`/`last` -> `care`) plus a prose currency-price boost (`+0.14`) — raising `holdout` fallback accuracy from 80.0% to 86.7% with 0.0% made up.

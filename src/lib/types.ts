@@ -220,7 +220,7 @@ export type Answer = {
   content: string;
   sources: Citation[];
   unknown: boolean;
-  prompt?: "email" | "visit" | "handoff" | "booking" | "order";
+  prompt?: "email" | "visit" | "handoff" | "booking" | "order" | "return";
   cards?: CatalogItem[];
   chips?: string[];
   slots?: OpenSlot[];

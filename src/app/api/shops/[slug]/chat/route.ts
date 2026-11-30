@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { after } from "next/server";
 import { z } from "zod";
 import { getShop, getPages, consumeMessage } from "@/lib/store";
 import { answerQuestion, pausedReply } from "@/lib/answers";
@@ -111,7 +112,7 @@ export async function POST(
     }
 
     const activeConversationId = conversationId;
-    const computePayload = async () => {
+    const computePayload = async (deferPersistence = false) => {
       const answer = await answerQuestion(shop, await pagesPromise, data.message, {
         lang: data.lang,
         history,
@@ -121,39 +122,50 @@ export async function POST(
       const now = new Date().toISOString();
       const userMessageId = randomUUID();
       const assistantMessageId = randomUUID();
-      await saveConversationMessages([
-        {
-          id: userMessageId,
-          shop_id: shop.id,
-          role: "user",
-          content: data.message,
-          created_at: now,
-          conversation_id: activeConversationId,
-          unknown: Boolean(answer.unknown),
-        },
-        {
-          id: assistantMessageId,
-          shop_id: shop.id,
-          role: "assistant",
-          content: answer.content,
-          created_at: now,
-          conversation_id: activeConversationId,
-          unknown: false,
-        },
-      ]);
-      if (answer.unknown) {
-        await touchConversation(activeConversationId, { needs_reply: true });
+      const persist = async () => {
+        await saveConversationMessages([
+          {
+            id: userMessageId,
+            shop_id: shop.id,
+            role: "user",
+            content: data.message,
+            created_at: now,
+            conversation_id: activeConversationId,
+            unknown: Boolean(answer.unknown),
+          },
+          {
+            id: assistantMessageId,
+            shop_id: shop.id,
+            role: "assistant",
+            content: answer.content,
+            created_at: now,
+            conversation_id: activeConversationId,
+            unknown: false,
+          },
+        ]);
+        if (answer.unknown) {
+          await touchConversation(activeConversationId, { needs_reply: true });
+        }
+        await dispatchShopEvent(
+          shop,
+          answer.unknown ? "answer.missed" : "answer.created",
+          {
+            conversation_id: activeConversationId,
+            unknown: Boolean(answer.unknown),
+            confidence: answer.confidence ?? null,
+            preview: data.message.slice(0, 160),
+          },
+        );
+      };
+      if (deferPersistence) {
+        try {
+          after(() => persist().catch(() => {}));
+        } catch {
+          void persist().catch(() => {});
+        }
+      } else {
+        await persist();
       }
-      void dispatchShopEvent(
-        shop,
-        answer.unknown ? "answer.missed" : "answer.created",
-        {
-          conversation_id: activeConversationId,
-          unknown: Boolean(answer.unknown),
-          confidence: answer.confidence ?? null,
-          preview: data.message.slice(0, 160),
-        },
-      );
       return {
         ...answer,
         conversation_id: activeConversationId,
@@ -173,7 +185,7 @@ export async function POST(
           try {
             // Immediately signal typing while the grounded answer is generated and verified.
             send("status", { typing: true, conversation_id: activeConversationId });
-            const payload = await computePayload();
+            const payload = await computePayload(true);
             const chunks = chunkWords(payload.content);
             for (const chunk of chunks) {
               send("delta", { text: chunk });

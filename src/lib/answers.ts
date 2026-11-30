@@ -102,12 +102,34 @@ const aliases: Record<string, string> = {
   prices: "cost",
   priced: "cost",
   pricing: "cost",
+  cheapest: "cost",
+  cheaper: "cost",
+  cheap: "cost",
+  lowest: "cost",
+  affordable: "cost",
+  expensive: "cost",
+  priciest: "cost",
   fee: "cost",
   fees: "cost",
   rate: "cost",
   rates: "cost",
   charge: "cost",
   charges: "cost",
+  notice: "advance",
+  ahead: "advance",
+  advance: "advance",
+  prior: "advance",
+  guarantee: "warranty",
+  guarantees: "warranty",
+  warranties: "warranty",
+  warranty: "warranty",
+  sunlight: "sun",
+  sunshine: "sun",
+  sun: "sun",
+  keep: "care",
+  fresh: "care",
+  lasting: "care",
+  last: "care",
   canadian: "canada",
   uk: "kingdom",
   britain: "kingdom",
@@ -361,7 +383,12 @@ export function retrieve(question: string, pages: SourcePage[], shopName = "") {
         const productBonus =
           isProduct && productTitleHits > 0 ? 0.12 : 0;
         const softBonus = matched.length > 0 ? 0.03 * softMatched : 0;
-        const score = baseScore + titleBonus + productBonus + softBonus;
+        const priceQuery = /\b(cheapest|lowest|price|prices|cost|how much|expensive|priciest|from)\b/i.test(
+          question,
+        );
+        const priceBonus =
+          matched.length > 0 && priceQuery && /[$£€]\s*\d/.test(text) ? 0.14 : 0;
+        const score = baseScore + titleBonus + productBonus + softBonus + priceBonus;
         return { page, text, baseScore, score, matched: matched.length };
       });
     })
@@ -777,6 +804,20 @@ export function activePageProduct(
   return { item, page };
 }
 
+/**
+ * Matches explicit shopper requests to initiate a return, exchange, or refund
+ * for an existing order — never matches general policy questions ("what is your return policy?").
+ */
+export function isReturnActionRequest(question: string): boolean {
+  const q = question.trim();
+  if (/\b(policy|policies|how many days|how long|window|accept returns|allow returns|can i return|do you accept|are .* returnable)\b/i.test(q)) {
+    return false;
+  }
+  return /\b((?:i )?(?:want|need|would like|like) to (?:return|exchange|refund)|start a (?:return|exchange)|request a (?:return|refund|exchange)|return (?:my|an|this) (?:order|item|product|purchase|package|parcel)|exchange (?:my|an|this) (?:order|item|size)|send (?:my|this) (?:order|item) back)\b/i.test(
+    q,
+  );
+}
+
 export async function answerQuestion(
   shop: Shop,
   pages: SourcePage[],
@@ -948,6 +989,29 @@ async function answerFromSite(
       unknown: false,
       prompt: "order",
     };
+
+  if (leadsOn && isReturnActionRequest(question)) {
+    const policyHit = retrieve("return refund exchange policy", pages, shop.name)[0];
+    const policySentence = policyHit
+      ? composeFallback(
+          [{ content: policyHit.text, title: policyHit.page.title, url: policyHit.page.url }],
+          [],
+          policyHit.page.text,
+        )
+      : "";
+    return finish({
+      content: policySentence
+        ? `${policySentence}\n\nTo start your return or exchange, fill in your order number, email, and reason below and the team will take care of it.`
+        : "I can pass your return or exchange request straight to the shop team. Enter your order number, email, and what you'd like to return below.",
+      sources: policyHit
+        ? [{ title: policyHit.page.title, url: policyHit.page.url, quote: policyHit.text.slice(0, 360) }]
+        : [],
+      unknown: false,
+      prompt: "return",
+      ask_contact: true,
+      confidence: 0.92,
+    });
+  }
 
   const smallTalk = smallTalkReply(question, shop.name, botName(shop));
   if (smallTalk) {

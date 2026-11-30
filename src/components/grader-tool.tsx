@@ -148,7 +148,14 @@ export function GraderTool() {
           </div>
 
           <div className="grader-cta">
-            <Link className="btn" href="/">
+            <Link
+              className="btn"
+              href={
+                result.sample
+                  ? "/"
+                  : `/?url=${encodeURIComponent(result.site_url)}`
+              }
+            >
               Build a grounded chatbot for this store
               <Arrow />
             </Link>

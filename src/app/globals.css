@@ -6193,3 +6193,116 @@ h3,
   display: grid;
   gap: 8px;
 }
+
+/* —— Rich /dashboard cards, mobile embed simulator, and /docs/api code blocks —— */
+.shop-cards-rich {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+.shop-card-rich {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.shop-card-rich:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.shop-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.shop-card-top h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.shop-status-pill {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--mute);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.shop-status-pill.is-live {
+  background: color-mix(in srgb, #1f8a4c 12%, transparent);
+  color: #165b33;
+  border-color: color-mix(in srgb, #1f8a4c 28%, transparent);
+}
+.shop-card-meter {
+  display: grid;
+  gap: 6px;
+}
+.shop-card-meter-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--paper);
+  overflow: hidden;
+}
+.shop-card-meter-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+}
+.shop-card-stats {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.embed-viewport-toggle {
+  display: inline-flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.embed-viewport-toggle button {
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--mute);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.embed-viewport-toggle button.is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 500;
+}
+.storefront-mock.is-mobile {
+  max-width: 320px;
+  margin-inline: auto;
+}
+.storefront-mock.is-mobile .welcly-bubble-preview {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  align-items: stretch;
+}
+.storefront-mock.is-mobile .welcly-panel {
+  width: 100%;
+  border-radius: 12px 12px 0 0;
+}
+.api-code {
+  margin: 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-x: auto;
+}

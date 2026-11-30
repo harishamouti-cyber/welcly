@@ -20,6 +20,7 @@ export function SiteFooter() {
             <Link href="/#how">How it works</Link>
             <Link href="/pricing">Pricing</Link>
             <Link href="/grader">Store trust grader</Link>
+            <Link href="/docs/api">API &amp; Webhooks</Link>
             <Link href="/vs/chatbase">Welcly vs Chatbase</Link>
             <Link href="/vs/tidio">Welcly vs Tidio</Link>
             <Link href="/vs/gorgias">Welcly vs Gorgias</Link>

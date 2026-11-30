@@ -35,3 +35,4 @@ Welcly is a standalone web SaaS that turns an online shop's public website into 
 - Welcly vs Gorgias: /vs/gorgias
 - Welcly vs Intercom Fin: /vs/intercom-fin
 - GDPR Data Processing Agreement: /dpa
+- Public API & Webhooks Docs: /docs/api

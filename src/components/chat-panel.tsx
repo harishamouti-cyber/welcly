@@ -17,7 +17,7 @@ type Message = {
   unknown?: boolean;
   cards?: CatalogItem[];
   chips?: string[];
-  prompt?: "email" | "visit" | "handoff" | "booking" | "order";
+  prompt?: "email" | "visit" | "handoff" | "booking" | "order" | "return";
   slots?: OpenSlot[];
   ask_contact?: boolean;
   assistant_message_id?: string;
@@ -54,7 +54,7 @@ export function ChatPanel({
     [streaming, setStreaming] = useState(false),
     [error, setError] = useState(""),
     [leadMode, setLeadMode] = useState<
-      null | "email" | "visit" | "handoff" | "booking"
+      null | "email" | "visit" | "handoff" | "booking" | "return"
     >(null),
     [slotId, setSlotId] = useState<string | null>(null),
     [leadSent, setLeadSent] = useState(false),
@@ -83,6 +83,47 @@ export function ChatPanel({
       window.removeEventListener("keydown", onKey);
     };
   }, []);
+  const storageKey = `welcly-chat-${shop.slug}`;
+  useEffect(() => {
+    if (typeof window === "undefined" || example || initialAnswer || autoAsk) return;
+    try {
+      const raw = sessionStorage.getItem(storageKey);
+      if (!raw) return;
+      const saved = JSON.parse(raw) as {
+        messages?: Message[];
+        conversationId?: string | null;
+        savedAt?: number;
+      };
+      if (
+        saved.savedAt &&
+        Date.now() - saved.savedAt < 12 * 60 * 60 * 1000 &&
+        Array.isArray(saved.messages) &&
+        saved.messages.length > 1
+      ) {
+        queueMicrotask(() => {
+          setMessages(saved.messages!);
+          if (saved.conversationId) setConversationId(saved.conversationId);
+        });
+      }
+    } catch {
+      /* sessionStorage unavailable */
+    }
+  }, [storageKey, example, initialAnswer, autoAsk]);
+  useEffect(() => {
+    if (typeof window === "undefined" || example || messages.length <= 1) return;
+    try {
+      sessionStorage.setItem(
+        storageKey,
+        JSON.stringify({
+          messages: messages.slice(-24),
+          conversationId,
+          savedAt: Date.now(),
+        }),
+      );
+    } catch {
+      /* storage quota or private mode */
+    }
+  }, [storageKey, example, messages, conversationId]);
   const log = useRef<HTMLDivElement>(null),
     input = useRef<HTMLInputElement>(null);
   const id = useId();
@@ -127,9 +168,11 @@ export function ChatPanel({
               ? "booking"
               : result.prompt === "visit"
                 ? "visit"
-                : result.prompt === "handoff"
-                  ? "handoff"
-                  : "email"),
+                : result.prompt === "return"
+                  ? "return"
+                  : result.prompt === "handoff"
+                    ? "handoff"
+                    : "email"),
         );
     };
     try {
@@ -215,9 +258,11 @@ export function ChatPanel({
                   ? "booking"
                   : finalPayload!.prompt === "visit"
                     ? "visit"
-                    : finalPayload!.prompt === "handoff"
-                      ? "handoff"
-                      : "email"),
+                    : finalPayload!.prompt === "return"
+                      ? "return"
+                      : finalPayload!.prompt === "handoff"
+                        ? "handoff"
+                        : "email"),
             );
           }
         }
@@ -302,14 +347,22 @@ export function ChatPanel({
                 email: form.get("email"),
                 phone: form.get("phone") || undefined,
                 note:
-                  form.get("note") ||
-                  messages.filter((m) => m.role === "user").at(-1)?.content ||
-                  "",
+                  leadMode === "return"
+                    ? [
+                        "Return / exchange request",
+                        form.get("order_ref") ? `Order: ${String(form.get("order_ref")).trim()}` : "",
+                        String(form.get("note") || "").trim(),
+                      ]
+                        .filter(Boolean)
+                        .join("\n")
+                    : form.get("note") ||
+                      messages.filter((m) => m.role === "user").at(-1)?.content ||
+                      "",
                 when: form.get("when") || "",
                 kind:
                   leadMode === "visit"
                     ? "visit"
-                    : leadMode === "handoff"
+                    : leadMode === "handoff" || leadMode === "return"
                       ? "handoff"
                       : "email",
                 consent: form.get("consent") === "on",
@@ -391,10 +444,16 @@ export function ChatPanel({
           title="Start a new conversation"
           onClick={() => {
             setMessages([{ role: "assistant", content: shop.greeting }]);
+            setConversationId(null);
             setLeadMode(null);
             setOrderOpen(false);
             setLeadSent(false);
             setError("");
+            try {
+              sessionStorage.removeItem(storageKey);
+            } catch {
+              /* ignore */
+            }
             input.current?.focus();
           }}
           disabled={busy}
@@ -633,11 +692,13 @@ export function ChatPanel({
                 ? "Hold this time"
                 : leadMode === "visit"
                   ? "Ask the shop for a time"
-                  : leadMode === "handoff"
-                    ? "Talk to a person"
-                    : example
-                      ? "Try leaving an email"
-                      : "Let the shop get back to you"}
+                  : leadMode === "return"
+                    ? "Start a return or exchange"
+                    : leadMode === "handoff"
+                      ? "Talk to a person"
+                      : example
+                        ? "Try leaving an email"
+                        : "Let the shop get back to you"}
             </h3>
             <p>
               {leadMode === "booking"
@@ -646,14 +707,33 @@ export function ChatPanel({
                   ? example
                     ? "This is a sample request. It does not book a real visit."
                     : "Share a preferred day. The shop confirms the time. Nothing is booked yet."
-                  : leadMode === "handoff"
+                  : leadMode === "return"
                     ? example
-                      ? "This is a sample handoff. No email is sent."
-                      : "Leave your email and question. The shop gets a message marked as needing a reply."
-                    : example
-                      ? "This is a sample. Your email will not be sent to a real shop."
-                      : "Leave your email for a reply from a person at the shop."}
+                      ? "This is a sample return request. No email is sent."
+                      : "Share your order number, email, and item reason. The shop team will send your return instructions."
+                    : leadMode === "handoff"
+                      ? example
+                        ? "This is a sample handoff. No email is sent."
+                        : "Leave your email and question. The shop gets a message marked as needing a reply."
+                      : example
+                        ? "This is a sample. Your email will not be sent to a real shop."
+                        : "Leave your email for a reply from a person at the shop."}
             </p>
+            {leadMode === "return" && (
+              <>
+                <label className="sr-only" htmlFor={`${id}-return-order`}>
+                  Order number
+                </label>
+                <input
+                  id={`${id}-return-order`}
+                  name="order_ref"
+                  type="text"
+                  placeholder="Order number (e.g. #1042)"
+                  required
+                  maxLength={40}
+                />
+              </>
+            )}
             <label className="sr-only" htmlFor={`${id}-email`}>
               Your email
             </label>
@@ -724,9 +804,11 @@ export function ChatPanel({
                   ? "Request this time"
                   : leadMode === "visit"
                     ? "Request a visit"
-                    : leadMode === "handoff"
-                      ? "Ask for a person"
-                      : "Leave my email"}
+                    : leadMode === "return"
+                      ? "Send return request"
+                      : leadMode === "handoff"
+                        ? "Ask for a person"
+                        : "Leave my email"}
               <Arrow />
             </button>
           </form>

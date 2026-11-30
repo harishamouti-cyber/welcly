@@ -6,7 +6,7 @@
  * OpenRouter.
  */
 
-import { logEvent } from "./log";
+import { logEvent, sendOpsAlert } from "./log";
 
 export type ModelTier = "light" | "strong";
 export type ChatMessage = {
@@ -388,6 +388,10 @@ export async function completeChat(opts: CompleteOpts): Promise<string | null> {
       if (!shouldFallback(status)) return null;
     }
   }
+  void sendOpsAlert("llm_all_failed", "All configured LLM providers failed; falling back to verified quotes", {
+    providers: providers.map((p) => p.id).join(","),
+    tier: opts.tier,
+  });
   return null;
 }
 
