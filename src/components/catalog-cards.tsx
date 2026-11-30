@@ -64,6 +64,7 @@ export function CatalogCards({
   const [cartState, setCartState] = useState<
     Record<string, "adding" | "added" | "fallback">
   >({});
+  const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -113,26 +114,51 @@ export function CatalogCards({
     <div className="catalog-block">
       <div className="catalog-row" role="list">
         {cards.map((card) => {
+          const cardKey = `${card.kind}-${card.id}`;
           const cartUrl = shopifyCartUrl(card);
           const state = card.variant_id ? cartState[card.variant_id] : undefined;
+          const hasValidImage = Boolean(card.image && !brokenImages[cardKey]);
+          const stockBadge =
+            card.kind === "product" &&
+            card.available !== undefined &&
+            card.available !== null ? (
+              <span
+                className={`catalog-stock-badge${card.available ? "" : " out"}${hasValidImage ? "" : " inline"}`}
+              >
+                {card.available ? "In stock" : "Sold out"}
+              </span>
+            ) : null;
           return (
-            <article className="catalog-card" role="listitem" key={`${card.kind}-${card.id}`}>
-              <div className="catalog-card-media" aria-hidden={!card.image}>
-                {card.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={card.image} alt="" loading="lazy" />
-                ) : (
-                  <span className="catalog-card-fallback">{card.title.slice(0, 1)}</span>
-                )}
-                {card.kind === "product" && card.available !== undefined && card.available !== null ? (
-                  <span
-                    className={`catalog-stock-badge${card.available ? "" : " out"}`}
-                  >
-                    {card.available ? "In stock" : "Sold out"}
-                  </span>
-                ) : null}
-              </div>
+            <article className="catalog-card" role="listitem" key={cardKey}>
+              {hasValidImage ? (
+                <div className="catalog-card-media">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={card.image!}
+                    alt={card.title}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    onError={() =>
+                      setBrokenImages((prev) =>
+                        prev[cardKey] ? prev : { ...prev, [cardKey]: true },
+                      )
+                    }
+                    ref={(img) => {
+                      if (img?.complete && img.naturalWidth === 0 && !brokenImages[cardKey]) {
+                        queueMicrotask(() =>
+                          setBrokenImages((prev) =>
+                            prev[cardKey] ? prev : { ...prev, [cardKey]: true },
+                          ),
+                        );
+                      }
+                    }}
+                  />
+                  {stockBadge}
+                </div>
+              ) : null}
               <div className="catalog-card-body">
+                {!hasValidImage ? stockBadge : null}
                 <h3>{card.title}</h3>
                 {card.variant ? <p className="catalog-variant">{card.variant}</p> : null}
                 {card.price ? (

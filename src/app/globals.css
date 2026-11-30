@@ -5805,6 +5805,11 @@ h3,
   color: #9A3412;
   border-color: rgb(154 52 18 / 0.22);
 }
+.catalog-stock-badge.inline {
+  position: static;
+  justify-self: start;
+  width: fit-content;
+}
 .catalog-card-btn.added {
   background: #165B33;
   color: #FFFFFF;

@@ -1,7 +1,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { CatalogItem } from "./types";
 import { normalizeShopDomain, SHOPIFY_API_VERSION } from "./shopify-orders";
-import { formatPrice } from "./catalog";
+import { formatPrice, resolveProductImage } from "./catalog";
 
 export const SHOPIFY_OAUTH_SCOPES = "read_orders,read_products";
 
@@ -233,12 +233,24 @@ export function applyShopifyProductWebhook(
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 280);
+  const prev = existing.find(
+    (c) =>
+      c.kind === "product" &&
+      (c.id === `shopify-${idStr}` ||
+        c.id === idStr ||
+        c.url.replace(/\/+$/, "").toLowerCase() === url.replace(/\/+$/, "").toLowerCase()),
+  );
+  const webhookImage =
+    resolveProductImage(payload.image?.src, origin) ||
+    resolveProductImage(payload.images?.[0]?.src, origin) ||
+    prev?.image ||
+    null;
   const item: CatalogItem = {
     id: `shopify-${idStr}`,
     kind: "product",
     title,
     url,
-    image: payload.image?.src || payload.images?.[0]?.src || null,
+    image: webhookImage,
     price: priceStr,
     price_raw: minPrice !== null ? String(minPrice) : null,
     variant: optionNames.length ? optionNames.join(", ") : null,
