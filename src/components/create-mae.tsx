@@ -43,6 +43,14 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
   const niche = useMemo(() => nicheFrom(host), [host]);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const prefill = new URLSearchParams(window.location.search).get("url");
+    if (prefill && prefill.trim()) {
+      queueMicrotask(() => setUrl(prefill.trim()));
+    }
+  }, []);
+
+  useEffect(() => {
     document.documentElement.classList.toggle("mae-creating", pending);
     return () => document.documentElement.classList.remove("mae-creating");
   }, [pending]);

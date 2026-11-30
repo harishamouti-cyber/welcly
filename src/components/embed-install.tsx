@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { CopyBox } from "./copy-box";
 import { Arrow } from "./brand";
+import { contrastInk } from "@/lib/contrast";
 
 const PLATFORMS = [
   {
@@ -10,8 +11,26 @@ const PLATFORMS = [
     label: "Shopify",
     steps: [
       "In Shopify admin, open Online Store → Themes → Edit code.",
-      "Open theme.liquid (or the layout that wraps every page).",
+      "Open theme.liquid (or turn on the Welcly App Embed block once installed).",
       "Paste the embed snippet just before </body>, then save.",
+    ],
+  },
+  {
+    id: "wordpress",
+    label: "WordPress / Woo",
+    steps: [
+      "Install the lightweight Welcly WordPress plugin (or open a header/footer plugin).",
+      "Paste the embed snippet before </body> on every page.",
+      "Clear your page cache and reload — WooCommerce products sync automatically.",
+    ],
+  },
+  {
+    id: "webflow",
+    label: "Webflow",
+    steps: [
+      "Open Project Settings → Custom Code.",
+      "Paste the embed snippet into the Footer Code box.",
+      "Save changes and publish your site.",
     ],
   },
   {
@@ -33,21 +52,12 @@ const PLATFORMS = [
     ],
   },
   {
-    id: "wordpress",
-    label: "WordPress",
-    steps: [
-      "Use a header/footer plugin, or your theme’s footer template.",
-      "Paste the embed snippet before </body> on every page.",
-      "Clear cache if you use a caching plugin, then reload.",
-    ],
-  },
-  {
     id: "html",
     label: "Plain HTML",
     steps: [
       "Open the HTML template that wraps your storefront.",
       "Paste the embed snippet just before </body>.",
-      "Deploy or refresh — the chatbot bubble appears bottom-right.",
+      "Deploy or refresh — the chatbot bubble appears in the chosen corner.",
     ],
   },
 ] as const;
@@ -81,6 +91,8 @@ export function EmbedInstall({
   const [color, setColor] = useState(brandColor || "#2438A8");
   const [hello, setHello] = useState(greeting);
   const [position, setPosition] = useState<"right" | "left">("right");
+  const [viewport, setViewport] = useState<"desktop" | "mobile">("desktop");
+  const ink = contrastInk(color || "#2438A8");
 
   const active = useMemo(
     () => PLATFORMS.find((p) => p.id === platform) || PLATFORMS[0],
@@ -203,7 +215,27 @@ export function EmbedInstall({
       </div>
 
       <aside className="embed-preview" aria-label="Live widget preview">
-        <div className="storefront-mock">
+        <div className="embed-viewport-toggle" role="tablist" aria-label="Preview viewport">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewport === "desktop"}
+            className={viewport === "desktop" ? "is-active" : undefined}
+            onClick={() => setViewport("desktop")}
+          >
+            Desktop
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewport === "mobile"}
+            className={viewport === "mobile" ? "is-active" : undefined}
+            onClick={() => setViewport("mobile")}
+          >
+            Mobile sheet
+          </button>
+        </div>
+        <div className={`storefront-mock${viewport === "mobile" ? " is-mobile" : ""}`}>
           <div className="storefront-chrome">
             <span />
             <span />
@@ -223,11 +255,18 @@ export function EmbedInstall({
             className={`welcly-bubble-preview is-${position}`}
             style={{ ["--bubble" as string]: color }}
           >
-            <button type="button" className="welcly-fab" aria-hidden="true">
-              {botName}
+            <button
+              type="button"
+              className="welcly-fab"
+              style={{ background: color, color: ink }}
+              aria-hidden="true"
+            >
+              Ask {botName}
             </button>
             <div className="welcly-panel">
-              <header style={{ background: color }}>{botName} · {host}</header>
+              <header style={{ background: color, color: ink }}>
+                {botName} — {host}
+              </header>
               <p>{hello}</p>
               <div className="welcly-panel-input">Ask {botName}…</div>
             </div>
