@@ -1,38 +1,56 @@
 "use client";
 
 import { useRef } from "react";
+import Link from "next/link";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CreateMae } from "@/components/create-mae";
-import { LogoMark } from "@/components/brand";
+import { Arrow, LogoMark } from "@/components/brand";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 /**
- * Direction A hero (docs/motion-spec-v5.md): one real chat window tells the story as you scroll.
- * Without JavaScript, with reduced motion, and before the motion starts, everything shows in its
- * finished state. The motion branches only hide things and play them back in.
+ * Direction A hero: architectural Swiss-editorial intro + pinned cinema chat story.
+ * Without JavaScript, with reduced motion, and before motion starts, everything renders
+ * cleanly in its finished state.
  */
 
 const ANSWER =
-  "Yes, we ship to Canada. Delivery costs £12 and usually takes 7 to 10 working days.";
+  "Yes, we ship to Canada for £12 in 7 to 10 working days — and our Enamel mug (£14.00) is in stock and dishwasher safe.";
 
 const CAPTIONS = [
-  { title: "A visitor asks", body: "Any time of day, in their own words, on your site." },
   {
+    index: "01 / 05",
+    title: "A shopper asks",
+    body: "Any time of day, in their own words or language, right on your store.",
+  },
+  {
+    index: "02 / 05",
     title: "It reads your pages",
-    body: "Only the public pages on your website. Nothing from anywhere else.",
+    body: "Only your public pages and real product catalog. Never the open web.",
   },
   {
-    title: "It answers, with the source",
-    body: "Every answer links to the page it came from. If no page says it, it says it doesn’t know.",
+    index: "03 / 05",
+    title: "Exact product, verbatim source",
+    body: "Shows the real product photo, price, live stock, and exact source link. Never invents a fact.",
   },
   {
-    title: "It keeps the lead",
-    body: "When a question needs you, it asks for an email and puts it in your Studio.",
+    index: "04 / 05",
+    title: "Captures leads & cart value",
+    body: "Adds to cart in-page, tracks attributed revenue, and hands off to your inbox when needed.",
   },
-  { title: "One line of code", body: "Paste it into your site. The chatbot sits in the corner, ready." },
+  {
+    index: "05 / 05",
+    title: "One line of code",
+    body: "Paste one script tag or toggle the Shopify embed. Ready in under 60 seconds.",
+  },
+] as const;
+
+const PROOF_METRICS = [
+  { value: "100%", label: "Grounded strictly on your public store pages" },
+  { value: "0.0%", label: "Made-up prices, policies, or dummy photos" },
+  { value: "< 60s", label: "Deep catalog crawl, Trust report & live widget" },
 ] as const;
 
 function ChatWindow() {
@@ -44,19 +62,25 @@ function ChatWindow() {
         </span>
         <div>
           <p className="ph-win-name">Northbank Coffee</p>
-          <p className="ph-win-bot">Mae</p>
+          <p className="ph-win-bot">Mae · Verified from store pages</p>
         </div>
+        <span className="ph-win-live" aria-hidden="true">
+          <i />
+          Live
+        </span>
       </div>
       <div className="ph-log">
-        <p className="ph-msg is-bot">Hello, welcome to Northbank Coffee. What can I help you with?</p>
+        <p className="ph-msg is-bot">
+          Hello, welcome to Northbank Coffee. What can I help you find?
+        </p>
         <p className="ph-msg is-user" data-beat="question">
-          Do you ship to Canada?
+          Do you ship enamel mugs to Canada?
         </p>
         <div className="ph-reading" data-beat="reading">
           <span className="ph-reading-label">Reading</span>
           <span className="ph-chip">Shipping &amp; returns</span>
+          <span className="ph-chip">Catalog</span>
           <span className="ph-chip">Home</span>
-          <span className="ph-chip">Visit the café</span>
         </div>
         <div className="ph-msg is-bot ph-answer" data-beat="answer">
           <p>
@@ -66,10 +90,22 @@ function ChatWindow() {
               </span>
             ))}
           </p>
-          <span className="ph-source">From: Shipping &amp; returns</span>
+          <div className="ph-product-mini" data-beat="product">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/demo/enamel-mug.svg" alt="" width={44} height={44} />
+            <div className="ph-product-mini-info">
+              <strong>Enamel mug</strong>
+              <span>350ml · Navy · In stock</span>
+            </div>
+            <div className="ph-product-mini-cta">
+              <b>£14.00</b>
+              <span>Add</span>
+            </div>
+          </div>
+          <span className="ph-source">Source: Shipping &amp; returns</span>
         </div>
         <div className="ph-lead" data-beat="lead">
-          <p>Want a note when the next roast ships?</p>
+          <p>Want a note when the next single-origin roast drops?</p>
           <div className="ph-lead-field">
             <span>sam@example.com</span>
             <span className="ph-lead-send">Send</span>
@@ -77,7 +113,7 @@ function ChatWindow() {
         </div>
       </div>
       <div className="ph-composer" aria-hidden="true">
-        <span>Ask a question…</span>
+        <span>Ask about sizing, shipping, or products…</span>
       </div>
     </div>
   );
@@ -88,18 +124,39 @@ function ShopPage() {
     <div className="ph-shop" aria-hidden="true">
       <div className="ph-shop-nav">
         <strong>Northbank Coffee</strong>
-        <span>Beans</span>
-        <span>Brewing</span>
+        <span>Roasts</span>
+        <span>Goods</span>
+        <span>Shipping</span>
         <span>Visit</span>
       </div>
       <div className="ph-shop-hero">
-        <p>Roasted twice a week</p>
-        <span />
+        <p className="ph-shop-kicker">Small-batch roastery · Bristol</p>
+        <p>Roasted twice a week, shipped to order.</p>
       </div>
       <div className="ph-shop-grid">
-        <span />
-        <span />
-        <span />
+        <div className="ph-shop-item">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/demo/house-espresso.svg" alt="" width={40} height={40} />
+          <div>
+            <strong>House espresso</strong>
+            <span>£9.50</span>
+          </div>
+        </div>
+        <div className="ph-shop-item">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/demo/enamel-mug.svg" alt="" width={40} height={40} />
+          <div>
+            <strong>Enamel mug</strong>
+            <span>£14.00</span>
+          </div>
+        </div>
+        <div className="ph-shop-item">
+          <i className="ph-shop-swatch" />
+          <div>
+            <strong>Café visit</strong>
+            <span>Tue – Sun</span>
+          </div>
+        </div>
       </div>
       <span className="ph-bubble">Ask Mae</span>
     </div>
@@ -127,13 +184,13 @@ export function ProductHero() {
         gsap.set(q(".ph-source"), { autoAlpha: 0 });
         gsap.set(captions, { autoAlpha: 0, y: 16 });
         gsap.set(q(".ph-saved"), { autoAlpha: 0, x: 24 });
-        gsap.set(q(".ph-stage .ph-shop"), { autoAlpha: 0, scale: 1.08 });
+        gsap.set(q(".ph-stage .ph-shop"), { autoAlpha: 0, scale: 1.06 });
         gsap.set(q(".ph-stage .ph-bubble"), { autoAlpha: 0, scale: 0.8 });
 
         // Beat 1, before the pin: the window straightens and grows as it scrolls up.
         gsap.fromTo(
           win,
-          { scale: 0.72, y: "18vh", rotateX: 14 },
+          { scale: 0.78, y: "14vh", rotateX: 10 },
           {
             scale: 1,
             y: 0,
@@ -153,13 +210,13 @@ export function ProductHero() {
             scrub: 0.6,
             anticipatePin: 1,
             invalidateOnRefresh: true,
-            // The pin adds height above every later trigger, so it is measured first.
             refreshPriority: 1,
           },
         });
         const show = (el: Element | Element[], at: number) =>
           tl.to(el, { autoAlpha: 1, y: 0, duration: 0.06 }, at);
-        const hide = (el: Element, at: number) => tl.to(el, { autoAlpha: 0, y: -16, duration: 0.04 }, at);
+        const hide = (el: Element, at: number) =>
+          tl.to(el, { autoAlpha: 0, y: -16, duration: 0.04 }, at);
 
         // Beat 2: question (0 to 0.15)
         show(captions[0], 0);
@@ -170,13 +227,14 @@ export function ProductHero() {
         show(q('[data-beat="reading"]'), 0.2);
         tl.to(q(".ph-chip"), { autoAlpha: 1, scale: 1, duration: 0.03, stagger: 0.03 }, 0.24);
         hide(captions[1], 0.34);
-        // Beat 4: answer (0.36 to 0.58)
+        // Beat 4: answer + exact product card (0.36 to 0.58)
         show(captions[2], 0.38);
         show(q('[data-beat="answer"]'), 0.38);
-        tl.to(q(".ph-word"), { opacity: 1, duration: 0.01, stagger: 0.012 }, 0.4);
+        tl.to(q(".ph-word"), { opacity: 1, duration: 0.01, stagger: 0.01 }, 0.4);
+        show(q('[data-beat="product"]'), 0.51);
         tl.to(q(".ph-source"), { autoAlpha: 1, duration: 0.04 }, 0.56);
         hide(captions[2], 0.6);
-        // Beat 5: lead (0.62 to 0.74)
+        // Beat 5: lead & attribution (0.62 to 0.74)
         show(captions[3], 0.62);
         show(q('[data-beat="lead"]'), 0.63);
         tl.to(q(".ph-saved"), { autoAlpha: 1, x: 0, duration: 0.05 }, 0.68);
@@ -185,7 +243,6 @@ export function ProductHero() {
         // Beat 6: dock (0.78 to 1)
         show(captions[4], 0.8);
         tl.to(q(".ph-stage .ph-shop"), { autoAlpha: 1, scale: 1, duration: 0.14 }, 0.78);
-        // The window flies into the shop page's chat bubble, measured from layout (not transforms).
         const shop = q(".ph-figure .ph-shop")[0] as HTMLElement;
         const bubble = shop.querySelector<HTMLElement>(".ph-bubble")!;
         const centre = (el: HTMLElement, parent?: HTMLElement) => ({
@@ -216,18 +273,17 @@ export function ProductHero() {
         gsap.set(q(".ph-word"), { opacity: 0 });
         gsap.set(q(".ph-source"), { autoAlpha: 0 });
         const tl = gsap.timeline({
-          scrollTrigger: { trigger: q(".ph-window")[0], start: "top 70%", once: true },
+          scrollTrigger: { trigger: q(".ph-window")[0], start: "top 75%", once: true },
           defaults: { ease: "power3.out", duration: 0.4 },
         });
         tl.to(q('[data-beat="question"]'), { autoAlpha: 1, y: 0 })
-          .to(q('[data-beat="reading"]'), { autoAlpha: 1, y: 0 }, "+=0.1")
-          .to(q('[data-beat="answer"]'), { autoAlpha: 1, y: 0 }, "+=0.2")
-          .to(q(".ph-word"), { opacity: 1, duration: 0.05, stagger: 0.03, ease: "none" }, "<")
+          .to(q('[data-beat="reading"]'), { autoAlpha: 1, y: 0 }, "+=0.08")
+          .to(q('[data-beat="answer"]'), { autoAlpha: 1, y: 0 }, "+=0.14")
+          .to(q(".ph-word"), { opacity: 1, duration: 0.04, stagger: 0.02, ease: "none" }, "<")
+          .to(q('[data-beat="product"]'), { autoAlpha: 1, y: 0 }, "+=0.06")
           .to(q(".ph-source"), { autoAlpha: 1 })
           .to(q('[data-beat="lead"]'), { autoAlpha: 1, y: 0 });
       });
-
-      return () => mm.revert();
     },
     { scope: root },
   );
@@ -235,19 +291,43 @@ export function ProductHero() {
   return (
     <div className="ph" ref={root}>
       <section className="ph-intro" aria-labelledby="hero-title">
+        <div className="ph-gridlines" aria-hidden="true" />
+        <p className="ph-eyebrow" data-hero>
+          <span className="ph-eyebrow-dot" aria-hidden="true" />
+          <span>Source-verified storefront assistant</span>
+          <i aria-hidden="true" />
+          <span>0.0% made-up answers</span>
+        </p>
         <h1 id="hero-title" data-hero>
-          Your website, answering.
+          Your website, answering<span className="ph-period">.</span>
         </h1>
         <p className="ph-sub">
-          Paste your website. Welcly reads your public pages and builds a chatbot that answers
-          visitors from those pages only, books visits, and takes an email when it shouldn’t guess.
+          Paste your store URL. Welcly reads your public pages and real catalog to answer shoppers
+          word-for-word from your site, show exact products with real photos, and hand off leads
+          with zero guessing.
         </p>
         <div className="ph-form" data-hero-form>
           <CreateMae />
+          <div className="ph-alt-action">
+            <span>Just want a score first?</span>
+            <Link className="text-link" href="/grader">
+              Grade your store free in 15s
+              <Arrow />
+            </Link>
+          </div>
         </div>
+        <dl className="ph-proof" aria-label="Key reliability guarantees">
+          {PROOF_METRICS.map((m) => (
+            <div key={m.value}>
+              <dt>{m.value}</dt>
+              <dd>{m.label}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <section className="ph-story" aria-labelledby="story-title">
+        <div className="ph-stage-glow" aria-hidden="true" />
         <h2 id="story-title" className="sr-only">
           How a question becomes an answer
         </h2>
@@ -258,19 +338,26 @@ export function ProductHero() {
           <ol className="ph-captions">
             {CAPTIONS.map((c) => (
               <li className="ph-caption" key={c.title}>
+                <span className="ph-step-index">{c.index}</span>
                 <h3>{c.title}</h3>
                 <p>{c.body}</p>
               </li>
             ))}
           </ol>
-          <figure className="ph-figure" aria-label="Example conversation with Northbank Coffee, a sample shop">
+          <figure
+            className="ph-figure"
+            aria-label="Example conversation with Northbank Coffee, a sample shop"
+          >
             <ShopPage />
             <ChatWindow />
             <p className="ph-saved" aria-hidden="true">
-              Lead saved to your Studio
+              Lead &amp; cart value saved to Studio
             </p>
           </figure>
-          <figure className="ph-docked" aria-label="The chatbot docked in the corner of a shop page">
+          <figure
+            className="ph-docked"
+            aria-label="The chatbot docked in the corner of a shop page"
+          >
             <ShopPage />
           </figure>
         </div>

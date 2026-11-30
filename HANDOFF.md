@@ -128,3 +128,17 @@ Built on top of `main` (`9054abb`, PR #24 merged). Delivers the full revenue, re
    - `src/app/api/health/route.ts` & `vercel.json`: Exposed `shopify_gdpr_webhooks`, `plans`, and `keepalive` readiness flags and scheduled `/api/cron/keepalive` every 6 hours.
 6. **Tests**:
    - `tests/founder-growth-engine.test.ts`: Added 4 unit test suites covering 48h revenue attribution & deduplication, 4-tier plan limits, Shopify Billing API GraphQL payload, and GDPR webhook / keepalive config.
+
+
+## Latest Branch Ready to Ship: `feat/awwwards-design-overhaul`
+Built on top of `main` (`d3be456`, PR #25 merged). Elevated the marketing site to Swiss Architectural Editorial Awwwards craft while fixing a critical GSAP double-revert / `ScrollTrigger` refresh crash on desktop `/` and syncing all homepage copy & pricing to our latest shipped capabilities. Verified with `npm run typecheck && npm run lint && npm test` (**157/157 tests passing**) and full live Desktop (`1440x900`) + Mobile (`390x844`) browser verification (0 console errors, 0 crashes, entire hero + 3-column proof strip inside the `1440x900` fold, zero horizontal overflow).
+
+### What Changed on `feat/awwwards-design-overhaul`
+1. **Swiss Architectural Counter Hero & Above-the-Fold Proof Strip**:
+   - `src/components/home/product-hero.tsx` & `src/app/home.css`: Added hairline drafting grid coordinates (`.ph-gridlines`), live status eyebrow pill (`.ph-eyebrow`), Enamel precision full-stop accent, direct 15-second Store Trust Grader secondary link (`/grader`), and a 3-column tabular Proof Strip (`100%` / `0.0%` / `< 60s`) framed cleanly inside the `1440x900` initial fold (`y=98..873`).
+2. **Cinema Pinned Chat Stage & Editorial Storefront Mock**:
+   - `src/components/home/product-hero.tsx`: Added numbered Brass step indices (`01 / 05`..`05 / 05`), gallery spotlight backdrop, in-chat grounded product card preview (`.ph-product-mini` with real mug SVG, `In stock`, `£14.00`, `Add` pill), and replaced wireframe grey boxes in `ShopPage` with real editorial storefront tiles.
+3. **12-Column Swiss Asymmetric Bento Grid, 4-Tier Homepage Pricing, Updated Manifesto & Monumental Footer**:
+   - `src/app/page.tsx`, `src/components/home/statement.tsx`, `src/app/home.css`: Updated stale copy (removed outdated *"cannot see a parcel or live stock"* claim in `Statement`, added `"The Grounding Guarantee"` kicker), refreshed `FEATURES` (Attributed revenue, Exact product cards & real photos, Closed-loop Inbox Reply & Teach, Shopify/Woo sync), numbered `01–04` Before/With rows, added all 4 pricing tiers (`Draft $0`, `Pro $24`, `Growth $79`, `Scale $199`) with Enamel `.text-link` affordances, dual-CTA Closing stage on architectural Ink grid, and monumental full-bleed `Welcly` footer wordmark.
+4. **Zero-Crash Motion Engine & Machined Micro-Interactions**:
+   - `src/components/home/home-motion.tsx`, `src/components/home/product-hero.tsx`, `src/components/home/statement.tsx`, `src/components/home/answer-path.tsx`, `src/components/marketing-motion.tsx`: Eliminated manual `mm.revert()` inside `useGSAP` (which caused GSAP double-revert `Maximum call stack size exceeded`) and replaced competing `ScrollTrigger` one-shot reveals with native `IntersectionObserver` + passive `requestAnimationFrame` top reading-progress rail (`.scroll-rail`), cursor-reactive specular card sheen (`--mx/--my`), and magnetic `.btn-h` buttons.

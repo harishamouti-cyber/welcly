@@ -26,7 +26,6 @@ export function AnswerPath() {
           .from(".path-pulse", { scaleX: 0, duration: 1.2, ease: "power3.out" }, 0)
           .from(".path-miss", { opacity: 0, y: 16, duration: 0.6, ease: "power3.out" }, ">-0.2");
       });
-      return () => mm.revert();
     },
     { scope: root },
   );

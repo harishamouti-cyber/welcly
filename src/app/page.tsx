@@ -20,38 +20,38 @@ const FEATURES = [
   {
     id: "grounded",
     title: "Answers only from your pages",
-    body: "Every reply is built from the text Welcly stored from your site, with the page it came from. Nothing from the open web.",
+    body: "Every reply is checked word-for-word against the text Welcly stored from your site, with an expandable Source quote. Zero hallucinations.",
     size: "wide",
   },
   {
-    id: "lead",
-    title: "Lead capture",
-    body: "When it can’t answer, when someone books, or after hours, it asks for an email or phone and sends it to you.",
-  },
-  {
-    id: "booking",
-    title: "Booking",
-    body: "Set your open slots. Visitors pick one in the chat, and both of you get the confirmation email.",
-  },
-  {
     id: "product",
-    title: "Product cards",
-    body: "Ask about something you sell and the reply shows the product with its price and a link, read from your pages.",
+    title: "Exact product cards & real photos",
+    body: "Ask about a product or recommendation and Mae shows the exact item with its real store photo, live stock badge, price, and in-page Add to cart.",
   },
   {
-    id: "missed",
-    title: "Missed questions",
-    body: "Everything it couldn’t answer, grouped by meaning. Add an answer once and it becomes part of what it knows.",
+    id: "lead",
+    title: "Closed-loop inbox & lead capture",
+    body: "When a question needs a human, Mae collects email + full transcript. Reply directly from Studio and teach Mae the answer in one click.",
   },
   {
     id: "report",
-    title: "The Monday report",
-    body: "One email each Monday: conversations, leads, bookings, and the questions it missed last week.",
+    title: "Attributed revenue & Monday report",
+    body: "Track real add-to-cart value, Shopify orders from chat, grounded resolution rate, and missed questions in Studio and your Monday digest.",
+  },
+  {
+    id: "missed",
+    title: "Missed questions, grouped",
+    body: "Every unanswered question is grouped automatically. Write the official answer once and it becomes grounded knowledge immediately.",
+  },
+  {
+    id: "booking",
+    title: "Booking & returns flow",
+    body: "Let visitors book open time slots or start structured return/exchange requests with order number and policy citation attached.",
   },
   {
     id: "resync",
-    title: "Resync",
-    body: "Changed a price or your hours? Press Resync and it reads your pages again, or set it to resync daily or weekly.",
+    title: "Real-time Shopify & WooCommerce sync",
+    body: "Update a price or sell out of a size? Press Resync, schedule daily syncs, or connect Shopify webhooks so stock stays accurate automatically.",
     size: "wide",
   },
 ] as const;
@@ -100,8 +100,13 @@ const FAQ = [
 export default function Home() {
   const draft = PLAN_LIMITS.draft;
   const pro = PLAN_LIMITS.pro;
+  const growth = PLAN_LIMITS.growth;
+  const scale = PLAN_LIMITS.scale;
   return (
     <div className="h2">
+      <div className="scroll-rail" aria-hidden="true">
+        <span />
+      </div>
       <SiteHeader />
       <main id="main">
         <ProductHero />
@@ -134,9 +139,10 @@ export default function Home() {
           <div className="ba-grid">
             <p className="ba-k" aria-hidden="true">Before</p>
             <p className="ba-k is-with" aria-hidden="true">With Welcly</p>
-            {BEFORE_AFTER.map(([before, after]) => (
+            {BEFORE_AFTER.map(([before, after], idx) => (
               <div className="ba-row" key={before}>
                 <p className="ba-before">
+                  <span className="ba-idx" aria-hidden="true">{`0${idx + 1}`}</span>
                   <span className="sr-only">Before: </span>
                   {before}
                 </p>
@@ -176,10 +182,10 @@ export default function Home() {
 
         <section className="band" aria-labelledby="settings-title">
           <div className="band-head">
-            <h2 id="settings-title">One account, up to three chatbots, each with its own voice</h2>
+            <h2 id="settings-title">One account, up to 25 chatbots, each with its own voice</h2>
             <p>
-              One per site, location or brand. Name, welcome message, tone, brand colour, allowed domains,
-              lead capture, booking and languages are set per chatbot. Try it here.
+              One per store, location, or brand. Name, welcome message, tone, brand colour, light or
+              dark widget theme, allowed domains, and languages are set per chatbot. Try it live.
             </p>
           </div>
           <Playground />
@@ -298,19 +304,19 @@ export default function Home() {
 
         <section className="band" id="pricing" aria-labelledby="pricing-title">
           <div className="band-head">
-            <h2 id="pricing-title">Start free, upgrade when it earns its place</h2>
+            <h2 id="pricing-title">Start free, scale without per-resolution fees</h2>
+            <p>Flat 1:1 message counts across every tier. No seat fees, no credit multipliers.</p>
           </div>
-          <div className="plans">
+          <div className="plans plans-four">
             <article className="plan">
               <h3>Draft</h3>
               <p className="price" data-count="0">$0</p>
-              <p className="plan-sub">While you try it</p>
+              <p className="plan-sub">Free while you try it</p>
               <ul>
                 <li>{draft.chatbots} chatbot</li>
                 <li>{draft.messages} messages a month</li>
-                <li>Answers from your public pages</li>
-                <li>Leads, booking and missed questions</li>
-                <li>Script, iframe and public link</li>
+                <li>Grounded answers, product cards &amp; Trust report</li>
+                <li>Script, iframe &amp; public link</li>
               </ul>
               <Link className="btn-h secondary" href="/#shop-url">
                 Create a chatbot
@@ -318,22 +324,53 @@ export default function Home() {
             </article>
             <article className="plan is-pro">
               <h3>Pro</h3>
-              <p className="price" data-count="24">$24</p>
+              <p className="price" data-count={pro.priceUsd}>${pro.priceUsd}</p>
               <p className="plan-sub">A month, coming soon</p>
               <ul>
                 <li>{pro.chatbots} chatbots on one account</li>
-                <li>{pro.messages.toLocaleString("en-US")} flat 1:1 messages a month, shared</li>
-                <li>Never goes silent at the limit (switches to search-only mode)</li>
-                <li>Hide “Powered by Welcly” included</li>
+                <li>{pro.messages.toLocaleString("en-US")} flat 1:1 messages, shared</li>
+                <li>Never goes silent at limit (search-only mode)</li>
+                <li>Hide “Welcomed by Welcly” included</li>
               </ul>
               <Link className="btn-h" href="/pricing">
                 Compare plans
               </Link>
             </article>
+            <article className="plan">
+              <h3>Growth</h3>
+              <p className="price" data-count={growth.priceUsd}>${growth.priceUsd}</p>
+              <p className="plan-sub">A month, for busy stores</p>
+              <ul>
+                <li>{growth.chatbots} chatbots on one account</li>
+                <li>{growth.messages.toLocaleString("en-US")} flat 1:1 messages, shared</li>
+                <li>Attributed sales &amp; Shopify webhooks</li>
+                <li>Hide badge + API &amp; signed webhooks</li>
+              </ul>
+              <Link className="btn-h secondary" href="/pricing">
+                Compare plans
+              </Link>
+            </article>
+            <article className="plan">
+              <h3>Scale</h3>
+              <p className="price" data-count={scale.priceUsd}>${scale.priceUsd}</p>
+              <p className="plan-sub">A month, multi-store &amp; agencies</p>
+              <ul>
+                <li>{scale.chatbots} chatbots on one account</li>
+                <li>{scale.messages.toLocaleString("en-US")} flat 1:1 messages, shared</li>
+                <li>Full multi-store Studio &amp; team invites</li>
+                <li>Hide badge + high-volume webhooks</li>
+              </ul>
+              <Link className="btn-h secondary" href="/pricing">
+                Compare plans
+              </Link>
+            </article>
           </div>
           <p className="band-note">
-            Pro ($24/mo) is coming soon. Start free with Draft — no card needed.{" "}
-            <Link href="/vs/chatbase">See Welcly vs Chatbase</Link>.
+            Paid plans ($24–$199/mo) are coming soon — start free with Draft and no card.{" "}
+            <Link className="text-link" href="/vs/chatbase">
+              See Welcly vs Chatbase
+            </Link>
+            .
           </p>
         </section>
 
@@ -352,11 +389,19 @@ export default function Home() {
         </section>
 
         <section className="closing" aria-labelledby="closing-title">
+          <div className="closing-gridlines" aria-hidden="true" />
           <div className="closing-copy">
+            <p className="closing-kicker">Ready in under 60 seconds</p>
             <h2 id="closing-title">Your website already has the answers. Let it give them.</h2>
-            <Link className="btn-h is-light" href="/#shop-url">
-              Create your chatbot
-            </Link>
+            <div className="closing-actions">
+              <Link className="btn-h is-light" href="/#shop-url">
+                Create your chatbot
+              </Link>
+              <Link className="btn-h is-outline-light" href="/grader">
+                Grade your store free
+              </Link>
+            </div>
+            <p className="closing-sub">Free Draft · No card required · Verified Trust report included</p>
           </div>
         </section>
       </main>

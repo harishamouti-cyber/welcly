@@ -142,7 +142,6 @@ export function MarketingMotion() {
           };
         },
       );
-      return () => media.revert();
     },
     { dependencies: [pathname], revertOnUpdate: true },
   );
