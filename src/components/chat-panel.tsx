@@ -923,8 +923,13 @@ export function ChatPanel({
             {leadMode === "handoff" ? "Back to chat" : "Talk to a person"}
           </button>
         </div>
-        {shop.show_powered_by !== false || shop.plan !== "pro" ? (
-          <a href="/" target="_blank" rel="noopener noreferrer">
+        {shop.show_powered_by !== false ||
+        (shop.plan !== "pro" && shop.plan !== "growth" && shop.plan !== "scale") ? (
+          <a
+            href={example ? "/grader" : `/grader?ref=${encodeURIComponent(shop.slug)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Welcomed by <strong>Welcly</strong>
           </a>
         ) : (

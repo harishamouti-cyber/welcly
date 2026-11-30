@@ -18,6 +18,7 @@ import { SetupChecklist } from "@/components/setup-checklist";
 import { Arrow } from "@/components/brand";
 import { appUrl } from "@/lib/config";
 import { daysAgoIso, groupPages, summarizeLearned } from "@/lib/page-kinds";
+import { formatRevenue } from "@/lib/revenue";
 import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
@@ -224,10 +225,29 @@ export default async function StudioHome({
             </p>
           </div>
           <div className="insights-metric">
-            <p className="small muted">Sales from chat</p>
-            <p className="insights-number">{shop.setup?.sales_carts || 0}</p>
             <p className="small muted">
-              add to carts · {shop.setup?.sales_clicks || 0} product clicks
+              {(shop.setup?.sales_revenue_cents || 0) > 0
+                ? "Attributed revenue"
+                : "Chat cart value"}
+            </p>
+            <p className="insights-number">
+              {(shop.setup?.sales_revenue_cents || 0) > 0
+                ? formatRevenue(
+                    shop.setup?.sales_revenue_cents || 0,
+                    shop.setup?.sales_currency || "$",
+                  )
+                : (shop.setup?.sales_cart_value_cents || 0) > 0
+                  ? formatRevenue(
+                      shop.setup?.sales_cart_value_cents || 0,
+                      shop.setup?.sales_currency || "$",
+                    )
+                  : `${shop.setup?.sales_carts || 0}`}
+            </p>
+            <p className="small muted">
+              {(shop.setup?.sales_orders || 0) > 0
+                ? `${shop.setup?.sales_orders} orders · `
+                : ""}
+              {shop.setup?.sales_carts || 0} add to carts · {shop.setup?.sales_clicks || 0} clicks
             </p>
           </div>
         </div>

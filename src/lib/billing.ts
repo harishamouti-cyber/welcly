@@ -1,6 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { appUrl } from "./config";
-import type { Shop } from "./types";
+import { PLAN_LIMITS } from "./plans";
+import { SHOPIFY_API_VERSION } from "./shopify-orders";
+import type { Shop, ShopPlan } from "./types";
 
 /**
  * Billing scaffold for the $24/month Welcly Pro plan.
@@ -23,7 +25,89 @@ export function billingConfigured() {
 }
 
 export function planAllowsHideBadge(shop: Shop) {
-  return shop.plan === "pro" && shop.plan_status === "active";
+  return (
+    (shop.plan === "pro" || shop.plan === "growth" || shop.plan === "scale") &&
+    shop.plan_status === "active"
+  );
+}
+
+/**
+ * Shopify Billing API adapter (required for Shopify App Store submissions).
+ * Creates a recurring monthly app subscription via GraphQL `appSubscriptionCreate`.
+ */
+export async function createShopifySubscriptionUrl(input: {
+  domain: string;
+  accessToken: string;
+  shopSlug: string;
+  plan?: Exclude<ShopPlan, "draft">;
+  test?: boolean;
+  fetchImpl?: typeof fetch;
+}): Promise<{ confirmationUrl: string | null; subscriptionId: string | null; error?: string }> {
+  const tier = input.plan || "pro";
+  const meta = PLAN_LIMITS[tier];
+  const fetcher = input.fetchImpl || fetch;
+  const mutation = `mutation ($name: String!, $returnUrl: URL!, $price: Decimal!, $test: Boolean!) {
+    appSubscriptionCreate(
+      name: $name
+      returnUrl: $returnUrl
+      test: $test
+      lineItems: [{
+        plan: {
+          appRecurringPricingDetails: {
+            price: { amount: $price, currencyCode: USD }
+            interval: EVERY_30_DAYS
+          }
+        }
+      }]
+    ) {
+      confirmationUrl
+      appSubscription { id }
+      userErrors { message }
+    }
+  }`;
+  const response = await fetcher(
+    `https://${input.domain}/admin/api/${SHOPIFY_API_VERSION}/graphql.json`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Shopify-Access-Token": input.accessToken,
+      },
+      body: JSON.stringify({
+        query: mutation,
+        variables: {
+          name: `Welcly ${meta.label}`,
+          returnUrl: `${appUrl}/dashboard/${input.shopSlug}/billing?success=1&provider=shopify&plan=${tier}`,
+          price: meta.priceUsd.toFixed(2),
+          test: Boolean(input.test),
+        },
+      }),
+      signal: AbortSignal.timeout(8000),
+    },
+  );
+  if (!response.ok) {
+    return {
+      confirmationUrl: null,
+      subscriptionId: null,
+      error: "Shopify Billing request failed.",
+    };
+  }
+  const json = (await response.json()) as {
+    data?: {
+      appSubscriptionCreate?: {
+        confirmationUrl?: string | null;
+        appSubscription?: { id?: string | null } | null;
+        userErrors?: Array<{ message?: string }>;
+      };
+    };
+  };
+  const res = json.data?.appSubscriptionCreate;
+  const firstErr = res?.userErrors?.[0]?.message;
+  return {
+    confirmationUrl: res?.confirmationUrl || null,
+    subscriptionId: res?.appSubscription?.id || null,
+    ...(firstErr ? { error: firstErr } : {}),
+  };
 }
 
 export async function createCheckoutUrl(shop: Shop, email?: string | null) {

@@ -6058,6 +6058,18 @@ h3,
   background: var(--raised);
   color: var(--ink);
 }
+.inbox-teach-options {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.inbox-teach-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--ink);
+}
 .inbox-teach-actions {
   display: flex;
   align-items: center;

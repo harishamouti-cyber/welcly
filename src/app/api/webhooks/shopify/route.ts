@@ -6,6 +6,9 @@ import {
   applyShopifyProductWebhook,
   verifyShopifyWebhookHmac,
 } from "@/lib/shopify-oauth";
+import { attributeShopifyOrder, type ShopifyOrderPayload } from "@/lib/revenue";
+import { adminDb } from "@/lib/supabase";
+import { hasDatabase } from "@/lib/config";
 import { logEvent } from "@/lib/log";
 
 export const runtime = "nodejs";
@@ -18,9 +21,50 @@ export async function POST(req: Request) {
       throw new HttpError(401, "Invalid Shopify webhook signature.");
     }
     const topic = (req.headers.get("x-shopify-topic") || "").toLowerCase();
-    const domain = normalizeShopDomain(req.headers.get("x-shopify-shop-domain") || "");
-    if (!domain) return Response.json({ ok: true, ignored: "invalid-domain" });
+    const payload = JSON.parse(rawBody || "{}") as Record<string, unknown>;
+    const domain = normalizeShopDomain(
+      req.headers.get("x-shopify-shop-domain") ||
+        (typeof payload.shop_domain === "string" ? payload.shop_domain : ""),
+    );
 
+    // Mandatory Shopify App Store GDPR compliance webhooks (must always verify HMAC and return 200).
+    if (topic === "customers/data_request") {
+      logEvent("shopify_webhook", { topic, domain: domain || "unknown", action: "data_request_ack" });
+      return Response.json({ ok: true, topic });
+    }
+
+    if (topic === "customers/redact") {
+      const shop = domain ? await getShopByShopifyDomain(domain) : null;
+      const customer = payload.customer as { email?: string } | undefined;
+      const email = typeof customer?.email === "string" ? customer.email.trim().toLowerCase() : "";
+      if (shop && email && hasDatabase) {
+        await Promise.all([
+          adminDb().from("leads").delete().eq("shop_id", shop.id).ilike("email", email),
+          adminDb()
+            .from("shop_conversations")
+            .delete()
+            .eq("shop_id", shop.id)
+            .ilike("handoff_email", email),
+        ]);
+      }
+      logEvent("shopify_webhook", { topic, shop: shop?.slug || "unknown", action: "customer_redacted" });
+      return Response.json({ ok: true, topic });
+    }
+
+    if (topic === "shop/redact") {
+      const shop = domain ? await getShopByShopifyDomain(domain) : null;
+      if (shop) {
+        await setShopifyToken(shop.id, null);
+        await updateShop(shop.id, {
+          order_lookup_enabled: false,
+          shopify_domain: null,
+        });
+      }
+      logEvent("shopify_webhook", { topic, shop: shop?.slug || "unknown", action: "shop_redacted" });
+      return Response.json({ ok: true, topic });
+    }
+
+    if (!domain) return Response.json({ ok: true, ignored: "invalid-domain" });
     const shop = await getShopByShopifyDomain(domain);
     if (!shop) return Response.json({ ok: true, ignored: "unknown-shop" });
 
@@ -31,12 +75,28 @@ export async function POST(req: Request) {
       return Response.json({ ok: true });
     }
 
+    if (topic === "orders/create") {
+      const { setup, matched, attributedCents } = attributeShopifyOrder(
+        shop.setup,
+        payload as ShopifyOrderPayload,
+      );
+      if (matched) {
+        await updateShop(shop.id, { setup });
+      }
+      logEvent("shopify_webhook", {
+        topic,
+        shop: shop.slug,
+        attributed: matched,
+        attributed_cents: attributedCents,
+      });
+      return Response.json({ ok: true, attributed: matched, attributed_cents: attributedCents });
+    }
+
     if (
       topic === "products/create" ||
       topic === "products/update" ||
       topic === "products/delete"
     ) {
-      const payload = JSON.parse(rawBody || "{}");
       const nextCatalog = applyShopifyProductWebhook(
         shop.catalog || [],
         topic,

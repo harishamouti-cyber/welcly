@@ -30,8 +30,11 @@ export async function GET() {
       auth: hasAuth,
       providers: configuredProviders(),
       shopify_oauth: shopifyOAuthConfigured(),
+      shopify_gdpr_webhooks: true,
       billing: process.env.BILLING_PROVIDER || "lemon",
+      plans: ["draft", "pro", "growth", "scale"],
       email: Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM),
+      keepalive: Boolean(process.env.CRON_SECRET),
     },
     { status: ok ? 200 : 503, headers: { "Cache-Control": "no-store" } },
   );

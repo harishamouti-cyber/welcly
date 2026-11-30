@@ -296,6 +296,8 @@
 
 /* Pricing */
 .plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 1040px; }
+.plans.plans-four .plan { padding: 36px 32px; }
+.plans.plans-four .price { font-size: clamp(3rem, 5vw, 4.5rem); }
 .plan {
   display: flex;
   flex-direction: column;

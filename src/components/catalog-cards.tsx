@@ -26,9 +26,18 @@ function shopifyCartUrl(card: CatalogItem): string | null {
   }
 }
 
-function trackSalesEvent(shopSlug: string | undefined, kind: "product_click" | "add_to_cart") {
+function trackSalesEvent(
+  shopSlug: string | undefined,
+  kind: "product_click" | "add_to_cart",
+  card?: CatalogItem,
+) {
   if (!shopSlug || typeof window === "undefined") return;
-  const payload = JSON.stringify({ kind });
+  const payload = JSON.stringify({
+    kind,
+    product_id: card?.id,
+    price_raw: card?.price_raw || undefined,
+    price_label: card?.price || undefined,
+  });
   const endpoint = `/api/shops/${shopSlug}/events`;
   try {
     if (navigator.sendBeacon) {
@@ -88,7 +97,7 @@ export function CatalogCards({
   if (!cards.length) return null;
 
   function handleAddToCart(card: CatalogItem, e: React.MouseEvent<HTMLAnchorElement>) {
-    trackSalesEvent(shopSlug, "add_to_cart");
+    trackSalesEvent(shopSlug, "add_to_cart", card);
     const vid = card.variant_id;
     if (!vid || typeof window === "undefined") return;
     // When embedded in a storefront iframe, try in-page Shopify AJAX /cart/add.js first.
@@ -202,7 +211,7 @@ export function CatalogCards({
                       href={card.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => trackSalesEvent(shopSlug, "product_click")}
+                      onClick={() => trackSalesEvent(shopSlug, "product_click", card)}
                     >
                       {card.kind === "service" ? "View details" : "View product"}
                     </a>
