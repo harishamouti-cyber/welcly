@@ -38,9 +38,6 @@ export function Statement() {
 );
   return (
     <section className="statement" ref={root} aria-labelledby="statement-title">
-      <p className="statement-kicker" aria-hidden="true">
-        The Grounding Guarantee
-      </p>
       <h2 id="statement-title" className="sr-only">
         What it will not do
       </h2>

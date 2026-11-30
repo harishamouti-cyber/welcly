@@ -391,7 +391,6 @@ export default function Home() {
         <section className="closing" aria-labelledby="closing-title">
           <div className="closing-gridlines" aria-hidden="true" />
           <div className="closing-copy">
-            <p className="closing-kicker">Ready in under 60 seconds</p>
             <h2 id="closing-title">Your website already has the answers. Let it give them.</h2>
             <div className="closing-actions">
               <Link className="btn-h is-light" href="/#shop-url">
@@ -401,7 +400,9 @@ export default function Home() {
                 Grade your store free
               </Link>
             </div>
-            <p className="closing-sub">Free Draft · No card required · Verified Trust report included</p>
+            <p className="closing-sub">
+              Free Draft with no card. Includes an automatic Trust report.
+            </p>
           </div>
         </section>
       </main>

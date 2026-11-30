@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 export default function Example() {
   return (
-    <>
+    <div className="h2">
       <SiteHeader />
       <main id="main">
         <section className="simple-main wrap example-hero">
@@ -60,6 +60,6 @@ export default function Example() {
       </main>
       <SiteFooter />
       <MarketingMotion />
-    </>
+    </div>
   );
 }

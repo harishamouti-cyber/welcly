@@ -7,6 +7,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CreateMae } from "@/components/create-mae";
 import { Arrow, LogoMark } from "@/components/brand";
+import { Hero3DScene } from "./hero-3d-scene";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -214,34 +215,34 @@ export function ProductHero() {
           },
         });
         const show = (el: Element | Element[], at: number) =>
-          tl.to(el, { autoAlpha: 1, y: 0, duration: 0.06 }, at);
+          tl.to(el, { autoAlpha: 1, y: 0, duration: 0.025 }, at);
         const hide = (el: Element, at: number) =>
-          tl.to(el, { autoAlpha: 0, y: -16, duration: 0.04 }, at);
+          tl.to(el, { autoAlpha: 0, y: -12, duration: 0.025 }, at);
 
-        // Beat 2: question (0 to 0.15)
+        // Beat 2: question (0 to 0.16)
         show(captions[0], 0);
-        show(q('[data-beat="question"]'), 0.04);
-        hide(captions[0], 0.16);
-        // Beat 3: reading (0.18 to 0.34)
-        show(captions[1], 0.2);
-        show(q('[data-beat="reading"]'), 0.2);
-        tl.to(q(".ph-chip"), { autoAlpha: 1, scale: 1, duration: 0.03, stagger: 0.03 }, 0.24);
-        hide(captions[1], 0.34);
-        // Beat 4: answer + exact product card (0.36 to 0.58)
-        show(captions[2], 0.38);
-        show(q('[data-beat="answer"]'), 0.38);
-        tl.to(q(".ph-word"), { opacity: 1, duration: 0.01, stagger: 0.01 }, 0.4);
+        show(q('[data-beat="question"]'), 0.03);
+        hide(captions[0], 0.155);
+        // Beat 3: reading (0.18 to 0.35)
+        show(captions[1], 0.175);
+        show(q('[data-beat="reading"]'), 0.18);
+        tl.to(q(".ph-chip"), { autoAlpha: 1, scale: 1, duration: 0.03, stagger: 0.025 }, 0.21);
+        hide(captions[1], 0.345);
+        // Beat 4: answer + exact product card (0.37 to 0.60)
+        show(captions[2], 0.365);
+        show(q('[data-beat="answer"]'), 0.37);
+        tl.to(q(".ph-word"), { opacity: 1, duration: 0.01, stagger: 0.009 }, 0.39);
         show(q('[data-beat="product"]'), 0.51);
-        tl.to(q(".ph-source"), { autoAlpha: 1, duration: 0.04 }, 0.56);
-        hide(captions[2], 0.6);
-        // Beat 5: lead & attribution (0.62 to 0.74)
-        show(captions[3], 0.62);
-        show(q('[data-beat="lead"]'), 0.63);
-        tl.to(q(".ph-saved"), { autoAlpha: 1, x: 0, duration: 0.05 }, 0.68);
+        tl.to(q(".ph-source"), { autoAlpha: 1, duration: 0.03 }, 0.55);
+        hide(captions[2], 0.595);
+        // Beat 5: lead & attribution (0.62 to 0.77)
+        show(captions[3], 0.615);
+        show(q('[data-beat="lead"]'), 0.62);
+        tl.to(q(".ph-saved"), { autoAlpha: 1, x: 0, duration: 0.04 }, 0.67);
         hide(captions[3], 0.76);
-        tl.to(q(".ph-saved"), { autoAlpha: 0, duration: 0.03 }, 0.76);
+        tl.to(q(".ph-saved"), { autoAlpha: 0, duration: 0.025 }, 0.76);
         // Beat 6: dock (0.78 to 1)
-        show(captions[4], 0.8);
+        show(captions[4], 0.785);
         tl.to(q(".ph-stage .ph-shop"), { autoAlpha: 1, scale: 1, duration: 0.14 }, 0.78);
         const shop = q(".ph-figure .ph-shop")[0] as HTMLElement;
         const bubble = shop.querySelector<HTMLElement>(".ph-bubble")!;
@@ -292,34 +293,35 @@ export function ProductHero() {
     <div className="ph" ref={root}>
       <section className="ph-intro" aria-labelledby="hero-title">
         <div className="ph-gridlines" aria-hidden="true" />
-        <p className="ph-eyebrow" data-hero>
-          <span className="ph-eyebrow-dot" aria-hidden="true" />
-          <span>Source-verified storefront assistant</span>
-          <i aria-hidden="true" />
-          <span>0.0% made-up answers</span>
-        </p>
-        <h1 id="hero-title" data-hero>
-          Your website, answering<span className="ph-period">.</span>
-        </h1>
-        <p className="ph-sub">
-          Paste your store URL. Welcly reads your public pages and real catalog to answer shoppers
-          word-for-word from your site, show exact products with real photos, and hand off leads
-          with zero guessing.
-        </p>
-        <div className="ph-form" data-hero-form>
-          <CreateMae />
-          <div className="ph-alt-action">
-            <span>Just want a score first?</span>
-            <Link className="text-link" href="/grader">
-              Grade your store free in 15s
-              <Arrow />
-            </Link>
+        <div className="ph-split">
+          <div className="ph-copy">
+            <h1 id="hero-title" data-hero data-split>
+              Your website, answering<span className="ph-period">.</span>
+            </h1>
+            <p className="ph-sub">
+              Paste your store URL. Welcly reads your public pages and real catalog to answer
+              shoppers word-for-word from your site, show exact products with real photos, and hand
+              off leads with zero guessing.
+            </p>
+            <div className="ph-form" data-hero-form>
+              <CreateMae />
+              <div className="ph-alt-action">
+                <span>Just want a score first?</span>
+                <Link className="text-link" href="/grader">
+                  Grade your store free in 15s
+                  <Arrow />
+                </Link>
+              </div>
+            </div>
+          </div>
+          <div className="ph-visual">
+            <Hero3DScene />
           </div>
         </div>
         <dl className="ph-proof" aria-label="Key reliability guarantees">
           {PROOF_METRICS.map((m) => (
             <div key={m.value}>
-              <dt>{m.value}</dt>
+              <dt data-scramble={m.value}>{m.value}</dt>
               <dd>{m.label}</dd>
             </div>
           ))}

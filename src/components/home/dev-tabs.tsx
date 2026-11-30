@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 
-const SITE_URL = (
+const RAW_SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ||
   process.env.NEXT_PUBLIC_APP_URL ||
   "https://welcly.vercel.app"
 ).replace(/\/$/, "");
+const SITE_URL = /^https?:\/\/(localhost|127\.0\.0\.1)/i.test(RAW_SITE_URL)
+  ? "https://welcly.vercel.app"
+  : RAW_SITE_URL;
 
 const TABS = {
   api: {
