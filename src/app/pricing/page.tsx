@@ -96,7 +96,10 @@ export default function Pricing() {
           </div>
           <p className="band-note">
             Pro ($24/mo) is coming soon — no payment is collected yet. Comparing tools?{" "}
-            <Link href="/vs/chatbase">See Welcly vs Chatbase</Link>.
+            <Link className="text-link" href="/vs/chatbase">
+              See Welcly vs Chatbase
+            </Link>
+            .
           </p>
         </section>
 

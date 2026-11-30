@@ -85,8 +85,8 @@ export default function VsChatbasePage() {
               {COMPARE_ROWS.map(([area, welcly, chatbase]) => (
                 <tr key={area}>
                   <th scope="row">{area}</th>
-                  <td>{welcly}</td>
-                  <td>{chatbase}</td>
+                  <td data-label="Welcly">{welcly}</td>
+                  <td data-label="Chatbase">{chatbase}</td>
                 </tr>
               ))}
             </tbody>

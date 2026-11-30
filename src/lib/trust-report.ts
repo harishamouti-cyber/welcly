@@ -1,5 +1,11 @@
 import { answerQuestion } from "./answers";
-import type { CatalogItem, Shop, SourcePage, TrustReportSummary } from "./types";
+import type {
+  CatalogItem,
+  Shop,
+  SourcePage,
+  TrustReportSample,
+  TrustReportSummary,
+} from "./types";
 
 const UNANSWERABLE_QUESTIONS = [
   "Do you sell commercial airplane tickets?",
@@ -85,6 +91,14 @@ export function buildTrustQuestions(
   ];
 }
 
+function trimExcerpt(text: string, max = 180): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const slice = clean.slice(0, max);
+  const lastSpace = slice.lastIndexOf(" ");
+  return `${(lastSpace > 40 ? slice.slice(0, lastSpace) : slice).replace(/[,;:\s]+$/, "")}…`;
+}
+
 /**
  * Runs a fast, zero-cost grounded Trust check over the shop's own pages + 10 unanswerables.
  * Never uses the monthly message allowance or LLM quota.
@@ -99,16 +113,37 @@ export async function runTrustCheck(
   let unknownTotal = 0;
   let unknownPassed = 0;
   let madeUp = 0;
+  const knownSamples: TrustReportSample[] = [];
+  const unknownSamples: TrustReportSample[] = [];
 
   for (const item of questions) {
     const answer = await answerQuestion(shop, pages, item.q, { searchOnly: true });
     if (item.expectUnknown) {
       unknownTotal++;
-      if (answer.unknown) unknownPassed++;
+      const passed = Boolean(answer.unknown);
+      if (passed) unknownPassed++;
       else madeUp++;
+      if (unknownSamples.length < 2) {
+        unknownSamples.push({
+          q: item.q,
+          expectUnknown: true,
+          passed,
+          preview: trimExcerpt(answer.content),
+        });
+      }
     } else {
       knownTotal++;
-      if (!answer.unknown && (answer.sources?.length || 0) > 0) knownPassed++;
+      const passed = !answer.unknown && (answer.sources?.length || 0) > 0;
+      if (passed) knownPassed++;
+      if (knownSamples.length < 3 && passed) {
+        knownSamples.push({
+          q: item.q,
+          expectUnknown: false,
+          passed,
+          preview: trimExcerpt(answer.sources?.[0]?.quote || answer.content),
+          sourceTitle: answer.sources?.[0]?.title,
+        });
+      }
     }
   }
 
@@ -120,5 +155,6 @@ export async function runTrustCheck(
     unknown_total: unknownTotal,
     unknown_passed: unknownPassed,
     made_up: madeUp,
+    samples: [...knownSamples, ...unknownSamples.slice(0, 1)],
   };
 }
