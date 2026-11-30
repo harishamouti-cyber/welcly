@@ -11,6 +11,7 @@ type ShopifyProduct = {
   tags?: string[] | string;
   body_html?: string;
   featured_image?: string | { src?: string };
+  image?: string | { src?: string } | null;
   images?: Array<string | { src?: string }>;
   options?: { name?: string; values?: string[] }[];
   variants?: {
@@ -19,29 +20,67 @@ type ShopifyProduct = {
     price?: string;
     compare_at_price?: string;
     available?: boolean;
+    featured_image?: string | { src?: string } | null;
     option1?: string;
     option2?: string;
     option3?: string;
   }[];
 };
 
-function firstImage(product: ShopifyProduct): string | null {
-  const featured =
-    typeof product.featured_image === "string"
-      ? product.featured_image
-      : product.featured_image?.src;
-  if (featured) return absoluteHttp(featured);
-  for (const image of product.images || []) {
-    const src = typeof image === "string" ? image : image?.src;
-    if (src) return absoluteHttp(src);
+const DUMMY_IMAGE_RE =
+  /(?:^|[/_.-])(placeholder|no[-_]?image|default[-_]?product|missing[-_]?image|spacer|blank|pixel|1x1|coming[-_]?soon|transparent)(?:[/_.-]|$)/i;
+
+/**
+ * Resolves a product image URL against the store's base URL and rejects
+ * data URIs, tracking pixels, SVG icons/logos, and known dummy/placeholder images.
+ */
+export function resolveProductImage(
+  src?: string | null,
+  baseUrl?: string,
+): string | null {
+  if (!src) return null;
+  const cleaned = src.trim();
+  if (!cleaned || /^(?:data|blob|javascript):/i.test(cleaned)) return null;
+  let resolved: URL;
+  try {
+    if (cleaned.startsWith("//")) {
+      resolved = new URL(`https:${cleaned}`);
+    } else if (/^https?:\/\//i.test(cleaned)) {
+      resolved = new URL(cleaned);
+    } else if (baseUrl) {
+      resolved = new URL(cleaned, baseUrl);
+    } else {
+      return null;
+    }
+  } catch {
+    return null;
   }
-  return null;
+  if (resolved.protocol !== "http:" && resolved.protocol !== "https:") return null;
+  const path = resolved.pathname.toLowerCase();
+  if (DUMMY_IMAGE_RE.test(path)) return null;
+  if (/\.svg$/i.test(path)) return null;
+  return resolved.href;
 }
 
-function absoluteHttp(src: string) {
-  if (!src) return null;
-  if (src.startsWith("//")) return `https:${src}`;
-  if (/^https?:\/\//i.test(src)) return src;
+function firstImage(product: ShopifyProduct, origin?: string): string | null {
+  const candidates: Array<string | null | undefined> = [
+    typeof product.featured_image === "string"
+      ? product.featured_image
+      : product.featured_image?.src,
+    typeof product.image === "string" ? product.image : product.image?.src,
+    ...(product.images || []).map((img) =>
+      typeof img === "string" ? img : img?.src,
+    ),
+    ...(product.variants || []).map((v) =>
+      typeof v.featured_image === "string"
+        ? v.featured_image
+        : v.featured_image?.src,
+    ),
+  ];
+  for (const src of candidates) {
+    const resolved = resolveProductImage(src, origin);
+    if (resolved) return resolved;
+  }
   return null;
 }
 
@@ -184,7 +223,7 @@ export function shopifyProductToItem(
     kind: "product",
     title: product.title.trim().slice(0, 120),
     url,
-    image: firstImage(product),
+    image: firstImage(product, origin),
     price: formatPrice(priceRaw, currency),
     price_raw: priceRaw,
     variant: variantLabel(product),
@@ -329,14 +368,117 @@ function offerPrice(node: Record<string, unknown>): {
   return { price: null, currency: null };
 }
 
-function imageOf(node: Record<string, unknown>): string | null {
-  const image = node.image;
-  if (typeof image === "string") return absoluteHttp(image);
-  if (Array.isArray(image) && typeof image[0] === "string")
-    return absoluteHttp(image[0]);
-  if (image && typeof image === "object" && "url" in image)
-    return absoluteHttp(String((image as { url?: string }).url || ""));
+function firstSrcFromSrcset(srcset?: string | null): string | null {
+  if (!srcset) return null;
+  const parts = srcset
+    .split(",")
+    .map((entry) => entry.trim().split(/\s+/)[0])
+    .filter(Boolean);
+  return parts[0] || null;
+}
+
+/** Extracts the real primary product photo from a product page's HTML metadata or gallery. */
+export function extractPageProductImage(
+  $: cheerio.CheerioAPI,
+  pageUrl: string,
+): string | null {
+  const metaCandidates = [
+    $('meta[property="og:image:secure_url"]').attr("content"),
+    $('meta[property="og:image"]').attr("content"),
+    $('meta[name="og:image"]').attr("content"),
+    $('meta[name="twitter:image"]').attr("content"),
+    $('meta[name="twitter:image:src"]').attr("content"),
+    $('link[rel="image_src"]').attr("href"),
+  ];
+  for (const candidate of metaCandidates) {
+    const resolved = resolveProductImage(candidate, pageUrl);
+    if (resolved) return resolved;
+  }
+
+  const selectors = [
+    'img[itemprop="image"]',
+    ".woocommerce-product-gallery img",
+    ".product-gallery img",
+    ".product__media img",
+    "[data-product-media] img",
+    '[class*="product-image"] img',
+    '[class*="product_image"] img',
+    "main img",
+  ];
+  for (const selector of selectors) {
+    const els = $(selector).toArray();
+    for (const el of els) {
+      const img = $(el);
+      const meta = `${img.attr("alt") || ""} ${img.attr("class") || ""} ${img.attr("id") || ""}`;
+      if (/\b(logo|icon|avatar|badge|payment|visa|mastercard|paypal|trust)\b/i.test(meta)) {
+        continue;
+      }
+      const w = Number(img.attr("width") || "");
+      const h = Number(img.attr("height") || "");
+      if ((Number.isFinite(w) && w > 0 && w < 80) || (Number.isFinite(h) && h > 0 && h < 80)) {
+        continue;
+      }
+      const raw =
+        img.attr("src") ||
+        img.attr("data-src") ||
+        img.attr("data-lazy-src") ||
+        img.attr("data-original") ||
+        firstSrcFromSrcset(img.attr("srcset") || img.attr("data-srcset"));
+      const resolved = resolveProductImage(raw, pageUrl);
+      if (resolved) return resolved;
+    }
+  }
   return null;
+}
+
+function extractImageValue(val: unknown, baseUrl: string): string | null {
+  if (!val) return null;
+  if (typeof val === "string") return resolveProductImage(val, baseUrl);
+  if (Array.isArray(val)) {
+    for (const item of val) {
+      const found = extractImageValue(item, baseUrl);
+      if (found) return found;
+    }
+    return null;
+  }
+  if (typeof val === "object") {
+    const obj = val as { url?: unknown; contentUrl?: unknown; src?: unknown };
+    return (
+      extractImageValue(obj.url, baseUrl) ||
+      extractImageValue(obj.contentUrl, baseUrl) ||
+      extractImageValue(obj.src, baseUrl)
+    );
+  }
+  return null;
+}
+
+function imageOf(node: Record<string, unknown>, baseUrl: string): string | null {
+  const direct = extractImageValue(node.image, baseUrl);
+  if (direct) return direct;
+  const variants = node.hasVariant;
+  if (Array.isArray(variants)) {
+    for (const v of variants) {
+      if (v && typeof v === "object") {
+        const found = extractImageValue((v as Record<string, unknown>).image, baseUrl);
+        if (found) return found;
+      }
+    }
+  }
+  return null;
+}
+
+function samePageUrl(a: string, b: string): boolean {
+  try {
+    const ua = new URL(a);
+    const ub = new URL(b);
+    return (
+      ua.origin === ub.origin &&
+      ua.pathname.replace(/\/+$/, "").toLowerCase() ===
+        ub.pathname.replace(/\/+$/, "").toLowerCase()
+    );
+  } catch {
+    return a.replace(/\/+$/, "").toLowerCase() === b.replace(/\/+$/, "").toLowerCase();
+  }
 }
 
 export function extractJsonLdCatalog(
@@ -344,8 +486,17 @@ export function extractJsonLdCatalog(
   pageUrl: string,
   fetchedAt = new Date().toISOString(),
 ): CatalogItem[] {
+  const $ = cheerio.load(html);
   const origin = new URL(pageUrl).origin;
   const fallbackCurrency = detectCurrency(html);
+  let cachedPageImage: string | null | undefined;
+  const pageImageFor = (itemUrl: string) => {
+    if (!samePageUrl(itemUrl, pageUrl)) return null;
+    if (cachedPageImage === undefined) {
+      cachedPageImage = extractPageProductImage($, pageUrl);
+    }
+    return cachedPageImage;
+  };
   const items: CatalogItem[] = [];
   for (const node of jsonLdNodes(html)) {
     const types = typeOf(node).map((t) => t.toLowerCase());
@@ -364,7 +515,7 @@ export function extractJsonLdCatalog(
         kind: "product",
         title: name.slice(0, 120),
         url,
-        image: imageOf(node),
+        image: imageOf(node, pageUrl) || pageImageFor(url),
         price: formatPrice(priceRaw, currency),
         price_raw: priceRaw,
         variant: null,
@@ -384,7 +535,7 @@ export function extractJsonLdCatalog(
         kind: "service",
         title: name.slice(0, 120),
         url,
-        image: imageOf(node),
+        image: imageOf(node, pageUrl) || pageImageFor(url),
         price: formatPrice(priceRaw, currency),
         price_raw: priceRaw,
         variant: null,
@@ -408,7 +559,7 @@ export function extractOpenGraphProduct(
     "";
   const type = prop("og:type").toLowerCase();
   const title = prop("og:title") || $("title").first().text().trim();
-  const image = absoluteHttp(prop("og:image"));
+  const image = extractPageProductImage($, pageUrl);
   const amount =
     prop("product:price:amount") ||
     prop("og:price:amount") ||
@@ -532,55 +683,207 @@ export function stripSiteSuffix(title: string) {
   return cut.length >= 2 ? cut : title;
 }
 
+function normalizePhrase(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function wordTokenList(text: string): string[] {
+  return (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).map(softStem);
+}
+
+function hasExactPhrase(haystackNorm: string, needleNorm: string): boolean {
+  if (!haystackNorm || !needleNorm || needleNorm.length < 3) return false;
+  return ` ${haystackNorm} `.includes(` ${needleNorm} `);
+}
+
+function slugFromUrl(url: string): string {
+  try {
+    const seg = new URL(url).pathname.replace(/\/+$/, "").split("/").pop() || "";
+    return normalizePhrase(decodeURIComponent(seg));
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Finds exact catalog products explicitly named in an assistant reply or query,
+ * ordered by first mention in the text (longest titles win over shorter prefixes).
+ */
+export function findMentionedCatalogItems(
+  text: string,
+  catalog: CatalogItem[],
+  limit = 3,
+): CatalogItem[] {
+  if (!text || !catalog.length) return [];
+  const normText = normalizePhrase(text);
+  if (!normText) return [];
+  const padded = ` ${normText} `;
+
+  // Sort longest titles first so "Classic Leather Boot - Black" matches before "Classic Leather Boot".
+  const ranked = [...catalog]
+    .map((item) => ({ item, norm: normalizePhrase(stripSiteSuffix(item.title)) }))
+    .filter((x) => x.norm.length >= 3)
+    .sort((a, b) => b.norm.length - a.norm.length);
+
+  const hits: Array<{ item: CatalogItem; pos: number; len: number }> = [];
+  const claimedSpans: Array<[number, number]> = [];
+  const seen = new Set<string>();
+
+  for (const { item, norm } of ranked) {
+    const key = `${item.kind}:${item.id}`;
+    if (seen.has(key)) continue;
+    const idx = padded.indexOf(` ${norm} `);
+    if (idx === -1) continue;
+    const end = idx + norm.length + 1;
+    // Skip shorter title completely inside an already-claimed longer product title span.
+    if (claimedSpans.some(([s, e]) => idx >= s && end <= e)) continue;
+    claimedSpans.push([idx, end]);
+    seen.add(key);
+    hits.push({ item, pos: idx, len: norm.length });
+  }
+
+  return hits
+    .sort((a, b) => a.pos - b.pos || b.len - a.len)
+    .slice(0, limit)
+    .map((h) => h.item);
+}
+
 export function matchCatalogItems(
   question: string,
   catalog: CatalogItem[],
   limit = 3,
 ): CatalogItem[] {
   if (!catalog.length) return [];
-  const q = question.toLowerCase();
-  const words = (
-    q.match(/[\p{L}\p{N}]+/gu)?.filter((w) => w.length > 2 && !MATCH_STOPWORDS.has(w)) || []
-  ).map(softStem);
+  const normQ = normalizePhrase(question);
+
+  // 1. Exact full product title or URL handle match wins cleanly — never drags in wrong products.
+  const exactTitleHits = findMentionedCatalogItems(question, catalog, limit);
+  if (exactTitleHits.length) return exactTitleHits;
+
+  const slugHits = catalog.filter((item) => {
+    const slug = slugFromUrl(item.url);
+    return slug.length >= 4 && hasExactPhrase(normQ, slug);
+  });
+  if (slugHits.length) return slugHits.slice(0, limit);
+
+  // 2. Whole-word stemmed scoring (no substring collisions like "tea" inside "steam").
+  const words = [
+    ...new Set(
+      (
+        question
+          .toLowerCase()
+          .match(/[\p{L}\p{N}]+/gu)
+          ?.filter((w) => w.length > 2 && !MATCH_STOPWORDS.has(w)) || []
+      ).map(softStem),
+    ),
+  ];
   if (!words.length) return [];
+
   const scored = catalog
     .map((item) => {
-      const hay = softStem(
-        `${item.title} ${item.variant || ""} ${item.description || ""}`,
+      const titleTokens = new Set(wordTokenList(stripSiteSuffix(item.title)));
+      const detailTokens = new Set(
+        wordTokenList(`${item.variant || ""} ${item.description || ""}`),
       );
-      const hayWords = new Set(
-        (hay.match(/[\p{L}\p{N}]+/gu) || []).map(softStem),
-      );
-      const hits = words.filter((w) => hayWords.has(w) || hay.includes(w)).length;
-      const titleHit = words.some((w) =>
-        softStem(item.title).includes(w),
-      );
+      const titleHits = words.filter((w) => titleTokens.has(w)).length;
+      const detailOnlyHits = words.filter(
+        (w) => !titleTokens.has(w) && detailTokens.has(w),
+      ).length;
+      const totalHits = titleHits + detailOnlyHits;
+      if (totalHits === 0) return { item, score: 0, titleHits, exactAllTitle: false };
+
+      const allTitleWordsMatched =
+        titleTokens.size > 0 &&
+        [...titleTokens].every(
+          (t) => t.length <= 2 || MATCH_STOPWORDS.has(t) || words.includes(t),
+        );
+      const titleCoverage = titleTokens.size ? titleHits / titleTokens.size : 0;
       const cheaper =
         /\b(cheap|cheaper|affordable|budget|under|less)\b/i.test(question) &&
         item.price_raw
           ? 1 / (Number(item.price_raw) + 1)
           : 0;
-      return {
-        item,
-        score: hits + (titleHit ? 1.5 : 0) + cheaper,
-      };
+      // Tiny tie-breaker when relevance is identical: prefer items with a verified image.
+      const imageTieBreak = item.image ? 0.02 : 0;
+      const score =
+        titleHits * 2.2 +
+        detailOnlyHits * 0.9 +
+        titleCoverage * 1.2 +
+        (allTitleWordsMatched ? 3.0 : 0) +
+        cheaper +
+        imageTieBreak;
+      return { item, score, titleHits, exactAllTitle: allTitleWordsMatched };
     })
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score);
-  // Keep only items close to the best match, so one named product doesn't drag in unrelated ones.
-  const best = scored[0]?.score ?? 0;
+
+  if (!scored.length) return [];
+
+  // If one or more items matched every word of their title, keep only those exact matches.
+  const exactAll = scored.filter((x) => x.exactAllTitle);
+  if (exactAll.length) {
+    return exactAll.slice(0, limit).map((x) => x.item);
+  }
+
+  // Keep only items close to the best match so a named product doesn't drag in unrelated ones.
+  const best = scored[0].score;
+  const threshold = scored[0].titleHits >= 2 ? 0.72 : 0.6;
   return scored
-    .filter((x) => x.score >= best * 0.6)
+    .filter((x) => x.score >= best * threshold)
     .slice(0, limit)
     .map((x) => x.item);
+}
+
+function canonicalCatalogKey(item: CatalogItem): string {
+  const raw = item.url || item.id;
+  try {
+    const u = new URL(raw);
+    const cleanPath = u.pathname.replace(/\/+$/, "").toLowerCase();
+    return `${item.kind}:${u.origin.toLowerCase()}${cleanPath}`;
+  } catch {
+    return `${item.kind}:${raw.replace(/\/+$/, "").toLowerCase()}`;
+  }
 }
 
 export function mergeCatalog(existing: CatalogItem[], next: CatalogItem[]) {
   const map = new Map<string, CatalogItem>();
   for (const raw of [...existing, ...next]) {
     const item = { ...raw, title: stripSiteSuffix(raw.title) };
-    const key = `${item.kind}:${item.url || item.id}`.toLowerCase();
-    map.set(key, item);
+    const key = canonicalCatalogKey(item);
+    const prev = map.get(key);
+    if (!prev) {
+      map.set(key, item);
+      continue;
+    }
+    // Never overwrite a verified image, price, stock status, or variant_id with null/empty.
+    map.set(key, {
+      ...prev,
+      ...item,
+      id: prev.id || item.id,
+      title: item.title || prev.title,
+      url: item.url || prev.url,
+      image: item.image || prev.image || null,
+      price: item.price || prev.price || null,
+      price_raw: item.price_raw || prev.price_raw || null,
+      variant: item.variant || prev.variant || null,
+      description:
+        (item.description?.length || 0) >= (prev.description?.length || 0)
+          ? item.description || prev.description || null
+          : prev.description || item.description || null,
+      available:
+        typeof item.available === "boolean"
+          ? item.available
+          : prev.available,
+      sold_out_options:
+        item.sold_out_options !== undefined && item.sold_out_options !== null
+          ? item.sold_out_options
+          : prev.sold_out_options,
+      variant_id: item.variant_id || prev.variant_id || null,
+    });
   }
   return [...map.values()].slice(0, 1000);
 }
@@ -798,7 +1101,7 @@ export function parseWooProductsJson(
       kind: "product",
       title,
       url,
-      image: raw.images?.[0]?.src || null,
+      image: resolveProductImage(raw.images?.[0]?.src, origin),
       price,
       price_raw: amount,
       variant: options.length ? options.join(", ") : null,

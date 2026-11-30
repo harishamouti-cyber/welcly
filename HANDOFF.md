@@ -90,3 +90,19 @@ Built on top of `main` (`09c0fb2`, PR #22 merged). Fixed all 9 P0/P1/P2 visual a
    - `public/demo/house-espresso.svg`, `public/demo/enamel-mug.svg`, `src/lib/demo.ts`: Added bespoke Porcelain/Ink/Enamel/Brass SVG product illustrations so demo cards never show blank grey placeholders.
    - `src/components/live-demo.tsx`, `src/app/example/page.tsx`, `src/components/chat-panel.tsx`: Removed self-referential `"Open the full example"` link on `/example` via `hideFullLink` and added smooth `scrollIntoView` when expanding `<details className="citation-detail">` so source quotes are never clipped behind the composer.
    - `src/lib/types.ts`, `src/lib/trust-report.ts`, `src/components/grader-tool.tsx`: Returned up to 4 cleanly trimmed verification samples from `runTrustCheck` and rendered Policy Coverage pills (`Found` / `Missing`) plus an expandable **verified check samples** section on `/grader`.
+
+
+## Latest Branch Ready to Ship: `feat/exact-product-images`
+Built on top of `main` (`8a21f03`, PR #23 merged). Ensures that whenever a customer asks *"which product is this?"*, asks about a specific product, or receives product recommendations, Welcly returns the **exact matching product(s)** with their **real store image** (never a dummy picture, placeholder box, or mismatched item). Verified with `npm run typecheck && npm run lint && npm test` (**153/153 tests passing**) and `eval -- sites` (**100.0% accuracy / 0.0% made up**).
+
+### What Changed on `feat/exact-product-images`
+1. **Authentic Product Image Extraction & Non-Destructive Merging**:
+   - `src/lib/catalog.ts` & `src/lib/shopify-oauth.ts`: Added `resolveProductImage()` (resolves relative/protocol-relative store URLs and rejects dummy/placeholder/spacer/data-URI/SVG logo URLs), upgraded Shopify (`featured_image`, `image`, `images`, variant `featured_image`), JSON-LD (`ImageObject[]`, `contentUrl`, `ProductGroup.hasVariant[]`, plus same-page HTML fallback), and OpenGraph/HTML (`og:image:secure_url`, `twitter:image`, `itemprop="image"`, lazy `data-src`/`srcset` product gallery) image extraction.
+   - Upgraded `mergeCatalog()` and `applyShopifyProductWebhook()` to canonicalize trailing slashes/query params and never overwrite a real stored `image`, `price`, `variant_id`, or `available` flag with `null`.
+2. **Exact Product Matching & Reply-Synchronized Cards**:
+   - `src/lib/catalog.ts`: Upgraded `matchCatalogItems()` with exact full-title and URL-handle detection plus whole-word stemmed matching (eliminating false substring hits and variant collisions), and added `findMentionedCatalogItems()` to extract exact product titles in mention order.
+   - `src/lib/answers.ts`: Added a direct *"Which product is this?"* handler anchored to `pageUrl`, synchronized `withCards()` to lock onto exact products named/recommended in `answer.content`, fixed `Similar` chip ranking, and added `"about"` to retrieval stopwords so *"Tell me about <product>"* always matches.
+3. **Zero Dummy Image Placeholders in UI**:
+   - `src/components/catalog-cards.tsx` & `src/app/globals.css`: Added `alt={card.title}`, `decoding="async"`, `referrerPolicy="no-referrer"` (preventing CDN hotlink blocks), and `onError` detection. Removed the dummy letter-box fallback completely: when a store publishes no photo (or an image fails to load), the card renders cleanly without any fake/placeholder media box.
+4. **Tests**:
+   - `tests/exact-product-cards.test.ts`: Added 8 focused unit tests covering real image extraction, placeholder rejection, non-destructive merge, exact product matching, `"Which product is this?"`, and LLM recommendation card synchronization.
