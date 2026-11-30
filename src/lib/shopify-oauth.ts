@@ -121,7 +121,13 @@ export async function registerShopifyWebhooks(input: {
   fetchImpl?: typeof fetch;
 }) {
   const fetcher = input.fetchImpl || fetch;
-  const topics = ["PRODUCTS_CREATE", "PRODUCTS_UPDATE", "PRODUCTS_DELETE", "APP_UNINSTALLED"];
+  const topics = [
+    "PRODUCTS_CREATE",
+    "PRODUCTS_UPDATE",
+    "PRODUCTS_DELETE",
+    "ORDERS_CREATE",
+    "APP_UNINSTALLED",
+  ];
   const mutation = `mutation ($topic: WebhookSubscriptionTopic!, $url: URL!) {
     webhookSubscriptionCreate(topic: $topic, webhookSubscription: { callbackUrl: $url, format: JSON }) {
       webhookSubscription { id }

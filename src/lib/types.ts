@@ -71,6 +71,12 @@ export type SetupState = {
   /** Lightweight sales attribution counters (no visitor PII). */
   sales_clicks?: number;
   sales_carts?: number;
+  sales_cart_value_cents?: number;
+  sales_orders?: number;
+  sales_revenue_cents?: number;
+  sales_currency?: string;
+  recent_carted_ids?: Array<{ id: string; price_cents: number; at: string }>;
+  attributed_order_ids?: string[];
   /** Widget surface appearance: light (default), dark, or auto (follows OS). */
   widget_theme?: "light" | "dark" | "auto";
   /** GDPR conversation retention window in days (0 = keep indefinitely). */
@@ -79,7 +85,7 @@ export type SetupState = {
   shopify_webhooks_registered_at?: string;
 };
 export type ResyncInterval = "off" | "daily" | "weekly";
-export type ShopPlan = "draft" | "pro";
+export type ShopPlan = "draft" | "pro" | "growth" | "scale";
 export type ChatbotTone = "friendly" | "professional" | "playful" | "concise";
 export const CHATBOT_TONES: ChatbotTone[] = ["friendly", "professional", "playful", "concise"];
 export type Shop = {

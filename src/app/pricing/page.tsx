@@ -13,24 +13,28 @@ export const metadata: Metadata = {
 
 const draft = PLAN_LIMITS.draft;
 const pro = PLAN_LIMITS.pro;
+const growth = PLAN_LIMITS.growth;
+const scale = PLAN_LIMITS.scale;
 
-/** Feature rows: [label, draft, pro]. true = included, string = the amount. */
-const ROWS: [string, boolean | string, boolean | string][] = [
-  ["Chatbots on the account", String(draft.chatbots), String(pro.chatbots)],
-  ["Messages a month, shared across chatbots", String(draft.messages), pro.messages.toLocaleString("en-US")],
-  ["Answers only from your public pages, with the source", true, true],
-  ["“I don’t know” and an email offer when a page is silent", true, true],
-  ["Lead capture", true, true],
-  ["Booking in your open slots", true, true],
-  ["Product cards with prices", true, true],
-  ["Missed questions, grouped", true, true],
-  ["Name, welcome, tone, colour and languages per chatbot", true, true],
-  ["Script tag, iframe and public link", true, true],
-  ["Resync on demand, or daily or weekly", true, true],
-  ["The Monday report email", true, true],
-  ["Lead and booking emails", true, true],
-  ["Team members, CSV export, API and webhooks", true, true],
-  ["Hide “Powered by Welcly”", false, true],
+/** Feature rows: [label, draft, pro, growth, scale]. true = included, string = amount. */
+const ROWS: [string, boolean | string, boolean | string, boolean | string, boolean | string][] = [
+  ["Chatbots on the account", String(draft.chatbots), String(pro.chatbots), String(growth.chatbots), String(scale.chatbots)],
+  [
+    "Messages a month, shared",
+    String(draft.messages),
+    pro.messages.toLocaleString("en-US"),
+    growth.messages.toLocaleString("en-US"),
+    scale.messages.toLocaleString("en-US"),
+  ],
+  ["Answers only from your public pages, with verbatim sources", true, true, true, true],
+  ["“I don’t know” and email handoff when a page is silent", true, true, true, true],
+  ["Exact product cards with real photos, prices & add-to-cart", true, true, true, true],
+  ["Attributed sales & cart value tracking", true, true, true, true],
+  ["Direct inbox reply & 1-click knowledge teaching", true, true, true, true],
+  ["Booking slots, lead capture & Monday report email", true, true, true, true],
+  ["Resync on demand, daily or weekly + Shopify webhooks", true, true, true, true],
+  ["Team members, CSV/Q&A import, API & signed webhooks", true, true, true, true],
+  ["Hide “Welcomed by Welcly” badge", false, true, true, true],
 ];
 
 const FAQ = [
@@ -61,20 +65,20 @@ export default function Pricing() {
       <SiteHeader />
       <main id="main">
         <section className="page-hero">
-          <h1 data-hero>Start free. Upgrade when it earns its place.</h1>
-          <p>Two plans, one price list, no seat fees. Draft needs no card.</p>
+          <h1 data-hero>Start free. Grow without per-resolution surprises.</h1>
+          <p>Flat 1:1 message pricing across every tier, no seat fees, and Draft needs no card.</p>
         </section>
 
         <section className="band is-tight" aria-label="Plans">
-          <div className="plans">
+          <div className="plans plans-four">
             <article className="plan">
               <h2>Draft</h2>
               <p className="price">$0</p>
-              <p className="plan-sub">While you try it</p>
+              <p className="plan-sub">Free while you try it</p>
               <ul>
                 <li>{draft.chatbots} chatbot</li>
                 <li>{draft.messages} messages a month</li>
-                <li>Every feature but the badge</li>
+                <li>Every feature except badge removal</li>
               </ul>
               <Link className="btn-h secondary" href="/#shop-url">
                 Create a chatbot
@@ -82,20 +86,46 @@ export default function Pricing() {
             </article>
             <article className="plan is-pro">
               <h2>Pro</h2>
-              <p className="price">$24</p>
+              <p className="price">${pro.priceUsd}</p>
               <p className="plan-sub">A month, coming soon</p>
               <ul>
                 <li>{pro.chatbots} chatbots on one account</li>
                 <li>{pro.messages.toLocaleString("en-US")} messages a month, shared</li>
-                <li>Hide “Powered by Welcly”</li>
+                <li>Hide “Welcomed by Welcly” badge</li>
               </ul>
               <Link className="btn-h" href="/#shop-url">
                 Start with a draft
               </Link>
             </article>
+            <article className="plan">
+              <h2>Growth</h2>
+              <p className="price">${growth.priceUsd}</p>
+              <p className="plan-sub">A month, for busy stores</p>
+              <ul>
+                <li>{growth.chatbots} chatbots on one account</li>
+                <li>{growth.messages.toLocaleString("en-US")} messages a month, shared</li>
+                <li>Hide badge + priority crawl &amp; API</li>
+              </ul>
+              <Link className="btn-h secondary" href="/#shop-url">
+                Start with a draft
+              </Link>
+            </article>
+            <article className="plan">
+              <h2>Scale</h2>
+              <p className="price">${scale.priceUsd}</p>
+              <p className="plan-sub">A month, multi-store &amp; agencies</p>
+              <ul>
+                <li>{scale.chatbots} chatbots on one account</li>
+                <li>{scale.messages.toLocaleString("en-US")} messages a month, shared</li>
+                <li>Hide badge + high-volume webhooks</li>
+              </ul>
+              <Link className="btn-h secondary" href="/#shop-url">
+                Start with a draft
+              </Link>
+            </article>
           </div>
           <p className="band-note">
-            Pro ($24/mo) is coming soon — no payment is collected yet. Comparing tools?{" "}
+            Paid plans ($24–$199/mo) are coming soon — no payment is collected yet. Comparing tools?{" "}
             <Link className="text-link" href="/vs/chatbase">
               See Welcly vs Chatbase
             </Link>
@@ -115,10 +145,12 @@ export default function Pricing() {
                 </th>
                 <th scope="col">Draft</th>
                 <th scope="col">Pro</th>
+                <th scope="col">Growth</th>
+                <th scope="col">Scale</th>
               </tr>
             </thead>
             <tbody>
-              {ROWS.map(([label, d, p]) => (
+              {ROWS.map(([label, d, p, g, s]) => (
                 <tr key={label}>
                   <th scope="row">{label}</th>
                   <td>
@@ -126,6 +158,12 @@ export default function Pricing() {
                   </td>
                   <td>
                     <Cell v={p} />
+                  </td>
+                  <td>
+                    <Cell v={g} />
+                  </td>
+                  <td>
+                    <Cell v={s} />
                   </td>
                 </tr>
               ))}

@@ -2,44 +2,124 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { getShop } from "@/lib/store";
 import {
+  addKnowledgeDoc,
   getConversation,
   saveConversationMessages,
   touchConversation,
 } from "@/lib/feature-store";
-import { body, failure, HttpError, requireOwner, sameOrigin } from "@/lib/security";
+import {
+  body,
+  failure,
+  HttpError,
+  requireOwner,
+  sameOrigin,
+} from "@/lib/security";
 
 export const runtime = "nodejs";
+export const maxDuration = 30;
 
-/** Owner takes over a conversation. The note is stored as the shop's reply. */
+/**
+ * Closed-loop merchant inbox reply:
+ * 1) Records the owner's reply in the conversation audit log.
+ * 2) Optionally emails the shopper directly (when Resend is configured and handoff_email exists).
+ * 3) Optionally saves the Q&A straight into the chatbot's grounded knowledge base.
+ * 4) Marks the conversation resolved (needs_reply = false).
+ */
 export async function POST(
   req: Request,
-  { params }: { params: Promise<{ slug: string; id: string }> },
+  ctx: { params: Promise<{ slug: string; id: string }> },
 ) {
   try {
     sameOrigin(req);
-    const { slug, id } = await params;
+    const { slug, id } = await ctx.params;
     const shop = await getShop(slug);
     if (!shop) throw new HttpError(404, "This chatbot could not be found.");
     await requireOwner(shop);
+
     const conversation = await getConversation(shop.id, id);
-    if (!conversation) throw new HttpError(404, "That conversation is not on this shop.");
+    if (!conversation) throw new HttpError(404, "Conversation not found.");
+
     const data = await body(
       req,
-      z.object({ content: z.string().trim().min(1).max(2000) }),
+      z
+        .object({
+          reply: z.string().trim().min(1).max(2000).optional(),
+          content: z.string().trim().min(1).max(2000).optional(),
+          save_to_knowledge: z.boolean().optional(),
+          send_email: z.boolean().optional(),
+        })
+        .refine((v) => Boolean(v.reply || v.content), {
+          message: "Reply text is required.",
+        }),
     );
+
+    const replyText = (data.reply || data.content || "").trim();
+    const shouldSaveKnowledge = data.save_to_knowledge ?? Boolean(data.reply);
+    const shouldSendEmail = data.send_email ?? Boolean(data.reply);
+
     await saveConversationMessages([
       {
         id: randomUUID(),
         shop_id: shop.id,
         role: "assistant",
-        content: data.content,
+        content: replyText,
         created_at: new Date().toISOString(),
         conversation_id: id,
         unknown: false,
       },
     ]);
-    await touchConversation(id, { needs_reply: false, preview: data.content.slice(0, 160) });
-    return Response.json({ ok: true });
+
+    let savedDocId: string | null = null;
+    if (shouldSaveKnowledge && replyText.length >= 3) {
+      const question = (conversation.preview || "Shopper question").trim();
+      const doc = await addKnowledgeDoc({
+        shopId: shop.id,
+        kind: "qa",
+        title: question.slice(0, 120),
+        content: `Q: ${question}\nA: ${replyText}`,
+      });
+      savedDocId = doc.id;
+    }
+
+    let emailSent = false;
+    let emailStatus: "sent" | "unconfigured" | "skipped" | "failed" = "skipped";
+    if (shouldSendEmail && conversation.handoff_email) {
+      if (process.env.RESEND_API_KEY && process.env.EMAIL_FROM) {
+        try {
+          const response = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              from: process.env.EMAIL_FROM,
+              to: [conversation.handoff_email],
+              ...(shop.notify_email ? { reply_to: shop.notify_email } : {}),
+              subject: `Re: ${conversation.preview.slice(0, 80) || shop.name}`,
+              text: [replyText, "", `— ${shop.name}`, shop.site_url].join("\n"),
+            }),
+            signal: AbortSignal.timeout(8000),
+          });
+          emailSent = response.ok;
+          emailStatus = response.ok ? "sent" : "failed";
+        } catch {
+          emailStatus = "failed";
+        }
+      } else {
+        emailStatus = "unconfigured";
+      }
+    }
+
+    await touchConversation(conversation.id, { needs_reply: false });
+
+    return Response.json({
+      ok: true,
+      resolved: true,
+      saved_doc_id: savedDocId,
+      email_sent: emailSent,
+      email_status: emailStatus,
+    });
   } catch (error) {
     return failure(error);
   }

@@ -18,13 +18,25 @@ export function ConversationsInbox({
   const [selectedId, setSelectedId] = useState<string | null>(
     conversations[0]?.id || null,
   );
+  const [resolvedIds, setResolvedIds] = useState<Record<string, boolean>>({});
   const [teachAnswer, setTeachAnswer] = useState("");
+  const [saveToKnowledge, setSaveToKnowledge] = useState(true);
+  const [sendEmail, setSendEmail] = useState(true);
   const [teachBusy, setTeachBusy] = useState(false);
   const [teachStatus, setTeachStatus] = useState("");
+  const [mailtoFallback, setMailtoFallback] = useState<string | null>(null);
+
+  const items = useMemo(
+    () =>
+      conversations.map((c) =>
+        resolvedIds[c.id] ? { ...c, needs_reply: false } : c,
+      ),
+    [conversations, resolvedIds],
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return conversations.filter((c) => {
+    return items.filter((c) => {
       if (filter === "needs_reply" && !c.needs_reply) return false;
       if (filter === "has_email" && !c.handoff_email) return false;
       if (!q) return true;
@@ -32,32 +44,52 @@ export function ConversationsInbox({
         .toLowerCase()
         .includes(q);
     });
-  }, [conversations, filter, query]);
+  }, [items, filter, query]);
 
   const active =
     filtered.find((c) => c.id === selectedId) || filtered[0] || null;
 
-  async function teachFromThread(e: React.FormEvent) {
+  async function replyAndTeach(e: React.FormEvent) {
     e.preventDefault();
     if (!active || !teachAnswer.trim() || teachBusy) return;
     setTeachBusy(true);
     setTeachStatus("");
+    setMailtoFallback(null);
+    const replyText = teachAnswer.trim();
     try {
-      const response = await fetch(`/api/shops/${slug}/knowledge`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          kind: "qa",
-          title: active.preview.slice(0, 120) || "Shopper question",
-          content: `Q: ${active.preview}\nA: ${teachAnswer.trim()}`,
-        }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Could not save answer.");
+      const response = await fetch(
+        `/api/shops/${slug}/conversations/${active.id}/reply`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            reply: replyText,
+            save_to_knowledge: saveToKnowledge,
+            send_email: Boolean(active.handoff_email && sendEmail),
+          }),
+        },
+      );
+      const result = (await response.json()) as {
+        error?: string;
+        email_sent?: boolean;
+        email_status?: string;
+        saved_doc_id?: string | null;
+      };
+      if (!response.ok) throw new Error(result.error || "Could not save reply.");
+      setResolvedIds((prev) => ({ ...prev, [active.id]: true }));
       setTeachAnswer("");
-      setTeachStatus(`Saved. ${botName} will use this answer next time.`);
+      const parts: string[] = [];
+      if (result.email_sent) parts.push(`Reply emailed to ${active.handoff_email}.`);
+      if (result.saved_doc_id) parts.push(`Saved to ${botName}'s knowledge.`);
+      parts.push("Marked resolved.");
+      if (active.handoff_email && sendEmail && result.email_status === "unconfigured") {
+        const subject = encodeURIComponent(`Re: ${active.preview.slice(0, 80)}`);
+        const body = encodeURIComponent(replyText);
+        setMailtoFallback(`mailto:${active.handoff_email}?subject=${subject}&body=${body}`);
+      }
+      setTeachStatus(parts.join(" "));
     } catch (err) {
-      setTeachStatus(err instanceof Error ? err.message : "Could not save answer.");
+      setTeachStatus(err instanceof Error ? err.message : "Could not save reply.");
     } finally {
       setTeachBusy(false);
     }
@@ -69,14 +101,14 @@ export function ConversationsInbox({
         <div className="inbox-filters" role="tablist" aria-label="Filter conversations">
           {(
             [
-              ["all", `All (${conversations.length})`],
+              ["all", `All (${items.length})`],
               [
                 "needs_reply",
-                `Needs reply (${conversations.filter((c) => c.needs_reply).length})`,
+                `Needs reply (${items.filter((c) => c.needs_reply).length})`,
               ],
               [
                 "has_email",
-                `With email (${conversations.filter((c) => Boolean(c.handoff_email)).length})`,
+                `With email (${items.filter((c) => Boolean(c.handoff_email)).length})`,
               ],
             ] as const
           ).map(([key, label]) => (
@@ -117,6 +149,7 @@ export function ConversationsInbox({
                     onClick={() => {
                       setSelectedId(c.id);
                       setTeachStatus("");
+                      setMailtoFallback(null);
                     }}
                   >
                     <div className="inbox-row-top">
@@ -150,7 +183,7 @@ export function ConversationsInbox({
               <div className="inbox-detail-head">
                 <div>
                   <p className="small muted">
-                    {active.needs_reply ? "Marked as needing a reply" : "Answered conversation"}
+                    {active.needs_reply ? "Marked as needing a reply" : "Resolved conversation"}
                   </p>
                   <h3>{active.preview || "Conversation"}</h3>
                 </div>
@@ -173,26 +206,57 @@ export function ConversationsInbox({
                   ) : null}
                 </div>
               ) : null}
-              <form className="inbox-teach" onSubmit={teachFromThread}>
+              <form className="inbox-teach" onSubmit={replyAndTeach}>
                 <label htmlFor="inbox-teach-input">
-                  Teach {botName} the official answer for this question
+                  {active.handoff_email
+                    ? `Reply to ${active.handoff_email} and teach ${botName}`
+                    : `Teach ${botName} the official answer for this question`}
                 </label>
                 <textarea
                   id="inbox-teach-input"
                   rows={3}
-                  maxLength={1200}
+                  maxLength={2000}
                   value={teachAnswer}
                   onChange={(e) => setTeachAnswer(e.target.value)}
                   placeholder="Write the exact answer once. Cited as From the shop team."
                 />
+                <div className="inbox-teach-options">
+                  <label className="small">
+                    <input
+                      type="checkbox"
+                      checked={saveToKnowledge}
+                      onChange={(e) => setSaveToKnowledge(e.target.checked)}
+                    />{" "}
+                    Save answer to {botName}&apos;s knowledge base
+                  </label>
+                  {active.handoff_email ? (
+                    <label className="small">
+                      <input
+                        type="checkbox"
+                        checked={sendEmail}
+                        onChange={(e) => setSendEmail(e.target.checked)}
+                      />{" "}
+                      Email reply to shopper
+                    </label>
+                  ) : null}
+                </div>
                 <div className="inbox-teach-actions">
                   <button
                     className="btn"
                     type="submit"
                     disabled={teachBusy || !teachAnswer.trim()}
                   >
-                    {teachBusy ? "Saving…" : `Save to ${botName}’s knowledge`}
+                    {teachBusy
+                      ? "Saving…"
+                      : active.handoff_email && sendEmail
+                        ? `Send reply & resolve`
+                        : `Save & mark resolved`}
                   </button>
+                  {mailtoFallback ? (
+                    <a className="btn secondary" href={mailtoFallback}>
+                      Open pre-filled email
+                    </a>
+                  ) : null}
                   {teachStatus ? (
                     <span className="small muted" role="status">
                       {teachStatus}

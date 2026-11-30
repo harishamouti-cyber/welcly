@@ -106,3 +106,25 @@ Built on top of `main` (`8a21f03`, PR #23 merged). Ensures that whenever a custo
    - `src/components/catalog-cards.tsx` & `src/app/globals.css`: Added `alt={card.title}`, `decoding="async"`, `referrerPolicy="no-referrer"` (preventing CDN hotlink blocks), and `onError` detection. Removed the dummy letter-box fallback completely: when a store publishes no photo (or an image fails to load), the card renders cleanly without any fake/placeholder media box.
 4. **Tests**:
    - `tests/exact-product-cards.test.ts`: Added 8 focused unit tests covering real image extraction, placeholder rejection, non-destructive merge, exact product matching, `"Which product is this?"`, and LLM recommendation card synchronization.
+
+
+## Latest Branch Ready to Ship: `feat/founder-growth-engine`
+Built on top of `main` (`9054abb`, PR #24 merged). Delivers the full revenue, retention, Shopify App Store readiness, and expansion pricing upgrades (skipping custom domain until the very end per owner request). Verified with `npm run typecheck && npm run lint && npm test` (**157/157 tests passing**) and `eval -- sites` (**100.0% accuracy / 0.0% made up**).
+
+### What Changed on `feat/founder-growth-engine`
+1. **Real Dollar Revenue Attribution Engine**:
+   - `src/lib/revenue.ts`, `src/lib/types.ts`, `src/components/catalog-cards.tsx`, `src/app/api/shops/[slug]/events/route.ts`: Tracks exact product cart values (`sales_cart_value_cents`), PII-free 48-hour carted product IDs, and deduplicated completed Shopify orders (`sales_orders`, `sales_revenue_cents`).
+   - `src/app/dashboard/[slug]/page.tsx` & `src/app/api/cron/report/route.ts`: Surfaces **Attributed revenue / Chat cart value** prominently in Studio Insights and the Monday weekly digest email.
+2. **Closed-Loop Merchant Inbox ("Reply + Teach & Resolve in 1 Click")**:
+   - `src/app/api/shops/[slug]/conversations/[id]/reply/route.ts` & `src/components/conversations-inbox.tsx`: Lets owners reply directly to a shopper's `handoff_email` (via Resend when configured, with automatic pre-filled `mailto:` fallback when unconfigured), save the Q&A straight into grounded knowledge, and mark `needs_reply = false` in a single click.
+3. **Shopify App Store Review Readiness**:
+   - `src/app/api/webhooks/shopify/route.ts`, `src/lib/shopify-oauth.ts`, `integrations/shopify/shopify.app.toml`: Added constant-time HMAC-verified handlers for all 3 mandatory GDPR compliance webhooks (`customers/data_request`, `customers/redact`, `shop/redact`) plus `orders/create` revenue attribution.
+   - `src/lib/billing.ts`: Added `createShopifySubscriptionUrl()` (`appSubscriptionCreate` GraphQL Billing API adapter) for Shopify App Store billing compliance.
+4. **Expansion Pricing Tiers & Viral Referral Loop**:
+   - `src/lib/plans.ts`, `src/lib/types.ts`, `src/app/pricing/page.tsx`, `src/app/home.css`: Added **Growth (\$79/mo: 10 chatbots, 5,000 messages)** and **Scale (\$199/mo: 25 chatbots, 20,000 messages)** tiers alongside Draft (\$0) and Pro (\$24/mo).
+   - `src/components/chat-panel.tsx`: Upgraded the Draft widget's `"Welcomed by Welcly"` badge to link to `/grader?ref=<slug>` for zero-CAC viral acquisition.
+5. **Conversational E-Commerce Synonyms, Health Visibility & Keepalive Cron**:
+   - `src/lib/answers.ts`: Added everyday shopper synonyms (`parcel`/`package`, `promo`/`coupon`/`voucher`, `wash`/`washable`/`laundry`, `fabric`/`material`, `damaged`/`defective`/`faulty`).
+   - `src/app/api/health/route.ts` & `vercel.json`: Exposed `shopify_gdpr_webhooks`, `plans`, and `keepalive` readiness flags and scheduled `/api/cron/keepalive` every 6 hours.
+6. **Tests**:
+   - `tests/founder-growth-engine.test.ts`: Added 4 unit test suites covering 48h revenue attribution & deduplication, 4-tier plan limits, Shopify Billing API GraphQL payload, and GDPR webhook / keepalive config.
