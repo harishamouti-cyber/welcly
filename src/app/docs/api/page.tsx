@@ -60,7 +60,9 @@ const valid = crypto.timingSafeEqual(
 );`;
 
 export default function ApiDocsPage() {
-  const base = appUrl;
+  const base = /^https?:\/\/(localhost|127\.0\.0\.1)/i.test(appUrl)
+    ? "https://welcly.vercel.app"
+    : appUrl;
   return (
     <div className="h2">
       <SiteHeader />

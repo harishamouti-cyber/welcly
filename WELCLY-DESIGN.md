@@ -4,6 +4,24 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## Version 4 changes (2026-11-30, Awwwards + Three.js 3D + tightened rhythm, requested by owner)
+Direction B, "The Porcelain & Brass Shop Counter — where every store page becomes a tangible, source-verified 3D artifact." Supersedes v3's no-WebGL rule per the owner's explicit request for real Three.js 3D objects, GSAP 3.15 choreography, and elimination of dead vertical voids:
+- Asymmetric 12-column split Hero (7 cols editorial typography + URL input / 5 cols interactive Three.js monolith with orbiting verified source plaques, studio IBL lighting, pointer tilt, click-drag spin, and scroll-coupled yaw).
+- Preserves exact tokens: porcelain `#F1F2F4`, ink `#121733`, mute `#565C75`, line `#D8DBE3`, raised `#FFFFFF`, enamel `#2438A8` (`#1B2C86`), brass `#E3B341`.
+- Tightened architectural vertical rhythm: removed `min-height: 100svh` from content bands and excessive `128px`/`192px` vertical padding (`56px–88px` desktop bands, `40px–56px` mobile), centered on `1240px` (`/`), `1080px` (inner pages).
+- Zero AI-slop tells: removed pill eyebrows, tracked ALL-CAPS kickers, and middle-dot meta strings; native cursor always remains visible (desktop-only additive translucent ring).
+
+### Motion Spec Table
+| Element | Trigger | From -> To | Duration | Ease | Mobile | Reduced Motion |
+|---|---|---|---|---|---|---|
+| `[data-split]` Hero H1 | Mount + `fonts.ready` | `yPercent: 105 -> 0` (masked lines) | `0.9s` (`0.08s` stagger) | `expo.out` | Same | Static instant |
+| `.hero-3d-shell` Monolith | Pointer + Drag + Scroll | Damped pitch/yaw + floating plaques | `gsap.ticker` (`lagSmoothing(0)`) | Damped lerp | Pan-y touch drag | Static 1-frame render |
+| `[data-scramble]` Metrics | `IntersectionObserver` | Scrambled glyphs -> final KPI | `0.75s` | `none` | Same | Static instant |
+| `.ph-story` Cinema | Pinned `ScrollTrigger` | 5-beat chat flow -> dock in storefront | Scrub `0.6` (`+=260%`) | `none` | Non-pinned 1-shot | Complete end state |
+| `.statement` Words | Scrubbed `ScrollTrigger` | `opacity: 0.16 -> 1` | Scrub `true` | `none` | Same | Full `opacity: 1` |
+| `.footer-word` Variable Type | Scroll ratio on ticker | `"wght" 540..720, "wdth" 102..122` | Scroll-driven | `linear` | Subtle weight shift | Static `wght 640` |
+| `.shots-frame` Reveal | `IntersectionObserver` | `clipPath inset(8% 0 0 0)` -> `0%` | `0.9s` | `expo.out` | Same | Static instant |
+
 ## Version 3 changes (2026-11-22, approved by the owner)
 Direction A, "the product is the hero". The counter room, the laptop and the enamel hub are gone. The hero is one real chat window that tells the story as you scroll (docs/motion-spec-v5.md).
 - Most sections are white (`--raised`), alternating with porcelain. One ink section carries the product story; the closing band stays ink.

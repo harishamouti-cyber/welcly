@@ -1,11 +1,7 @@
 "use client";
 
-import { useRef } from "react";
-import { useGSAP } from "@gsap/react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const STEPS = [
   ["A visitor asks", "“Do you take returns on sale items?”"],
@@ -17,19 +13,63 @@ const STEPS = [
 /** How an answer is made: a real sequence, so it is numbered. */
 export function AnswerPath() {
   const root = useRef<HTMLDivElement>(null);
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const tl = gsap.timeline({ scrollTrigger: { trigger: root.current, start: "top 75%", once: true } });
-        tl.from(".path-step", { opacity: 0, y: 16, duration: 0.6, stagger: 0.18, ease: "power3.out" })
-          .from(".path-pulse", { scaleX: 0, duration: 1.2, ease: "power3.out" }, 0)
-          .from(".path-miss", { opacity: 0, y: 16, duration: 0.6, ease: "power3.out" }, ">-0.2");
-      });
-      return () => mm.revert();
-    },
-    { scope: root },
-  );
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (typeof IntersectionObserver === "undefined") return;
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        io.disconnect();
+        const steps = el.querySelectorAll(".path-step");
+        const pulse = el.querySelector(".path-pulse");
+        const miss = el.querySelector(".path-miss");
+        const tl = gsap.timeline();
+        if (steps.length) {
+          tl.fromTo(
+            steps,
+            { opacity: 0.25, y: 12 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.45,
+              stagger: 0.08,
+              ease: "expo.out",
+              clearProps: "transform,opacity",
+            },
+          );
+        }
+        if (pulse) {
+          tl.fromTo(
+            pulse,
+            { scaleX: 0 },
+            { scaleX: 1, duration: 0.85, ease: "power3.out", clearProps: "transform" },
+            0,
+          );
+        }
+        if (miss) {
+          tl.fromTo(
+            miss,
+            { opacity: 0.25, y: 12 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.45,
+              ease: "expo.out",
+              clearProps: "transform,opacity",
+            },
+            ">-0.25",
+          );
+        }
+      },
+      { threshold: 0.04, rootMargin: "40px 0px 0px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
     <div className="path" ref={root}>
       <div className="path-rail" aria-hidden="true">

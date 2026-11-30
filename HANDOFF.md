@@ -128,3 +128,22 @@ Built on top of `main` (`9054abb`, PR #24 merged). Delivers the full revenue, re
    - `src/app/api/health/route.ts` & `vercel.json`: Exposed `shopify_gdpr_webhooks`, `plans`, and `keepalive` readiness flags and scheduled `/api/cron/keepalive` every 6 hours.
 6. **Tests**:
    - `tests/founder-growth-engine.test.ts`: Added 4 unit test suites covering 48h revenue attribution & deduplication, 4-tier plan limits, Shopify Billing API GraphQL payload, and GDPR webhook / keepalive config.
+
+
+## Latest Branch Ready to Ship: `feat/awwwards-design-overhaul`
+Built on top of `main` (`d3be456`, PR #25 merged). Completed the Version 4 Awwwards + Three.js 3D + GSAP 3.15 overhaul and fixed all broken padding, alignment, and vertical blank voids across the entire site. Verified with `npm run typecheck && npm run lint && npm test` (**157/157 tests passing**), `eval -- sites` (**100.0% accuracy / 0.0% made up**), `next build --webpack` (**44/44 routes compiled**), **2 full desktop (`1440x900`) & mobile (`390x844`) browser visual QA passes**, and reduced-motion Playwright Chrome verification (0 console/page errors, 0 horizontal overflow, WebGL 3D rendered crisply, static 1-frame reduced motion).
+
+### What Changed on `feat/awwwards-design-overhaul`
+1. **Interactive Three.js 3D Storefront Centerpiece (`src/components/home/hero-3d-scene.tsx`)**:
+   - Built a physically-based (`RoomEnvironment` studio IBL, `ACESFilmicToneMapping`, `MeshPhysicalMaterial` clearcoat lacquer chassis `#121733`, machined brushed brass bezel `#E3B341`, crisp high-DPI `CanvasTexture` verified answer card + engraved cobalt enamel back plate) hero sculpture with **3 orbiting frosted glass/porcelain source plaques**, **2 orbital brass rings**, and **72 instanced micro-shards** in 1 draw call.
+   - Pointer parallax, click-drag spin (`touch-action: pan-y`), and scroll-coupled yaw driven on GSAP's shared `gsap.ticker`, paused via `IntersectionObserver` & `visibilitychange`, full WebGL resource disposal on unmount, clean architectural CSS fallback when WebGL is unavailable, and single crisp static render under `prefers-reduced-motion: reduce`.
+2. **Asymmetric 12-Col Split Hero & AI-Slop Removal (`WELCLY-DESIGN.md`, `product-hero.tsx`, `statement.tsx`, `page.tsx`, `example/page.tsx`)**:
+   - Framed the headline, subcopy, URL input + Grader action, and live 3D sculpture into a tight 12-column split hero above the 3-column proof strip inside the `1440x900` initial fold.
+   - Removed pill eyebrows above H1, tracked ALL-CAPS section kickers, middle-dot meta strings, and sanitized `localhost:3109` out of `/docs/api` and homepage REST/embed code snippets (`dev-tabs.tsx`, `playground.tsx`).
+3. **Upgraded GSAP 3.15 + Lenis 1.3 Choreography (`marketing-motion.tsx`, `home-motion.tsx`, `answer-path.tsx`, `playground.tsx`)**:
+   - Shared single clock: `Lenis` driven on `gsap.ticker` with `gsap.ticker.lagSmoothing(0)`.
+   - Enabled descender-safe `SplitText` masked line reveals on `[data-split]` hero headlines (setting `text-wrap: normal !important` on `[data-split]` and waiting for `document.fonts.ready`).
+   - Added `ScrambleTextPlugin` metric decoding (`[data-scramble]`), variable-font `Archivo` width/weight modulation on `.footer-word`, clip-path reveal on `.shots-frame`, desktop-only additive cursor ring (native cursor always visible), flush FLIP active pills in `Playground`, and immediate-entry `IntersectionObserver` reveals for `AnswerPath` & bands without ScrollTrigger conflicts or manual `mm.revert()` bugs.
+4. **Sitewide Padding, Alignment & Dead-Void Fixes (`src/app/home.css`)**:
+   - Eliminated `min-height: 100svh` and bloated `128px`/`192px` vertical voids across all homepage bands, `Statement`, `Closing`, and `.site-footer`.
+   - Aligned homepage bands/header/footer cleanly to `1240px`, promoted 4 pricing cards (`Draft $0`, `Pro $24`, `Growth $79`, `Scale $199`) to a 4-column desktop grid, gave giant `.footer-word` descender clearance (`line-height: 1.04; margin: 20px 0 28px`), and unified all inner pages (`/pricing`, `/example`, `/grader`, `/vs/*`, `/docs/api`, `/login`, `/about`, `/how`, `/dpa`, `/privacy`, `/terms`) to a consistent `1080px` left/right editorial grid (`x=180` on `1440px`).

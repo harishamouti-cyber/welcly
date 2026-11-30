@@ -13,11 +13,14 @@ const BOTS = [
   { id: "clinic", name: "Ada", site: "northside-physio.com", welcome: "Hi, I’m Ada. Ask about treatments, prices or opening times." },
 ] as const;
 
-const SITE_URL = (
+const RAW_SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ||
   process.env.NEXT_PUBLIC_APP_URL ||
   "https://welcly.vercel.app"
 ).replace(/\/$/, "");
+const SITE_URL = /^https?:\/\/(localhost|127\.0\.0\.1)/i.test(RAW_SITE_URL)
+  ? "https://welcly.vercel.app"
+  : RAW_SITE_URL;
 
 const TONES = {
   warm: "Yes, we ship to Canada for £12 in 7 to 10 working days, and UK orders over £35 ship free.",
@@ -58,10 +61,17 @@ export function Playground() {
       if (!flipState.current) return;
       Flip.from(flipState.current, {
         targets: root.current?.querySelectorAll("[data-flip]"),
-        duration: 0.5,
+        duration: 0.45,
         ease: "power3.out",
         absolute: true,
         nested: true,
+        onComplete: () => {
+          root.current
+            ?.querySelectorAll<HTMLElement>(".aw-seg-pill")
+            .forEach((pill) =>
+              gsap.set(pill, { clearProps: "position,top,left,width,height,transform" }),
+            );
+        },
       });
       gsap.from(".aw-pg-answer", { opacity: 0, y: 8, duration: 0.25, ease: "power3.out" });
       flipState.current = null;
