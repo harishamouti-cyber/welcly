@@ -13,7 +13,7 @@ export function HomeMotion() {
   useEffect(() => {
     const cleanups: Array<() => void> = [];
     const header = document.querySelector<HTMLElement>(".h2 .site-header");
-    const heroIntro = document.querySelector<HTMLElement>(".ph-intro");
+    const heroIntro = document.querySelector<HTMLElement>(".fd-stage");
     const heroImg = document.querySelector<HTMLElement>(".ph-hero-img");
     const closingSection = document.querySelector<HTMLElement>(".closing");
     const closingImg = document.querySelector<HTMLElement>(".closing-art-img");

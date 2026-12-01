@@ -4,6 +4,21 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## Version 6 changes (2026-12-01, "Made of your pages", approved by the owner)
+Concept: Welcly only answers from a shop's own pages, so the hero object *is* those pages: real sample-shop pages (Shipping, FAQ, a product) as a sculpture of lit paper sheets on ink. Motion verb: fold and settle like paper. Tokens unchanged from v5.
+- Hero: Three.js paper sculpture (`paper-scene.ts`, lazy-loaded, DPR max 1.5 / 1.25 mobile, paused off screen), one warm key light + cool rim, real canvas-drawn page text.
+- Signature: "The Fold", one pinned stage driven by a single scroll progress value (`fold-hero.tsx`). The pages unfold, the Shipping page comes forward, its sentence highlights in brass and lifts into the chat with its source, then an unknown question turns the pages to their blank backs and the clerk says "I don't know" and takes an email.
+- Without JS / reduced motion: a static hero (one rendered frame) and the full story as a normal list + finished chat.
+
+### Motion Spec Table (v6, approved)
+| Element | Trigger | From -> To | Duration / Ease | Mobile | Reduced motion |
+|---|---|---|---|---|---|
+| Hero H1 | Mount | masked lines rise | 0.9s, 0.08s stagger, expo.out | same | static |
+| Paper sculpture | idle + pointer | sway ±2°, light drift, tilt <= 6° | gsap.ticker, damped | idle only | one still frame |
+| The Fold | pinned ScrollTrigger | fan -> arc -> page forward -> sentence lifts -> blank backs | scrub 0.6, +=300% | +=190%, 5 sheets | static list + finished chat |
+| Header | scroll | solid after the stage | 0.5s power3.out | same | static |
+| Primary button | hover / press | lift 1px / press 0.98 | 0.25s power3.out | press only | color only |
+
 ## Version 5 changes (2026-11-30, Museum-Editorial Awwwards Redesign, requested by owner)
 Inspired by the restraint, chiaroscuro atmosphere, and printed-paper craft of Shopify Editions Winter '26 ("The Ren[ai]ssance Edition"):
 - **Zero custom cursor**: Native cursor everywhere. Removed `.welcly-cursor` completely.

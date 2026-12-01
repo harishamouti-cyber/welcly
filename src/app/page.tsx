@@ -4,7 +4,8 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { MarketingMotion } from "@/components/marketing-motion";
-import { ProductHero } from "@/components/home/product-hero";
+import { FoldHero } from "@/components/home/fold-hero";
+import "./fold.css";
 import { StudioShots } from "@/components/home/studio-shots";
 import { Quotes } from "@/components/home/quotes";
 import { FeatureVisual } from "@/components/home/feature-visual";
@@ -119,7 +120,7 @@ export default function Home() {
       </div>
       <SiteHeader tone="hero" />
       <main id="main">
-        <ProductHero />
+        <FoldHero />
 
         <section className="band ed-showcase" id="how" aria-labelledby="showcase-title">
           <div className="band-head">

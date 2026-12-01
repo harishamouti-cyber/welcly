@@ -1,0 +1,403 @@
+/* "Made of your pages": hero sculpture + pinned Fold story (WELCLY-DESIGN.md v6) */
+
+.fd {
+  position: relative;
+  background: var(--ink);
+  color: var(--paper);
+}
+.fd-stage {
+  position: relative;
+  isolation: isolate;
+}
+.fd-light {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 100svh;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 56% at 70% 40%, color-mix(in srgb, var(--brass) 16%, transparent), transparent 70%),
+    radial-gradient(80% 90% at 66% 42%, color-mix(in srgb, var(--paper) 7%, var(--ink)), var(--ink) 72%);
+}
+.fd-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  z-index: -1;
+  display: block;
+  opacity: 0;
+  transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fd-canvas.is-ready {
+  opacity: 1;
+}
+
+/* Hero (static layout: also the reduced-motion and no-JS layout) */
+.fd-hero {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  align-items: center;
+  padding: 128px var(--margin) 64px;
+}
+.fd-copy {
+  grid-column: 1 / span 6;
+  display: grid;
+  gap: 24px;
+  max-width: 40rem;
+}
+.fd-copy h1 {
+  font-family: var(--display);
+  font-stretch: 112%;
+  font-weight: 600;
+  font-size: clamp(3rem, 5.8vw, 6rem);
+  line-height: 0.94;
+  letter-spacing: -0.042em;
+  color: var(--paper);
+  margin: 0;
+  text-wrap: balance;
+}
+.fd-sub {
+  margin: 0;
+  max-width: 44ch;
+  font-size: clamp(1rem, 1.18vw, 1.15rem);
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--paper) 78%, transparent);
+}
+.fd-form {
+  width: 100%;
+  max-width: 540px;
+}
+.fd .create-niche,
+.fd .consent,
+.fd .sample-link {
+  color: color-mix(in srgb, var(--paper) 74%, transparent);
+}
+.fd .sample-link:hover {
+  color: var(--paper);
+}
+.fd .url-row {
+  background: var(--raised);
+  border: 1px solid color-mix(in srgb, var(--paper) 25%, transparent);
+  border-radius: 999px;
+  padding: 6px 6px 6px 16px;
+  box-shadow: 0 24px 56px -20px rgba(0, 0, 0, 0.68);
+}
+.fd .url-row input {
+  color: var(--ink);
+  font-size: 16px;
+}
+.fd .url-row .btn {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--raised);
+  min-height: 48px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  transition: background-color 0.25s cubic-bezier(0.33, 1, 0.68, 1), transform 0.25s cubic-bezier(0.33, 1, 0.68, 1);
+}
+.fd .url-row .btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.fd .url-row .btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+.fd-alt {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: color-mix(in srgb, var(--paper) 66%, transparent);
+}
+.fd-alt .text-link {
+  color: var(--paper);
+  text-decoration-color: color-mix(in srgb, var(--paper) 45%, transparent);
+}
+
+/* Story (static layout) */
+.fd-story {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+  row-gap: 48px;
+  align-items: start;
+  padding: 96px var(--margin) 128px;
+}
+.fd-beats {
+  grid-column: 1 / span 5;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 32px;
+}
+.fd-beat h3 {
+  font-family: var(--display);
+  font-stretch: 108%;
+  font-weight: 600;
+  font-size: clamp(1.75rem, 2.6vw, 2.6rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  margin: 0 0 12px;
+  color: var(--paper);
+}
+.fd-beat p {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--paper) 74%, transparent);
+}
+
+.fd-chat {
+  grid-column: 7 / span 6;
+  margin: 0;
+  max-width: 420px;
+  justify-self: end;
+  width: 100%;
+  background: var(--raised);
+  color: var(--ink);
+  border-radius: 12px;
+  box-shadow: 0 40px 80px -32px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+}
+.fd-chat-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.fd-chat-avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--raised);
+  font-weight: 600;
+  font-size: 14px;
+}
+.fd-chat-name {
+  margin: 0;
+  font-weight: 600;
+  font-size: 15px;
+}
+.fd-chat-bot {
+  margin: 0;
+  font-size: 13px;
+  color: var(--mute);
+}
+.fd-log {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.fd-msg {
+  margin: 0;
+  max-width: 88%;
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+.fd-msg.is-user {
+  justify-self: end;
+  background: var(--ink);
+  color: var(--raised);
+}
+.fd-msg.is-bot {
+  justify-self: start;
+  background: var(--stone);
+}
+.fd-answer {
+  position: relative;
+  display: grid;
+  gap: 8px;
+}
+.fd-status {
+  display: none;
+}
+.fd-answer-text {
+  display: block;
+}
+.fd-source {
+  font-size: 13px;
+  color: var(--mute);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line);
+}
+.fd-lead {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 14px;
+}
+.fd-lead-field {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--mute);
+  background: var(--paper);
+}
+.fd-lead-sent {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.fd-note {
+  padding: 0 16px 16px;
+  font-size: 12px;
+  color: var(--mute);
+}
+.fd-lift {
+  display: none;
+}
+
+/* Live layout: the stage pins and every layer sits on top of the sculpture */
+.fd-stage.is-live {
+  height: 100svh;
+  overflow: hidden;
+}
+.fd-stage.is-live .fd-hero {
+  position: absolute;
+  inset: 0;
+}
+.fd-stage.is-live .fd-story {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  display: block;
+  pointer-events: none;
+}
+.fd-stage.is-live .fd-beats {
+  position: absolute;
+  left: var(--margin);
+  top: 50%;
+  translate: 0 -50%;
+  width: min(26rem, 30vw);
+  display: grid;
+  gap: 0;
+}
+.fd-stage.is-live .fd-beat {
+  grid-area: 1 / 1;
+}
+.fd-stage.is-live .fd-chat {
+  position: absolute;
+  right: var(--margin);
+  top: 50%;
+  translate: 0 -50%;
+  width: min(400px, 32vw);
+}
+.fd-stage.is-live .fd-log-view {
+  height: 340px;
+  overflow: hidden;
+}
+.fd-stage.is-live .fd-log {
+  align-content: start;
+}
+.fd-stage.is-live .fd-status {
+  display: block;
+  position: absolute;
+  inset: 10px 14px auto;
+  color: var(--mute);
+  font-size: 14px;
+}
+.fd-stage.is-live .fd-lift {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--brass) 55%, var(--raised));
+  border-radius: 8px;
+  padding: 2px 6px;
+  margin-left: -6px;
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.6);
+  visibility: hidden;
+}
+
+@media (max-width: 1100px) and (min-width: 768px) {
+  .fd-copy {
+    grid-column: 1 / span 7;
+  }
+}
+
+@media (max-width: 767px) {
+  .fd-hero {
+    align-items: start;
+    padding: 104px var(--margin) 48px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fd-copy {
+    grid-column: 1;
+    gap: 16px;
+  }
+  .fd-copy h1 {
+    font-size: clamp(2.5rem, 11vw, 3.4rem);
+  }
+  .fd-light {
+    background:
+      radial-gradient(70% 40% at 50% 78%, color-mix(in srgb, var(--brass) 16%, transparent), transparent 70%),
+      radial-gradient(100% 70% at 50% 70%, color-mix(in srgb, var(--paper) 7%, var(--ink)), var(--ink) 72%);
+  }
+  .fd-story {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 64px var(--margin) 96px;
+  }
+  .fd-beats,
+  .fd-chat {
+    grid-column: 1;
+    justify-self: stretch;
+    max-width: none;
+  }
+  .fd-stage.is-live .fd-beats {
+    top: 88px;
+    left: var(--margin);
+    right: var(--margin);
+    width: auto;
+    translate: none;
+  }
+  .fd-stage.is-live .fd-beat h3 {
+    font-size: 1.6rem;
+    margin-bottom: 8px;
+  }
+  .fd-stage.is-live .fd-beat p {
+    font-size: 0.95rem;
+  }
+  .fd-stage.is-live .fd-chat {
+    top: auto;
+    bottom: 16px;
+    left: var(--margin);
+    right: var(--margin);
+    width: auto;
+    translate: none;
+  }
+  .fd-stage.is-live .fd-chat-head {
+    padding: 10px 12px;
+  }
+  .fd-stage.is-live .fd-log {
+    padding: 10px 12px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .fd-stage.is-live .fd-note {
+    display: none;
+  }
+  .fd-stage.is-live .fd-log-view {
+    height: 196px;
+  }
+}
