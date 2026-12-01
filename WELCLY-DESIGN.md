@@ -4,6 +4,21 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## Version 11 changes (2026-12-02, Apple-style, chosen by the owner)
+The owner asked to drop the Vercel/Linear look and make the homepage "like Apple, animation and everything". v11 follows apple.com product pages.
+- Homepage tokens (scoped to `.ap` in `src/app/apple.css`): white `#FFFFFF`, light grey `#F5F5F7`, text `#1D1D1F`, secondary `#6E6E73`, hairline `#D2D2D7`, action blue `#0071E3` (links `#0066CC`), black `#000` for the manifesto and one tile. Font: the system stack (SF Pro on Apple devices), Geist elsewhere. Tiles and plan cards use radius 28, buttons are pills. No purple: the only gradient text is blue (`#0071E3` to `#42A1FF`) on "1 min" and grey on "I don't know.".
+- Structure: thin translucent nav; hero "Welcly" + "The shop chatbot that only says what your website says." + blue pill + "Try the sample shop ›" + a CSS-drawn phone with the chatbot; black manifesto that lights up word by word; "Get the highlights." tile grid; "I don't know." growing to fill the screen; Studio in a CSS laptop; "Try it yourself." demo; "Paste your website. That's the whole setup."; "Which plan is right for you?"; "Questions? Answers."; light Apple-style footer.
+
+### Motion Spec Table (v11)
+| Element | Trigger | From -> To | Duration / Ease | Mobile | Reduced motion |
+|---|---|---|---|---|---|
+| Hero title, tagline, buttons | load | opacity 0 -> 1, y 24 -> 0, 0.1s stagger | 1s expo-out curve | same | static |
+| Hero phone | load, then scroll | rise in (1.4s, delay 0.3s); scale 1.12 -> 0.9, yPercent 10 -> 0 | scrub 0.6 over the hero | scale 1 -> 0.94 | static |
+| Manifesto words | pinned scroll | opacity 0.16 -> 1 in reading order | scrub 0.5, +=160% | +=120% | all lit, no pin |
+| "I don't know." | pinned scroll | scale 0.42 -> 1, opacity 0.3 -> 1 | scrub 0.5, +=90% | same | full size, no pin |
+| Laptop | scroll | scale 0.82 -> 1, yPercent 6 -> 0 | scrub 0.6, top 80% to top 10% | same | static |
+| Questions + | open | rotate 45deg | 0.25s | same | instant |
+
 ## Version 10 changes (2026-12-02, dark minimal, chosen by the owner)
 The owner rejected v9 (film) and chose "dark and minimal tech, like Linear, Vercel or Raycast", while saying the old colours were too dark (the navy, cream and brass). v10 uses a neutral near-black and one bright blue. No photos, no film, no serif on the homepage.
 - Homepage tokens (scoped to `.dk` in `src/app/dark.css`): bg `#08090A`, surface `#0F1012`, surface 2 `#16171A`, hairline `rgba(255,255,255,0.08)` / `0.14`, text `#F4F5F6`, mute `#8B9099`, accent `#6E8BFF` (a lighter Welcly blue that reads on black). Primary buttons are near-white with dark text. A soft blue radial light sits above the hero and the closing band.

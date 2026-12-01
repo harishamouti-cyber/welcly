@@ -3,25 +3,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { MarketingMotion } from "@/components/marketing-motion";
 import { CreateMae } from "@/components/create-mae";
 import { CounterDemo } from "@/components/book/counter-demo";
-import { HeroShot } from "@/components/dark/hero-shot";
-import { Spotlight } from "@/components/dark/spotlight";
+import { PhoneChat } from "@/components/apple/phone-chat";
+import { AppleMotion } from "@/components/apple/apple-motion";
 import { Quotes } from "@/components/home/quotes";
 import { PLAN_LIMITS } from "@/lib/plans";
-import "./dark.css";
+import "./apple.css";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-const PLATFORMS = [
-  "Shopify",
-  "Squarespace",
-  "Wix",
-  "WordPress",
-  "Webflow",
-  "Framer",
-];
+const MANIFESTO =
+  "Welcly reads the pages you already published. It answers your visitors in your own words, at any hour. It shows the page every answer came from. And when the page is silent, it says so.";
 
 const FAQ = [
   [
@@ -37,12 +30,8 @@ const FAQ = [
     "Only public pages on the site you paste, up to a page limit. Nothing behind a login, nothing from other sites.",
   ],
   [
-    "What happens when my site changes?",
-    "Press Resync and it reads your pages again, or let it resync daily or weekly.",
-  ],
-  [
-    "Does it reply in other languages?",
-    "Yes. It replies in the visitor’s language, even when your pages are in one language.",
+    "Which website builders does it work with?",
+    "Shopify, Squarespace, Wix, WordPress, Webflow, Framer, or any site where you can paste one line.",
   ],
   [
     "Can I try before paying?",
@@ -55,8 +44,8 @@ export default function Home() {
   const plans = [
     [
       "Draft",
-      "$0",
-      "Free while you try it",
+      "Free",
+      "while you try it",
       [
         `${draft.chatbots} chatbot`,
         `${draft.messages} messages a month`,
@@ -96,195 +85,204 @@ export default function Home() {
   ] as const;
 
   return (
-    <div className="dk">
-      <SiteHeader tone="hero" />
+    <div className="ap">
+      <SiteHeader />
       <main id="main">
-        <section className="dk-hero" aria-labelledby="dk-h1">
-          <div className="dk-in dk-hero-copy">
-            <Link className="dk-pill" href="/example">
-              <span className="dk-pill-dot" aria-hidden="true" />
-              Try the sample shop, no sign-up
-            </Link>
-            <h1 id="dk-h1">
-              The chatbot that only says what your website says.
-            </h1>
-            <p className="dk-sub">
-              Paste your website. Welcly reads your public pages and answers
-              visitors with the page each answer came from. If it isn’t written
-              down, it says “I don’t know.”
+        {/* Hero */}
+        <section className="ap-hero" aria-labelledby="ap-h1">
+          <div className="ap-hero-copy">
+            <h1 id="ap-h1">Welcly</h1>
+            <p className="ap-tag">
+              The shop chatbot that only says what your website says.
             </p>
-            <div className="dk-create" id="start">
-              <CreateMae compact />
+            <div className="ap-ctas">
+              <a className="ap-btn" href="#start">
+                Create your chatbot
+              </a>
+              <Link className="ap-more" href="/example">
+                Try the sample shop
+              </Link>
             </div>
           </div>
-          <div className="dk-in">
-            <HeroShot />
+          <div className="ap-hero-phone">
+            <PhoneChat />
           </div>
         </section>
 
-        <section className="dk-platforms" aria-label="Works on">
-          <p>Works on any site you can paste one line into</p>
-          <ul>
-            {PLATFORMS.map((p) => (
-              <li key={p}>{p}</li>
+        {/* Manifesto, lit word by word */}
+        <section className="ap-read" aria-label="What Welcly does">
+          <p className="ap-words">
+            {MANIFESTO.split(" ").map((w, i) => (
+              <span className="w" key={i}>
+                {w}{" "}
+              </span>
             ))}
-          </ul>
+          </p>
         </section>
 
-        <section className="dk-sec" id="how" aria-labelledby="bento-t">
-          <div className="dk-in">
-            <div className="dk-head">
-              <h2 id="bento-t">Built so you can trust every answer.</h2>
-              <p>
-                Most chatbots guess. Welcly answers only from pages you
-                published, shows where each answer came from, and hands the rest
-                to you.
-              </p>
-            </div>
-            <div className="dk-bento">
-              <article className="dk-card is-wide">
-                <div className="dk-card-ui">
-                  <p className="ui-q">Can I return an opened bag?</p>
-                  <div className="ui-a">
-                    <p>Only unopened bags can be returned, within 30 days.</p>
-                    <p className="ui-src">northbank.coffee/shipping</p>
-                  </div>
-                </div>
-                <h3>Every answer shows its page</h3>
-                <p>
-                  Visitors can open the exact page an answer came from. So can
-                  you.
-                </p>
-              </article>
-              <article className="dk-card">
-                <div className="dk-card-ui">
-                  <p className="ui-q">Do you sell gift cards?</p>
-                  <div className="ui-a">
-                    <p>I don’t know. It isn’t on the site. Leave your email?</p>
-                  </div>
-                </div>
-                <h3>It never guesses</h3>
-                <p>
-                  No invented prices or policies. It asks for an email instead.
-                </p>
-              </article>
-              <article className="dk-card">
-                <div className="dk-card-ui ui-list">
+        {/* Tiles */}
+        <section className="ap-tiles" id="how" aria-labelledby="tiles-t">
+          <div className="ap-in">
+            <h2 id="tiles-t" className="ap-sec-t">
+              Get the highlights.
+            </h2>
+            <div className="ap-grid">
+              <article className="ap-tile is-wide">
+                <div>
+                  <h3>Every answer shows its page.</h3>
                   <p>
+                    Visitors can open the exact page an answer came from. So can
+                    you.
+                  </p>
+                </div>
+                <div className="ap-mini">
+                  <p className="ap-b is-me">Can I return an opened bag?</p>
+                  <div className="ap-b is-bot">
+                    <p>Only unopened bags, within 30 days.</p>
+                    <p className="ap-b-src">Shipping and returns</p>
+                  </div>
+                </div>
+              </article>
+              <article className="ap-tile is-dark">
+                <p className="ap-big">1 min</p>
+                <h3>From pasting your website to a working chatbot.</h3>
+              </article>
+              <article className="ap-tile">
+                <h3>Public pages only.</h3>
+                <p>
+                  Only the site you paste. Nothing behind a login, nothing from
+                  the rest of the internet.
+                </p>
+                <ul className="ap-pages">
+                  <li>
                     <span>Shipping and returns</span>
                     <i className="is-on">In</i>
-                  </p>
-                  <p>
+                  </li>
+                  <li>
                     <span>Wholesale prices</span>
                     <i>Out</i>
-                  </p>
-                  <p>
+                  </li>
+                  <li>
                     <span>Café hours</span>
                     <i className="is-on">In</i>
-                  </p>
-                </div>
-                <h3>You choose what it reads</h3>
-                <p>
-                  Public pages on your site only. Leave any page out with one
-                  click.
+                  </li>
+                </ul>
+              </article>
+              <article className="ap-tile">
+                <h3>Speaks their language.</h3>
+                <p>Pages in one language, visitors in many.</p>
+                <p className="ap-langs" aria-hidden="true">
+                  <span>Hola</span>
+                  <span>Bonjour</span>
+                  <span>Hallo</span>
+                  <span>Ciao</span>
+                  <span>Olá</span>
                 </p>
               </article>
-              <article className="dk-card">
-                <div className="dk-card-ui ui-list">
-                  <p>
-                    <span>Do you sell gift cards?</span>
-                    <b>6×</b>
-                  </p>
-                  <p>
-                    <span>Is the decaf Swiss Water?</span>
-                    <b>3×</b>
-                  </p>
-                  <p>
-                    <span>Delivery to Lisbon?</span>
-                    <b>2×</b>
-                  </p>
-                </div>
-                <h3>Answer once, it remembers</h3>
+              <article className="ap-tile">
+                <h3>Answer once.</h3>
                 <p>
-                  Missed questions are grouped in your Studio. Write the answer
-                  once.
+                  Questions it couldn’t answer are grouped in your Studio. Write
+                  the answer once.
                 </p>
-              </article>
-              <article className="dk-card">
-                <div className="dk-card-ui">
-                  <p className="ui-q">¿Hacen envíos a México?</p>
-                  <div className="ui-a">
-                    <p>
-                      La página de envíos no lo menciona. ¿Me deja su correo?
-                    </p>
-                  </div>
-                </div>
-                <h3>Replies in their language</h3>
-                <p>Your pages in one language, your visitors in many.</p>
+                <ul className="ap-pages">
+                  <li>
+                    <span>Gift cards?</span>
+                    <b>6 times</b>
+                  </li>
+                  <li>
+                    <span>Swiss Water decaf?</span>
+                    <b>3 times</b>
+                  </li>
+                </ul>
               </article>
             </div>
           </div>
         </section>
 
-        <section className="dk-sec dk-try" id="try" aria-labelledby="try-t">
-          <div className="dk-in">
-            <div className="dk-head is-center">
-              <h2 id="try-t">Ask the sample shop.</h2>
-              <p>
-                Pick a question and watch it find the sentence on the page
-                before it answers.
-              </p>
-            </div>
-            <div className="dk-try-stage">
-              <CounterDemo />
-            </div>
-          </div>
+        {/* I don't know. */}
+        <section className="ap-idk" aria-labelledby="idk-t">
+          <h2 id="idk-t" className="ap-idk-word">
+            I don’t know.
+          </h2>
+          <p className="ap-idk-sub">
+            Three words most chatbots never say. When your pages don’t have the
+            answer, Welcly says so, and takes an email so you can reply.
+          </p>
         </section>
 
-        <section className="dk-sec" aria-labelledby="studio-t">
-          <div className="dk-in dk-split">
-            <div>
-              <h2 id="studio-t">A Studio that stays quiet.</h2>
-              <ul className="dk-ticks">
-                <li>See what visitors asked this week</li>
-                <li>Reply to anyone who left an email</li>
-                <li>Answer missed questions once</li>
-                <li>Resync when your site changes</li>
-              </ul>
-            </div>
-            <figure className="dk-split-shot">
+        {/* Studio on a laptop */}
+        <section className="ap-studio" aria-labelledby="studio-t">
+          <div className="ap-in ap-center">
+            <h2 id="studio-t" className="ap-sec-t">
+              Studio. Calm by design.
+            </h2>
+            <p className="ap-lede">
+              See what visitors asked, reply to anyone who left an email, and
+              leave out any page. Your live chatbot sits beside every screen.
+            </p>
+          </div>
+          <div className="ap-laptop">
+            <div className="ap-laptop-lid">
               <Image
-                src="/studio/dark-knowledge.jpg"
-                alt="Welcly Studio knowledge: every page the chatbot reads, each with a Leave out button."
+                src="/studio/light-home.jpg"
+                alt="Welcly Studio: a setup checklist for Northbank Coffee, with the live chatbot beside it."
                 width={2160}
                 height={1350}
-                sizes="(max-width: 900px) 100vw, 60vw"
+                sizes="(max-width: 1100px) 92vw, 1000px"
               />
-            </figure>
+            </div>
+            <div className="ap-laptop-base" aria-hidden="true" />
+          </div>
+        </section>
+
+        {/* Try */}
+        <section className="ap-try" id="try" aria-labelledby="try-t">
+          <div className="ap-in ap-center">
+            <h2 id="try-t" className="ap-sec-t">
+              Try it yourself.
+            </h2>
+            <p className="ap-lede">
+              A sample coffee shop. Pick a question and watch it find the
+              sentence first.
+            </p>
+          </div>
+          <div className="ap-in">
+            <CounterDemo />
           </div>
         </section>
 
         <Quotes />
 
-        <section className="dk-sec" id="pricing" aria-labelledby="prices-t">
-          <div className="dk-in">
-            <div className="dk-head is-center">
-              <h2 id="prices-t">Simple pricing.</h2>
-              <p>
-                One message is one message. No seat fees. Paid plans are coming
-                soon.
-              </p>
+        {/* Start */}
+        <section className="ap-start" id="start" aria-labelledby="start-t">
+          <div className="ap-in ap-center">
+            <h2 id="start-t" className="ap-sec-t">
+              Paste your website.
+              <br />
+              <span className="ap-grey">That’s the whole setup.</span>
+            </h2>
+            <div className="ap-create">
+              <CreateMae />
             </div>
-            <ul className="dk-plans">
+          </div>
+        </section>
+
+        {/* Pricing */}
+        <section className="ap-prices" id="pricing" aria-labelledby="prices-t">
+          <div className="ap-in ap-center">
+            <h2 id="prices-t" className="ap-sec-t">
+              Which plan is right for you?
+            </h2>
+            <p className="ap-lede">Start free. Paid plans are coming soon.</p>
+          </div>
+          <div className="ap-in">
+            <ul className="ap-plans">
               {plans.map(([name, price, per, items]) => (
-                <li
-                  key={name}
-                  className={`dk-card${name === "Pro" ? " is-pick" : ""}`}
-                >
+                <li key={name}>
                   <h3>{name}</h3>
-                  <p className="dk-price">
-                    {price} <span>{per}</span>
-                  </p>
+                  <p className="ap-price">{price}</p>
+                  <p className="ap-per">{per}</p>
                   <ul>
                     {items.map((it) => (
                       <li key={it}>{it}</li>
@@ -293,42 +291,31 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-            <p className="dk-note">
-              <Link href="/pricing">Compare every plan</Link>
+            <p className="ap-center ap-note">
+              <Link className="ap-more" href="/pricing">
+                Compare all plans
+              </Link>
             </p>
           </div>
         </section>
 
-        <section className="dk-sec" aria-labelledby="faq-t">
-          <div className="dk-in dk-faq">
-            <h2 id="faq-t">Questions</h2>
-            <div>
-              {FAQ.map(([q, a]) => (
-                <details key={q}>
-                  <summary>{q}</summary>
-                  <p>{a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="dk-end" aria-labelledby="end-t">
-          <div className="dk-in">
-            <h2 id="end-t">Paste your website.</h2>
-            <p>
-              See it answer from your own pages in about a minute. Free, no
-              card.
-            </p>
-            <div className="dk-create">
-              <CreateMae />
-            </div>
+        {/* Questions */}
+        <section className="ap-faq" aria-labelledby="faq-t">
+          <div className="ap-in ap-faq-in">
+            <h2 id="faq-t" className="ap-sec-t">
+              Questions? Answers.
+            </h2>
+            {FAQ.map(([q, a]) => (
+              <details key={q}>
+                <summary>{q}</summary>
+                <p>{a}</p>
+              </details>
+            ))}
           </div>
         </section>
       </main>
       <SiteFooter />
-      <MarketingMotion />
-      <Spotlight />
+      <AppleMotion />
     </div>
   );
 }
