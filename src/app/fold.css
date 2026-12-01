@@ -435,3 +435,87 @@
     max-width: 58%;
   }
 }
+
+/* Paper system: every card on the homepage is a sheet from the same stack as the sculpture */
+.h2 {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.07 0 0 0 0 0.14 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --sheet-shadow: 0 1px 0 rgb(14 18 36 / 0.04), 0 2px 4px -2px rgb(14 18 36 / 0.08), 0 24px 48px -28px rgb(14 18 36 / 0.32);
+  --sheet-ease: cubic-bezier(0.33, 1, 0.68, 1);
+}
+.h2::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background-image: var(--grain);
+  opacity: 0.28;
+}
+.h2 .plan,
+.h2 .ba-after {
+  position: relative;
+  background-color: var(--raised);
+  background-image: var(--grain);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--sheet-shadow);
+}
+.h2 .plan.is-pro {
+  background-color: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.h2 .plan.is-pro .plan-sub,
+.h2 .plan.is-pro li {
+  color: color-mix(in srgb, var(--paper) 82%, transparent);
+  border-color: color-mix(in srgb, var(--paper) 14%, transparent);
+}
+.h2 .plan.is-pro::before {
+  content: "";
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 0;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--brass);
+}
+
+/* Hover: the sheet lifts and its corner folds back, the site's motion verb */
+@media (hover: hover) and (pointer: fine) {
+  .h2 .plan {
+    transition: translate 0.5s var(--sheet-ease), box-shadow 0.5s var(--sheet-ease);
+  }
+  .h2 .plan::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    left: auto;
+    bottom: auto;
+    width: 32px;
+    height: 32px;
+    border-top-right-radius: 12px;
+    background: linear-gradient(225deg, var(--paper) 50%, var(--stone) 50%);
+    box-shadow: -3px 3px 6px -2px rgb(14 18 36 / 0.18);
+    transform: scale(0);
+    transform-origin: top right;
+    transition: transform 0.35s var(--sheet-ease);
+  }
+  .h2 .plan:hover {
+    translate: 0 -6px;
+    box-shadow: 0 1px 0 rgb(14 18 36 / 0.04), 0 36px 64px -32px rgb(14 18 36 / 0.45);
+  }
+  .h2 .plan:hover::after {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h2 .plan,
+  .h2 .plan::after {
+    transition: none;
+  }
+  .h2 .plan:hover {
+    translate: none;
+  }
+}

@@ -8,6 +8,8 @@ Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss gre
 Concept: Welcly only answers from a shop's own pages, so the hero object *is* those pages: real sample-shop pages (Shipping, FAQ, a product) as a sculpture of lit paper sheets on ink. Motion verb: fold and settle like paper. Tokens unchanged from v5.
 - Hero: Three.js paper sculpture (`paper-scene.ts`, lazy-loaded, DPR max 1.5 / 1.25 mobile, paused off screen), one warm key light + cool rim, real canvas-drawn page text.
 - Signature: "The Fold", one pinned stage driven by a single scroll progress value (`fold-hero.tsx`). The pages unfold, the Shipping page comes forward, its sentence highlights in brass and lifts into the chat with its source, then an unknown question turns the pages to their blank backs and the clerk says "I don't know" and takes an email.
+- Paper system: homepage cards (pricing, "With Welcly") are sheets from the same stack: raised paper + grain, hairline, soft shadow, radius 12. Primary card hover lifts 6px and folds its top-right corner back (0.35s, fine pointer only, off under reduced motion). A 4% grain overlay sits over the whole homepage.
+- Closing band: the paper sculpture returns at rest (desktop, lazy, off screen = paused).
 - Without JS / reduced motion: a static hero (one rendered frame) and the full story as a normal list + finished chat.
 
 ### Motion Spec Table (v6, approved)
