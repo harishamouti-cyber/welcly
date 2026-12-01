@@ -4,6 +4,14 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## Version 5 changes (2026-11-30, Museum-Editorial Awwwards Redesign, requested by owner)
+Inspired by the restraint, chiaroscuro atmosphere, and printed-paper craft of Shopify Editions Winter '26 ("The Ren[ai]ssance Edition"):
+- **Zero custom cursor**: Native cursor everywhere. Removed `.welcly-cursor` completely.
+- **Zero developer-stats clutter on marketing pages**: Removed `100% / 0.0% / < 60s` proof strips, `ScrambleText` glitch effects, and raw `curl` REST API tabs from `/` (developer API reference stays cleanly at `/docs/api`).
+- **Bespoke museum-grade chiaroscuro photography (`public/art/`)**: Replaced crude procedural 3D boxes with bespoke studio-lit editorial still-lifes (`hero-counter.jpg`, `studio-vessel.jpg`, `chapter-craft.jpg`) with subtle GSAP scroll parallax and painterly backdrop frames behind live UI previews.
+- **Layered Warm Paper & Chiaroscuro Palette**: Warm Alabaster `#F4F3EE` (`--paper`), Warm Stone Parchment `#E6E4DC` (`--stone`), Deep Chiaroscuro Ink `#0E1224` (`--ink`), Raised Ivory `#FAF9F5` (`--raised`), Muted Slate `#5A5D6E` (`--mute`), Hairline `#D8D5CB` (`--line`), Surgical Cobalt Enamel `#2438A8` (`--accent`), Brushed Brass `#D9A83B` (`--brass`).
+- **Editorial Typography Pairing**: Tight `Archivo` variable grotesque (`--display`) paired with classical `Instrument Serif` regular & italic (`--serif`) for poetic emphasis and manifesto statements, plus `Geist` (`--body`) for clean UI legibility.
+
 ## Version 4 changes (2026-11-30, Awwwards + Three.js 3D + tightened rhythm, requested by owner)
 Direction B, "The Porcelain & Brass Shop Counter — where every store page becomes a tangible, source-verified 3D artifact." Supersedes v3's no-WebGL rule per the owner's explicit request for real Three.js 3D objects, GSAP 3.15 choreography, and elimination of dead vertical voids:
 - Asymmetric 12-column split Hero (7 cols editorial typography + URL input / 5 cols interactive Three.js monolith with orbiting verified source plaques, studio IBL lighting, pointer tilt, click-drag spin, and scroll-coupled yaw).

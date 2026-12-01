@@ -12,12 +12,13 @@ const links = [
   ["/example", "Try the sample shop"],
 ];
 
-export function SiteHeader({ tone = "paper" }: { tone?: "paper" | "ink" }) {
+export function SiteHeader({ tone = "paper" }: { tone?: "paper" | "ink" | "hero" }) {
   const path = usePathname();
   const [openPath, setOpenPath] = useState<string | null>(null);
   const open = openPath === path;
+  const toneClass = tone === "ink" ? " is-ink" : tone === "hero" ? " is-hero" : "";
   return (
-    <header className={`site-header wrap${tone === "ink" ? " is-ink" : ""}`}>
+    <header className={`site-header wrap${toneClass}`}>
       <Link href="/" className="ed-wordmark" aria-label="Welcly home">
         <LogoMark className="ed-mark" />
         Welcly
