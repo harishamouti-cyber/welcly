@@ -19,19 +19,19 @@ export function Statement() {
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.fromTo(
           ".st-word",
-          { opacity: 0.16 },
+          { opacity: 0.26 },
           {
             opacity: 1,
             ease: "none",
-            stagger: 0.05,
-          scrollTrigger: {
-            trigger: root.current,
-            start: "top 72%",
-            end: "bottom 58%",
-            scrub: true,
+            stagger: 0.04,
+            scrollTrigger: {
+              trigger: root.current,
+              start: "top 84%",
+              end: "center 52%",
+              scrub: true,
+            },
           },
-        },
-      );
+        );
     });
   },
   { scope: root },
