@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { SiteChrome } from "@/components/site-chrome";
 import { appUrl } from "@/lib/config";
+import { FaviconMotion } from "@/components/favicon-motion";
 import "./globals.css";
 import "./edition.css";
 import "./home.css";
@@ -55,7 +56,10 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/brand/favicon.ico" }],
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/brand/welcly-favicon-32.png", type: "image/png", sizes: "32x32" },
+    ],
     apple: "/brand/welcly-app-icon-512.png",
   },
 };
@@ -81,6 +85,7 @@ export default function RootLayout({
           Skip to content
         </a>
         {children}
+        <FaviconMotion />
         <SiteChrome />
         <div id="page-curtain" aria-hidden="true">
           <span>Welcly</span>

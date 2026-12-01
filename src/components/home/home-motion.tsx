@@ -13,12 +13,11 @@ export function HomeMotion() {
   useEffect(() => {
     const cleanups: Array<() => void> = [];
     const header = document.querySelector<HTMLElement>(".h2 .site-header");
-    const heroIntro = document.querySelector<HTMLElement>(".ph-intro");
+    const heroIntro = document.querySelector<HTMLElement>(".fd-stage");
     const heroImg = document.querySelector<HTMLElement>(".ph-hero-img");
     const closingSection = document.querySelector<HTMLElement>(".closing");
     const closingImg = document.querySelector<HTMLElement>(".closing-art-img");
     const rail = document.querySelector<HTMLElement>(".scroll-rail span");
-    const footerWord = document.querySelector<HTMLElement>(".footer-word");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const desktop = window.matchMedia("(min-width: 901px)").matches;
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -64,15 +63,6 @@ export function HomeMotion() {
         }
       }
 
-      if (!reduced && footerWord) {
-        const rect = footerWord.getBoundingClientRect();
-        if (rect.top < vh && rect.bottom > 0) {
-          const local = Math.min(1, Math.max(0, (vh - rect.top) / (vh * 0.85)));
-          const wght = Math.round(540 + local * 180);
-          const wdth = Math.round(104 + local * 18);
-          footerWord.style.fontVariationSettings = `"wght" ${wght}, "wdth" ${wdth}`;
-        }
-      }
     };
 
     gsap.ticker.add(onTicker);
@@ -82,7 +72,6 @@ export function HomeMotion() {
       header?.classList.remove("is-solid");
       if (heroImg) heroImg.style.transform = "";
       if (closingImg) closingImg.style.transform = "";
-      if (footerWord) footerWord.style.fontVariationSettings = "";
     });
 
     if (!reduced) {

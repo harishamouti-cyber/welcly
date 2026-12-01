@@ -45,6 +45,10 @@ export function Arrow({ diagonal = false }: { diagonal?: boolean }) {
 }
 
 /** The Welcly mark: the hub's enamel tile with its brass speech ring. Inline so it is crisp at any size. */
+/** One comma of the closing quote mark (the same outline as the 3D marks), unit scale. */
+export const QUOTE_COMMA =
+  "M-0.5 0A0.5 0.5 0 1 1 0.474 0.157C0.56 0.62 0.22 1.08 -0.38 1.3C-0.02 1 0.1 0.7 -0.05 0.497A0.5 0.5 0 0 1 -0.5 0Z";
+
 export function LogoMark({ size = 28, className }: { size?: number; className?: string }) {
   return (
     <svg
@@ -56,14 +60,10 @@ export function LogoMark({ size = 28, className }: { size?: number; className?: 
       focusable="false"
     >
       <rect x="4" y="4" width="56" height="56" rx="17" fill="#2438A8" />
-      <path
-        d="M34.4 43.6A13 13 0 1 1 43.6 34.4"
-        fill="none"
-        stroke="#E3B341"
-        strokeWidth="6.5"
-        strokeLinecap="round"
-      />
-      <circle cx="44.6" cy="44.6" r="4.4" fill="#E3B341" />
+      <g fill="#D9A83B">
+        <path transform="translate(22.5 26) scale(15)" d={QUOTE_COMMA} />
+        <path transform="translate(40.5 26) scale(15)" d={QUOTE_COMMA} />
+      </g>
     </svg>
   );
 }

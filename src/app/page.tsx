@@ -4,13 +4,15 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { MarketingMotion } from "@/components/marketing-motion";
-import { ProductHero } from "@/components/home/product-hero";
+import { FoldHero } from "@/components/home/fold-hero";
+import { QuoteBookend } from "@/components/home/quote-bookend";
+import "./fold.css";
 import { StudioShots } from "@/components/home/studio-shots";
 import { Quotes } from "@/components/home/quotes";
 import { FeatureVisual } from "@/components/home/feature-visual";
 import { Statement } from "@/components/home/statement";
 import { HomeMotion } from "@/components/home/home-motion";
-import { Playground, EmbedTabs } from "@/components/home/playground";
+import { Playground } from "@/components/home/playground";
 import { PLAN_LIMITS } from "@/lib/plans";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -119,7 +121,7 @@ export default function Home() {
       </div>
       <SiteHeader tone="hero" />
       <main id="main">
-        <ProductHero />
+        <FoldHero />
 
         <section className="band ed-showcase" id="how" aria-labelledby="showcase-title">
           <div className="band-head">
@@ -127,8 +129,8 @@ export default function Home() {
               Built for real shops, <em>not generic scripts.</em>
             </h2>
             <p>
-              Everything your store has already written — prices, sizing, shipping, returns,
-              products — becomes something visitors can simply ask.
+              Everything your store has already written, from prices and sizing to shipping
+              and returns, becomes something visitors can simply ask.
             </p>
           </div>
 
@@ -193,9 +195,9 @@ export default function Home() {
             <article className="ed-story-item is-wide">
               <div className="ed-canvas-frame is-cobalt-canvas" aria-hidden="true">
                 <div className="ed-canvas-inner ed-langs-inner">
-                  <p className="aw-msg is-visitor">Do you ship to Canada?</p>
+                  <p className="aw-msg is-visitor">Can I pause my subscription?</p>
                   <p className="aw-msg is-mae">
-                    Yes, we ship to Canada for £12 in 7 to 10 working days.
+                    Yes, any time, from your account page.
                   </p>
                   <p className="aw-msg is-visitor">¿Hacen envíos a México?</p>
                   <p className="aw-msg is-mae">
@@ -223,16 +225,13 @@ export default function Home() {
                 Everything else, <em>quietly handled.</em>
               </h2>
               <p>
-                Put it live on your store with one line of code. Works anywhere you can add HTML.
+                Goes live on your site in a couple of minutes. Works on any of these, and anywhere else you can paste a snippet.
               </p>
               <ul className="platforms">
                 {PLATFORMS.map((p) => (
                   <li key={p}>{p}</li>
                 ))}
               </ul>
-              <div className="ed-index-embed">
-                <EmbedTabs />
-              </div>
             </div>
             <dl className="ed-index-list">
               {INDEX_ITEMS.map(([title, body]) => (
@@ -369,7 +368,7 @@ export default function Home() {
             </article>
           </div>
           <p className="band-note">
-            Paid plans ($24–$199/mo) are coming soon — start free with Draft and no card.{" "}
+            Paid plans ($24 to $199 a month) are coming soon. Start free with Draft and no card.{" "}
             <Link className="text-link" href="/vs/chatbase">
               See Welcly vs Chatbase
             </Link>
@@ -392,15 +391,7 @@ export default function Home() {
         </section>
 
         <section className="closing is-art-closing" aria-labelledby="closing-title">
-          <div className="closing-art" aria-hidden="true">
-            <Image
-              src="/art/chapter-craft.jpg"
-              alt=""
-              fill
-              sizes="100vw"
-              className="closing-art-img"
-            />
-          </div>
+          <QuoteBookend />
           <div className="closing-copy">
             <h2 id="closing-title">
               Your website already has the answers. <em>Let it give them.</em>

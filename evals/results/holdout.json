@@ -1,14 +1,14 @@
 {
   "summary": {
-    "ran_at": "2026-11-29T19:21:20.162Z",
+    "ran_at": "2026-12-01T08:23:58.270Z",
     "mode": "model (tokenrouter)",
     "total": 30,
-    "right": 13,
+    "right": 15,
     "honest": 11,
-    "missed": 6,
+    "missed": 4,
     "wrong": 0,
     "made_up": 0,
-    "accuracy": "80.0%",
+    "accuracy": "86.7%",
     "made_up_rate": "0.0%"
   },
   "rows": [
@@ -16,7 +16,7 @@
       "site": "Rye & Crumb Bakery",
       "q": "What time do you open?",
       "verdict": "right",
-      "answer": "We open at 7am, Wednesday through Sunday, and close at 3pm. Anything you're hoping to pick up in the morning?"
+      "answer": "We open at 7am and close at 3pm, Wednesday through Sunday. Hope to see you in the morning."
     },
     {
       "site": "Rye & Crumb Bakery",
@@ -34,25 +34,25 @@
       "site": "Rye & Crumb Bakery",
       "q": "How many people does a 6 inch cake feed?",
       "verdict": "right",
-      "answer": "A 6 inch cake serves 8 people, and they start at £38. Just so you know, custom celebration cakes need 5 days notice. Would you like to know about flavours or di"
+      "answer": "A 6 inch cake serves 8 people, and it starts at £38."
     },
     {
       "site": "Rye & Crumb Bakery",
       "q": "Do you make gluten free cakes?",
       "verdict": "right",
-      "answer": "We can make gluten-free sponges, though our kitchen handles wheat, so we can't promise they're free from traces. Our 6 inch cakes serve 8 and start at £38. Woul"
+      "answer": "Yes, we can make gluten-free sponges for custom cakes, but our kitchen handles wheat, so we cannot promise they are free from traces."
     },
     {
       "site": "Rye & Crumb Bakery",
       "q": "Can you deliver a cake?",
       "verdict": "right",
-      "answer": "Yes, we do. We deliver cakes within 5 miles of the shop for £6. Would you like to know more about which cakes we can deliver?"
+      "answer": "Yes, we deliver cakes within 5 miles of the shop for £6."
     },
     {
       "site": "Rye & Crumb Bakery",
       "q": "Is your sourdough vegan?",
       "verdict": "right",
-      "answer": "Yes, our sourdough is vegan. It's made with flour, water and salt only."
+      "answer": "Yes, our sourdough is vegan — it's made with just flour, water and salt."
     },
     {
       "site": "Rye & Crumb Bakery",
@@ -76,19 +76,19 @@
       "site": "Hillside Motors",
       "q": "How much is an MOT?",
       "verdict": "right",
-      "answer": "An MOT with us is £45, and most tests take about an hour, so you're welcome to wait in our lounge. Would you like to book one in?"
+      "answer": "An MOT with us is £45, and most tests take about an hour. You're welcome to wait in our lounge while it's done."
     },
     {
       "site": "Hillside Motors",
       "q": "How long does an MOT take?",
       "verdict": "right",
-      "answer": "Most MOT tests take about an hour, and you're welcome to wait in our lounge while it's done. The test itself costs £45. Would you like to book one in?"
+      "answer": "Most MOT tests take about an hour, and you're welcome to wait in our lounge while it's done. The test itself costs £45."
     },
     {
       "site": "Hillside Motors",
       "q": "Can I wait while my car is tested?",
       "verdict": "right",
-      "answer": "Yes, you're welcome to wait — most tests take about an hour and you can wait in our lounge. If anything needs doing afterwards, we'll give you a quote before st"
+      "answer": "Yes, you're welcome to wait — most tests take about an hour and you can wait in our lounge. If anything needs doing afterwards, we'll give you a quote before an"
     },
     {
       "site": "Hillside Motors",
@@ -100,7 +100,7 @@
       "site": "Hillside Motors",
       "q": "Price of a full service?",
       "verdict": "right",
-      "answer": "A full service is £219, and we use manufacturer-approved parts so your warranty stays valid. Would you like to get one booked in?"
+      "answer": "A full service at Hillside Motors is £219. We use manufacturer-approved parts, so your warranty stays valid."
     },
     {
       "site": "Hillside Motors",
@@ -112,7 +112,7 @@
       "site": "Hillside Motors",
       "q": "Do you have a courtesy car?",
       "verdict": "right",
-      "answer": "Yes, we do have courtesy cars available, as long as you book at least 48 hours ahead. Would you like help arranging one for a service?"
+      "answer": "Yes, we do offer courtesy cars, as long as you book them 48 hours ahead."
     },
     {
       "site": "Hillside Motors",
@@ -136,7 +136,7 @@
       "site": "Petal Lane",
       "q": "Can I get flowers delivered today?",
       "verdict": "right",
-      "answer": "Yes, we can do same-day delivery in York if you order by 1pm. Bouquets start at £35, so just let me know what you have in mind and I will help you pick one."
+      "answer": "Yes, we can do same-day delivery in York if you get your order in by 1pm. Bouquets start at £35, so just let me know what you have in mind."
     },
     {
       "site": "Petal Lane",
@@ -148,25 +148,25 @@
       "site": "Petal Lane",
       "q": "How much are wedding flowers?",
       "verdict": "right",
-      "answer": "Our wedding flowers are designed from £600, and we'd recommend booking a free consultation at least 3 months before your date. Would you like to tell me a littl"
+      "answer": "Our wedding flowers start from £600, and we'd love to talk through your plans — it's best to book a free consultation at least 3 months before your wedding date"
     },
     {
       "site": "Petal Lane",
       "q": "Is the wedding consultation free?",
       "verdict": "right",
-      "answer": "Yes, it is. The wedding consultation is free, and you'll want to book it at least 3 months before your wedding date. Wedding flowers are designed from £600. Is "
+      "answer": "Yes, it is. We offer a free wedding consultation, and we just ask that you book it at least 3 months before your wedding date. Our wedding flowers are designed "
     },
     {
       "site": "Petal Lane",
       "q": "How do I keep my flowers fresh?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "verdict": "right",
+      "answer": "Trim the stems and change the water every two days, and keep your bouquet away from direct sunlight and fruit bowls. That should help them last noticeably longe"
     },
     {
       "site": "Petal Lane",
       "q": "Should I keep flowers in the sun?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "verdict": "right",
+      "answer": "Best to keep them out of direct sun — our flower care guidance is to keep bouquets away from direct sunlight and fruit bowls. Trim the stems and change the wate"
     },
     {
       "site": "Petal Lane",
