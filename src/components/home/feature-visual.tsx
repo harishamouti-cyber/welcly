@@ -6,10 +6,10 @@ export function FeatureVisual({ id }: { id: FeatureId }) {
     case "grounded":
       return (
         <div className="fv fv-chat">
-          <p className="fv-msg is-me">Do you ship to Canada?</p>
+          <p className="fv-msg is-me">Is the decaf Swiss Water processed?</p>
           <p className="fv-msg">
-            Yes. We ship across the United Kingdom and to Canada, 7 to 10 working days.
-            <span className="fv-src">Source: /shipping</span>
+            Yes, every batch of our decaf is Swiss Water processed.
+            <span className="fv-src">Source: /faq</span>
           </p>
           <p className="fv-msg is-me">Do you price match?</p>
           <p className="fv-msg">I don’t know, the site doesn’t say. Want the team to email you?</p>

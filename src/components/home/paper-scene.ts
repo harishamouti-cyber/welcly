@@ -126,7 +126,7 @@ function drawPage(spec: PageSpec, serif: string, sans: string) {
 export function createPaperScene(
   canvas: HTMLCanvasElement,
   pages: PageSpec[],
-  opts: { mobile: boolean },
+  opts: { mobile: boolean; framing?: { x: number; y: number; s: number } },
 ) {
   const renderer = new WebGLRenderer({
     canvas,
@@ -248,6 +248,7 @@ export function createPaperScene(
   // Group framing per layout. Hero holds the sculpture right of the headline; the fold moves it left of the chat.
   let mobile = opts.mobile;
   const frame = (p: number) => {
+    if (opts.framing) return opts.framing;
     const t = smooth(p, 0.08, 0.3);
     return mobile
       ? { x: 0, y: mix(-2.35, 0.5, t), s: mix(0.74, 0.7, t) }

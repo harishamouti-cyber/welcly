@@ -13,7 +13,7 @@ gsap.registerPlugin(ScrollTrigger);
 const SENTENCE = "We ship to Canada for £12, in 7 to 10 working days.";
 
 // Pages of Northbank Coffee, an example shop. The first one carries the sentence that answers.
-const PAGES: PageSpec[] = [
+export const PAGES: PageSpec[] = [
   {
     url: "northbank.coffee/shipping",
     title: "Shipping & returns",

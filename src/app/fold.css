@@ -401,3 +401,37 @@
     height: 196px;
   }
 }
+
+/* Closing bookend: the paper sculpture at rest */
+.closing-paper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.closing-paper.is-ready {
+  opacity: 1;
+}
+@media (max-width: 899px) {
+  .closing-paper {
+    display: none;
+  }
+}
+.closing.is-art-closing {
+  background:
+    radial-gradient(36% 70% at 80% 50%, color-mix(in srgb, var(--brass) 14%, transparent), transparent 70%),
+    radial-gradient(70% 100% at 78% 50%, color-mix(in srgb, var(--paper) 7%, var(--ink)), var(--ink) 72%);
+}
+@media (min-width: 900px) {
+  .closing.is-art-closing {
+    min-height: 560px;
+    align-content: center;
+  }
+  .closing.is-art-closing .closing-copy {
+    max-width: 58%;
+  }
+}

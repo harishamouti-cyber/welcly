@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { MarketingMotion } from "@/components/marketing-motion";
 import { FoldHero } from "@/components/home/fold-hero";
+import { PaperBookend } from "@/components/home/paper-bookend";
 import "./fold.css";
 import { StudioShots } from "@/components/home/studio-shots";
 import { Quotes } from "@/components/home/quotes";
@@ -128,8 +129,8 @@ export default function Home() {
               Built for real shops, <em>not generic scripts.</em>
             </h2>
             <p>
-              Everything your store has already written — prices, sizing, shipping, returns,
-              products — becomes something visitors can simply ask.
+              Everything your store has already written, from prices and sizing to shipping
+              and returns, becomes something visitors can simply ask.
             </p>
           </div>
 
@@ -194,9 +195,9 @@ export default function Home() {
             <article className="ed-story-item is-wide">
               <div className="ed-canvas-frame is-cobalt-canvas" aria-hidden="true">
                 <div className="ed-canvas-inner ed-langs-inner">
-                  <p className="aw-msg is-visitor">Do you ship to Canada?</p>
+                  <p className="aw-msg is-visitor">Can I pause my subscription?</p>
                   <p className="aw-msg is-mae">
-                    Yes, we ship to Canada for £12 in 7 to 10 working days.
+                    Yes, any time, from your account page.
                   </p>
                   <p className="aw-msg is-visitor">¿Hacen envíos a México?</p>
                   <p className="aw-msg is-mae">
@@ -370,7 +371,7 @@ export default function Home() {
             </article>
           </div>
           <p className="band-note">
-            Paid plans ($24–$199/mo) are coming soon — start free with Draft and no card.{" "}
+            Paid plans ($24 to $199 a month) are coming soon. Start free with Draft and no card.{" "}
             <Link className="text-link" href="/vs/chatbase">
               See Welcly vs Chatbase
             </Link>
@@ -393,15 +394,7 @@ export default function Home() {
         </section>
 
         <section className="closing is-art-closing" aria-labelledby="closing-title">
-          <div className="closing-art" aria-hidden="true">
-            <Image
-              src="/art/chapter-craft.jpg"
-              alt=""
-              fill
-              sizes="100vw"
-              className="closing-art-img"
-            />
-          </div>
+          <PaperBookend />
           <div className="closing-copy">
             <h2 id="closing-title">
               Your website already has the answers. <em>Let it give them.</em>
