@@ -16,6 +16,19 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 const MANIFESTO =
   "Welcly reads the pages you already published. It answers your visitors in your own words, at any hour. It shows the page every answer came from. And when the page is silent, it says so.";
 
+const STORY = [
+  ["11:04 pm. A visitor asks.", "Your shop is closed. Your website isn’t."],
+  ["It reads your pages.", "Only the public pages on your own site."],
+  [
+    "It answers, with the page.",
+    "Your words, and a link to where they came from.",
+  ],
+  [
+    "Not on your pages? It says so.",
+    "No guessing. It takes an email so you can reply.",
+  ],
+] as const;
+
 const FAQ = [
   [
     "Do I need to write answers myself?",
@@ -104,8 +117,25 @@ export default function Home() {
               </Link>
             </div>
           </div>
-          <div className="ap-hero-phone">
-            <PhoneChat />
+        </section>
+
+        {/* Scroll story: the conversation plays out on the phone */}
+        <section className="ap-story" aria-label="How a conversation goes">
+          <div className="ap-story-stage">
+            <ol className="ap-caps">
+              {STORY.map(([t, b], i) => (
+                <li key={t} data-cap={i}>
+                  <span className="ap-cap-n" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <h3>{t}</h3>
+                  <p>{b}</p>
+                </li>
+              ))}
+            </ol>
+            <div className="ap-hero-phone">
+              <PhoneChat />
+            </div>
           </div>
         </section>
 
@@ -127,7 +157,7 @@ export default function Home() {
               Get the highlights.
             </h2>
             <div className="ap-grid">
-              <article className="ap-tile is-wide">
+              <article className="ap-tile is-wide" data-anim="cite">
                 <div>
                   <h3>Every answer shows its page.</h3>
                   <p>
@@ -143,11 +173,19 @@ export default function Home() {
                   </div>
                 </div>
               </article>
-              <article className="ap-tile is-dark">
-                <p className="ap-big">1 min</p>
+              <article className="ap-tile is-dark" data-anim="count">
+                <p className="ap-big">
+                  <span className="ap-count" data-to="60">
+                    60
+                  </span>
+                  <span className="ap-unit">sec</span>
+                </p>
+                <div className="ap-bar" aria-hidden="true">
+                  <span />
+                </div>
                 <h3>From pasting your website to a working chatbot.</h3>
               </article>
-              <article className="ap-tile">
+              <article className="ap-tile" data-anim="rows">
                 <h3>Public pages only.</h3>
                 <p>
                   Only the site you paste. Nothing behind a login, nothing from
@@ -168,7 +206,7 @@ export default function Home() {
                   </li>
                 </ul>
               </article>
-              <article className="ap-tile">
+              <article className="ap-tile" data-anim="langs">
                 <h3>Speaks their language.</h3>
                 <p>Pages in one language, visitors in many.</p>
                 <p className="ap-langs" aria-hidden="true">
@@ -179,7 +217,7 @@ export default function Home() {
                   <span>Olá</span>
                 </p>
               </article>
-              <article className="ap-tile">
+              <article className="ap-tile" data-anim="rows">
                 <h3>Answer once.</h3>
                 <p>
                   Questions it couldn’t answer are grouped in your Studio. Write
@@ -188,11 +226,21 @@ export default function Home() {
                 <ul className="ap-pages">
                   <li>
                     <span>Gift cards?</span>
-                    <b>6 times</b>
+                    <b>
+                      <span className="ap-count" data-to="6">
+                        6
+                      </span>{" "}
+                      times
+                    </b>
                   </li>
                   <li>
                     <span>Swiss Water decaf?</span>
-                    <b>3 times</b>
+                    <b>
+                      <span className="ap-count" data-to="3">
+                        3
+                      </span>{" "}
+                      times
+                    </b>
                   </li>
                 </ul>
               </article>

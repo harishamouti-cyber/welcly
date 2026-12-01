@@ -1,6 +1,9 @@
 import { LogoMark } from "@/components/brand";
 
-/** A phone with the Welcly chatbot open on a shop's site. Pure markup, drawn in CSS. */
+/**
+ * A phone with the Welcly chatbot open on a shop's site. Pure markup, drawn in CSS.
+ * Each message carries `data-step` so the scroll story can play the conversation in order.
+ */
 export function PhoneChat() {
   return (
     <div
@@ -16,21 +19,35 @@ export function PhoneChat() {
             <p className="ap-chat-name">Northbank Coffee</p>
             <p className="ap-chat-meta">Answers from northbank.coffee</p>
           </div>
+          <span className="ap-chat-time">11:04 pm</span>
         </div>
         <div className="ap-chat-log">
-          <p className="ap-b is-me">Do you ship to Canada?</p>
-          <div className="ap-b is-bot">
-            <p>Yes. Canada is £12 and takes 7 to 10 working days.</p>
-            <p className="ap-b-src">Shipping and returns</p>
+          <p className="ap-b is-me" data-step="1">
+            Do you ship to Canada?
+          </p>
+          <div className="ap-slot">
+            <p className="ap-typing" data-step="2">
+              <i />
+              <i />
+              <i />
+            </p>
+            <div className="ap-b is-bot" data-step="3">
+              <p>Yes. Canada is £12 and takes 7 to 10 working days.</p>
+              <p className="ap-b-src" data-step="4">
+                Shipping and returns
+              </p>
+            </div>
           </div>
-          <p className="ap-b is-me">Do you sell gift cards?</p>
-          <div className="ap-b is-bot">
+          <p className="ap-b is-me" data-step="5">
+            Do you sell gift cards?
+          </p>
+          <div className="ap-b is-bot" data-step="6">
             <p>
-              I don’t know. It isn’t on Northbank’s pages, so I won’t guess.
-              Leave your email and they’ll reply.
+              I don’t know. It isn’t on Northbank’s pages, so I won’t guess. Leave your email and
+              they’ll reply.
             </p>
           </div>
-          <p className="ap-email">
+          <p className="ap-email" data-step="7">
             <span>you@email.com</span>
             <span className="ap-email-btn">Send</span>
           </p>

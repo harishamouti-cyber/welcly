@@ -19,6 +19,12 @@ The owner asked to drop the Vercel/Linear look and make the homepage "like Apple
 | Laptop | scroll | scale 0.82 -> 1, yPercent 6 -> 0 | scrub 0.6, top 80% to top 10% | same | static |
 | Questions + | open | rotate 45deg | 0.25s | same | instant |
 
+### v11.1 (2026-12-02, owner: "too much white space; more scrollytelling; animate every card")
+- Spacing tightened: sections 88px (64px on phones), pinned screens 82 to 88svh, tiles min 280px.
+- Scroll story (`.ap-story`): the phone pins beside four captions; scrolling plays the chat in order (question, typing dots, answer, source link pulse, second question, "I don't know", email field). Captions light up in turn (desktop: earlier ones dim to 0.28; phones: one caption at a time above the phone). +=280% desktop, +=220% phones.
+- Every tile has its own entrance on scroll (once, top 85%): tile rises (y 48, scale 0.96, 1s expo.out, staggered 0.08s per column), then: source tile bubbles pop in with back.out and the source fades up; the "60 sec" tile counts 0 to 60 while a blue bar fills (1.6s); the pages and missed-questions tiles slide rows in (0.12s stagger), pop the In/Out pills and count the totals up; the language tile pops its greetings, which then drift gently (sine, yoyo). Tiles lift 6px on hover (fine pointer).
+- Section titles and ledes rise in once (y 32, 1s expo.out); plans rise in with 0.1s stagger; the laptop also tilts from rotateX 14deg to flat.
+
 ## Version 10 changes (2026-12-02, dark minimal, chosen by the owner)
 The owner rejected v9 (film) and chose "dark and minimal tech, like Linear, Vercel or Raycast", while saying the old colours were too dark (the navy, cream and brass). v10 uses a neutral near-black and one bright blue. No photos, no film, no serif on the homepage.
 - Homepage tokens (scoped to `.dk` in `src/app/dark.css`): bg `#08090A`, surface `#0F1012`, surface 2 `#16171A`, hairline `rgba(255,255,255,0.08)` / `0.14`, text `#F4F5F6`, mute `#8B9099`, accent `#6E8BFF` (a lighter Welcly blue that reads on black). Primary buttons are near-white with dark text. A soft blue radial light sits above the hero and the closing band.

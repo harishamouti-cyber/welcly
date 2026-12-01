@@ -47,7 +47,7 @@
   line-height: 1.4;
   color: var(--ap-mute);
   max-width: 34em;
-  margin: 0 auto 48px;
+  margin: 0 auto 32px;
 }
 .ap-grey {
   color: var(--ap-mute);
@@ -132,7 +132,8 @@
 
 /* ---------- Hero ---------- */
 .ap-hero {
-  padding-top: 64px;
+  padding-top: 56px;
+  padding-bottom: 24px;
   text-align: center;
   overflow: hidden;
 }
@@ -162,7 +163,6 @@
   gap: 16px 32px;
 }
 .ap-hero-phone {
-  margin-top: 48px;
   display: flex;
   justify-content: center;
   transform-origin: 50% 0;
@@ -177,9 +177,6 @@
   }
   .ap-hero-copy > :nth-child(3) {
     animation-delay: 0.2s;
-  }
-  .ap-hero-phone .ap-phone {
-    animation: ap-rise 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
   }
 }
 @keyframes ap-rise {
@@ -301,7 +298,7 @@
 
 /* ---------- Manifesto (black, pinned) ---------- */
 .ap-read {
-  min-height: 100svh;
+  min-height: 88svh;
   display: grid;
   place-items: center;
   background: var(--ap-black);
@@ -322,10 +319,10 @@
 /* ---------- Tiles ---------- */
 .ap-tiles {
   background: var(--ap-bg2);
-  padding-block: 128px;
+  padding-block: 88px;
 }
 .ap-tiles .ap-sec-t {
-  margin-bottom: 48px;
+  margin-bottom: 32px;
 }
 .ap-grid {
   display: grid;
@@ -339,8 +336,17 @@
   display: grid;
   align-content: start;
   gap: 12px;
-  min-height: 320px;
+  min-height: 280px;
   overflow: hidden;
+  transition:
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ap-tile:hover {
+    transform: translateY(-6px) scale(1.01);
+    box-shadow: 0 32px 64px -32px rgba(0, 0, 0, 0.22);
+  }
 }
 .ap-tile.is-wide {
   grid-column: span 2;
@@ -435,12 +441,12 @@
 
 /* ---------- I don't know (pinned) ---------- */
 .ap-idk {
-  min-height: 100svh;
+  min-height: 82svh;
   display: grid;
   place-content: center;
   justify-items: center;
   text-align: center;
-  padding: 96px max(var(--margin), 22px);
+  padding: 48px max(var(--margin), 22px);
   overflow: hidden;
   background: var(--ap-bg);
 }
@@ -456,7 +462,7 @@
   will-change: transform;
 }
 .ap-idk-sub {
-  margin-top: 32px;
+  margin-top: 24px;
   max-width: 30em;
   font-size: clamp(1.125rem, 1.8vw, 1.3rem);
   color: var(--ap-mute);
@@ -466,8 +472,11 @@
 /* ---------- Studio laptop ---------- */
 .ap-studio {
   background: var(--ap-bg2);
-  padding-block: 128px 96px;
+  padding-block: 88px 64px;
   overflow: hidden;
+}
+.ap-studio {
+  perspective: 1600px;
 }
 .ap-laptop {
   width: min(1000px, 92vw);
@@ -510,13 +519,13 @@
 
 /* ---------- Try ---------- */
 .ap-try {
-  padding-block: 128px;
+  padding-block: 88px;
 }
 
 /* ---------- Start ---------- */
 .ap-start {
   background: var(--ap-bg2);
-  padding-block: 128px;
+  padding-block: 88px;
 }
 .ap-create {
   max-width: 560px;
@@ -554,7 +563,7 @@
 
 /* ---------- Pricing ---------- */
 .ap-prices {
-  padding-block: 128px;
+  padding-block: 88px;
 }
 .ap-plans {
   list-style: none;
@@ -600,7 +609,7 @@
 /* ---------- FAQ ---------- */
 .ap-faq {
   background: var(--ap-bg2);
-  padding-block: 128px;
+  padding-block: 88px;
 }
 .ap-faq-in {
   max-width: 760px;
@@ -695,7 +704,7 @@
   .ap-start,
   .ap-prices,
   .ap-faq {
-    padding-block: 80px;
+    padding-block: 64px;
   }
   .ap .url-row {
     border-radius: 20px;
@@ -706,5 +715,167 @@
   .ap-btn,
   .ap-faq summary::after {
     transition: none;
+  }
+}
+
+/* ---------- Scroll story ---------- */
+.ap-story {
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  padding: 24px max(var(--margin), 22px);
+  overflow: hidden;
+}
+.ap-story-stage {
+  width: 100%;
+  max-width: var(--ap-max);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 64px;
+  align-items: center;
+}
+.ap-caps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 32px;
+}
+.ap-caps h3 {
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+.ap-caps p {
+  font-size: 17px;
+  color: var(--ap-mute);
+}
+.ap-cap-n {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  background: var(--ap-blue);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ap-story .ap-phone {
+  width: min(340px, 80vw);
+}
+.ap-chat-time {
+  white-space: nowrap;
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--ap-mute);
+}
+.ap-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.ap-typing {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: #fff;
+}
+.ap.is-live .ap-typing {
+  display: inline-flex;
+}
+.ap-typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #b0b0b5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ap-typing i {
+    animation: ap-dot 1s ease-in-out infinite;
+  }
+  .ap-typing i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .ap-typing i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+@keyframes ap-dot {
+  50% {
+    transform: translateY(-4px);
+    opacity: 0.5;
+  }
+}
+.ap-slot .ap-b.is-bot {
+  align-self: flex-start;
+}
+.ap-b-src {
+  transform-origin: 0 50%;
+}
+
+/* Counter tile */
+.ap-big {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.ap-unit {
+  font-size: 0.4em;
+  letter-spacing: -0.02em;
+}
+.ap-count {
+  font-variant-numeric: tabular-nums;
+}
+.ap-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.ap-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0071e3, #42a1ff);
+  transform-origin: 0 50%;
+}
+
+@media (max-width: 767px) {
+  .ap-story {
+    padding-top: 16px;
+  }
+  .ap-story-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    justify-items: center;
+  }
+  /* On phones one caption shows at a time, above the phone. */
+  .ap-caps {
+    display: grid;
+    width: 100%;
+    text-align: center;
+  }
+  .ap.is-live .ap-caps li {
+    grid-area: 1 / 1;
+  }
+  .ap-caps h3 {
+    font-size: 1.375rem;
+  }
+  .ap-caps p {
+    font-size: 15px;
+  }
+  .ap-cap-n {
+    margin-bottom: 6px;
+  }
+  .ap-story .ap-phone {
+    width: min(270px, 70vw);
   }
 }
