@@ -4,6 +4,22 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## Version 10 changes (2026-12-02, dark minimal, chosen by the owner)
+The owner rejected v9 (film) and chose "dark and minimal tech, like Linear, Vercel or Raycast", while saying the old colours were too dark (the navy, cream and brass). v10 uses a neutral near-black and one bright blue. No photos, no film, no serif on the homepage.
+- Homepage tokens (scoped to `.dk` in `src/app/dark.css`): bg `#08090A`, surface `#0F1012`, surface 2 `#16171A`, hairline `rgba(255,255,255,0.08)` / `0.14`, text `#F4F5F6`, mute `#8B9099`, accent `#6E8BFF` (a lighter Welcly blue that reads on black). Primary buttons are near-white with dark text. A soft blue radial light sits above the hero and the closing band.
+- Hero: centred pill (sample shop), headline "The chatbot that only says what your website says." with a white-to-grey text gradient, sub, URL field, then the real Studio (dark mode screenshot) tilted back 22deg and flattening as you scroll, fading into the page.
+- Then: platforms row, a bento grid of five cards with small product UI and a pointer spotlight, the sample-shop demo on a dark stage, a Studio split with a screenshot, pricing cards (Pro outlined in blue), questions, closing "Paste your website."
+- Studio dark mode now uses the same neutral near-black (`#0B0C0E` / `#141518` / `#25272C`, accent `#6E8BFF`) instead of navy, and Studio titles are Geist 600 (no serif).
+
+### Motion Spec Table (v10)
+| Element | Trigger | From -> To | Duration / Ease | Mobile | Reduced motion |
+|---|---|---|---|---|---|
+| Hero pill, h1, sub, field | load | opacity 0 -> 1, y 16 -> 0, 0.08s stagger | 0.9s expo-out curve | same | static |
+| Hero Studio shot | load, then scroll | rise in (1.2s, delay 0.3s); rotateX 22deg -> 0, scale 0.94 -> 1 | scrub 0.6, top 85% to top 15% | flat, rise only | flat, static |
+| Card spotlight | pointer move (fine pointer) | circle follows pointer (transform), fades in | 0.35s opacity | off | off |
+| Card border, pill, field focus | hover/focus | border brightens | 0.25s | same | instant |
+| Demo, questions + | as v8 | | | | |
+
 ## Version 9 changes (2026-12-02, "After hours", requested by the owner)
 The owner rejected v8's book style as too plain. v9 keeps v8's logo, demo and Studio work but replaces the homepage with a dark, cinematic, product-first page, using the method from the owner's reference video (a start frame and an end frame with camera motion between, played by scroll) built from free stock film instead of paid AI video.
 - Film hero (`cine/film-hero.tsx`): a real street at night (Pexels 3542109, free licence, credits in `public/photos/CREDITS.md`), silent, 1920x1080 at 2.6 Mbps for desktop and 854x480 for phones, poster frame first, played only while on screen. Headline: "Your shop closes at six. Your website doesn’t." Scrolling pins the film, pushes the camera in, lifts the headline away and brings a chat answering a visitor at 11:04 pm into focus (one answer with its source page, one honest "I don't know").

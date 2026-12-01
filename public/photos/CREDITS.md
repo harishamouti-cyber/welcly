@@ -17,7 +17,3 @@ Warm natural light; people and places in shops. Used with Unsplash License.
 
 Processed in-app as next/image with AVIF/WebP where supported. B&W + moss tint applied in CSS for expanding panels.
 
-## Film
-| File | Subject | Source |
-| --- | --- | --- |
-| `public/film/street-*.mp4`, `street-poster.jpg` | A street in London at night (shopfronts, lanterns) | Pexels video 3542109, https://www.pexels.com/video/a-street-in-london-at-night-3542109/ (Pexels License, free for commercial use). Re-encoded without audio at 1920x1080 and 854x480. |

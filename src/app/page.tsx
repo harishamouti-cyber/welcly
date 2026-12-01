@@ -6,50 +6,22 @@ import { SiteFooter } from "@/components/site-footer";
 import { MarketingMotion } from "@/components/marketing-motion";
 import { CreateMae } from "@/components/create-mae";
 import { CounterDemo } from "@/components/book/counter-demo";
-import { FilmHero } from "@/components/cine/film-hero";
+import { HeroShot } from "@/components/dark/hero-shot";
+import { Spotlight } from "@/components/dark/spotlight";
 import { Quotes } from "@/components/home/quotes";
 import { PLAN_LIMITS } from "@/lib/plans";
-import "./cine.css";
+import "./dark.css";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-const STEPS = [
-  [
-    "Paste your website",
-    "Any site you own: Shopify, Squarespace, Wix, WordPress or your own.",
-  ],
-  [
-    "It reads your public pages",
-    "Only that site, only pages anyone can see. About a minute.",
-  ],
-  [
-    "Put one line on your site",
-    "Copy one script tag. It shows up in the corner, in your colours.",
-  ],
-] as const;
-
-const PROMISES = [
-  [
-    "Every answer shows its page",
-    "Visitors can open the exact page an answer came from. So can you.",
-  ],
-  [
-    "It never guesses a price",
-    "If a fact isn’t on your pages, it says “I don’t know” and asks for an email.",
-  ],
-  [
-    "Nothing behind a login",
-    "Public pages on the site you pasted. Nothing from the rest of the internet.",
-  ],
-] as const;
-
-const SHOPS = [
-  ["cafe.jpg", "Cafés", "Hours, oat milk, the Sunday menu."],
-  ["salon.jpg", "Salons", "Prices, free slots, what to bring."],
-  ["boutique-clean.jpg", "Boutiques", "Sizing, stock, returns."],
-  ["clinic.jpg", "Practices", "Insurance, parking, first visits."],
-  ["studio.jpg", "Workshops", "Lead times, custom orders."],
-] as const;
+const PLATFORMS = [
+  "Shopify",
+  "Squarespace",
+  "Wix",
+  "WordPress",
+  "Webflow",
+  "Framer",
+];
 
 const FAQ = [
   [
@@ -85,178 +57,251 @@ export default function Home() {
       "Draft",
       "$0",
       "Free while you try it",
-      `${draft.chatbots} chatbot`,
-      `${draft.messages} messages a month`,
+      [
+        `${draft.chatbots} chatbot`,
+        `${draft.messages} messages a month`,
+        "Answers with sources",
+      ],
     ],
     [
       "Pro",
       `$${pro.priceUsd}`,
-      "a month",
-      `${pro.chatbots} chatbots`,
-      `${pro.messages.toLocaleString("en-US")} messages a month`,
+      "per month",
+      [
+        `${pro.chatbots} chatbots`,
+        `${pro.messages.toLocaleString("en-US")} messages a month`,
+        "Remove the Welcly badge",
+      ],
     ],
     [
       "Growth",
       `$${growth.priceUsd}`,
-      "a month",
-      `${growth.chatbots} chatbots`,
-      `${growth.messages.toLocaleString("en-US")} messages, Shopify sync`,
+      "per month",
+      [
+        `${growth.chatbots} chatbots`,
+        `${growth.messages.toLocaleString("en-US")} messages a month`,
+        "Shopify sync and sales",
+      ],
     ],
     [
       "Scale",
       `$${scale.priceUsd}`,
-      "a month",
-      `${scale.chatbots} chatbots`,
-      `${scale.messages.toLocaleString("en-US")} messages, team invites`,
+      "per month",
+      [
+        `${scale.chatbots} chatbots`,
+        `${scale.messages.toLocaleString("en-US")} messages a month`,
+        "Team invites",
+      ],
     ],
   ] as const;
 
   return (
-    <div className="cn">
+    <div className="dk">
       <SiteHeader tone="hero" />
       <main id="main">
-        <FilmHero />
-
-        <section className="cn-start" id="start" aria-labelledby="start-t">
-          <div className="cn-in">
-            <h2 id="start-t">Live on your site in a minute.</h2>
-            <ol className="cn-steps">
-              {STEPS.map(([t, b], i) => (
-                <li key={t}>
-                  <span className="cn-step-n" aria-hidden="true">
-                    {i + 1}
-                  </span>
-                  <h3>{t}</h3>
-                  <p>{b}</p>
-                </li>
-              ))}
-            </ol>
-            <div className="cn-create">
-              <CreateMae />
+        <section className="dk-hero" aria-labelledby="dk-h1">
+          <div className="dk-in dk-hero-copy">
+            <Link className="dk-pill" href="/example">
+              <span className="dk-pill-dot" aria-hidden="true" />
+              Try the sample shop, no sign-up
+            </Link>
+            <h1 id="dk-h1">
+              The chatbot that only says what your website says.
+            </h1>
+            <p className="dk-sub">
+              Paste your website. Welcly reads your public pages and answers
+              visitors with the page each answer came from. If it isn’t written
+              down, it says “I don’t know.”
+            </p>
+            <div className="dk-create" id="start">
+              <CreateMae compact />
             </div>
+          </div>
+          <div className="dk-in">
+            <HeroShot />
           </div>
         </section>
 
-        <section className="cn-try" id="try" aria-labelledby="try-t">
-          <div className="cn-in cn-try-grid">
-            <div className="cn-try-copy">
-              <h2 id="try-t">Ask it something.</h2>
-              <p>
-                This is a sample coffee shop. Pick a question and watch it find
-                the sentence on the page before it answers. One question isn’t
-                on the page.
-              </p>
-            </div>
-            <CounterDemo />
-          </div>
-        </section>
-
-        <section className="cn-promise" aria-labelledby="promise-t">
-          <div className="cn-in">
-            <h2 id="promise-t">
-              No page,
-              <br />
-              no answer.
-            </h2>
-            <ul>
-              {PROMISES.map(([t, b]) => (
-                <li key={t}>
-                  <h3>{t}</h3>
-                  <p>{b}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section className="cn-studio" aria-labelledby="studio-t">
-          <div className="cn-in">
-            <div className="cn-head">
-              <h2 id="studio-t">A quiet Studio for you.</h2>
-              <p>
-                See what visitors asked, answer the questions it couldn’t, and
-                leave out any page. The live chatbot sits beside every screen.
-              </p>
-            </div>
-            <div className="cn-shots">
-              <figure>
-                <Image
-                  src="/studio/v8-home.jpg"
-                  alt="Welcly Studio home: a setup checklist and the live chatbot beside it."
-                  width={1440}
-                  height={900}
-                  sizes="(max-width: 900px) 100vw, 60vw"
-                />
-              </figure>
-              <figure>
-                <Image
-                  src="/studio/v8-knowledge.jpg"
-                  alt="Welcly Studio knowledge: every page the chatbot reads, each with a Leave out button."
-                  width={1440}
-                  height={900}
-                  sizes="(max-width: 900px) 100vw, 40vw"
-                />
-              </figure>
-            </div>
-          </div>
-        </section>
-
-        <section className="cn-shops" aria-labelledby="shops-t">
-          <div className="cn-in">
-            <h2 id="shops-t">For any business with a website.</h2>
-          </div>
+        <section className="dk-platforms" aria-label="Works on">
+          <p>Works on any site you can paste one line into</p>
           <ul>
-            {SHOPS.map(([src, name, asks]) => (
-              <li key={src}>
-                <Image
-                  src={`/photos/${src}`}
-                  alt=""
-                  width={560}
-                  height={700}
-                  sizes="(max-width: 700px) 72vw, 22vw"
-                />
-                <p className="cn-shop-n">{name}</p>
-                <p className="cn-shop-a">{asks}</p>
-              </li>
+            {PLATFORMS.map((p) => (
+              <li key={p}>{p}</li>
             ))}
           </ul>
         </section>
 
-        <Quotes />
-
-        <section className="cn-prices" id="pricing" aria-labelledby="prices-t">
-          <div className="cn-in">
-            <div className="cn-head">
-              <h2 id="prices-t">Simple prices.</h2>
+        <section className="dk-sec" id="how" aria-labelledby="bento-t">
+          <div className="dk-in">
+            <div className="dk-head">
+              <h2 id="bento-t">Built so you can trust every answer.</h2>
               <p>
-                One message is one message on every plan, with no seat fees. It
-                never goes silent at the limit. Paid plans are coming soon.
+                Most chatbots guess. Welcly answers only from pages you
+                published, shows where each answer came from, and hands the rest
+                to you.
               </p>
             </div>
-            <ul className="cn-plans">
-              {plans.map(([name, price, per, bots, msgs]) => (
+            <div className="dk-bento">
+              <article className="dk-card is-wide">
+                <div className="dk-card-ui">
+                  <p className="ui-q">Can I return an opened bag?</p>
+                  <div className="ui-a">
+                    <p>Only unopened bags can be returned, within 30 days.</p>
+                    <p className="ui-src">northbank.coffee/shipping</p>
+                  </div>
+                </div>
+                <h3>Every answer shows its page</h3>
+                <p>
+                  Visitors can open the exact page an answer came from. So can
+                  you.
+                </p>
+              </article>
+              <article className="dk-card">
+                <div className="dk-card-ui">
+                  <p className="ui-q">Do you sell gift cards?</p>
+                  <div className="ui-a">
+                    <p>I don’t know. It isn’t on the site. Leave your email?</p>
+                  </div>
+                </div>
+                <h3>It never guesses</h3>
+                <p>
+                  No invented prices or policies. It asks for an email instead.
+                </p>
+              </article>
+              <article className="dk-card">
+                <div className="dk-card-ui ui-list">
+                  <p>
+                    <span>Shipping and returns</span>
+                    <i className="is-on">In</i>
+                  </p>
+                  <p>
+                    <span>Wholesale prices</span>
+                    <i>Out</i>
+                  </p>
+                  <p>
+                    <span>Café hours</span>
+                    <i className="is-on">In</i>
+                  </p>
+                </div>
+                <h3>You choose what it reads</h3>
+                <p>
+                  Public pages on your site only. Leave any page out with one
+                  click.
+                </p>
+              </article>
+              <article className="dk-card">
+                <div className="dk-card-ui ui-list">
+                  <p>
+                    <span>Do you sell gift cards?</span>
+                    <b>6×</b>
+                  </p>
+                  <p>
+                    <span>Is the decaf Swiss Water?</span>
+                    <b>3×</b>
+                  </p>
+                  <p>
+                    <span>Delivery to Lisbon?</span>
+                    <b>2×</b>
+                  </p>
+                </div>
+                <h3>Answer once, it remembers</h3>
+                <p>
+                  Missed questions are grouped in your Studio. Write the answer
+                  once.
+                </p>
+              </article>
+              <article className="dk-card">
+                <div className="dk-card-ui">
+                  <p className="ui-q">¿Hacen envíos a México?</p>
+                  <div className="ui-a">
+                    <p>
+                      La página de envíos no lo menciona. ¿Me deja su correo?
+                    </p>
+                  </div>
+                </div>
+                <h3>Replies in their language</h3>
+                <p>Your pages in one language, your visitors in many.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section className="dk-sec dk-try" id="try" aria-labelledby="try-t">
+          <div className="dk-in">
+            <div className="dk-head is-center">
+              <h2 id="try-t">Ask the sample shop.</h2>
+              <p>
+                Pick a question and watch it find the sentence on the page
+                before it answers.
+              </p>
+            </div>
+            <div className="dk-try-stage">
+              <CounterDemo />
+            </div>
+          </div>
+        </section>
+
+        <section className="dk-sec" aria-labelledby="studio-t">
+          <div className="dk-in dk-split">
+            <div>
+              <h2 id="studio-t">A Studio that stays quiet.</h2>
+              <ul className="dk-ticks">
+                <li>See what visitors asked this week</li>
+                <li>Reply to anyone who left an email</li>
+                <li>Answer missed questions once</li>
+                <li>Resync when your site changes</li>
+              </ul>
+            </div>
+            <figure className="dk-split-shot">
+              <Image
+                src="/studio/dark-knowledge.jpg"
+                alt="Welcly Studio knowledge: every page the chatbot reads, each with a Leave out button."
+                width={2160}
+                height={1350}
+                sizes="(max-width: 900px) 100vw, 60vw"
+              />
+            </figure>
+          </div>
+        </section>
+
+        <Quotes />
+
+        <section className="dk-sec" id="pricing" aria-labelledby="prices-t">
+          <div className="dk-in">
+            <div className="dk-head is-center">
+              <h2 id="prices-t">Simple pricing.</h2>
+              <p>
+                One message is one message. No seat fees. Paid plans are coming
+                soon.
+              </p>
+            </div>
+            <ul className="dk-plans">
+              {plans.map(([name, price, per, items]) => (
                 <li
                   key={name}
-                  className={name === "Pro" ? "is-pick" : undefined}
+                  className={`dk-card${name === "Pro" ? " is-pick" : ""}`}
                 >
                   <h3>{name}</h3>
-                  <p className="cn-price">
+                  <p className="dk-price">
                     {price} <span>{per}</span>
                   </p>
-                  <p>{bots}</p>
-                  <p>{msgs}</p>
+                  <ul>
+                    {items.map((it) => (
+                      <li key={it}>{it}</li>
+                    ))}
+                  </ul>
                 </li>
               ))}
             </ul>
-            <p className="cn-note">
+            <p className="dk-note">
               <Link href="/pricing">Compare every plan</Link>
             </p>
           </div>
         </section>
 
-        <section className="cn-faq" aria-labelledby="faq-t">
-          <div className="cn-in cn-faq-grid">
-            <h2 id="faq-t">Questions.</h2>
+        <section className="dk-sec" aria-labelledby="faq-t">
+          <div className="dk-in dk-faq">
+            <h2 id="faq-t">Questions</h2>
             <div>
               {FAQ.map(([q, a]) => (
                 <details key={q}>
@@ -268,28 +313,22 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="cn-end" aria-labelledby="end-t">
-          <Image
-            className="cn-end-bg"
-            src="/film/street-poster.jpg"
-            alt=""
-            fill
-            sizes="100vw"
-          />
-          <div className="cn-in">
-            <h2 id="end-t">Leave the lights on.</h2>
+        <section className="dk-end" aria-labelledby="end-t">
+          <div className="dk-in">
+            <h2 id="end-t">Paste your website.</h2>
             <p>
-              Paste your website and see it answer from your own pages in about
-              a minute.
+              See it answer from your own pages in about a minute. Free, no
+              card.
             </p>
-            <div className="cn-create">
-              <CreateMae compact />
+            <div className="dk-create">
+              <CreateMae />
             </div>
           </div>
         </section>
       </main>
       <SiteFooter />
       <MarketingMotion />
+      <Spotlight />
     </div>
   );
 }

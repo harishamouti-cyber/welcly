@@ -962,19 +962,20 @@
   cursor: pointer;
 }
 .studio-app[data-theme="dark"] {
-  --paper: #121733;
-  --raised: color-mix(in srgb, #121733 90%, #f1f2f4);
-  --ink: #f1f2f4;
-  --mute: color-mix(in srgb, #f1f2f4 68%, #121733);
-  --line: color-mix(in srgb, #f1f2f4 16%, #121733);
-  --accent: color-mix(in srgb, #2438a8 55%, #f1f2f4);
-  --accent-hover: color-mix(in srgb, #2438a8 40%, #f1f2f4);
+  /* v10: neutral near-black, the same ground as the homepage. */
+  --paper: #0b0c0e;
+  --raised: #141518;
+  --ink: #f4f5f6;
+  --mute: #9a9fa8;
+  --line: #25272c;
+  --accent: #6e8bff;
+  --accent-hover: #8aa2ff;
   background: var(--paper);
   color: var(--ink);
   color-scheme: dark;
 }
 .studio-app[data-theme="dark"] .btn {
-  color: #121733;
+  color: #0b0c0e;
 }
 /* The widget preview stays exactly as visitors will see it. */
 .studio-app[data-theme="dark"] .chat-panel,

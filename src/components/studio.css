@@ -1,13 +1,13 @@
-/* Studio v8: calm and quiet like a good tool, with the homepage's book serif for page titles.
+/* Studio v10: calm and quiet like a good tool; crisp sans titles to match the homepage.
    Tokens only (WELCLY-DESIGN.md). Works in light and dark (tokens are redefined by data-theme). */
 
 .studio-app.studio-v8 .dashboard-main h1 {
-  font-family: var(--serif);
-  font-weight: 400;
+  font-family: var(--body);
+  font-weight: 600;
   font-stretch: normal;
-  font-size: clamp(2.25rem, 3.4vw, 3rem);
-  line-height: 1;
-  letter-spacing: -0.01em;
+  font-size: clamp(2rem, 3vw, 2.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
   max-width: 20ch;
 }
 
@@ -44,10 +44,10 @@
 }
 .studio-app.studio-v8 .studio-needs h2,
 .studio-app.studio-v8 .dashboard-main .setup-head h2 {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: 1.5rem;
-  letter-spacing: 0;
+  font-family: var(--body);
+  font-weight: 600;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
   margin: 0;
 }
 .studio-app.studio-v8 .studio-needs ul {
@@ -71,8 +71,8 @@
 }
 .studio-app.studio-v8 .studio-stat,
 .studio-app.studio-v8 .insights-number {
-  font-family: var(--serif);
-  font-weight: 400;
+  font-family: var(--body);
+  font-weight: 600;
   font-stretch: normal;
   letter-spacing: 0;
 }
