@@ -6,90 +6,43 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CreateMae } from "@/components/create-mae";
 import { Arrow } from "@/components/brand";
-import type { PageSpec, PaperScene } from "./paper-scene";
+import type { QuoteScene } from "./quote-scene";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const SENTENCE = "We ship to Canada for £12, in 7 to 10 working days.";
 
-// Pages of Northbank Coffee, an example shop. The first one carries the sentence that answers.
-export const PAGES: PageSpec[] = [
-  {
-    url: "northbank.coffee/shipping",
-    title: "Shipping & returns",
-    paragraphs: [
-      "Orders leave our Bristol roastery Monday to Friday.",
-      "UK delivery is free on orders over £30.",
-      SENTENCE,
-      "Unopened bags can be returned within 30 days.",
-    ],
-    highlight: 2,
-  },
-  {
-    url: "northbank.coffee/faq",
-    title: "Questions",
-    paragraphs: [
-      "Is the decaf Swiss Water processed? Yes, every batch.",
-      "Do you grind to order? Choose a grind at checkout.",
-      "Can I pause a subscription? Any time, from your account.",
-    ],
-  },
-  {
-    url: "northbank.coffee/shop/enamel-mug",
-    title: "Enamel mug",
-    paragraphs: ["£14.00", "Hand-dipped enamel, 350 ml.", "Dishwasher safe. In stock."],
-  },
-  {
-    url: "northbank.coffee/brew",
-    title: "Brewing guide",
-    paragraphs: [
-      "15 g of coffee to 250 g of water.",
-      "Water just off the boil, about 94°C.",
-      "Pour in three stages over three minutes.",
-    ],
-  },
-  {
-    url: "northbank.coffee/about",
-    title: "About us",
-    paragraphs: ["A small roastery by the harbour.", "We roast twice a week in small batches."],
-  },
-  {
-    url: "northbank.coffee/wholesale",
-    title: "Wholesale",
-    paragraphs: ["Cafés can order from 5 kg a week.", "Ask us for a tasting box."],
-  },
-];
-
 const BEATS = [
-  {
-    title: "It reads your pages",
-    body: "Only the public pages on the site you paste. Nothing from the open web.",
-  },
   {
     title: "A visitor asks",
     body: "Late at night, in their own words, right on your site.",
   },
   {
-    title: "The answer is one of your sentences",
-    body: "The exact line from your Shipping page, with the page named so the visitor can check it.",
+    title: "It finds the sentence",
+    body: "Welcly searches only the public pages on the site you pasted. Nothing from the open web.",
   },
   {
-    title: "If no page says it, it says so",
-    body: "No guessed prices or invented policies. It takes an email and sends it to you.",
+    title: "Then quotes it, with the page",
+    body: "The answer is your exact line, and the visitor can open the page it came from.",
+  },
+  {
+    title: "No page, no quote",
+    body: "No guessed prices or invented policies. It says it doesn’t know and takes an email for you.",
   },
 ];
 
 // Beat windows on the 0..1 scroll progress of the pinned stage.
-const BEAT_AT = [0.12, 0.3, 0.48, 0.74, 1.2];
+const BEAT_AT = [0.1, 0.28, 0.5, 0.74, 1.2];
 const MSG_AT: Record<string, number> = {
-  q1: 0.32,
-  answer: 0.46,
+  q1: 0.16,
+  answer: 0.3,
   text: 0.67,
   source: 0.7,
   q2: 0.77,
-  idk: 0.84,
-  lead: 0.9,
+  idk: 0.88,
+  lead: 0.93,
 };
+const WORDS = SENTENCE.split(" ");
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (p: number, a: number, b: number) => {
@@ -106,18 +59,18 @@ export function FoldHero() {
     const stage = el.querySelector<HTMLElement>(".fd-stage")!;
     const canvas = el.querySelector<HTMLCanvasElement>(".fd-canvas")!;
     const q = <T extends HTMLElement>(s: string) => Array.from(el.querySelectorAll<T>(s));
-    let scene: PaperScene | null = null;
+    let scene: QuoteScene | null = null;
     let mm: gsap.MatchMedia | null = null;
     let disposed = false;
 
     const start = async () => {
-      const [{ createPaperScene }] = await Promise.all([
-        import("./paper-scene"),
+      const [{ createQuoteScene }] = await Promise.all([
+        import("./quote-scene"),
         document.fonts?.ready,
       ]);
       if (disposed) return;
       try {
-        scene = createPaperScene(canvas, PAGES, {
+        scene = createQuoteScene(canvas, {
           mobile: window.matchMedia("(max-width: 767px)").matches,
         });
       } catch {
@@ -160,6 +113,10 @@ export function FoldHero() {
           const status = q(".fd-status")[0];
           const answerText = q(".fd-answer-text")[0];
           const lift = q(".fd-lift")[0];
+          const quote = q(".fd-quote")[0];
+          const qWords = q(".fd-qw");
+          const qSrc = q(".fd-quote-src")[0];
+          let quoteW = 0;
           const state = { p: 0 };
 
           const tween = gsap.to(state, {
@@ -193,7 +150,7 @@ export function FoldHero() {
               );
               set(b, o, 18 * (1 - o));
             });
-            const ch = smooth(p, 0.27, 0.35);
+            const ch = smooth(p, 0.1, 0.16);
             set(chat, ch, 28 * (1 - ch));
             msgs.forEach((m) => {
               const at = MSG_AT[m.dataset.msg ?? ""] ?? 0;
@@ -209,11 +166,35 @@ export function FoldHero() {
               prev = end;
             });
             log.style.transform = `translate3d(0, ${(view.clientHeight - bottom - 16).toFixed(1)}px, 0)`;
-            set(status, smooth(p, 0.46, 0.49) * (1 - smooth(p, 0.64, 0.67)));
+            set(status, smooth(p, 0.3, 0.33) * (1 - smooth(p, 0.64, 0.67)));
+          };
+
+          // The sentence appears word by word between the open quote marks.
+          const placeQuote = (p: number) => {
+            const on = smooth(p, 0.32, 0.35) * (1 - smooth(p, 0.52, 0.55));
+            if (on < 0.01) {
+              quote.style.visibility = "hidden";
+              return;
+            }
+            const a = s.anchor();
+            const want = Math.round(a.w * 0.84);
+            if (Math.abs(want - quoteW) > 2) {
+              quoteW = want;
+              quote.style.width = `${want}px`;
+            }
+            quote.style.visibility = "visible";
+            quote.style.opacity = on.toFixed(3);
+            quote.style.transform = `translate3d(${(a.x - quoteW / 2).toFixed(1)}px, ${(a.y - quote.offsetHeight / 2).toFixed(1)}px, 0)`;
+            qWords.forEach((wd, i) => {
+              const at = 0.34 + (i / WORDS.length) * 0.1;
+              const o = smooth(p, at, at + 0.02);
+              wd.style.opacity = (0.08 + 0.92 * o).toFixed(3);
+            });
+            qSrc.style.opacity = smooth(p, 0.45, 0.48).toFixed(3);
           };
 
           const placeLift = (p: number) => {
-            const on = smooth(p, 0.49, 0.52) * (1 - smooth(p, 0.67, 0.69));
+            const on = smooth(p, 0.51, 0.53) * (1 - smooth(p, 0.67, 0.69));
             if (on < 0.01) {
               lift.style.visibility = "hidden";
               return;
@@ -227,7 +208,7 @@ export function FoldHero() {
             const ey = tr.top - sr.top + tr.height / 2;
             const x = a.x + (ex - a.x) * t;
             const y = a.y + (ey - a.y) * t - Math.sin(Math.PI * t) * 70;
-            const startScale = Math.min(1.4, Math.max(0.4, a.w / Math.max(1, tr.width)));
+            const startScale = Math.min(2.2, Math.max(0.6, (a.w * 0.84) / Math.max(1, tr.width)));
             const sc = startScale + (1 - startScale) * t;
             lift.style.width = `${tr.width}px`;
             lift.style.visibility = "visible";
@@ -260,6 +241,7 @@ export function FoldHero() {
               lastP = state.p;
               applyDom(state.p);
             }
+            placeQuote(state.p);
             placeLift(state.p);
           };
           applyDom(0);
@@ -273,7 +255,7 @@ export function FoldHero() {
             tween.scrollTrigger?.kill();
             tween.kill();
             stage.classList.remove("is-live");
-            [copy, chat, status, lift, log, ...beats, ...msgs].forEach((n) => n?.removeAttribute("style"));
+            [copy, chat, status, lift, log, quote, qSrc, ...qWords, ...beats, ...msgs].forEach((n) => n?.removeAttribute("style"));
           };
         },
       );
@@ -296,7 +278,7 @@ export function FoldHero() {
         <section className="fd-hero" aria-labelledby="hero-title">
           <div className="fd-copy">
             <h1 id="hero-title" data-hero data-split>
-              Answers made from your own pages.
+              Every answer, quoted from your own pages.
             </h1>
             <p className="fd-sub">
               Paste your website. Welcly reads your public pages and answers visitors in your words.
@@ -370,6 +352,16 @@ export function FoldHero() {
           </figure>
         </section>
 
+        <div className="fd-quote" aria-hidden="true">
+          <p className="fd-quote-text">
+            {WORDS.map((w, i) => (
+              <span className="fd-qw" key={i}>
+                {w}{" "}
+              </span>
+            ))}
+          </p>
+          <p className="fd-quote-src">From northbank.coffee/shipping</p>
+        </div>
         <span className="fd-lift" aria-hidden="true">
           {SENTENCE}
         </span>

@@ -258,8 +258,37 @@
   font-size: 12px;
   color: var(--mute);
 }
-.fd-lift {
+.fd-lift,
+.fd-quote {
   display: none;
+}
+.fd-stage.is-live .fd-quote {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  pointer-events: none;
+  visibility: hidden;
+  text-align: center;
+}
+.fd-quote-text {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(1.25rem, 2.1vw, 2.2rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--paper);
+  text-wrap: balance;
+}
+.fd-quote-src {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: color-mix(in srgb, var(--paper) 70%, transparent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--brass) 70%, transparent);
+  opacity: 0;
 }
 
 /* Live layout: the stage pins and every layer sits on top of the sculpture */
@@ -281,9 +310,8 @@
 .fd-stage.is-live .fd-beats {
   position: absolute;
   left: var(--margin);
-  top: 50%;
-  translate: 0 -50%;
-  width: min(26rem, 30vw);
+  top: 112px;
+  width: min(34rem, 40vw);
   display: grid;
   gap: 0;
 }

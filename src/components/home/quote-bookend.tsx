@@ -2,17 +2,16 @@
 
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { PAGES } from "./fold-hero";
-import type { PaperScene } from "./paper-scene";
+import type { QuoteScene } from "./quote-scene";
 
-/** The closing band brings the hero's paper sculpture back, at rest. Desktop only. */
-export function PaperBookend() {
+/** The closing band brings the hero's quote marks back, at rest. Desktop only. */
+export function QuoteBookend() {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    let scene: PaperScene | null = null;
+    let scene: QuoteScene | null = null;
     let disposed = false;
     let stop = () => {};
     const desktop = window.matchMedia("(min-width: 900px)").matches;
@@ -31,12 +30,12 @@ export function PaperBookend() {
     io.observe(canvas);
 
     async function start() {
-      const { createPaperScene } = await import("./paper-scene");
+      const { createQuoteScene } = await import("./quote-scene");
       if (disposed || scene) return;
       try {
-        scene = createPaperScene(canvas!, PAGES, {
+        scene = createQuoteScene(canvas!, {
           mobile: false,
-          framing: { x: 2.05, y: -0.05, s: 1.05 },
+          framing: { x: 2.1, y: 0, s: 0.75 },
         });
       } catch {
         canvas!.hidden = true;

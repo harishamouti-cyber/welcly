@@ -5,7 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { MarketingMotion } from "@/components/marketing-motion";
 import { FoldHero } from "@/components/home/fold-hero";
-import { PaperBookend } from "@/components/home/paper-bookend";
+import { QuoteBookend } from "@/components/home/quote-bookend";
 import "./fold.css";
 import { StudioShots } from "@/components/home/studio-shots";
 import { Quotes } from "@/components/home/quotes";
@@ -391,7 +391,7 @@ export default function Home() {
         </section>
 
         <section className="closing is-art-closing" aria-labelledby="closing-title">
-          <PaperBookend />
+          <QuoteBookend />
           <div className="closing-copy">
             <h2 id="closing-title">
               Your website already has the answers. <em>Let it give them.</em>

@@ -4,6 +4,14 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## Version 7 changes (2026-12-01, "It quotes you", chosen by the owner)
+Concept: Welcly never invents; it quotes the shop's own pages. The brand object is a pair of sculpted quotation marks, the opening mark in cobalt glaze and the closing mark in brass, lit on ink. It replaces v6's paper sheets in the hero, the pinned story and the closing band (`quote-scene.ts`). The paper card system from v6 stays.
+- Pinned story: a visitor asks, the marks turn to face you and open, the exact sentence appears word by word between them with its source page, then lifts into the chat. For a question no page answers, the marks close on nothing and the clerk says "I don't know".
+- Desktop hangs the marks either side of the line; mobile stacks them as a pull quote.
+- Logo: the cobalt tile (radius 17/64) with the brass closing quote (two commas, the same outline as the 3D marks, `QUOTE_COMMA` in brand.tsx). It replaces the brass "C" swoosh. The app icon is full-bleed cobalt.
+- Animated favicon (`favicon-motion.tsx`): the two commas pop in one after the other (0.7s, easeOutBack) on load and when the tab becomes visible again, using canvas frames because Chrome cannot animate SVG favicons, then the SVG is restored. Off under reduced motion; never loops.
+- The homepage embed code block is removed. The footer wordmark fills the content width (30cqi, static weight).
+
 ## Version 6 changes (2026-12-01, "Made of your pages", approved by the owner)
 Concept: Welcly only answers from a shop's own pages, so the hero object *is* those pages: real sample-shop pages (Shipping, FAQ, a product) as a sculpture of lit paper sheets on ink. Motion verb: fold and settle like paper. Tokens unchanged from v5.
 - Hero: Three.js paper sculpture (`paper-scene.ts`, lazy-loaded, DPR max 1.5 / 1.25 mobile, paused off screen), one warm key light + cool rim, real canvas-drawn page text.
