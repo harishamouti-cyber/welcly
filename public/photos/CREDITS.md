@@ -16,3 +16,8 @@ Warm natural light; people and places in shops. Used with Unsplash License.
 | `boutique-clean.jpg` | Premium boutique racks / apparel | Artem Beliaikin | https://unsplash.com/photos/E-Zuyev2XLY (photo-1555529771-835f59fc5efe) |
 
 Processed in-app as next/image with AVIF/WebP where supported. B&W + moss tint applied in CSS for expanding panels.
+
+## Film
+| File | Subject | Source |
+| --- | --- | --- |
+| `public/film/street-*.mp4`, `street-poster.jpg` | A street in London at night (shopfronts, lanterns) | Pexels video 3542109, https://www.pexels.com/video/a-street-in-london-at-night-3542109/ (Pexels License, free for commercial use). Re-encoded without audio at 1920x1080 and 854x480. |

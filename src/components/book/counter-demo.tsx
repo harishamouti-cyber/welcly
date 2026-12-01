@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { LogoMark } from "@/components/brand";
+import "./counter-demo.css";
 
 type Ask = {
   id: string;
@@ -185,7 +186,11 @@ export function CounterDemo() {
             </div>
           )}
         </div>
-        <div className="cd-asks" role="group" aria-label="Ask the sample chatbot">
+        <div
+          className="cd-asks"
+          role="group"
+          aria-label="Ask the sample chatbot"
+        >
           {ASKS.map((a) => (
             <button
               key={a.id}

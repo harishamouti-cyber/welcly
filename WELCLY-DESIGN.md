@@ -4,6 +4,24 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## Version 9 changes (2026-12-02, "After hours", requested by the owner)
+The owner rejected v8's book style as too plain. v9 keeps v8's logo, demo and Studio work but replaces the homepage with a dark, cinematic, product-first page, using the method from the owner's reference video (a start frame and an end frame with camera motion between, played by scroll) built from free stock film instead of paid AI video.
+- Film hero (`cine/film-hero.tsx`): a real street at night (Pexels 3542109, free licence, credits in `public/photos/CREDITS.md`), silent, 1920x1080 at 2.6 Mbps for desktop and 854x480 for phones, poster frame first, played only while on screen. Headline: "Your shop closes at six. Your website doesn’t." Scrolling pins the film, pushes the camera in, lifts the headline away and brings a chat answering a visitor at 11:04 pm into focus (one answer with its source page, one honest "I don't know").
+- Page: steps + URL field (ink), the sample-shop demo (paper), "No page, no answer." (ink), real Studio screenshots (`public/studio/v8-*.jpg`), shop photos, prices and questions (paper), closing over the film poster: "Leave the lights on."
+- Type on the homepage: Geist only, 600, letter-spacing -0.04em to -0.055em on display. No serif, no book furniture.
+- Header is transparent over the film and scrolls away; footer is ink on this page.
+
+### Motion Spec Table (v9)
+| Element | Trigger | From -> To | Duration / Ease | Mobile | Reduced motion |
+|---|---|---|---|---|---|
+| Headline lines | load | masked rise, yPercent 110 -> 0 | 1.1s expo.out, 0.09s stagger | same | static |
+| Sub + buttons | load | opacity 0 -> 1, y 16 -> 0 | 0.9s expo.out, delay 0.55 | same | static |
+| Film camera | pinned scroll | scale 1.06 -> 1.42, x +6%, y -2% | scrub 0.8, +=160% | +=110% | no pin, poster still |
+| Headline out | pinned scroll | y -18%, opacity -> 0 | scrub | same | stays |
+| Dim layer | pinned scroll | opacity 0 -> 0.72 | scrub | same | none |
+| Chat in | pinned scroll | y 96 -> 0, scale 0.94 -> 1, opacity -> 1, then messages stagger | scrub | same | shown below headline |
+| Demo, buttons, questions + | as v8 | | | | |
+
 ## Version 8 changes (2026-12-02, "The shop manual", requested by the owner)
 The owner rejected v6/v7: no homemade 3D objects and no quotation marks anywhere. v8 follows the owner's Awwwards playbook ("lead with the product, not effects; one signature interaction") and the book structure of Shopify Editions Winter '26 (title page, contents with Roman numerals and dotted leaders, chapter openers).
 - Title page (hero): serif headline + URL field on the left; on the right the product itself: a sample shop page (Northbank Coffee) with the Welcly chatbot on it. Visitors click a question; the exact sentence on the page is highlighted in brass and the answer appears with its source. "Gift cards?" has no sentence, so it says "I don't know" and asks for an email. This is the one signature moment (`counter-demo.tsx`).
