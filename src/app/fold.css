@@ -519,3 +519,20 @@
     translate: none;
   }
 }
+
+/* Footer wordmark spans the full content width, edge to edge (cqi = footer content box) */
+.site-footer {
+  container-type: inline-size;
+}
+.site-footer .footer-word {
+  display: block;
+  width: 100%;
+  white-space: nowrap;
+  font-variation-settings: normal;
+  font-stretch: 112%;
+  font-weight: 700;
+  font-size: 30cqi;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  margin: 32px 0 0.24em;
+}

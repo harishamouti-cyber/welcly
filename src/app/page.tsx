@@ -12,7 +12,7 @@ import { Quotes } from "@/components/home/quotes";
 import { FeatureVisual } from "@/components/home/feature-visual";
 import { Statement } from "@/components/home/statement";
 import { HomeMotion } from "@/components/home/home-motion";
-import { Playground, EmbedTabs } from "@/components/home/playground";
+import { Playground } from "@/components/home/playground";
 import { PLAN_LIMITS } from "@/lib/plans";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -225,16 +225,13 @@ export default function Home() {
                 Everything else, <em>quietly handled.</em>
               </h2>
               <p>
-                Put it live on your store with one line of code. Works anywhere you can add HTML.
+                Goes live on your site in a couple of minutes. Works on any of these, and anywhere else you can paste a snippet.
               </p>
               <ul className="platforms">
                 {PLATFORMS.map((p) => (
                   <li key={p}>{p}</li>
                 ))}
               </ul>
-              <div className="ed-index-embed">
-                <EmbedTabs />
-              </div>
             </div>
             <dl className="ed-index-list">
               {INDEX_ITEMS.map(([title, body]) => (
