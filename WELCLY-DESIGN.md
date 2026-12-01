@@ -4,6 +4,28 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## Version 8 changes (2026-12-02, "The shop manual", requested by the owner)
+The owner rejected v6/v7: no homemade 3D objects and no quotation marks anywhere. v8 follows the owner's Awwwards playbook ("lead with the product, not effects; one signature interaction") and the book structure of Shopify Editions Winter '26 (title page, contents with Roman numerals and dotted leaders, chapter openers).
+- Title page (hero): serif headline + URL field on the left; on the right the product itself: a sample shop page (Northbank Coffee) with the Welcly chatbot on it. Visitors click a question; the exact sentence on the page is highlighted in brass and the answer appears with its source. "Gift cards?" has no sentence, so it says "I don't know" and asks for an email. This is the one signature moment (`counter-demo.tsx`).
+- Contents: chapters I to VI, italic Roman numerals in cobalt, dotted leaders, each links to its chapter.
+- Chapters: huge italic numeral, serif title, lead paragraph with a serif drop cap, and a small real-looking piece of the product. Layout alternates sides (II, IV, VI flip). Grounds: paper, stone, ink (IV).
+- Real photography strip (Unsplash, credits in `public/photos/CREDITS.md`), lightly desaturated. Price list and Notes (FAQ) as book pages with leaders.
+- Type on the homepage: Instrument Serif for every heading (and the footer wordmark), Geist for UI and body. Archivo stays only on inner pages until they are redone.
+- Logo: a brass desk bell on the cobalt tile (tap it and someone answers). Paths in `BELL` (brand.tsx). Favicon motion: the button presses, the dome rocks with a damped swing (0.9s), on load and on tab return, off under reduced motion, never loops.
+- Studio: page titles and card titles in the serif, all sidebar links visible (fixed a bug that hid every label except the current page), a "Needs you" list of missed questions grouped by wording at the top of Home once setup is done or when there are missed questions.
+- Removed: `fold-hero`, `quote-scene`, `quote-bookend`, `home-motion`, `fold.css` and the other unused v5 to v7 homepage parts.
+
+### Motion Spec Table (v8)
+| Element | Trigger | From -> To | Duration / Ease | Mobile | Reduced motion |
+|---|---|---|---|---|---|
+| Hero H1 | mount + fonts.ready | masked lines rise | 0.9s, 0.08s stagger, expo.out | same | static |
+| Demo message | step change (click, or first view) | opacity 0 -> 1, y 10 -> 0 | 0.5s power3.out | same | instant |
+| Demo highlight | answer shown | brass underlay sweeps along the sentence (background-size, paint only on 2 lines) | 0.7s expo-out curve | same | instant |
+| Contents row | hover | "Read" moves 4px left, title turns cobalt | 0.25s expo-out curve | none | colour only |
+| Notes + | open | rotate 45deg | 0.25s | same | instant |
+| Favicon bell | load, tab return | press 3px, damped rock ±11deg | 0.9s | same | off |
+No pinned scroll stage, no WebGL, no fade-up on sections.
+
 ## Version 7 changes (2026-12-01, "It quotes you", chosen by the owner)
 Concept: Welcly never invents; it quotes the shop's own pages. The brand object is a pair of sculpted quotation marks, the opening mark in cobalt glaze and the closing mark in brass, lit on ink. It replaces v6's paper sheets in the hero, the pinned story and the closing band (`quote-scene.ts`). The paper card system from v6 stays.
 - Pinned story: a visitor asks, the marks turn to face you and open, the exact sentence appears word by word between them with its source page, then lifts into the chat. For a question no page answers, the marks close on nothing and the clerk says "I don't know".

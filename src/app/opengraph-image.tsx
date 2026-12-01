@@ -28,7 +28,7 @@ export default async function OpenGraph() {
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 40 }}>
-        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiByb2xlPSJpbWciPjx0aXRsZT5XZWxjbHk8L3RpdGxlPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSIjMjQzOEE4Ii8+PHBhdGggZD0iTTI3NSAzNDlBMTA0IDEwNCAwIDEgMSAzNDkgMjc1IiBmaWxsPSJub25lIiBzdHJva2U9IiNFM0IzNDEiIHN0cm9rZS13aWR0aD0iNTIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjM1NyIgY3k9IjM1NyIgcj0iMzUiIGZpbGw9IiNFM0IzNDEiLz48L3N2Zz4=" width={48} height={48} alt="" />
+        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIj48dGl0bGU+V2VsY2x5PC90aXRsZT48cmVjdCB4PSI0IiB5PSI0IiB3aWR0aD0iNTYiIGhlaWdodD0iNTYiIHJ4PSIxNyIgZmlsbD0iIzI0MzhBOCIvPjxnIGZpbGw9IiNEOUE4M0IiPjxyZWN0IHg9IjI2IiB5PSIxNyIgd2lkdGg9IjEyIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIvPjxyZWN0IHg9IjMwLjkiIHk9IjE5IiB3aWR0aD0iMi4yIiBoZWlnaHQ9IjkiLz48cGF0aCBkPSJNMTQgNDJDMTQgMzMgMjIgMjcgMzIgMjdTNTAgMzMgNTAgNDJaIi8+PHJlY3QgeD0iMTEiIHk9IjQ0IiB3aWR0aD0iNDIiIGhlaWdodD0iNC42IiByeD0iMi4zIi8+PC9nPjwvc3ZnPgo=" width={48} height={48} alt="" />
         Welcly
       </div>
       <div style={{ display: "flex", fontSize: 84, lineHeight: 1, letterSpacing: -3, maxWidth: 980 }}>

@@ -7,6 +7,7 @@ import { StudioTheme } from "./studio-theme";
 import { ChatPanel } from "./chat-panel";
 import { CommandMenu } from "./command-menu";
 import { publicShop } from "@/lib/types";
+import "./studio.css";
 export function DashboardShell({
   shop,
   active,
@@ -19,7 +20,7 @@ export function DashboardShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="studio-app">
+    <div className="studio-app studio-v8">
       <header className="app-header">
         <Link href="/" className="ed-wordmark" aria-label="Welcly home">
           <LogoMark className="ed-mark" />

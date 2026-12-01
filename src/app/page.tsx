@@ -4,71 +4,35 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { MarketingMotion } from "@/components/marketing-motion";
-import { FoldHero } from "@/components/home/fold-hero";
-import { QuoteBookend } from "@/components/home/quote-bookend";
-import "./fold.css";
-import { StudioShots } from "@/components/home/studio-shots";
+import { CreateMae } from "@/components/create-mae";
+import { CounterDemo } from "@/components/book/counter-demo";
 import { Quotes } from "@/components/home/quotes";
-import { FeatureVisual } from "@/components/home/feature-visual";
-import { Statement } from "@/components/home/statement";
-import { HomeMotion } from "@/components/home/home-motion";
-import { Playground } from "@/components/home/playground";
 import { PLAN_LIMITS } from "@/lib/plans";
+import "./book.css";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-const INDEX_ITEMS = [
-  [
-    "Real-time store sync",
-    "Update a price or sell out of a size? Press Resync, schedule daily syncs, or connect Shopify so stock stays accurate on its own.",
-  ],
-  [
-    "Bookings & return requests",
-    "Let shoppers pick open booking times or start a structured return or exchange right inside the chat, with your policy attached.",
-  ],
-  [
-    "Missed questions, grouped once",
-    "Whenever a page doesn’t say, Mae says she doesn’t know and groups similar misses in Studio so you write the answer once.",
-  ],
-  [
-    "Attributed sales & Monday report",
-    "See cart value added from chat, completed orders, and a calm Monday morning summary of what shoppers asked all week.",
-  ],
-  [
-    "Public pages only, your domains only",
-    "Nothing behind a login, nothing pulled from the open web, and the widget loads only on the domains you approve.",
-  ],
-  [
-    "Delete any time",
-    "Remove a single chatbot or your whole account whenever you choose, straight from your Studio.",
-  ],
+const CHAPTERS = [
+  ["I", "Paste your website", "ch-paste"],
+  ["II", "It reads only what you published", "ch-reads"],
+  ["III", "Every answer shows its page", "ch-answers"],
+  ["IV", "When the page is silent, it says so", "ch-silent"],
+  ["V", "You answer once, it remembers", "ch-learns"],
+  ["VI", "In their language, in your voice", "ch-voice"],
 ] as const;
 
-const BEFORE_AFTER = [
-  [
-    "The same five questions arrive by email, DM and phone, every day.",
-    "Visitors get those answers on your site, in your words, with the page they came from.",
-  ],
-  [
-    "A question at 11 at night waits until morning, and the visitor moves on.",
-    "It answers at any hour, and takes an email when a person should reply.",
-  ],
-  [
-    "Bookings mean a back-and-forth to find a time.",
-    "Visitors pick one of your open slots in the chat. Both of you get the email.",
-  ],
-  [
-    "You never learn what people wanted but couldn’t find.",
-    "Every unanswered question is grouped in Missed questions, so you can add the answer once.",
-  ],
+const SHOPS = [
+  ["cafe.jpg", "A café", "Opening hours, oat milk, the Sunday menu."],
+  ["salon.jpg", "A salon", "Prices, free slots, what to bring."],
+  ["boutique-clean.jpg", "A boutique", "Sizing, stock, returns."],
+  ["clinic.jpg", "A practice", "Insurance, parking, first visits."],
+  ["studio.jpg", "A workshop", "Lead times, custom orders, delivery."],
 ] as const;
-
-const PLATFORMS = ["Shopify", "Squarespace", "Wix", "WordPress", "Webflow", "Framer", "Any HTML"];
 
 const FAQ = [
   [
     "Do I need to write answers myself?",
-    "No. Paste your website. Welcly reads the public pages you already published and the chatbot answers from those words.",
+    "No. Paste your website. Welcly reads the public pages you already published and answers from those words.",
   ],
   [
     "Will it invent prices or shipping rules?",
@@ -76,311 +40,366 @@ const FAQ = [
   ],
   [
     "Which pages does it read?",
-    "Only public pages on the host you paste, up to a page cap, with timeouts. Nothing behind a login, nothing on other sites.",
+    "Only public pages on the site you paste, up to a page limit. Nothing behind a login, nothing from other sites.",
   ],
   [
     "What happens when my site changes?",
-    "Press Resync and it reads your pages again. You can also set it to resync daily or weekly.",
+    "Press Resync and it reads your pages again, or let it resync daily or weekly.",
   ],
   [
-    "Can I run more than one chatbot?",
-    `Yes. Pro includes ${PLAN_LIMITS.pro.chatbots} chatbots on one account, for example one per site, location or brand, sharing one monthly message allowance.`,
-  ],
-  [
-    "Can I change its name and voice?",
-    "Yes. It is called Mae unless you rename it. Each chatbot has its own welcome message, tone, brand colour, languages, allowed domains, and lead capture and booking switches.",
-  ],
-  [
-    "Which kinds of businesses is it for?",
-    "Any business with a public website: stores, services, practices, studios, venues, agencies. If the answer is written on your pages, the chatbot can give it.",
-  ],
-  [
-    "Does it reply in other languages?",
-    "Yes. By default it follows the visitor’s language. You can also set the languages each chatbot replies in.",
-  ],
-  [
-    "Does it work on Shopify?",
-    "Yes. Paste the script into your theme, or use the iframe. It works on any site where you can add a line of HTML.",
+    "Does it work on Shopify, Squarespace or Wix?",
+    "Yes. It works anywhere you can paste one line of HTML: Shopify, Squarespace, Wix, WordPress, Webflow, Framer or your own site.",
   ],
   [
     "Can I try before paying?",
-    "Yes. Create a chatbot with no card. Claim it with your email when you want to keep it.",
+    "Yes. Create a chatbot with no card, and claim it with your email when you want to keep it.",
   ],
 ] as const;
 
+function Chapter({
+  n,
+  id,
+  title,
+  lead,
+  children,
+  figure,
+  tone,
+}: {
+  n: string;
+  id: string;
+  title: string;
+  lead: string;
+  children?: React.ReactNode;
+  figure: React.ReactNode;
+  tone?: "stone" | "ink";
+}) {
+  return (
+    <section
+      className={`bk-ch${tone ? ` is-${tone}` : ""}${["II", "IV", "VI"].includes(n) ? " is-flip" : ""}`}
+      id={id}
+      aria-labelledby={`${id}-t`}
+    >
+      <div className="bk-ch-grid">
+        <header className="bk-ch-head">
+          <p className="bk-num" aria-hidden="true">
+            {n}
+          </p>
+          <h2 id={`${id}-t`}>
+            <span className="sr-only">Chapter {n}: </span>
+            {title}
+          </h2>
+          <p className="bk-lead">{lead}</p>
+          {children}
+        </header>
+        <figure className="bk-fig">{figure}</figure>
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
-  const draft = PLAN_LIMITS.draft;
-  const pro = PLAN_LIMITS.pro;
-  const growth = PLAN_LIMITS.growth;
-  const scale = PLAN_LIMITS.scale;
+  const { draft, pro, growth, scale } = PLAN_LIMITS;
+  const plans = [
+    [
+      "Draft",
+      "$0",
+      "free while you try it",
+      `${draft.chatbots} chatbot, ${draft.messages} messages a month`,
+    ],
+    [
+      "Pro",
+      `$${pro.priceUsd}`,
+      "a month",
+      `${pro.chatbots} chatbots, ${pro.messages.toLocaleString("en-US")} messages`,
+    ],
+    [
+      "Growth",
+      `$${growth.priceUsd}`,
+      "a month",
+      `${growth.chatbots} chatbots, ${growth.messages.toLocaleString("en-US")} messages, Shopify sync`,
+    ],
+    [
+      "Scale",
+      `$${scale.priceUsd}`,
+      "a month",
+      `${scale.chatbots} chatbots, ${scale.messages.toLocaleString("en-US")} messages, team invites`,
+    ],
+  ] as const;
 
   return (
-    <div className="h2">
-      <div className="scroll-rail" aria-hidden="true">
-        <span />
-      </div>
-      <SiteHeader tone="hero" />
+    <div className="bk">
+      <SiteHeader />
       <main id="main">
-        <FoldHero />
-
-        <section className="band ed-showcase" id="how" aria-labelledby="showcase-title">
-          <div className="band-head">
-            <h2 id="showcase-title">
-              Built for real shops, <em>not generic scripts.</em>
-            </h2>
-            <p>
-              Everything your store has already written, from prices and sizing to shipping
-              and returns, becomes something visitors can simply ask.
+        {/* Title page */}
+        <section className="bk-title" aria-labelledby="bk-h1">
+          <div className="bk-title-copy">
+            <p className="bk-kicker">A chatbot for your shop, made from your website</p>
+            <h1 id="bk-h1" data-split>
+              Your website already has the answers.
+            </h1>
+            <p className="bk-sub">
+              Welcly reads the pages you already published and answers your
+              visitors from them, with the page it came from. When a page
+              doesn’t say, it says “I don’t know” and takes an email for you.
+            </p>
+            <div className="bk-create">
+              <CreateMae />
+            </div>
+            <p className="bk-fine">
+              Free to try, no card. Or{" "}
+              <Link href="/grader">grade your store first</Link>.
             </p>
           </div>
-
-          <div className="ed-gallery">
-            <article className="ed-story-item is-wide">
-              <div className="ed-canvas-frame is-dark-canvas" aria-hidden="true">
-                <Image
-                  src="/art/chapter-craft.jpg"
-                  alt=""
-                  fill
-                  sizes="(max-width: 900px) 100vw, 720px"
-                  className="ed-canvas-bg"
-                />
-                <div className="ed-canvas-inner">
-                  <FeatureVisual id="grounded" />
-                </div>
-              </div>
-              <div className="ed-story-copy">
-                <h3>Answers only from your own pages</h3>
-                <p>
-                  Every reply is checked word-for-word against your site and cites the exact page it
-                  came from. When a page is silent, Mae says so honestly.
-                </p>
-              </div>
-            </article>
-
-            <article className="ed-story-item">
-              <div className="ed-art-frame">
-                <Image
-                  src="/art/studio-vessel.jpg"
-                  alt="Curated stoneware mug and brushed brass studio objects on warm travertine stone"
-                  width={1200}
-                  height={900}
-                  sizes="(max-width: 900px) 100vw, 520px"
-                  className="ed-art-img"
-                />
-              </div>
-              <div className="ed-story-copy">
-                <h3>Exact products and real store photos</h3>
-                <p>
-                  Ask about an item or recommendation and Mae shows your real product photograph,
-                  live price, stock status, and in-page Add to cart.
-                </p>
-              </div>
-            </article>
-
-            <article className="ed-story-item">
-              <div className="ed-canvas-frame is-stone-canvas" aria-hidden="true">
-                <div className="ed-canvas-inner">
-                  <FeatureVisual id="lead" />
-                </div>
-              </div>
-              <div className="ed-story-copy">
-                <h3>A quiet handoff when a person should reply</h3>
-                <p>
-                  When a shopper needs you, Mae collects their email and conversation thread. Reply
-                  straight from Studio and teach Mae the answer in one click.
-                </p>
-              </div>
-            </article>
-
-            <article className="ed-story-item is-wide">
-              <div className="ed-canvas-frame is-cobalt-canvas" aria-hidden="true">
-                <div className="ed-canvas-inner ed-langs-inner">
-                  <p className="aw-msg is-visitor">Can I pause my subscription?</p>
-                  <p className="aw-msg is-mae">
-                    Yes, any time, from your account page.
-                  </p>
-                  <p className="aw-msg is-visitor">¿Hacen envíos a México?</p>
-                  <p className="aw-msg is-mae">
-                    La página de envíos no lo menciona. ¿Quiere dejar su correo?
-                  </p>
-                  <p className="aw-msg is-visitor">Êtes-vous ouverts le dimanche ?</p>
-                  <p className="aw-msg is-mae">Oui, de 8 h à 16 h le dimanche.</p>
-                </div>
-              </div>
-              <div className="ed-story-copy">
-                <h3>Replies in your visitor’s language</h3>
-                <p>
-                  Your pages can be written in one language and your shoppers in many. Mae replies
-                  naturally in whichever language the customer writes in.
-                </p>
-              </div>
-            </article>
+          <div className="bk-title-demo">
+            <CounterDemo />
+            <p className="bk-caption">
+              Click a question. Northbank Coffee is a sample shop.
+            </p>
           </div>
         </section>
 
-        <section className="band ed-index is-stone" aria-labelledby="index-title">
-          <div className="ed-index-grid">
-            <div className="ed-index-lead">
-              <h2 id="index-title">
-                Everything else, <em>quietly handled.</em>
-              </h2>
-              <p>
-                Goes live on your site in a couple of minutes. Works on any of these, and anywhere else you can paste a snippet.
-              </p>
-              <ul className="platforms">
-                {PLATFORMS.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
+        {/* Contents */}
+        <nav className="bk-toc" aria-labelledby="toc-t" id="how">
+          <h2 id="toc-t">Contents</h2>
+          <ol>
+            {CHAPTERS.map(([n, title, id]) => (
+              <li key={id}>
+                <a href={`#${id}`}>
+                  <span className="bk-toc-n">{n}</span>
+                  <span className="bk-toc-t">{title}</span>
+                  <span className="bk-leader" aria-hidden="true" />
+                  <span className="bk-toc-go" aria-hidden="true">
+                    Read
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        <Chapter
+          n="I"
+          id="ch-paste"
+          title="Paste your website"
+          lead="That’s the whole setup. Welcly follows your links and reads every public page on that one site. It takes about a minute."
+          figure={
+            <div
+              className="fx-card fx-crawl"
+              aria-label="Example: pages Welcly found on a shop"
+            >
+              <p className="fx-field">northbank.coffee</p>
+              <ul>
+                <li>
+                  <span>/shipping</span>
+                  <span className="fx-ok">Read</span>
+                </li>
+                <li>
+                  <span>/help</span>
+                  <span className="fx-ok">Read</span>
+                </li>
+                <li>
+                  <span>/products/house-espresso</span>
+                  <span className="fx-ok">Read</span>
+                </li>
+                <li>
+                  <span>/subscriptions</span>
+                  <span className="fx-ok">Read</span>
+                </li>
+                <li>
+                  <span>/account</span>
+                  <span className="fx-no">Skipped, needs a login</span>
+                </li>
+              </ul>
+              <p className="fx-foot">31 pages read in 48 seconds</p>
+            </div>
+          }
+        />
+
+        <Chapter
+          n="II"
+          id="ch-reads"
+          title="It reads only what you published"
+          tone="stone"
+          lead="Public pages on the site you pasted, up to a page limit. Nothing behind a login, nothing from the rest of the internet. Leave out any page with one click."
+          figure={
+            <div
+              className="fx-card fx-pages"
+              aria-label="Example: the page list in Studio"
+            >
+              <p className="fx-h">Pages it reads</p>
+              <ul>
+                <li>
+                  <span>Shipping and returns</span>
+                  <span className="fx-toggle is-on">In</span>
+                </li>
+                <li>
+                  <span>Wholesale price list</span>
+                  <span className="fx-toggle">Left out</span>
+                </li>
+                <li>
+                  <span>House Espresso, 250 g</span>
+                  <span className="fx-toggle is-on">In</span>
+                </li>
+                <li>
+                  <span>Café hours</span>
+                  <span className="fx-toggle is-on">In</span>
+                </li>
               </ul>
             </div>
-            <dl className="ed-index-list">
-              {INDEX_ITEMS.map(([title, body]) => (
-                <div key={title}>
-                  <dt>{title}</dt>
-                  <dd>{body}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
+          }
+        />
 
-        <section className="band ed-playground" aria-labelledby="settings-title">
-          <div className="band-head">
-            <h2 id="settings-title">
-              Every storefront in its own <em>voice.</em>
-            </h2>
-            <p>
-              Run one chatbot or up to 25 across your brands and locations. Set the name, welcome
-              note, tone, brand colour, theme, and placement per store. Try it live.
-            </p>
-          </div>
-          <Playground />
-        </section>
+        <Chapter
+          n="III"
+          id="ch-answers"
+          title="Every answer shows its page"
+          lead="Plain sentences taken from your own words, with a link to the page each answer came from. Your visitor can check it, and so can you."
+          figure={
+            <div
+              className="fx-card fx-cite"
+              aria-label="Example: an answer with its source"
+            >
+              <p className="fx-q">Can I return an opened bag?</p>
+              <p className="fx-a">
+                Only unopened bags can be returned, within 30 days.
+              </p>
+              <p className="fx-from">
+                From <span>northbank.coffee/shipping</span>
+              </p>
+              <p className="fx-excerpt">
+                Returns: <mark>unopened bags within 30 days</mark>.
+                Subscriptions can be paused from your account page.
+              </p>
+            </div>
+          }
+        />
 
-        <section className="band is-ink ed-studio" aria-labelledby="studio-title">
-          <div className="band-head">
-            <h2 id="studio-title">
-              Your Studio, <em>quiet by design.</em>
-            </h2>
-            <p>
-              A calm setup checklist, every page your chatbot reads with a button to leave any page
-              out, and your live assistant right beside every screen.
-            </p>
-          </div>
-          <StudioShots />
-          <p className="band-note">Real Studio screens, captured from a draft chatbot.</p>
-        </section>
-
-        <section className="band ba is-stone" aria-labelledby="ba-title">
-          <div className="band-head">
-            <h2 id="ba-title">What changes on a normal day</h2>
-          </div>
-          <div className="ba-grid">
-            <p className="ba-k" aria-hidden="true">
-              Before
-            </p>
-            <p className="ba-k is-with" aria-hidden="true">
-              With Welcly
-            </p>
-            {BEFORE_AFTER.map(([before, after], idx) => (
-              <div className="ba-row" key={before}>
-                <p className="ba-before">
-                  <span className="ba-idx" aria-hidden="true">{`0${idx + 1}`}</span>
-                  <span className="sr-only">Before: </span>
-                  {before}
-                </p>
-                <p className="ba-after">
-                  <span className="sr-only">With Welcly: </span>
-                  {after}
-                </p>
-              </div>
+        <section className="bk-shops" aria-labelledby="shops-t">
+          <h2 id="shops-t">Made for any shop with a website.</h2>
+          <ul>
+            {SHOPS.map(([src, name, asks]) => (
+              <li key={src}>
+                <Image
+                  src={`/photos/${src}`}
+                  alt=""
+                  width={480}
+                  height={600}
+                  sizes="(max-width: 700px) 70vw, 20vw"
+                />
+                <p className="bk-shop-n">{name}</p>
+                <p className="bk-shop-a">{asks}</p>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
 
-        <Statement />
+        <Chapter
+          n="IV"
+          id="ch-silent"
+          title="When the page is silent, it says so"
+          tone="ink"
+          lead="Most chatbots guess. Welcly doesn’t. If the answer isn’t on your pages, it says “I don’t know” and asks for an email, so a person can reply."
+          figure={
+            <div
+              className="fx-card is-dark fx-idk"
+              aria-label="Example: the chatbot declines to guess"
+            >
+              <p className="fx-q">Can you deliver to Lisbon by Friday?</p>
+              <p className="fx-a">
+                I don’t know. Northbank’s pages don’t say. Leave your email and
+                they’ll reply today.
+              </p>
+              <p className="fx-email">
+                <span>maria@correio.pt</span>
+                <span className="fx-send">Sent to Northbank</span>
+              </p>
+            </div>
+          }
+        />
+
+        <Chapter
+          n="V"
+          id="ch-learns"
+          title="You answer once, it remembers"
+          lead="Questions it couldn’t answer are grouped in your Studio. Write the answer once, or reply to the visitor, and it knows next time."
+          figure={
+            <div
+              className="fx-card fx-missed"
+              aria-label="Example: missed questions in Studio"
+            >
+              <p className="fx-h">Missed this week</p>
+              <ul>
+                <li>
+                  <span>Do you sell gift cards?</span>
+                  <span className="fx-count">asked 6 times</span>
+                </li>
+                <li>
+                  <span>Is the decaf Swiss Water?</span>
+                  <span className="fx-count">asked 3 times</span>
+                </li>
+                <li>
+                  <span>Delivery to Lisbon?</span>
+                  <span className="fx-count">asked twice</span>
+                </li>
+              </ul>
+              <p className="fx-btn">Write the answer</p>
+            </div>
+          }
+        />
+
+        <Chapter
+          n="VI"
+          id="ch-voice"
+          title="In their language, in your voice"
+          tone="stone"
+          lead="Your pages can be in one language and your visitors in many. It replies in theirs. You choose its name, welcome line, tone and colour."
+          figure={
+            <div
+              className="fx-card fx-langs"
+              aria-label="Example: replies in three languages"
+            >
+              <p className="fx-q">¿Hacen envíos a México?</p>
+              <p className="fx-a">
+                La página de envíos no lo menciona. ¿Me deja su correo?
+              </p>
+              <p className="fx-q">Êtes-vous ouverts le dimanche ?</p>
+              <p className="fx-a">Oui, le dimanche de 9 h à 16 h.</p>
+            </div>
+          }
+        />
 
         <Quotes />
 
-        <section className="band ed-pricing" id="pricing" aria-labelledby="pricing-title">
-          <div className="band-head">
-            <h2 id="pricing-title">
-              Start free, grow <em>without surprises.</em>
-            </h2>
-            <p>Flat 1:1 message counts across every tier. No seat fees, no credit multipliers.</p>
+        {/* Price list */}
+        <section className="bk-prices" id="pricing" aria-labelledby="prices-t">
+          <div className="bk-prices-head">
+            <h2 id="prices-t">Price list</h2>
+            <p>
+              One message is one message on every plan. No seat fees, and it
+              never goes silent at the limit. Paid plans are coming soon.
+            </p>
           </div>
-          <div className="plans plans-four">
-            <article className="plan">
-              <h3>Draft</h3>
-              <p className="price">$0</p>
-              <p className="plan-sub">Free while you try it</p>
-              <ul>
-                <li>{draft.chatbots} chatbot</li>
-                <li>{draft.messages} messages a month</li>
-                <li>Source-verified answers and real product cards</li>
-                <li>Script, iframe and public link</li>
-              </ul>
-              <Link className="btn-h secondary" href="/#shop-url">
-                Create a chatbot
-              </Link>
-            </article>
-            <article className="plan is-pro">
-              <h3>Pro</h3>
-              <p className="price">${pro.priceUsd}</p>
-              <p className="plan-sub">A month, coming soon</p>
-              <ul>
-                <li>{pro.chatbots} chatbots on one account</li>
-                <li>{pro.messages.toLocaleString("en-US")} flat 1:1 messages, shared</li>
-                <li>Never goes silent at limit</li>
-                <li>Hide “Welcomed by Welcly” included</li>
-              </ul>
-              <Link className="btn-h" href="/pricing">
-                Compare plans
-              </Link>
-            </article>
-            <article className="plan">
-              <h3>Growth</h3>
-              <p className="price">${growth.priceUsd}</p>
-              <p className="plan-sub">A month, for busy stores</p>
-              <ul>
-                <li>{growth.chatbots} chatbots on one account</li>
-                <li>{growth.messages.toLocaleString("en-US")} flat 1:1 messages, shared</li>
-                <li>Attributed sales and Shopify sync</li>
-                <li>Hide badge plus API and webhooks</li>
-              </ul>
-              <Link className="btn-h secondary" href="/pricing">
-                Compare plans
-              </Link>
-            </article>
-            <article className="plan">
-              <h3>Scale</h3>
-              <p className="price">${scale.priceUsd}</p>
-              <p className="plan-sub">A month, multi-store and agencies</p>
-              <ul>
-                <li>{scale.chatbots} chatbots on one account</li>
-                <li>{scale.messages.toLocaleString("en-US")} flat 1:1 messages, shared</li>
-                <li>Full multi-store Studio and team invites</li>
-                <li>Hide badge plus high-volume sync</li>
-              </ul>
-              <Link className="btn-h secondary" href="/pricing">
-                Compare plans
-              </Link>
-            </article>
-          </div>
-          <p className="band-note">
-            Paid plans ($24 to $199 a month) are coming soon. Start free with Draft and no card.{" "}
-            <Link className="text-link" href="/vs/chatbase">
-              See Welcly vs Chatbase
-            </Link>
-            .
+          <ul className="bk-price-rows">
+            {plans.map(([name, price, per, what]) => (
+              <li key={name}>
+                <span className="bk-p-name">{name}</span>
+                <span className="bk-p-what">{what}</span>
+                <span className="bk-leader" aria-hidden="true" />
+                <span className="bk-p-price">
+                  {price} <small>{per}</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="bk-prices-foot">
+            <Link href="/pricing">Compare every plan</Link>
           </p>
         </section>
 
-        <section className="band faq is-stone" aria-labelledby="faq-title">
-          <div className="band-head">
-            <h2 id="faq-title">Questions owners ask us</h2>
-          </div>
-          <div className="faq-list">
+        {/* Notes */}
+        <section className="bk-notes" aria-labelledby="notes-t">
+          <h2 id="notes-t">Notes</h2>
+          <div className="bk-notes-list">
             {FAQ.map(([q, a]) => (
               <details key={q}>
                 <summary>{q}</summary>
@@ -390,29 +409,17 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="closing is-art-closing" aria-labelledby="closing-title">
-          <QuoteBookend />
-          <div className="closing-copy">
-            <h2 id="closing-title">
-              Your website already has the answers. <em>Let it give them.</em>
-            </h2>
-            <div className="closing-actions">
-              <Link className="btn-h is-light" href="/#shop-url">
-                Create your chatbot
-              </Link>
-              <Link className="btn-h is-outline-light" href="/grader">
-                Grade your store free
-              </Link>
-            </div>
-            <p className="closing-sub">
-              Free Draft with no card. See it answer from your own pages in a minute.
-            </p>
+        {/* Colophon / closing */}
+        <section className="bk-end" aria-labelledby="end-t">
+          <h2 id="end-t">Paste your website.</h2>
+          <p>See it answer from your own pages in about a minute.</p>
+          <div className="bk-create">
+            <CreateMae compact />
           </div>
         </section>
       </main>
       <SiteFooter />
       <MarketingMotion />
-      <HomeMotion />
     </div>
   );
 }

@@ -1,29 +1,34 @@
 "use client";
 
 import { useEffect } from "react";
-import { QUOTE_COMMA } from "./brand";
+import { BELL } from "./brand";
 
-const FRAMES = 18;
-const STEP_MS = 40; // about 0.7s in total
-// easeOutBack: the comma overshoots a little and settles, like a spoken word.
-const pop = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2);
+const FRAMES = 22;
+const STEP_MS = 40; // about 0.9s in total
 
 /**
- * The favicon says its word: the two brass commas of the closing quote pop in one after the other.
- * Plays once on load and once each time the visitor comes back to the tab. Off under reduced motion.
+ * The favicon bell rings once: the button presses down, then the dome rocks and settles (a damped swing).
+ * Plays on load and each time the visitor comes back to the tab. Off under reduced motion.
  * Chrome cannot animate SVG favicons, so frames are drawn on a canvas and swapped in, then the SVG is restored.
  */
 export function FaviconMotion() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     // Browsers pick different icon links, so every one of them shows the frames.
-    const links = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]'));
+    const links = Array.from(
+      document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]'),
+    );
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 64;
     const ctx = canvas.getContext("2d");
     if (!links.length || !ctx) return;
     const original = links.map((l) => ({ href: l.href, type: l.type }));
-    const comma = new Path2D(QUOTE_COMMA);
+    const parts = {
+      button: new Path2D(BELL.button),
+      pin: new Path2D(BELL.pin),
+      dome: new Path2D(BELL.dome),
+      base: new Path2D(BELL.base),
+    };
     let timer = 0;
 
     const restore = () =>
@@ -39,18 +44,22 @@ export function FaviconMotion() {
       ctx.roundRect(4, 4, 56, 56, 17);
       ctx.fill();
       ctx.fillStyle = "#D9A83B";
-      for (const [x, delay] of [
-        [22.5, 0],
-        [40.5, 0.22],
-      ]) {
-        const k = pop(Math.min(1, Math.max(0, (t - delay) / 0.6)));
-        if (k <= 0) continue;
-        ctx.save();
-        ctx.translate(x, 26);
-        ctx.scale(15 * k, 15 * k);
-        ctx.fill(comma);
-        ctx.restore();
-      }
+      ctx.fill(parts.base);
+      // Press: the button dips 3px in the first 15% and springs back by 30%.
+      const press = t < 0.15 ? t / 0.15 : t < 0.3 ? 1 - (t - 0.15) / 0.15 : 0;
+      // Ring: a damped swing of the dome around the base, starting as the button comes up.
+      const r = Math.max(0, (t - 0.15) / 0.85);
+      const angle =
+        r > 0 ? 0.2 * Math.exp(-4 * r) * Math.sin(r * Math.PI * 5) : 0;
+      ctx.save();
+      ctx.translate(32, 44);
+      ctx.rotate(angle);
+      ctx.translate(-32, -44);
+      ctx.fill(parts.dome);
+      ctx.translate(0, press * 3);
+      ctx.fill(parts.pin);
+      ctx.fill(parts.button);
+      ctx.restore();
       const url = canvas.toDataURL("image/png");
       links.forEach((l) => {
         l.type = "image/png";

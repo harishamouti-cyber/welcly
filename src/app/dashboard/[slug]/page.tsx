@@ -42,6 +42,23 @@ export default async function StudioHome({
     conversationStats(shop.id),
     unansweredQuestions(shop.id),
   ]);
+  // Missed questions grouped by wording, most asked first: the owner's to-do list.
+  const missedGroups = Array.from(
+    missedRows
+      .reduce((map, row) => {
+        const text = String(row.content || "").trim();
+        const key = text
+          .toLowerCase()
+          .replace(/[^\p{L}\p{N} ]/gu, "")
+          .replace(/\s+/g, " ");
+        if (!key) return map;
+        const hit = map.get(key);
+        if (hit) hit.count += 1;
+        else map.set(key, { text, count: 1 });
+        return map;
+      }, new Map<string, { text: string; count: number }>())
+      .values(),
+  ).sort((a, b) => b.count - a.count);
   const weekAgoIso = daysAgoIso(7);
   const recentDays = Array.from({ length: 7 }, (_, i) => daysAgoIso(6 - i));
   const dayMap = new Map(convStats.byDay);
@@ -54,12 +71,17 @@ export default async function StudioHome({
       return `${x},${y}`;
     })
     .join(" ");
-  const conversationsThisWeek = sparkCounts.reduce((sum, count) => sum + count, 0);
+  const conversationsThisWeek = sparkCounts.reduce(
+    (sum, count) => sum + count,
+    0,
+  );
   const totalAnswered = Math.max(0, convStats.total - missedRows.length);
   const resolutionPct = convStats.total
     ? Math.round((totalAnswered / convStats.total) * 100)
     : null;
-  const leadsThisWeek = leads.filter((l) => l.created_at.slice(0, 10) >= weekAgoIso).length;
+  const leadsThisWeek = leads.filter(
+    (l) => l.created_at.slice(0, 10) >= weekAgoIso,
+  ).length;
   const host = new URL(shop.site_url).hostname.replace(/^www\./, "");
   const sitePages = pages.filter((p) => !p.url.startsWith("welcly://"));
   const groups = groupPages(sitePages);
@@ -70,7 +92,9 @@ export default async function StudioHome({
   const cap = messageCapForPlan(shop.plan, shop.plan_status);
   const bot = shop.bot_name || "Mae";
   // Drafts can be handed over as a demo: the link carries this browser's claim token.
-  const draftToken = !shop.owner_id ? (await cookies()).get(`welcly-draft-${shop.id}`)?.value : undefined;
+  const draftToken = !shop.owner_id
+    ? (await cookies()).get(`welcly-draft-${shop.id}`)?.value
+    : undefined;
   const liveHost = shop.setup?.widget_seen_at
     ? shop.setup.widget_seen_host || host
     : null;
@@ -117,7 +141,45 @@ export default async function StudioHome({
         />
       )}
 
-      <SetupChecklist steps={steps} />
+      {missedGroups.length || steps.every((st) => st.done) ? (
+        <section className="studio-needs" aria-labelledby="needs-title">
+          <div className="studio-card-head">
+            <h2 id="needs-title">Needs you</h2>
+            {missedGroups.length ? (
+              <Link
+                className="text-link"
+                href={`/dashboard/${slug}/conversations`}
+              >
+                Answer them
+                <Arrow />
+              </Link>
+            ) : null}
+          </div>
+          {missedGroups.length ? (
+            <ul>
+              {missedGroups.slice(0, 4).map((g) => (
+                <li key={g.text}>
+                  <span>{g.text}</span>
+                  <span className="small muted">
+                    {g.count === 1
+                      ? "asked once"
+                      : g.count === 2
+                        ? "asked twice"
+                        : `asked ${g.count} times`}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="small muted">
+              Nothing right now. When a visitor asks something your pages
+              don&apos;t answer, it lands here so you can answer it once.
+            </p>
+          )}
+        </section>
+      ) : null}
+
+      {steps.every((st) => st.done) ? null : <SetupChecklist steps={steps} />}
 
       <section className="studio-stats" aria-label="This month">
         <div>
@@ -145,11 +207,16 @@ export default async function StudioHome({
       </section>
 
       {used >= cap ? (
-        <section className="studio-card" role="status" aria-label="Monthly message limit reached">
+        <section
+          className="studio-card"
+          role="status"
+          aria-label="Monthly message limit reached"
+        >
           <h2>Monthly message limit reached</h2>
           <p className="small muted">
-            {bot} has switched to search-only mode (verified quotes from your pages and email
-            capture) so it stays live for visitors until the limit resets next month.
+            {bot} has switched to search-only mode (verified quotes from your
+            pages and email capture) so it stays live for visitors until the
+            limit resets next month.
           </p>
         </section>
       ) : null}
@@ -165,22 +232,27 @@ export default async function StudioHome({
           </div>
           <p className="small">
             <strong>
-              {shop.setup.trust_report.known_passed} of {shop.setup.trust_report.known_total}
+              {shop.setup.trust_report.known_passed} of{" "}
+              {shop.setup.trust_report.known_total}
             </strong>{" "}
-            shop questions answered with sources ·{" "}
+            shop questions answered with sources,{" "}
             <strong>
-              {shop.setup.trust_report.unknown_passed} of {shop.setup.trust_report.unknown_total}
+              {shop.setup.trust_report.unknown_passed} of{" "}
+              {shop.setup.trust_report.unknown_total}
             </strong>{" "}
-            unanswerable questions honestly declined ·{" "}
+            unanswerable questions honestly declined, and{" "}
             <strong>{shop.setup.trust_report.made_up}</strong> made up.
           </p>
           <p className="small muted">
             Automatically checked against your stored pages on{" "}
-            {new Date(shop.setup.trust_report.ran_at).toLocaleDateString("en-GB", {
-              day: "numeric",
-              month: "short",
-              timeZone: "UTC",
-            })}
+            {new Date(shop.setup.trust_report.ran_at).toLocaleDateString(
+              "en-GB",
+              {
+                day: "numeric",
+                month: "short",
+                timeZone: "UTC",
+              },
+            )}
             .
           </p>
         </section>
@@ -221,7 +293,8 @@ export default async function StudioHome({
               {resolutionPct !== null ? `${resolutionPct}%` : "—"}
             </p>
             <p className="small muted">
-              {missedRows.length} unanswered · {leadsThisWeek} {leadsThisWeek === 1 ? "lead" : "leads"}
+              {missedRows.length} unanswered, {leadsThisWeek}{" "}
+              {leadsThisWeek === 1 ? "lead" : "leads"}
             </p>
           </div>
           <div className="insights-metric">
@@ -245,9 +318,10 @@ export default async function StudioHome({
             </p>
             <p className="small muted">
               {(shop.setup?.sales_orders || 0) > 0
-                ? `${shop.setup?.sales_orders} orders · `
+                ? `${shop.setup?.sales_orders} orders, `
                 : ""}
-              {shop.setup?.sales_carts || 0} add to carts · {shop.setup?.sales_clicks || 0} clicks
+              {shop.setup?.sales_carts || 0} add to carts,{" "}
+              {shop.setup?.sales_clicks || 0} clicks
             </p>
           </div>
         </div>
@@ -278,7 +352,8 @@ export default async function StudioHome({
           </Link>
         </div>
         <p className="small muted">
-          {learned.pagesCount} {learned.pagesCount === 1 ? "page" : "pages"} read
+          {learned.pagesCount} {learned.pagesCount === 1 ? "page" : "pages"}{" "}
+          read
           {learned.productsCount
             ? ` and ${learned.productsCount.toLocaleString("en-GB")} ${learned.productsCount === 1 ? "product" : "products"} found.`
             : "."}
@@ -290,8 +365,8 @@ export default async function StudioHome({
         ) : null}
         {learned.missing.length ? (
           <p className="small muted">
-            <strong>Not found yet:</strong> {learned.missing.join(", ")}. Add any missing
-            policies or FAQs in{" "}
+            <strong>Not found yet:</strong> {learned.missing.join(", ")}. Add
+            any missing policies or FAQs in{" "}
             <Link href={`/dashboard/${slug}/knowledge`}>Knowledge</Link>.
           </p>
         ) : null}
@@ -302,9 +377,9 @@ export default async function StudioHome({
           <section className="studio-card">
             <h2>Hand it over as a demo</h2>
             <p className="small muted">
-              Made this for someone else&apos;s business? Send them this link. They can try it and keep
-              it with their own email. Anyone with the link can keep it, so send it only to the
-              owner.
+              Made this for someone else&apos;s business? Send them this link.
+              They can try it and keep it with their own email. Anyone with the
+              link can keep it, so send it only to the owner.
             </p>
             <CopyBox
               text={`${appUrl}/claim/${slug}/${draftToken}`}
