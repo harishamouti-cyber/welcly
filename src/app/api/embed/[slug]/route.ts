@@ -30,7 +30,7 @@ export async function GET(
       name: shop.name,
       bot_name: botName(shop),
       brand_color: shop.brand_color,
-      brand_ink: contrastInk(shop.brand_color || "#2438A8"),
+      brand_ink: contrastInk(shop.brand_color || "#2D5BFF"),
       widget_theme: shop.setup?.widget_theme || "light",
       logo_url: shop.logo_url || null,
       launcher_position: shop.launcher_position || "right",

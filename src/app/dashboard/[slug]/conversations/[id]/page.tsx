@@ -70,7 +70,7 @@ export default async function ConversationDetail({
               <p>{m.content}</p>
               {matchedSource ? (
                 <p className="small muted">
-                  <strong>Source verified:</strong> {matchedSource.page.title} — “
+                  <strong>Source verified:</strong> {matchedSource.page.title}: “
                   {matchedSource.text.slice(0, 180)}
                   {matchedSource.text.length > 180 ? "…" : ""}”
                 </p>

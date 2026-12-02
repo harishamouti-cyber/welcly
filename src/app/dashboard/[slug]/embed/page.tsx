@@ -43,13 +43,6 @@ export default async function Embed({
 
   return (
     <DashboardShell shop={shop} active="/embed">
-      <a className="btn secondary dev-email" href={devMail}>
-        Email these steps to my developer
-      </a>
-      <InstallCheck
-        slug={slug}
-        seenHost={shop.setup?.widget_seen_at ? shop.setup.widget_seen_host || host : null}
-      />
       <EmbedInstall
         slug={slug}
         host={host}
@@ -61,6 +54,23 @@ export default async function Embed({
         brandColor={shop.brand_color}
         settingsHref={`/dashboard/${slug}/settings`}
       />
+      <InstallCheck
+        slug={slug}
+        seenHost={
+          shop.setup?.widget_seen_at
+            ? shop.setup.widget_seen_host || host
+            : null
+        }
+      />
+      <section className="studio-card dev-handoff">
+        <h2>Someone else edits your website?</h2>
+        <p className="small muted">
+          Send them the steps from your own email. Nothing is sent by Welcly.
+        </p>
+        <a className="btn secondary" href={devMail}>
+          Email these steps to my developer
+        </a>
+      </section>
     </DashboardShell>
   );
 }

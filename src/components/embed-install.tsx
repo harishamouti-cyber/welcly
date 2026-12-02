@@ -21,7 +21,7 @@ const PLATFORMS = [
     steps: [
       "Install the lightweight Welcly WordPress plugin (or open a header/footer plugin).",
       "Paste the embed snippet before </body> on every page.",
-      "Clear your page cache and reload — WooCommerce products sync automatically.",
+      "Clear your page cache and reload. WooCommerce products sync automatically.",
     ],
   },
   {
@@ -57,7 +57,7 @@ const PLATFORMS = [
     steps: [
       "Open the HTML template that wraps your storefront.",
       "Paste the embed snippet just before </body>.",
-      "Deploy or refresh — the chatbot bubble appears in the chosen corner.",
+      "Deploy or refresh. The chatbot bubble appears in the chosen corner.",
     ],
   },
 ] as const;
@@ -265,7 +265,7 @@ export function EmbedInstall({
             </button>
             <div className="welcly-panel">
               <header style={{ background: color, color: ink }}>
-                {botName} — {host}
+                {botName} on {host}
               </header>
               <p>{hello}</p>
               <div className="welcly-panel-input">Ask {botName}…</div>
@@ -273,7 +273,7 @@ export function EmbedInstall({
           </div>
         </div>
         <p className="small muted">
-          Preview only — your live widget uses the saved Settings values.
+          Preview only. Your live widget uses the saved Settings values.
         </p>
       </aside>
     </div>

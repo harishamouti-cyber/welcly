@@ -2,33 +2,40 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { Mark, Arrow } from "@/components/brand";
-export const metadata: Metadata = { title: "Page not found", robots: { index: false } };
 
+export const metadata: Metadata = {
+  title: "Page not found",
+  robots: { index: false },
+};
+
+/** The 404 answers the way Welcly does: honestly, then points somewhere useful. */
 export default function NotFound() {
   return (
     <>
       <SiteHeader />
-      <main id="main" className="not-found wrap">
-        <Mark />
-        <p className="small muted">404: an empty shelf</p>
-        <h1>
-          Nothing behind
-          <br />
-          this counter.
-        </h1>
+      <main id="main" className="nf">
+        <div className="nf-chat" aria-hidden="true">
+          <p className="nf-q">Where is this page?</p>
+          <p className="nf-a">
+            I don’t know. It isn’t on welcly.com, so I won’t guess.
+          </p>
+        </div>
+        <h1>This page doesn’t exist.</h1>
         <p>
-          The page may have moved, or Mae isn’t behind this counter anymore.
+          It may have moved, or the link has a typo. These are the pages people
+          usually want.
         </p>
-        <p className="not-found-hint small muted">
-          Type <kbd>M</kbd>
-          <kbd>A</kbd>
-          <kbd>E</kbd> on the homepage if you need a quiet wink.
-        </p>
-        <Link className="btn" href="/">
-          Back to Welcly
-          <Arrow />
-        </Link>
+        <div className="nf-links">
+          <Link className="btn" href="/">
+            Home
+          </Link>
+          <Link className="btn secondary" href="/pricing">
+            Pricing
+          </Link>
+          <Link className="btn secondary" href="/example">
+            Try the sample shop
+          </Link>
+        </div>
       </main>
       <SiteFooter />
     </>

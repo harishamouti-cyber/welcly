@@ -18,10 +18,9 @@ export default async function Leads({
   return (
     <DashboardShell shop={shop} active="/leads">
       <div className="dashboard-heading">
-        <p className="small muted">The conversations to carry on</p>
         <h1>Leads</h1>
         <p>
-          Visitors who left an email or phone — after a missed answer, a
+          Visitors who left an email or phone: after a missed answer, a
           booking, or when the shop was closed.
         </p>
         <p>

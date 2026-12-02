@@ -56,6 +56,7 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
   }, [pending]);
 
   async function create(site: string, permission: boolean) {
+    if (site !== url) setUrl(site); // the sample shop shows its real address while it loads
     setPending(true);
     setError("");
     setCanRetry(false);
@@ -73,7 +74,9 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
         body: JSON.stringify({
           url: site,
           allowed: permission,
-          ...(DEV_ONLY && storePassword ? { storefrontPassword: storePassword } : {}),
+          ...(DEV_ONLY && storePassword
+            ? { storefrontPassword: storePassword }
+            : {}),
         }),
       });
       const result = await response.json();
@@ -105,9 +108,7 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
       router.push(`/dashboard/${result.slug}`);
     } catch (err) {
       const message =
-        err instanceof Error
-          ? err.message
-          : "We could not read that website.";
+        err instanceof Error ? err.message : "We could not read that website.";
       setError(message);
       setCanRetry(true);
       setPending(false);
@@ -173,7 +174,10 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
             </div>
             {DEV_ONLY && (
               <label className="dev-password">
-                <span>Local testing only: storefront password for a Shopify test store</span>
+                <span>
+                  Local testing only: storefront password for a Shopify test
+                  store
+                </span>
                 <input
                   type="password"
                   value={storePassword}
@@ -198,9 +202,7 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
                   <button
                     className="btn secondary"
                     type="button"
-                    onClick={() =>
-                      void create(url || DEMO_SITE_URL, true)
-                    }
+                    onClick={() => void create(url || DEMO_SITE_URL, true)}
                   >
                     Try again
                     <Arrow />

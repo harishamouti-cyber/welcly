@@ -37,7 +37,6 @@ export default async function ConversationsPage({
       badges={{ unanswered: unanswered.length }}
     >
       <div className="dashboard-heading">
-        <p className="small muted">What visitors asked</p>
         <h1>Conversations</h1>
         <p>
           Every chat is saved. Missed questions are grouped so you can add one

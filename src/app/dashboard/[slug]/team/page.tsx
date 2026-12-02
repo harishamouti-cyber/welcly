@@ -21,7 +21,6 @@ export default async function TeamPage({
   return (
     <DashboardShell shop={shop} active="/team">
       <div className="dashboard-heading">
-        <p className="small muted">Share the counter</p>
         <h1>Team seats</h1>
         <p>
           Invite another email to this Mae. They sign in with that address to

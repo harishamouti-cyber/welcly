@@ -1,0 +1,532 @@
+/* Welcly v17: one design system for every page. Loaded last, so it sets the shared chrome
+   (header, footer, buttons, headings) for the homepage, inner pages and sign-in alike.
+   Tokens live in globals.css :root. See WELCLY-DESIGN.md v17. */
+
+::selection {
+  background: var(--accent);
+  color: #fcfcfa;
+}
+body {
+  background: var(--paper);
+}
+
+/* Headings: Cabinet Grotesk everywhere, no wide Archivo. */
+:where(h1, h2, h3) {
+  font-family: var(--display);
+  font-stretch: normal;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+:where(h3) {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Old page styles set light or wide headings with class selectors; this one rule wins over all
+   of them on marketing pages (#main), and leaves the Studio (.dashboard-main) alone. */
+#main:not(.dashboard-main) :is(h1, h2) {
+  font-family: var(--display);
+  font-stretch: normal;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+#main:not(.dashboard-main) h3 {
+  font-family: var(--display);
+  font-stretch: normal;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Buttons: ink with an arrow; blue is for highlights and links. */
+.btn,
+.btn-h {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fcfcfa;
+  border-radius: 10px;
+}
+.btn:hover,
+.btn-h:hover {
+  background: #000;
+  border-color: #000;
+}
+.btn.secondary,
+.btn-h.secondary {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+.btn.secondary:hover,
+.btn-h.secondary:hover {
+  border-color: var(--ink);
+  background: transparent;
+}
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 3px;
+}
+
+/* Navigation: the same bar on every page. */
+.site-header,
+.site-header.is-hero,
+.site-header.is-ink {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  min-height: 68px;
+  width: 100%;
+  max-width: none;
+  padding-inline: max(var(--margin), calc((100% - 1180px) / 2));
+  background: var(--paper);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.site-header.is-tucked {
+  transform: translateY(-100%);
+}
+.site-header .ed-wordmark,
+.app-header .ed-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--display);
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.site-header .ed-mark {
+  width: 28px;
+  height: 28px;
+}
+.site-header nav {
+  gap: 28px;
+  margin-right: auto;
+  margin-left: 48px;
+}
+.site-header nav a,
+.site-header.is-hero nav a,
+.site-header.is-ink nav a {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--mute);
+}
+.site-header nav a:hover,
+.site-header nav a[aria-current] {
+  color: var(--ink);
+}
+.site-header nav a::after,
+.site-header.is-hero nav a::after {
+  background: var(--accent);
+  height: 2px;
+  bottom: 2px;
+}
+.site-header .header-login,
+.site-header.is-hero .header-login {
+  min-height: 0;
+  padding: 8px 0;
+  font-size: 15px;
+  font-weight: 500;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
+}
+.site-header .menu-toggle {
+  color: var(--ink);
+}
+.header-cta {
+  background: var(--ink);
+  color: #fcfcfa;
+}
+.header-cta::after {
+  content: "→";
+  margin-left: 8px;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.header-cta:hover::after {
+  transform: translateX(3px);
+}
+
+/* Footer: the same everywhere. */
+.site-footer {
+  background: var(--paper);
+  color: var(--mute);
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.site-footer a {
+  color: var(--ink);
+}
+.site-footer a:hover {
+  color: var(--accent);
+}
+.footer-lead > p:first-child {
+  font-family: var(--display);
+  font-stretch: normal;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.footer-word {
+  font-family: var(--display);
+  font-stretch: normal;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  color: var(--ink);
+}
+
+/* 404 */
+.nf {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 96px max(var(--margin), 22px) 128px;
+}
+.nf-chat {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 40px;
+}
+.nf-q,
+.nf-a {
+  max-width: 82%;
+  padding: 12px 16px;
+  border-radius: 18px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.nf-q {
+  justify-self: end;
+  background: var(--accent);
+  color: #fff;
+  border-bottom-right-radius: 6px;
+}
+.nf-a {
+  justify-self: start;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 6px;
+}
+.nf h1 {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  line-height: 1;
+  margin-bottom: 16px;
+}
+.nf > p {
+  color: var(--mute);
+  font-size: 1.125rem;
+  margin-bottom: 32px;
+}
+.nf-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 900px) {
+  .site-header nav {
+    margin: 0;
+  }
+}
+@media (max-width: 734px) {
+  .header-cta {
+    min-height: 34px;
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+  .header-cta::after {
+    display: none;
+  }
+  .site-header .header-login {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .header-cta,
+  .header-cta::after {
+    transition: none;
+  }
+}
+
+/* The wait after pasting a website (opening-counter.tsx). */
+.wl {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--paper);
+  text-align: left;
+}
+.wl-card {
+  width: min(560px, 100%);
+}
+.wl-kicker {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--mute);
+  margin-bottom: 10px;
+}
+.wl-host {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 24px;
+  overflow-wrap: anywhere;
+}
+.wl-host span {
+  color: var(--accent);
+}
+.wl-meter {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+  margin-bottom: 28px;
+}
+.wl-meter span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ink);
+  transform-origin: 0 50%;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.wl-steps {
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.wl-steps li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  transition: opacity 0.4s;
+}
+.wl-steps li.is-next {
+  opacity: 0.4;
+}
+.wl-steps strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+.wl-steps em {
+  display: block;
+  font-style: normal;
+  font-size: 14px;
+  color: var(--mute);
+}
+.wl-dot {
+  flex: none;
+  position: relative;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 999px;
+  border: 2px solid var(--line);
+}
+.is-now .wl-dot {
+  border-color: var(--accent);
+  border-right-color: transparent;
+}
+.is-done .wl-dot {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+.is-done .wl-dot::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 3px;
+  width: 5px;
+  height: 9px;
+  border: solid #fcfcfa;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.wl-titles {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.wl-titles li::before {
+  content: "✓ ";
+  color: var(--accent);
+}
+.wl-time {
+  font-size: 14px;
+  color: var(--mute);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wl-card {
+    animation: wl-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .is-now .wl-dot {
+    animation: wl-spin 0.8s linear infinite;
+  }
+  .wl-titles li {
+    animation: wl-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes wl-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes wl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =====================================================================================
+   Chat widget v18 (what visitors see on a shop's site). Calm and clear: the answer, its
+   source right under it, a few follow-ups, small thumbs. Shop colour stays on the header
+   and the visitor's bubbles via --shop / --shop-ink set inline by chat-panel.tsx.
+   ===================================================================================== */
+.chat-panel {
+  font-family: var(--body);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.chat-panel .chat-header {
+  gap: 10px;
+  padding: 14px 16px;
+}
+.chat-panel .chat-header h2 {
+  font-family: var(--body);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.chat-panel .chat-header p {
+  font-size: 12px;
+  opacity: 0.8;
+}
+.chat-panel .mae-avatar,
+.chat-panel .mae-avatar img {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+.chat-panel .chat-log {
+  gap: 10px;
+  padding-top: 16px;
+}
+.chat-panel .message {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.45;
+  border-radius: 18px;
+}
+.chat-panel .message.user {
+  border-bottom-right-radius: 6px;
+}
+.chat-panel .message.assistant {
+  border-bottom-left-radius: 6px;
+}
+/* Answer first, then its source, then follow-ups, then feedback. */
+.chat-panel .message.assistant > .citations {
+  order: 1;
+}
+.chat-panel .message.assistant > .catalog-chips:not(.feedback-row) {
+  order: 2;
+}
+.chat-panel .message.assistant > .feedback-row {
+  order: 3;
+}
+.chat-panel .citations {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 13px;
+}
+.chat-panel .catalog-chips:not(.feedback-row) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chat-panel .catalog-chips:not(.feedback-row) button {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  background: transparent;
+}
+.chat-panel .feedback-row {
+  justify-content: flex-end;
+  gap: 2px;
+}
+.chat-panel .feedback-row button {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mute);
+  opacity: 0.7;
+}
+.chat-panel .feedback-row button:hover {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.chat-panel .suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 16px 12px;
+}
+.chat-panel .suggestions button {
+  width: auto;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  text-align: left;
+}
+.chat-panel .chat-composer {
+  margin: 0 12px 8px;
+  border-radius: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chat-panel .message {
+    animation: chat-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Comfortable tap targets on phones (24px minimum, WCAG 2.2). */
+.hx-fine a,
+.ap-more {
+  display: inline-block;
+  padding-block: 6px;
+}
+.chat-panel .citations summary {
+  padding-block: 6px;
+}
+.consent {
+  min-height: 24px;
+}

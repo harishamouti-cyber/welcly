@@ -19,11 +19,10 @@ export default async function BillingPage({
   return (
     <DashboardShell shop={shop} active="/billing">
       <div className="dashboard-heading">
-        <p className="small muted">Keep the counter open</p>
         <h1>Billing</h1>
         <p>
-          Checkout is scaffolded for Lemon Squeezy or Polar. Add the env vars
-          when you’re ready — no live keys are required in the repo.
+          Draft is free while you try it. Paid plans are coming soon, and you will be able to
+          upgrade here.
         </p>
       </div>
       <BillingPanel shop={shop} />
