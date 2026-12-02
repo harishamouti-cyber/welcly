@@ -377,7 +377,12 @@ export function LiveInbox() {
     setRows((r) =>
       [
         ...r,
-        { id, text: MISSES[id % MISSES.length], count: 1, state: "new" } as Miss,
+        {
+          id,
+          text: MISSES[id % MISSES.length],
+          count: 1,
+          state: "new",
+        } as Miss,
       ].slice(-3),
     );
     await sleep(1100);

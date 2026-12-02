@@ -4,6 +4,13 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## v14 "Proof, not slop" (2026-12-03, owner: "design it as if it were your own startup, zero AI slop")
+- Principle: every section must show something only Welcly can show. No slogans that could sit on any AI site, no fake "live" signals, no pill eyebrows.
+- Hero: the outlined pill badge becomes a plain eyebrow line; "Answering on shop websites" with a green pulse becomes "Example chats from four kinds of shops" (they are examples, so they say so).
+- New "Same question. Two chatbots." after "I don't know.": a chatbot that guesses (its invented answer struck through in red, "Not on the shop's pages") beside Welcly's "I don't know" with the real line from the returns page in green.
+- New "We try to make it lie." (black): the real eval results from `evals/results` (90 questions, 7 sample businesses, run 1 Dec 2026): 58 right, 28 honest "I don't know", 4 missed, 0 wrong, 0 made up, with bars that grow to their true value, and the misses explained. Update `TEST` in page.tsx after each eval run; never round up.
+- Headings rewritten to say something specific: "What it does on a real shop site.", "You see what people asked.", "Ask the sample shop.", "Pricing", "Before you paste your site". Plans show "Available now" (Draft) or "Coming soon".
+
 ## Logo v13 "Chat W" (2026-12-02, chosen by the owner from six options)
 - Mark: a bold W drawn in one round stroke (white, stroke 6.5 in a 64 box, points 14,19 / 22,45 / 32,27 / 42,45 / 50,19) with a blue dot (`#0071E3`, r 4.5 at 32,50) under its middle point, like the tail of a speech bubble. Tile `#1D1D1F`, radius 15 on 60x60, with a 12% white hairline so it holds on dark grounds. Inverse: ink W on white. App icon: full-bleed ink. Paths in `LOGO` (brand.tsx).
 - Wordmark: "Welcly" in the system font, semibold, beside the mark.

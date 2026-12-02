@@ -37,6 +37,28 @@ const STORY = [
   ],
 ] as const;
 
+// Real results from evals/results (sites + holdout), run 1 Dec 2026. Update after each eval run.
+const TEST = {
+  total: 90,
+  shops: 7,
+  date: "1 December 2026",
+  rows: [
+    ["Right answer, with the page", 58, ""],
+    [
+      "Honest “I don’t know”",
+      28,
+      "The page didn’t have the answer, so it said so.",
+    ],
+    [
+      "Missed",
+      4,
+      "It said “I don’t know” when the page did have the answer. We’d rather miss than invent.",
+    ],
+    ["Wrong", 0, ""],
+    ["Made up", 0, ""],
+  ] as Array<[string, number, string]>,
+};
+
 const FAQ = [
   [
     "Do I need to write answers myself?",
@@ -113,8 +135,8 @@ export default function Home() {
         <section className="hx" aria-labelledby="hx-h1">
           <div className="hx-in">
             <div className="hx-copy">
-              <p className="hx-badge">
-                For Shopify, Wix, Squarespace, WordPress and any website
+              <p className="hx-eyebrow">
+                A chatbot for shops, built only from your own website
               </p>
               <h1 id="hx-h1">
                 Your website, <span className="hx-mark">answering</span> every
@@ -172,7 +194,7 @@ export default function Home() {
         <section className="ap-tiles" id="how" aria-labelledby="tiles-t">
           <div className="ap-in">
             <h2 id="tiles-t" className="ap-sec-t">
-              Get the highlights.
+              What it does on a real shop site.
             </h2>
             <div className="ap-grid">
               <article className="ap-tile is-wide">
@@ -225,11 +247,82 @@ export default function Home() {
           </p>
         </section>
 
+        {/* Same question, two chatbots */}
+        <section className="pf-vs" aria-labelledby="vs-t">
+          <div className="ap-in">
+            <h2 id="vs-t" className="ap-sec-t ap-center">
+              Same question. Two chatbots.
+            </h2>
+            <p className="ap-lede ap-center">
+              A visitor asks about something the shop never wrote down.
+            </p>
+            <div className="pf-vs-grid">
+              <figure className="pf-vs-col is-guess">
+                <figcaption>A chatbot that guesses</figcaption>
+                <p className="pf-q">Can I return sale items?</p>
+                <p className="pf-a">
+                  Yes! You can return any item within 30 days for a full refund.
+                </p>
+                <p className="pf-flag">
+                  Not on the shop’s pages. The visitor now expects a refund.
+                </p>
+              </figure>
+              <figure className="pf-vs-col is-welcly">
+                <figcaption>Welcly</figcaption>
+                <p className="pf-q">Can I return sale items?</p>
+                <p className="pf-a">
+                  I don’t know. The returns page doesn’t mention sale items, so
+                  I won’t guess. Leave your email and Northbank will reply.
+                </p>
+                <p className="pf-flag">
+                  What the returns page says: “Unopened bags within 30 days.”
+                </p>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        {/* Real test results */}
+        <section className="pf-test" aria-labelledby="test-t">
+          <div className="ap-in pf-test-in">
+            <div className="pf-test-copy">
+              <h2 id="test-t" className="ap-sec-t">
+                We try to make it lie.
+              </h2>
+              <p>
+                Before every release we ask it {TEST.total} questions about{" "}
+                {TEST.shops} sample businesses, including questions their pages
+                can’t answer. This is the latest run, misses included.
+              </p>
+              <p className="pf-date">Run on {TEST.date}.</p>
+            </div>
+            <div className="pf-results">
+              <p className="pf-zero">
+                <span>0</span> made-up answers out of {TEST.total}
+              </p>
+              <ul>
+                {TEST.rows.map(([label, n, note]) => (
+                  <li key={label}>
+                    <div className="pf-row-top">
+                      <span>{label}</span>
+                      <b>{n}</b>
+                    </div>
+                    <div className="pf-bar" aria-hidden="true">
+                      <i style={{ transform: `scaleX(${n / TEST.total})` }} />
+                    </div>
+                    {note ? <p className="pf-note">{note}</p> : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
         {/* Studio on a laptop */}
         <section className="ap-studio" aria-labelledby="studio-t">
           <div className="ap-in ap-center">
             <h2 id="studio-t" className="ap-sec-t">
-              Studio. Calm by design.
+              You see what people asked.
             </h2>
             <p className="ap-lede">
               See what visitors asked, reply to anyone who left an email, and
@@ -254,7 +347,7 @@ export default function Home() {
         <section className="ap-try" id="try" aria-labelledby="try-t">
           <div className="ap-in ap-center">
             <h2 id="try-t" className="ap-sec-t">
-              Try it yourself.
+              Ask the sample shop.
             </h2>
             <p className="ap-lede">
               A sample coffee shop. Pick a question and watch it find the
@@ -286,7 +379,7 @@ export default function Home() {
         <section className="ap-prices" id="pricing" aria-labelledby="prices-t">
           <div className="ap-in ap-center">
             <h2 id="prices-t" className="ap-sec-t">
-              Which plan is right for you?
+              Pricing
             </h2>
             <p className="ap-lede">Start free. Paid plans are coming soon.</p>
           </div>
@@ -294,6 +387,9 @@ export default function Home() {
             <ul className="ap-plans">
               {plans.map(([name, price, per, items]) => (
                 <li key={name}>
+                  <p className={`pf-avail${name === "Draft" ? " is-now" : ""}`}>
+                    {name === "Draft" ? "Available now" : "Coming soon"}
+                  </p>
                   <h3>{name}</h3>
                   <p className="ap-price">{price}</p>
                   <p className="ap-per">{per}</p>
@@ -317,7 +413,7 @@ export default function Home() {
         <section className="ap-faq" aria-labelledby="faq-t">
           <div className="ap-in ap-faq-in">
             <h2 id="faq-t" className="ap-sec-t">
-              Questions? Answers.
+              Before you paste your site
             </h2>
             {FAQ.map(([q, a]) => (
               <details key={q}>

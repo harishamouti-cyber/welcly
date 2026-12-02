@@ -1072,14 +1072,10 @@
   gap: 56px;
   align-items: center;
 }
-.hx-badge {
-  display: inline-block;
-  padding: 6px 12px;
-  margin-bottom: 24px;
-  border-radius: 8px;
-  border: 1px solid var(--ap-line);
-  background: rgba(255, 255, 255, 0.8);
-  font-size: 13px;
+.hx-eyebrow {
+  margin-bottom: 20px;
+  font-size: 15px;
+  font-weight: 500;
   color: var(--ap-mute);
 }
 .hx h1 {
@@ -1307,10 +1303,183 @@
   .hx h1 {
     font-size: clamp(2.4rem, 11vw, 3rem);
   }
-  .hx-badge {
-    font-size: 12px;
+  .hx-eyebrow {
+    font-size: 14px;
   }
   .hx-log {
     font-size: 14px;
+  }
+}
+
+/* ---------- Proof: same question, two chatbots ---------- */
+.pf-vs {
+  padding-block: 88px;
+  background: var(--ap-bg);
+}
+.pf-vs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.pf-vs-col {
+  margin: 0;
+  padding: 28px;
+  border-radius: 28px;
+  background: var(--ap-bg2);
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.pf-vs-col figcaption {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ap-mute);
+}
+.pf-vs-col.is-welcly figcaption {
+  color: var(--ap-text);
+}
+.pf-q,
+.pf-a {
+  max-width: 88%;
+  padding: 12px 16px;
+  border-radius: 18px;
+  line-height: 1.4;
+  font-size: 17px;
+}
+.pf-q {
+  justify-self: end;
+  background: var(--ap-blue);
+  color: #fff;
+  border-bottom-right-radius: 6px;
+}
+.pf-a {
+  justify-self: start;
+  background: #fff;
+  border-bottom-left-radius: 6px;
+}
+.pf-flag {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ap-line);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.is-guess .pf-a {
+  text-decoration: line-through;
+  text-decoration-color: rgba(196, 48, 43, 0.55);
+  text-decoration-thickness: 2px;
+}
+.is-guess .pf-flag {
+  color: #c4302b;
+}
+.is-welcly .pf-flag {
+  color: #1f7a45;
+}
+
+/* ---------- Proof: real test results ---------- */
+.pf-test {
+  padding-block: 96px;
+  background: var(--ap-black);
+  color: #f5f5f7;
+}
+.pf-test-in {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 64px;
+  align-items: start;
+}
+.pf-test-copy p {
+  color: #a1a1a6;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.pf-test-copy .pf-date {
+  margin-top: 12px;
+  font-size: 14px;
+  color: #86868b;
+}
+.pf-zero {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 32px;
+  font-size: 19px;
+  color: #a1a1a6;
+}
+.pf-zero span {
+  font-size: clamp(4.5rem, 9vw, 7rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: #f5f5f7;
+}
+.pf-results ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+}
+.pf-row-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+.pf-row-top b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pf-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.pf-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #f5f5f7;
+  transform-origin: 0 50%;
+}
+.pf-results li:nth-child(2) .pf-bar i {
+  background: #64a8ff;
+}
+.pf-results li:nth-child(3) .pf-bar i {
+  background: #ffd60a;
+}
+.pf-note {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #86868b;
+}
+
+/* Plan availability */
+.pf-avail {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--ap-mute);
+}
+.pf-avail.is-now {
+  background: rgba(48, 209, 88, 0.15);
+  color: #1f7a45;
+}
+
+@media (max-width: 900px) {
+  .pf-vs-grid,
+  .pf-test-in {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .pf-vs,
+  .pf-test {
+    padding-block: 64px;
   }
 }

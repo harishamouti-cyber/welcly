@@ -154,6 +154,44 @@ export function AppleMotion() {
           );
         });
 
+        // ---------- 4c. Test results: bars grow to their real value, rows rise ----------
+        const bars = q<HTMLElement>(".pf-bar i");
+        if (bars.length) {
+          bars.forEach((bar) => {
+            const to = bar.style.transform;
+            gsap.fromTo(
+              bar,
+              { transform: "scaleX(0)" },
+              {
+                transform: to,
+                duration: 1.4,
+                ease: "power3.out",
+                scrollTrigger: {
+                  trigger: ".pf-results",
+                  start: "top 80%",
+                  once: true,
+                },
+              },
+            );
+          });
+          gsap.fromTo(
+            ".pf-vs-col",
+            { opacity: 0, y: 40 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 1,
+              stagger: 0.15,
+              ease: EASE,
+              scrollTrigger: {
+                trigger: ".pf-vs-grid",
+                start: "top 85%",
+                once: true,
+              },
+            },
+          );
+        }
+
         // ---------- 5. "I don't know." grows to fill the screen ----------
         gsap.fromTo(
           ".ap-idk-word",
