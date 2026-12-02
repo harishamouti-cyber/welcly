@@ -7,6 +7,13 @@ import { CreateMae } from "@/components/create-mae";
 import { CounterDemo } from "@/components/book/counter-demo";
 import { PhoneChat } from "@/components/apple/phone-chat";
 import { AppleMotion } from "@/components/apple/apple-motion";
+import {
+  LiveCite,
+  LiveCrawl,
+  LiveInbox,
+  LiveLangs,
+  LiveSetup,
+} from "@/components/apple/live-tiles";
 import { Quotes } from "@/components/home/quotes";
 import { PLAN_LIMITS } from "@/lib/plans";
 import "./apple.css";
@@ -157,7 +164,7 @@ export default function Home() {
               Get the highlights.
             </h2>
             <div className="ap-grid">
-              <article className="ap-tile is-wide" data-anim="cite">
+              <article className="ap-tile is-wide">
                 <div>
                   <h3>Every answer shows its page.</h3>
                   <p>
@@ -165,84 +172,32 @@ export default function Home() {
                     you.
                   </p>
                 </div>
-                <div className="ap-mini">
-                  <p className="ap-b is-me">Can I return an opened bag?</p>
-                  <div className="ap-b is-bot">
-                    <p>Only unopened bags, within 30 days.</p>
-                    <p className="ap-b-src">Shipping and returns</p>
-                  </div>
-                </div>
+                <LiveCite />
               </article>
-              <article className="ap-tile is-dark" data-anim="count">
-                <p className="ap-big">
-                  <span className="ap-count" data-to="60">
-                    60
-                  </span>
-                  <span className="ap-unit">sec</span>
-                </p>
-                <div className="ap-bar" aria-hidden="true">
-                  <span />
-                </div>
+              <article className="ap-tile is-dark">
+                <LiveSetup />
                 <h3>From pasting your website to a working chatbot.</h3>
               </article>
-              <article className="ap-tile" data-anim="rows">
+              <article className="ap-tile">
                 <h3>Public pages only.</h3>
                 <p>
                   Only the site you paste. Nothing behind a login, nothing from
                   the rest of the internet.
                 </p>
-                <ul className="ap-pages">
-                  <li>
-                    <span>Shipping and returns</span>
-                    <i className="is-on">In</i>
-                  </li>
-                  <li>
-                    <span>Wholesale prices</span>
-                    <i>Out</i>
-                  </li>
-                  <li>
-                    <span>Café hours</span>
-                    <i className="is-on">In</i>
-                  </li>
-                </ul>
+                <LiveCrawl />
               </article>
-              <article className="ap-tile" data-anim="langs">
+              <article className="ap-tile">
                 <h3>Speaks their language.</h3>
                 <p>Pages in one language, visitors in many.</p>
-                <p className="ap-langs" aria-hidden="true">
-                  <span>Hola</span>
-                  <span>Bonjour</span>
-                  <span>Hallo</span>
-                  <span>Ciao</span>
-                  <span>Olá</span>
-                </p>
+                <LiveLangs />
               </article>
-              <article className="ap-tile" data-anim="rows">
+              <article className="ap-tile">
                 <h3>Answer once.</h3>
                 <p>
                   Questions it couldn’t answer are grouped in your Studio. Write
                   the answer once.
                 </p>
-                <ul className="ap-pages">
-                  <li>
-                    <span>Gift cards?</span>
-                    <b>
-                      <span className="ap-count" data-to="6">
-                        6
-                      </span>{" "}
-                      times
-                    </b>
-                  </li>
-                  <li>
-                    <span>Swiss Water decaf?</span>
-                    <b>
-                      <span className="ap-count" data-to="3">
-                        3
-                      </span>{" "}
-                      times
-                    </b>
-                  </li>
-                </ul>
+                <LiveInbox />
               </article>
             </div>
           </div>

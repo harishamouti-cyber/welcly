@@ -43,8 +43,8 @@ export function PhoneChat() {
           </p>
           <div className="ap-b is-bot" data-step="6">
             <p>
-              I don’t know. It isn’t on Northbank’s pages, so I won’t guess. Leave your email and
-              they’ll reply.
+              I don’t know. It isn’t on Northbank’s pages, so I won’t guess.
+              Leave your email and they’ll reply.
             </p>
           </div>
           <p className="ap-email" data-step="7">
