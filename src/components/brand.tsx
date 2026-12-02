@@ -44,12 +44,16 @@ export function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   );
 }
 
-/** The Welcly desk bell: tap it and someone answers. Unit paths in a 64 box, shared with the favicon motion. */
-export const BELL = {
-  button: "M27.6 17h8.8a1.6 1.6 0 0 1 0 3.2h-8.8a1.6 1.6 0 0 1 0-3.2Z",
-  pin: "M30.9 19h2.2v9h-2.2Z",
-  dome: "M14 42C14 33 22 27 32 27S50 33 50 42Z",
-  base: "M13.3 44h37.4a2.3 2.3 0 0 1 0 4.6H13.3a2.3 2.3 0 0 1 0-4.6Z",
+/**
+ * The Welcly mark, "Chat W": a bold W drawn in one stroke, with a blue dot under its middle
+ * like the tail of a speech bubble. White on near-black. Paths in a 64 box, shared with the
+ * favicon motion.
+ */
+export const LOGO = {
+  w: "M14 19L22 45L32 27L42 45L50 19",
+  dot: [32, 50, 4.5],
+  ink: "#1d1d1f",
+  blue: "#0071e3",
 } as const;
 
 export function LogoMark({
@@ -68,13 +72,31 @@ export function LogoMark({
       aria-hidden="true"
       focusable="false"
     >
-      <rect x="4" y="4" width="56" height="56" rx="17" fill="#2438A8" />
-      <g fill="#D9A83B">
-        <path d={BELL.button} />
-        <path d={BELL.pin} />
-        <path d={BELL.dome} />
-        <path d={BELL.base} />
-      </g>
+      <rect x="2" y="2" width="60" height="60" rx="15" fill={LOGO.ink} />
+      <rect
+        x="2.5"
+        y="2.5"
+        width="59"
+        height="59"
+        rx="14.5"
+        fill="none"
+        stroke="#fff"
+        strokeOpacity={0.12}
+      />
+      <path
+        d={LOGO.w}
+        fill="none"
+        stroke="#fff"
+        strokeWidth="6.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle
+        cx={LOGO.dot[0]}
+        cy={LOGO.dot[1]}
+        r={LOGO.dot[2]}
+        fill={LOGO.blue}
+      />
     </svg>
   );
 }

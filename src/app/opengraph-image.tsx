@@ -6,8 +6,8 @@ export const alt = "Welcly. A chatbot for your business, built from your own web
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-// WELCLY-DESIGN.md v2 tokens.
-const C = { paper: "#F1F2F4", ink: "#121733", enamel: "#2438A8", brass: "#E3B341" };
+// WELCLY-DESIGN.md v11 tokens.
+const C = { bg: "#F5F5F7", ink: "#1D1D1F", blue: "#0071E3" };
 
 export default async function OpenGraph() {
   const font = await readFile(
@@ -21,20 +21,20 @@ export default async function OpenGraph() {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        background: C.enamel,
-        color: C.paper,
+        background: C.bg,
+        color: C.ink,
         padding: 72,
         fontFamily: "Archivo",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 40 }}>
-        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIj48dGl0bGU+V2VsY2x5PC90aXRsZT48cmVjdCB4PSI0IiB5PSI0IiB3aWR0aD0iNTYiIGhlaWdodD0iNTYiIHJ4PSIxNyIgZmlsbD0iIzI0MzhBOCIvPjxnIGZpbGw9IiNEOUE4M0IiPjxyZWN0IHg9IjI2IiB5PSIxNyIgd2lkdGg9IjEyIiBoZWlnaHQ9IjMuMiIgcng9IjEuNiIvPjxyZWN0IHg9IjMwLjkiIHk9IjE5IiB3aWR0aD0iMi4yIiBoZWlnaHQ9IjkiLz48cGF0aCBkPSJNMTQgNDJDMTQgMzMgMjIgMjcgMzIgMjdTNTAgMzMgNTAgNDJaIi8+PHJlY3QgeD0iMTEiIHk9IjQ0IiB3aWR0aD0iNDIiIGhlaWdodD0iNC42IiByeD0iMi4zIi8+PC9nPjwvc3ZnPgo=" width={48} height={48} alt="" />
+        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIj48dGl0bGU+V2VsY2x5PC90aXRsZT48cmVjdCB4PSIyIiB5PSIyIiB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHJ4PSIxNSIgZmlsbD0iIzFkMWQxZiIvPjxyZWN0IHg9IjIuNSIgeT0iMi41IiB3aWR0aD0iNTkiIGhlaWdodD0iNTkiIHJ4PSIxNC41IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMTIiLz48cGF0aCBkPSJNMTQgMTlMMjIgNDVMMzIgMjdMNDIgNDVMNTAgMTkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI2LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iNTAiIHI9IjQuNSIgZmlsbD0iIzAwNzFlMyIvPjwvc3ZnPgo=" width={56} height={56} alt="" />
         Welcly
       </div>
       <div style={{ display: "flex", fontSize: 84, lineHeight: 1, letterSpacing: -3, maxWidth: 980 }}>
-        A chatbot for your business, built from your own website.
+        Your website, answering every customer.
       </div>
-      <div style={{ display: "flex", fontSize: 28, color: C.brass }}>
+      <div style={{ display: "flex", fontSize: 30, color: C.blue }}>
         Paste your website. It answers from your pages.
       </div>
     </div>,
