@@ -8,6 +8,202 @@ gsap.registerPlugin(ScrollTrigger);
 
 const EASE = "expo.out";
 
+type Q = <T extends Element = HTMLElement>(s: string, el?: ParentNode) => T[];
+
+/**
+ * A gentle loop for each highlight tile, so every card stays alive while on screen
+ * (transform and opacity only; the language tile also swaps a class for its colour).
+ */
+function buildLoop(tile: HTMLElement, q: Q): gsap.core.Timeline | null {
+  const kind = tile.dataset.anim;
+  const loop = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 0.8 });
+
+  if (kind === "cite") {
+    const [qb, ab] = q(".ap-mini .ap-b", tile);
+    const src = tile.querySelector(".ap-mini .ap-b-src");
+    loop
+      .to(
+        src,
+        {
+          scale: 1.06,
+          duration: 0.3,
+          yoyo: true,
+          repeat: 1,
+          ease: "power2.out",
+          transformOrigin: "0 50%",
+        },
+        1,
+      )
+      .to(
+        [qb, ab],
+        { opacity: 0, y: -10, duration: 0.4, stagger: 0.08, ease: "power2.in" },
+        3,
+      )
+      .fromTo(
+        qb,
+        { opacity: 0, x: 24, y: 0, scale: 0.9 },
+        { opacity: 1, x: 0, scale: 1, duration: 0.6, ease: "back.out(1.6)" },
+        3.6,
+      )
+      .fromTo(
+        ab,
+        { opacity: 0, x: -24, y: 0, scale: 0.9 },
+        { opacity: 1, x: 0, scale: 1, duration: 0.6, ease: "back.out(1.6)" },
+        4.2,
+      );
+    return loop;
+  }
+
+  if (kind === "count") {
+    const num = tile.querySelector<HTMLElement>(".ap-count");
+    const bar = tile.querySelector(".ap-bar span");
+    const to = Number(num?.dataset.to || 60);
+    const st = { v: to };
+    loop
+      .to(bar, { opacity: 0, duration: 0.3 }, 2.4)
+      .set(bar, { scaleX: 0, opacity: 1 })
+      .set(st, { v: 0 })
+      .add("fill")
+      .to(bar, { scaleX: 1, duration: 1.6, ease: "power2.inOut" }, "fill")
+      .to(
+        st,
+        {
+          v: to,
+          duration: 1.6,
+          ease: "power2.inOut",
+          onUpdate: () => {
+            if (num) num.textContent = String(Math.round(st.v));
+          },
+        },
+        "fill",
+      )
+      .fromTo(
+        num,
+        { scale: 1 },
+        {
+          scale: 1.08,
+          duration: 0.25,
+          yoyo: true,
+          repeat: 1,
+          transformOrigin: "0 100%",
+        },
+      );
+    return loop;
+  }
+
+  if (kind === "rows") {
+    const rows = q(".ap-pages li", tile);
+    const counts = q<HTMLElement>(".ap-count", tile);
+
+    if (!counts.length) {
+      // Public pages: a "checking" wave runs down the list; In pulses, Out shakes its head.
+      rows.forEach((row, k) => {
+        const at = 0.6 + k * 0.45;
+        const pill = row.querySelector("i");
+        loop.to(
+          row,
+          { x: 8, duration: 0.25, yoyo: true, repeat: 1, ease: "power2.out" },
+          at,
+        );
+        if (pill?.classList.contains("is-on")) {
+          loop.to(
+            pill,
+            {
+              scale: 1.3,
+              duration: 0.25,
+              yoyo: true,
+              repeat: 1,
+              ease: "back.out(3)",
+            },
+            at + 0.1,
+          );
+        } else if (pill) {
+          loop.to(
+            pill,
+            {
+              keyframes: { x: [-4, 4, -3, 3, 0] },
+              duration: 0.5,
+              ease: "none",
+            },
+            at + 0.1,
+          );
+        }
+      });
+      loop.to({}, { duration: 1.4 });
+      return loop;
+    }
+
+    // Missed questions: the counts keep ticking up, then settle back.
+    const base = counts.map((c) => Number(c.dataset.to || 0));
+    const n = [...base];
+    const bump = (k: number) => {
+      const c = counts[k];
+      n[k] += 1;
+      c.textContent = String(n[k]);
+      gsap.fromTo(
+        c,
+        { scale: 1.45 },
+        {
+          scale: 1,
+          duration: 0.6,
+          ease: "back.out(3)",
+          transformOrigin: "100% 50%",
+        },
+      );
+      gsap.fromTo(
+        rows[k],
+        { x: 0 },
+        { x: 6, duration: 0.2, yoyo: true, repeat: 1, ease: "power2.out" },
+      );
+    };
+    loop
+      .call(() => bump(0), undefined, 0.8)
+      .call(() => bump(1), undefined, 1.8)
+      .call(() => bump(0), undefined, 2.8)
+      .call(() => bump(0), undefined, 3.8)
+      .to(counts, { opacity: 0, duration: 0.3 }, 5)
+      .call(
+        () =>
+          counts.forEach((c, k) => {
+            n[k] = base[k];
+            c.textContent = String(base[k]);
+          }),
+        undefined,
+        5.3,
+      )
+      .to(counts, { opacity: 1, duration: 0.3 }, 5.35);
+    return loop;
+  }
+
+  if (kind === "langs") {
+    const chips = q(".ap-langs span", tile);
+    chips.forEach((chip, k) => {
+      const at = k * 0.9;
+      loop.call(
+        () => {
+          chips.forEach((c) => c.classList.toggle("is-hot", c === chip));
+          gsap.fromTo(
+            chip,
+            { scale: 1 },
+            {
+              scale: 1.15,
+              duration: 0.3,
+              yoyo: true,
+              repeat: 1,
+              ease: "power2.out",
+            },
+          );
+        },
+        undefined,
+        at,
+      );
+    });
+    loop.to({}, { duration: 0.9 });
+    return loop;
+  }
+  return null;
+}
+
 /**
  * Apple-style scroll choreography for the homepage. Transform and opacity only.
  * - Story: the phone pins while the conversation plays out step by step, captions change beside it.
@@ -278,6 +474,26 @@ export function AppleMotion() {
               );
             });
           }
+
+          // ---------- 4b. Each tile keeps moving while it is on screen ----------
+          const loop = buildLoop(tile, q);
+          if (!loop) return;
+          let entered = false;
+          let visible = false;
+          const sync = () => (entered && visible ? loop.play() : loop.pause());
+          tl.eventCallback("onComplete", () => {
+            entered = true;
+            sync();
+          });
+          ScrollTrigger.create({
+            trigger: tile,
+            start: "top bottom",
+            end: "bottom top",
+            onToggle: (self) => {
+              visible = self.isActive;
+              sync();
+            },
+          });
         });
 
         // ---------- 5. "I don't know." grows to fill the screen ----------

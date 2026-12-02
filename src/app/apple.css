@@ -879,3 +879,14 @@
     width: min(270px, 70vw);
   }
 }
+
+/* Language tile: one greeting at a time lights up blue */
+.ap-langs span {
+  transition:
+    background-color 0.35s,
+    color 0.35s;
+}
+.ap-langs span.is-hot {
+  background: var(--ap-blue);
+  color: #fff;
+}
