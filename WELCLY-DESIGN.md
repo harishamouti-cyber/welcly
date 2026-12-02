@@ -4,6 +4,12 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## Logo v13 "Chat W" (2026-12-02, chosen by the owner from six options)
+- Mark: a bold W drawn in one round stroke (white, stroke 6.5 in a 64 box, points 14,19 / 22,45 / 32,27 / 42,45 / 50,19) with a blue dot (`#0071E3`, r 4.5 at 32,50) under its middle point, like the tail of a speech bubble. Tile `#1D1D1F`, radius 15 on 60x60, with a 12% white hairline so it holds on dark grounds. Inverse: ink W on white. App icon: full-bleed ink. Paths in `LOGO` (brand.tsx).
+- Wordmark: "Welcly" in the system font, semibold, beside the mark.
+- Favicon motion (1s, on load and tab return, off under reduced motion, never loops): the W draws itself in one stroke, then the dot pops in with a small overshoot.
+- Replaces the desk bell (v8) and the page-bubble draft (PR #30, rejected).
+
 ## First screen v12 (2026-12-02, owner: "the first screen looks exactly like Apple; change only that")
 - Replaces the centred "Welcly" + tagline + blue pill. Everything below (scroll story, tiles, I don't know, laptop, demo, plans) is unchanged.
 - Split layout, left-aligned: a small outlined badge ("For Shopify, Wix, Squarespace, WordPress and any website"), H1 "Your website, answering every customer." (700, -0.045em) with "answering" in blue and a blue highlighter that sweeps in under it, sub line, the URL field right in the hero, "Free to start, no card. Try the sample shop ›".
