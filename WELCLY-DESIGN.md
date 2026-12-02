@@ -4,6 +4,14 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## v15 craft pass (2026-12-03, owner: "world class, use the best design skills, zero slop")
+Audited against the installed design skills (top-design rubric, refactoring-ui, web-typography, microinteractions). Fixes:
+- Display typeface: Cabinet Grotesk (Indian Type Foundry, Fontshare, ITF Free Font License, self-hosted variable woff2 in `src/fonts`, licence beside it) for every homepage heading and the header wordmark, weight 800 (h3 700), tracking -0.03em. Body stays the system font / Geist. top-design: "never system-ui for hero experiences".
+- No pure black or white: page ground `#FCFCFA`, dark sections `#0B0B0C`.
+- Hero headline larger (to 5.5rem) and revealed line by line from a mask (SplitText, 1.1s expo.out, 0.09s stagger); section titles reveal the same way on scroll. The headline is hidden until the reveal starts and shows itself after 1.6s if script never runs; under reduced motion it is simply there.
+- Weighted smooth scroll (Lenis, lerp 0.1) on the shared GSAP clock, off under reduced motion.
+- Branded text selection (blue on off-white) and softer, larger focus rings (3px, 55% blue).
+
 ## v14 "Proof, not slop" (2026-12-03, owner: "design it as if it were your own startup, zero AI slop")
 - Principle: every section must show something only Welcly can show. No slogans that could sit on any AI site, no fake "live" signals, no pill eyebrows.
 - Hero: the outlined pill badge becomes a plain eyebrow line; "Answering on shop websites" with a green pulse becomes "Example chats from four kinds of shops" (they are examples, so they say so).

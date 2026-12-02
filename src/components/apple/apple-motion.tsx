@@ -3,8 +3,10 @@
 import { useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+import Lenis from "lenis";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const EASE = "expo.out";
 
@@ -32,10 +34,51 @@ export function AppleMotion() {
       (ctx) => {
         const { mobile } = ctx.conditions as Record<string, boolean>;
         root.classList.add("is-live");
+
         const q = <T extends Element = HTMLElement>(
           s: string,
           el: ParentNode = root,
         ) => Array.from(el.querySelectorAll<T & Element>(s)) as T[];
+
+        // ---------- 0. Weighted smooth scroll on one shared clock ----------
+        const lenis = new Lenis({ lerp: 0.1, autoRaf: false, anchors: true });
+        const tick = (time: number) => lenis.raf(time * 1000);
+        gsap.ticker.add(tick);
+        gsap.ticker.lagSmoothing(0);
+        lenis.on("scroll", ScrollTrigger.update);
+
+        // ---------- 0b. Headlines rise line by line from a mask ----------
+        const splits: SplitText[] = [];
+        const riseLines = (el: HTMLElement, trigger: boolean, delay = 0) => {
+          const split = SplitText.create(el, {
+            type: "lines",
+            mask: "lines",
+            linesClass: "ap-line",
+          });
+          splits.push(split);
+          gsap.set(el, { opacity: 1 });
+          gsap.fromTo(
+            split.lines,
+            { yPercent: 110 },
+            {
+              yPercent: 0,
+              duration: 1.1,
+              stagger: 0.09,
+              ease: EASE,
+              delay,
+              scrollTrigger: trigger
+                ? { trigger: el, start: "top 88%", once: true }
+                : undefined,
+            },
+          );
+        };
+        const startSplits = () => {
+          const h1 = root.querySelector<HTMLElement>(".hx h1");
+          if (h1) riseLines(h1, false, 0.1);
+          q(".ap-sec-t").forEach((el) => riseLines(el, true));
+        };
+        if (document.fonts?.status === "loaded") startSplits();
+        else void document.fonts.ready.then(startSplits);
 
         // ---------- 1. Story: the conversation plays on the phone ----------
         const story = root.querySelector(".ap-story");
@@ -126,7 +169,7 @@ export function AppleMotion() {
         }
 
         // ---------- 3. Section headings and ledes rise in ----------
-        q(".ap-sec-t, .ap-lede").forEach((el) => {
+        q(".ap-lede").forEach((el) => {
           gsap.fromTo(
             el,
             { opacity: 0, y: 32 },
@@ -262,7 +305,12 @@ export function AppleMotion() {
           },
         );
 
-        return () => root.classList.remove("is-live");
+        return () => {
+          root.classList.remove("is-live");
+          gsap.ticker.remove(tick);
+          lenis.destroy();
+          splits.forEach((sp) => sp.revert());
+        };
       },
     );
     return () => mm.revert();
