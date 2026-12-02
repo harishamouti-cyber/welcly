@@ -134,10 +134,7 @@ export function HeroLive() {
   const n = stack.length;
   return (
     <div className="hx-live" ref={ref} aria-hidden="true">
-      <p className="hx-live-tag">
-        <span className="hx-pulse" />
-        Answering on shop websites
-      </p>
+      <p className="hx-live-tag">Example chats from four kinds of shops</p>
       <div className="hx-stack">
         {stack.map((c, i) => {
           const depth = n - 1 - i; // 0 = front

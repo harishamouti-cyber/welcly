@@ -4,6 +4,33 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## v16 Welcly's own look (2026-12-03, owner: "still looks like Apple and AI; nav too; don't copy")
+Removed every Apple borrowing and AI-template tell from the homepage:
+- Colour: Apple's `#0071E3` replaced by Welcly blue `#2D5BFF` (links `#2447D9`), used for highlights, links and the logo dot only. Primary buttons are ink (`#1D1D1F`, radius 10) with an arrow, not blue pills. Links end in "→", not "›".
+- Type: body is Geist (no SF Pro); headings Cabinet Grotesk.
+- Navigation: solid off-white bar (68px, hairline `#E8E6E1`), Cabinet wordmark at 1.375rem, links 15px medium beside the logo (not centred), plain "Sign in" and an ink "Start free →" button (`header-cta`, homepage only via `<SiteHeader cta />`). It tucks up on scroll down and returns on scroll up (Lenis direction), not under reduced motion.
+- Hero: no dot grid or glow.
+- Manifesto: on warm paper `#F3F1EC` in Cabinet, words darken as they are read and the key phrases ("your own words", "the page every answer came from", "it says so") get the blue highlighter sweep, like a sentence found on a page. Replaces Apple's white-on-black word reveal.
+- "I don't know.": set inside a large ink chat bubble with a tail that grows on scroll; no gradient text.
+- Studio: in a plain browser window ("app.welcly.com/studio"), not a MacBook.
+- Cards: white sheets with a hairline border and radius 18 on the page ground (not grey radius-28 Apple tiles). Pricing: a comparison list (name, price, what you get) under an ink rule.
+- Footer: off-white with the big Cabinet "Welcly" wordmark.
+
+## v15 craft pass (2026-12-03, owner: "world class, use the best design skills, zero slop")
+Audited against the installed design skills (top-design rubric, refactoring-ui, web-typography, microinteractions). Fixes:
+- Display typeface: Cabinet Grotesk (Indian Type Foundry, Fontshare, ITF Free Font License, self-hosted variable woff2 in `src/fonts`, licence beside it) for every homepage heading and the header wordmark, weight 800 (h3 700), tracking -0.03em. Body stays the system font / Geist. top-design: "never system-ui for hero experiences".
+- No pure black or white: page ground `#FCFCFA`, dark sections `#0B0B0C`.
+- Hero headline larger (to 5.5rem) and revealed line by line from a mask (SplitText, 1.1s expo.out, 0.09s stagger); section titles reveal the same way on scroll. The headline is hidden until the reveal starts and shows itself after 1.6s if script never runs; under reduced motion it is simply there.
+- Weighted smooth scroll (Lenis, lerp 0.1) on the shared GSAP clock, off under reduced motion.
+- Branded text selection (blue on off-white) and softer, larger focus rings (3px, 55% blue).
+
+## v14 "Proof, not slop" (2026-12-03, owner: "design it as if it were your own startup, zero AI slop")
+- Principle: every section must show something only Welcly can show. No slogans that could sit on any AI site, no fake "live" signals, no pill eyebrows.
+- Hero: the outlined pill badge becomes a plain eyebrow line; "Answering on shop websites" with a green pulse becomes "Example chats from four kinds of shops" (they are examples, so they say so).
+- New "Same question. Two chatbots." after "I don't know.": a chatbot that guesses (its invented answer struck through in red, "Not on the shop's pages") beside Welcly's "I don't know" with the real line from the returns page in green.
+- New "We try to make it lie." (black): the real eval results from `evals/results` (90 questions, 7 sample businesses, run 1 Dec 2026): 58 right, 28 honest "I don't know", 4 missed, 0 wrong, 0 made up, with bars that grow to their true value, and the misses explained. Update `TEST` in page.tsx after each eval run; never round up.
+- Headings rewritten to say something specific: "What it does on a real shop site.", "You see what people asked.", "Ask the sample shop.", "Pricing", "Before you paste your site". Plans show "Available now" (Draft) or "Coming soon".
+
 ## Logo v13 "Chat W" (2026-12-02, chosen by the owner from six options)
 - Mark: a bold W drawn in one round stroke (white, stroke 6.5 in a 64 box, points 14,19 / 22,45 / 32,27 / 42,45 / 50,19) with a blue dot (`#0071E3`, r 4.5 at 32,50) under its middle point, like the tail of a speech bubble. Tile `#1D1D1F`, radius 15 on 60x60, with a 12% white hairline so it holds on dark grounds. Inverse: ink W on white. App icon: full-bleed ink. Paths in `LOGO` (brand.tsx).
 - Wordmark: "Welcly" in the system font, semibold, beside the mark.

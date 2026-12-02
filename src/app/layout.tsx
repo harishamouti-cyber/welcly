@@ -37,6 +37,13 @@ const sans = localFont({
   display: "swap",
   weight: "100 900",
 });
+// Cabinet Grotesk by Indian Type Foundry (Fontshare, ITF Free Font License, see src/fonts).
+const cabinet = localFont({
+  src: "../fonts/CabinetGrotesk-Variable.woff2",
+  variable: "--font-cabinet",
+  display: "swap",
+  weight: "100 900",
+});
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: {
@@ -58,7 +65,11 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/brand/welcly-favicon-32.png", type: "image/png", sizes: "32x32" },
+      {
+        url: "/brand/welcly-favicon-32.png",
+        type: "image/png",
+        sizes: "32x32",
+      },
     ],
     apple: "/brand/welcly-app-icon-512.png",
   },
@@ -79,7 +90,10 @@ export default function RootLayout({
       "Welcly answers from a shop’s public website pages with verified sources, product cards, and lead capture.",
   };
   return (
-    <html lang="en" className={`${display.variable} ${serif.variable} ${sans.variable}`}>
+    <html
+      lang="en"
+      className={`${display.variable} ${serif.variable} ${sans.variable} ${cabinet.variable}`}
+    >
       <body>
         <a className="skip-link" href="#main">
           Skip to content

@@ -3,8 +3,10 @@
 import { useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+import Lenis from "lenis";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const EASE = "expo.out";
 
@@ -32,10 +34,51 @@ export function AppleMotion() {
       (ctx) => {
         const { mobile } = ctx.conditions as Record<string, boolean>;
         root.classList.add("is-live");
+
         const q = <T extends Element = HTMLElement>(
           s: string,
           el: ParentNode = root,
         ) => Array.from(el.querySelectorAll<T & Element>(s)) as T[];
+
+        // ---------- 0. Weighted smooth scroll on one shared clock ----------
+        const lenis = new Lenis({ lerp: 0.1, autoRaf: false, anchors: true });
+        const tick = (time: number) => lenis.raf(time * 1000);
+        gsap.ticker.add(tick);
+        gsap.ticker.lagSmoothing(0);
+        lenis.on("scroll", ScrollTrigger.update);
+
+        // ---------- 0b. Headlines rise line by line from a mask ----------
+        const splits: SplitText[] = [];
+        const riseLines = (el: HTMLElement, trigger: boolean, delay = 0) => {
+          const split = SplitText.create(el, {
+            type: "lines",
+            mask: "lines",
+            linesClass: "ap-line",
+          });
+          splits.push(split);
+          gsap.set(el, { opacity: 1 });
+          gsap.fromTo(
+            split.lines,
+            { yPercent: 110 },
+            {
+              yPercent: 0,
+              duration: 1.1,
+              stagger: 0.09,
+              ease: EASE,
+              delay,
+              scrollTrigger: trigger
+                ? { trigger: el, start: "top 88%", once: true }
+                : undefined,
+            },
+          );
+        };
+        const startSplits = () => {
+          const h1 = root.querySelector<HTMLElement>(".hx h1");
+          if (h1) riseLines(h1, false, 0.1);
+          q(".ap-sec-t").forEach((el) => riseLines(el, true));
+        };
+        if (document.fonts?.status === "loaded") startSplits();
+        else void document.fonts.ready.then(startSplits);
 
         // ---------- 1. Story: the conversation plays on the phone ----------
         const story = root.querySelector(".ap-story");
@@ -103,30 +146,46 @@ export function AppleMotion() {
           );
         }
 
-        // ---------- 2. Manifesto words ----------
+        // ---------- 2. Manifesto: words darken as they are read; key phrases get highlighted ----------
         const words = q(".ap-words .w");
         if (words.length) {
-          gsap.fromTo(
-            words,
-            { opacity: 0.16 },
-            {
-              opacity: 1,
-              ease: "none",
-              stagger: 0.1,
-              scrollTrigger: {
-                trigger: ".ap-read",
-                start: "top top",
-                end: mobile ? "+=110%" : "+=140%",
-                pin: true,
-                scrub: 0.5,
-                anticipatePin: 1,
-              },
+          const read = gsap.timeline({
+            defaults: { ease: "none", duration: 0.3 },
+            scrollTrigger: {
+              trigger: ".ap-read",
+              start: "top top",
+              end: mobile ? "+=110%" : "+=140%",
+              pin: true,
+              scrub: 0.5,
+              anticipatePin: 1,
             },
-          );
+          });
+          words.forEach((w, i) => {
+            read.fromTo(w, { opacity: 0.2 }, { opacity: 1 }, i * 0.1);
+            const hl = w.querySelector(".w-hl");
+            if (hl)
+              read.fromTo(
+                hl,
+                { scaleX: 0 },
+                { scaleX: 1, duration: 0.35 },
+                i * 0.1 + 0.05,
+              );
+          });
         }
 
+        // ---------- 2b. Header hides on the way down, returns on the way up ----------
+        const header = document.querySelector<HTMLElement>(".ap .site-header");
+        let lastHidden = false;
+        lenis.on("scroll", (l: { scroll: number; direction: number }) => {
+          const hide = l.direction > 0 && l.scroll > 240;
+          if (hide !== lastHidden && header) {
+            header.classList.toggle("is-tucked", hide);
+            lastHidden = hide;
+          }
+        });
+
         // ---------- 3. Section headings and ledes rise in ----------
-        q(".ap-sec-t, .ap-lede").forEach((el) => {
+        q(".ap-lede").forEach((el) => {
           gsap.fromTo(
             el,
             { opacity: 0, y: 32 },
@@ -154,9 +213,47 @@ export function AppleMotion() {
           );
         });
 
+        // ---------- 4c. Test results: bars grow to their real value, rows rise ----------
+        const bars = q<HTMLElement>(".pf-bar i");
+        if (bars.length) {
+          bars.forEach((bar) => {
+            const to = bar.style.transform;
+            gsap.fromTo(
+              bar,
+              { transform: "scaleX(0)" },
+              {
+                transform: to,
+                duration: 1.4,
+                ease: "power3.out",
+                scrollTrigger: {
+                  trigger: ".pf-results",
+                  start: "top 80%",
+                  once: true,
+                },
+              },
+            );
+          });
+          gsap.fromTo(
+            ".pf-vs-col",
+            { opacity: 0, y: 40 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 1,
+              stagger: 0.15,
+              ease: EASE,
+              scrollTrigger: {
+                trigger: ".pf-vs-grid",
+                start: "top 85%",
+                once: true,
+              },
+            },
+          );
+        }
+
         // ---------- 5. "I don't know." grows to fill the screen ----------
         gsap.fromTo(
-          ".ap-idk-word",
+          ".ap-idk-bubble",
           { scale: 0.42, opacity: 0.3 },
           {
             scale: 1,
@@ -224,7 +321,12 @@ export function AppleMotion() {
           },
         );
 
-        return () => root.classList.remove("is-live");
+        return () => {
+          root.classList.remove("is-live");
+          gsap.ticker.remove(tick);
+          lenis.destroy();
+          splits.forEach((sp) => sp.revert());
+        };
       },
     );
     return () => mm.revert();
