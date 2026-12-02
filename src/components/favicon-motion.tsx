@@ -1,14 +1,20 @@
 "use client";
 
 import { useEffect } from "react";
-import { BELL } from "./brand";
+import { LOGO } from "./brand";
 
-const FRAMES = 22;
-const STEP_MS = 40; // about 0.9s in total
+const FRAMES = 24;
+const STEP_MS = 40; // about 1s in total
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+// easeOutBack: the bubble overshoots a little and settles.
+const pop = (t: number) =>
+  t <= 0 ? 0 : t >= 1 ? 1 : 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2;
+const out = (t: number) => 1 - (1 - t) ** 3;
 
 /**
- * The favicon bell rings once: the button presses down, then the dome rocks and settles (a damped swing).
- * Plays on load and each time the visitor comes back to the tab. Off under reduced motion.
+ * The favicon says hello: the page-bubble pops up from its tail, the corner folds down,
+ * then its two lines of text write themselves. Plays on load and each time the visitor comes
+ * back to the tab. Off under reduced motion; never loops.
  * Chrome cannot animate SVG favicons, so frames are drawn on a canvas and swapped in, then the SVG is restored.
  */
 export function FaviconMotion() {
@@ -23,12 +29,8 @@ export function FaviconMotion() {
     const ctx = canvas.getContext("2d");
     if (!links.length || !ctx) return;
     const original = links.map((l) => ({ href: l.href, type: l.type }));
-    const parts = {
-      button: new Path2D(BELL.button),
-      pin: new Path2D(BELL.pin),
-      dome: new Path2D(BELL.dome),
-      base: new Path2D(BELL.base),
-    };
+    const bubble = new Path2D(LOGO.bubble);
+    const fold = new Path2D(LOGO.fold);
     let timer = 0;
 
     const restore = () =>
@@ -39,27 +41,44 @@ export function FaviconMotion() {
     const draw = (frame: number) => {
       const t = frame / FRAMES;
       ctx.clearRect(0, 0, 64, 64);
-      ctx.fillStyle = "#2438A8";
+      const g = ctx.createLinearGradient(0, 0, 0, 64);
+      g.addColorStop(0, "#2f8bff");
+      g.addColorStop(1, "#0060df");
+      ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.roundRect(4, 4, 56, 56, 17);
+      ctx.roundRect(2, 2, 60, 60, 15);
       ctx.fill();
-      ctx.fillStyle = "#D9A83B";
-      ctx.fill(parts.base);
-      // Press: the button dips 3px in the first 15% and springs back by 30%.
-      const press = t < 0.15 ? t / 0.15 : t < 0.3 ? 1 - (t - 0.15) / 0.15 : 0;
-      // Ring: a damped swing of the dome around the base, starting as the button comes up.
-      const r = Math.max(0, (t - 0.15) / 0.85);
-      const angle =
-        r > 0 ? 0.2 * Math.exp(-4 * r) * Math.sin(r * Math.PI * 5) : 0;
-      ctx.save();
-      ctx.translate(32, 44);
-      ctx.rotate(angle);
-      ctx.translate(-32, -44);
-      ctx.fill(parts.dome);
-      ctx.translate(0, press * 3);
-      ctx.fill(parts.pin);
-      ctx.fill(parts.button);
-      ctx.restore();
+      // 1. The bubble pops up from its tail (0 to 45%).
+      const k = pop(clamp(t / 0.45));
+      if (k > 0) {
+        ctx.save();
+        ctx.translate(20, 53);
+        ctx.scale(k, k);
+        ctx.translate(-20, -53);
+        ctx.fillStyle = "#fff";
+        ctx.fill(bubble);
+        ctx.restore();
+      }
+      // 2. The corner folds down (35% to 60%).
+      const f = out(clamp((t - 0.35) / 0.25));
+      if (f > 0) {
+        ctx.save();
+        ctx.translate(37, 13);
+        ctx.scale(1, f);
+        ctx.translate(-37, -13);
+        ctx.fillStyle = "rgba(255,255,255,0.55)";
+        ctx.fill(fold);
+        ctx.restore();
+      }
+      // 3. Two lines of text write themselves (55% to 100%).
+      ctx.fillStyle = "#0a6cf0";
+      LOGO.lines.forEach(([x, y, w], i) => {
+        const p = out(clamp((t - 0.55 - i * 0.18) / 0.27));
+        if (p <= 0) return;
+        ctx.beginPath();
+        ctx.roundRect(x, y, Math.max(3.4, w * p), 3.4, 1.7);
+        ctx.fill();
+      });
       const url = canvas.toDataURL("image/png");
       links.forEach((l) => {
         l.type = "image/png";

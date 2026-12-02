@@ -44,12 +44,18 @@ export function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   );
 }
 
-/** The Welcly desk bell: tap it and someone answers. Unit paths in a 64 box, shared with the favicon motion. */
-export const BELL = {
-  button: "M27.6 17h8.8a1.6 1.6 0 0 1 0 3.2h-8.8a1.6 1.6 0 0 1 0-3.2Z",
-  pin: "M30.9 19h2.2v9h-2.2Z",
-  dome: "M14 42C14 33 22 27 32 27S50 33 50 42Z",
-  base: "M13.3 44h37.4a2.3 2.3 0 0 1 0 4.6H13.3a2.3 2.3 0 0 1 0-4.6Z",
+/**
+ * The Welcly mark: a speech bubble that is also a page (folded corner, two lines of text).
+ * "Answers that come from your own pages." Paths in a 64 box, shared with the favicon motion.
+ */
+export const LOGO = {
+  bubble:
+    "M22 13H37L49 25V37Q49 45 41 45H30L20 53V45H22Q15 45 15 38V20Q15 13 22 13Z",
+  fold: "M37 13V21Q37 25 41 25H49Z",
+  lines: [
+    [21, 27, 16],
+    [21, 34, 21],
+  ],
 } as const;
 
 export function LogoMark({
@@ -68,13 +74,26 @@ export function LogoMark({
       aria-hidden="true"
       focusable="false"
     >
-      <rect x="4" y="4" width="56" height="56" rx="17" fill="#2438A8" />
-      <g fill="#D9A83B">
-        <path d={BELL.button} />
-        <path d={BELL.pin} />
-        <path d={BELL.dome} />
-        <path d={BELL.base} />
-      </g>
+      <defs>
+        <linearGradient id="welcly-g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#2f8bff" />
+          <stop offset="1" stopColor="#0060df" />
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#welcly-g)" />
+      <path fill="#fff" d={LOGO.bubble} />
+      <path fill="#fff" fillOpacity={0.55} d={LOGO.fold} />
+      {LOGO.lines.map(([x, y, w]) => (
+        <rect
+          key={y}
+          x={x}
+          y={y}
+          width={w}
+          height="3.4"
+          rx="1.7"
+          fill="#0a6cf0"
+        />
+      ))}
     </svg>
   );
 }

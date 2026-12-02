@@ -4,6 +4,13 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## Logo v12 (2026-12-02, owner rejected the desk bell)
+- Mark: a speech bubble that is also a page: rounded bubble with a tail at bottom left, its top-right corner folded down (flap in white at 55%), and two lines of text (short then long) in blue inside. Idea: "answers that come from your own pages". Paths in `LOGO` (brand.tsx), 64 box.
+- Tile: radius 15 on 60x60, vertical gradient `#2F8BFF` to `#0060DF` (Apple-style blue, matches v11 `#0071E3`). Lines `#0A6CF0`. Inverse: blue glyph on white. App icon: full-bleed gradient.
+- Wordmark: "Welcly" in the system font (SF Pro on Apple devices), semibold, next to the mark.
+- Favicon motion (1s, on load and tab return, off under reduced motion, never loops): bubble pops up from its tail (easeOutBack), the corner folds down, then the two lines write themselves left to right.
+- Link preview image: light grey `#F5F5F7`, ink headline "The shop chatbot that only says what your website says.", blue sub line.
+
 ## Version 11 changes (2026-12-02, Apple-style, chosen by the owner)
 The owner asked to drop the Vercel/Linear look and make the homepage "like Apple, animation and everything". v11 follows apple.com product pages.
 - Homepage tokens (scoped to `.ap` in `src/app/apple.css`): white `#FFFFFF`, light grey `#F5F5F7`, text `#1D1D1F`, secondary `#6E6E73`, hairline `#D2D2D7`, action blue `#0071E3` (links `#0066CC`), black `#000` for the manifesto and one tile. Font: the system stack (SF Pro on Apple devices), Geist elsewhere. Tiles and plan cards use radius 28, buttons are pills. No purple: the only gradient text is blue (`#0071E3` to `#42A1FF`) on "1 min" and grey on "I don't know.".
