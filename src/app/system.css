@@ -250,3 +250,145 @@ body {
     transition: none;
   }
 }
+
+/* The wait after pasting a website (opening-counter.tsx). */
+.wl {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--paper);
+  text-align: left;
+}
+.wl-card {
+  width: min(560px, 100%);
+}
+.wl-kicker {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--mute);
+  margin-bottom: 10px;
+}
+.wl-host {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 24px;
+  overflow-wrap: anywhere;
+}
+.wl-host span {
+  color: var(--accent);
+}
+.wl-meter {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+  margin-bottom: 28px;
+}
+.wl-meter span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ink);
+  transform-origin: 0 50%;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.wl-steps {
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.wl-steps li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  transition: opacity 0.4s;
+}
+.wl-steps li.is-next {
+  opacity: 0.4;
+}
+.wl-steps strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+.wl-steps em {
+  display: block;
+  font-style: normal;
+  font-size: 14px;
+  color: var(--mute);
+}
+.wl-dot {
+  flex: none;
+  position: relative;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 999px;
+  border: 2px solid var(--line);
+}
+.is-now .wl-dot {
+  border-color: var(--accent);
+  border-right-color: transparent;
+}
+.is-done .wl-dot {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+.is-done .wl-dot::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 3px;
+  width: 5px;
+  height: 9px;
+  border: solid #fcfcfa;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.wl-titles {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.wl-titles li::before {
+  content: "✓ ";
+  color: var(--accent);
+}
+.wl-time {
+  font-size: 14px;
+  color: var(--mute);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wl-card {
+    animation: wl-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .is-now .wl-dot {
+    animation: wl-spin 0.8s linear infinite;
+  }
+  .wl-titles li {
+    animation: wl-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes wl-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes wl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

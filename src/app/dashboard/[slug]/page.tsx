@@ -15,6 +15,7 @@ import { CopyBox } from "@/components/copy-box";
 import { CrawlProgress } from "@/components/crawl-progress";
 import { ResyncPanel } from "@/components/resync-panel";
 import { SetupChecklist } from "@/components/setup-checklist";
+import { FirstAnswers } from "@/components/first-answers";
 import { Arrow } from "@/components/brand";
 import { appUrl } from "@/lib/config";
 import { daysAgoIso, groupPages, summarizeLearned } from "@/lib/page-kinds";
@@ -140,6 +141,10 @@ export default async function StudioHome({
           }}
         />
       )}
+
+      {!steps.every((st) => st.done) && !running ? (
+        <FirstAnswers tests={tests} host={host} bot={bot} slug={slug} />
+      ) : null}
 
       {missedGroups.length || steps.every((st) => st.done) ? (
         <section className="studio-needs" aria-labelledby="needs-title">
