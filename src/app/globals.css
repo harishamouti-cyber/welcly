@@ -6466,3 +6466,31 @@ h3,
   text-align: left;
   padding: 12px 0;
 }
+
+/* Header actions: Sign in + optional "Start free" (homepage). */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  position: relative;
+  z-index: 90;
+}
+.header-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--raised);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.header-cta:hover {
+  transform: translateY(-1px);
+}
+.header-cta:active {
+  transform: scale(0.98);
+}

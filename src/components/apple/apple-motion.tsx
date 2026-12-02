@@ -146,27 +146,43 @@ export function AppleMotion() {
           );
         }
 
-        // ---------- 2. Manifesto words ----------
+        // ---------- 2. Manifesto: words darken as they are read; key phrases get highlighted ----------
         const words = q(".ap-words .w");
         if (words.length) {
-          gsap.fromTo(
-            words,
-            { opacity: 0.16 },
-            {
-              opacity: 1,
-              ease: "none",
-              stagger: 0.1,
-              scrollTrigger: {
-                trigger: ".ap-read",
-                start: "top top",
-                end: mobile ? "+=110%" : "+=140%",
-                pin: true,
-                scrub: 0.5,
-                anticipatePin: 1,
-              },
+          const read = gsap.timeline({
+            defaults: { ease: "none", duration: 0.3 },
+            scrollTrigger: {
+              trigger: ".ap-read",
+              start: "top top",
+              end: mobile ? "+=110%" : "+=140%",
+              pin: true,
+              scrub: 0.5,
+              anticipatePin: 1,
             },
-          );
+          });
+          words.forEach((w, i) => {
+            read.fromTo(w, { opacity: 0.2 }, { opacity: 1 }, i * 0.1);
+            const hl = w.querySelector(".w-hl");
+            if (hl)
+              read.fromTo(
+                hl,
+                { scaleX: 0 },
+                { scaleX: 1, duration: 0.35 },
+                i * 0.1 + 0.05,
+              );
+          });
         }
+
+        // ---------- 2b. Header hides on the way down, returns on the way up ----------
+        const header = document.querySelector<HTMLElement>(".ap .site-header");
+        let lastHidden = false;
+        lenis.on("scroll", (l: { scroll: number; direction: number }) => {
+          const hide = l.direction > 0 && l.scroll > 240;
+          if (hide !== lastHidden && header) {
+            header.classList.toggle("is-tucked", hide);
+            lastHidden = hide;
+          }
+        });
 
         // ---------- 3. Section headings and ledes rise in ----------
         q(".ap-lede").forEach((el) => {
@@ -237,7 +253,7 @@ export function AppleMotion() {
 
         // ---------- 5. "I don't know." grows to fill the screen ----------
         gsap.fromTo(
-          ".ap-idk-word",
+          ".ap-idk-bubble",
           { scale: 0.42, opacity: 0.3 },
           {
             scale: 1,

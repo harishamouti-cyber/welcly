@@ -53,7 +53,7 @@ export const LOGO = {
   w: "M14 19L22 45L32 27L42 45L50 19",
   dot: [32, 50, 4.5],
   ink: "#1d1d1f",
-  blue: "#0071e3",
+  blue: "#2d5bff",
 } as const;
 
 export function LogoMark({

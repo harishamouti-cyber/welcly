@@ -4,6 +4,18 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## v16 Welcly's own look (2026-12-03, owner: "still looks like Apple and AI; nav too; don't copy")
+Removed every Apple borrowing and AI-template tell from the homepage:
+- Colour: Apple's `#0071E3` replaced by Welcly blue `#2D5BFF` (links `#2447D9`), used for highlights, links and the logo dot only. Primary buttons are ink (`#1D1D1F`, radius 10) with an arrow, not blue pills. Links end in "→", not "›".
+- Type: body is Geist (no SF Pro); headings Cabinet Grotesk.
+- Navigation: solid off-white bar (68px, hairline `#E8E6E1`), Cabinet wordmark at 1.375rem, links 15px medium beside the logo (not centred), plain "Sign in" and an ink "Start free →" button (`header-cta`, homepage only via `<SiteHeader cta />`). It tucks up on scroll down and returns on scroll up (Lenis direction), not under reduced motion.
+- Hero: no dot grid or glow.
+- Manifesto: on warm paper `#F3F1EC` in Cabinet, words darken as they are read and the key phrases ("your own words", "the page every answer came from", "it says so") get the blue highlighter sweep, like a sentence found on a page. Replaces Apple's white-on-black word reveal.
+- "I don't know.": set inside a large ink chat bubble with a tail that grows on scroll; no gradient text.
+- Studio: in a plain browser window ("app.welcly.com/studio"), not a MacBook.
+- Cards: white sheets with a hairline border and radius 18 on the page ground (not grey radius-28 Apple tiles). Pricing: a comparison list (name, price, what you get) under an ink rule.
+- Footer: off-white with the big Cabinet "Welcly" wordmark.
+
 ## v15 craft pass (2026-12-03, owner: "world class, use the best design skills, zero slop")
 Audited against the installed design skills (top-design rubric, refactoring-ui, web-typography, microinteractions). Fixes:
 - Display typeface: Cabinet Grotesk (Indian Type Foundry, Fontshare, ITF Free Font License, self-hosted variable woff2 in `src/fonts`, licence beside it) for every homepage heading and the header wordmark, weight 800 (h3 700), tracking -0.03em. Body stays the system font / Geist. top-design: "never system-ui for hero experiences".

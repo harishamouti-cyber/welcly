@@ -1,5 +1,5 @@
 /* Welcly homepage v11, Apple-style (chosen by the owner). See WELCLY-DESIGN.md v11.
-   White and #F5F5F7 grounds, #1D1D1F text, one blue (#0071E3) for actions, black for the
+   White and #F5F5F7 grounds, #1D1D1F text, one blue (#2D5BFF) for actions, black for the
    manifesto. Apple's system font where it exists (SF Pro on Apple devices), Geist elsewhere. */
 
 .ap {
@@ -8,14 +8,11 @@
   --ap-text: #1d1d1f;
   --ap-mute: #6e6e73;
   --ap-line: #d2d2d7;
-  --ap-blue: #0071e3;
-  --ap-link: #0066cc;
+  --ap-blue: #2d5bff;
+  --ap-link: #2447d9;
   --ap-black: #0b0b0c;
-  --ap-font:
-    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
-    var(--body);
-  --ap-display:
-    var(--font-cabinet), -apple-system, BlinkMacSystemFont, var(--body);
+  --ap-font: var(--body);
+  --ap-display: var(--font-cabinet), var(--body);
   --ap-max: 1024px;
   background: var(--ap-bg);
   color: var(--ap-text);
@@ -388,7 +385,7 @@
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1;
-  background: linear-gradient(90deg, #0071e3, #42a1ff);
+  background: linear-gradient(90deg, #2d5bff, #6f8dff);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent !important;
@@ -856,7 +853,7 @@
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #0071e3, #42a1ff);
+  background: linear-gradient(90deg, #2d5bff, #6f8dff);
   transform-origin: 0 50%;
 }
 
@@ -1511,4 +1508,355 @@
 .ap .ap-line {
   padding-bottom: 0.08em;
   margin-bottom: -0.08em;
+}
+
+/* =====================================================================================
+   v16: Welcly's own look (owner: "it still looks like Apple, make sure it does not copy")
+   Welcly blue #2D5BFF for highlights and links only; ink buttons; Geist body; no Apple
+   chevrons, no translucent hairline nav, no black AirPods-style reveal, no MacBook.
+   ===================================================================================== */
+
+/* Navigation: solid, readable, with a real call to action; tucks away on scroll down. */
+.ap .site-header {
+  min-height: 68px;
+  background: var(--ap-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid #e8e6e1;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ap .site-header.is-tucked {
+  transform: translateY(-100%);
+}
+.ap .site-header .ed-wordmark {
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  gap: 10px;
+}
+.ap .site-header .ed-mark {
+  width: 28px;
+  height: 28px;
+}
+.ap .site-header nav {
+  gap: 28px;
+  margin-right: auto;
+  margin-left: 48px;
+}
+.ap .site-header nav a {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ap-mute);
+}
+.ap .site-header nav a:hover {
+  color: var(--ap-text);
+}
+.ap .site-header nav a::after {
+  background: var(--ap-blue);
+  height: 2px;
+  bottom: 2px;
+}
+.ap .site-header .header-login {
+  min-height: 0;
+  padding: 8px 0;
+  font-size: 15px;
+  font-weight: 500;
+  background: none;
+  border: 0;
+  color: var(--ap-text);
+  border-radius: 0;
+}
+.ap .header-cta {
+  background: var(--ap-text);
+  color: #fcfcfa;
+}
+.ap .header-cta::after {
+  content: "→";
+  margin-left: 8px;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ap .header-cta:hover::after {
+  transform: translateX(3px);
+}
+
+/* Buttons and links: ink buttons with an arrow; links get an arrow, not a chevron. */
+.ap-btn {
+  border-radius: 10px;
+  background: var(--ap-text);
+  font-size: 16px;
+  font-weight: 500;
+}
+.ap-btn:hover {
+  background: #000;
+}
+.ap-more::after,
+.hx-fine a::after {
+  content: " →";
+}
+.ap .create-mae .url-row .btn {
+  border-radius: 10px;
+  background: var(--ap-text);
+  border-color: var(--ap-text);
+}
+.ap .create-mae .url-row .btn:hover {
+  background: #000;
+}
+.ap .url-row {
+  border-radius: 14px;
+  padding: 6px 6px 6px 18px;
+  border-color: #dcd9d2;
+}
+.ap .url-row:focus-within {
+  border-color: var(--ap-blue);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ap-blue) 16%, transparent);
+}
+
+/* Hero: clean ground, no dot grid or glow. */
+.hx {
+  background: var(--ap-bg);
+}
+.hx::after {
+  display: none;
+}
+.hx-mark::after {
+  background: color-mix(in srgb, var(--ap-blue) 20%, transparent);
+}
+
+/* Manifesto: read on paper; key phrases get the highlighter, like a found sentence. */
+.ap-read {
+  background: #f3f1ec;
+  color: var(--ap-text);
+}
+.ap-words {
+  position: relative;
+  z-index: 0;
+  font-family: var(--ap-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.ap-words .w {
+  position: relative;
+}
+.w-hl {
+  position: absolute;
+  left: -0.06em;
+  right: 0.1em;
+  bottom: 0.06em;
+  height: 0.34em;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ap-blue) 26%, transparent);
+  transform-origin: 0 50%;
+  z-index: -1;
+}
+
+/* "I don't know." lives in a chat bubble that grows. */
+.ap-idk {
+  background: var(--ap-bg);
+}
+.ap-idk-bubble {
+  position: relative;
+  padding: 0.28em 0.5em 0.34em;
+  border-radius: 0.55em;
+  background: var(--ap-text);
+  font-size: clamp(3.25rem, 11vw, 10rem);
+}
+.ap-idk-bubble::after {
+  content: "";
+  position: absolute;
+  left: 0.42em;
+  bottom: -0.22em;
+  width: 0.5em;
+  height: 0.5em;
+  background: var(--ap-text);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.ap-idk .ap-idk-word {
+  font-size: 1em;
+  color: #fcfcfa;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  line-height: 1;
+}
+
+/* Studio in a browser window, not a laptop. */
+.ap-studio {
+  background: #f3f1ec;
+}
+.ap-window {
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #dcd9d2;
+  box-shadow: 0 40px 80px -40px rgba(20, 20, 30, 0.28);
+}
+.ap-window-bar {
+  display: flex;
+  justify-content: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid #e8e6e1;
+  background: #fafaf7;
+}
+.ap-window-bar span {
+  padding: 4px 14px;
+  border-radius: 8px;
+  background: #f0eee9;
+  font-size: 12px;
+  color: var(--ap-mute);
+}
+.ap-window img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Feature cards: hairline-bordered sheets on the page, not grey Apple tiles. */
+.ap-tiles {
+  background: var(--ap-bg);
+}
+.ap-tile {
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid #e8e6e1;
+  box-shadow: 0 1px 0 rgba(20, 20, 30, 0.03);
+}
+.ap-tile.is-dark {
+  background: var(--ap-black);
+  border-color: var(--ap-black);
+}
+.ap-mini {
+  border-radius: 14px;
+  background: #f6f5f1;
+}
+.ap-langs span {
+  background: #f3f1ec;
+}
+
+/* Pricing as a comparison list. */
+.ap-prices .ap-center {
+  text-align: left;
+}
+.ap-prices .ap-lede {
+  margin-left: 0;
+}
+.ap-plans {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  text-align: left;
+  border-top: 1px solid var(--ap-text);
+}
+.ap-plans > li {
+  display: grid;
+  grid-template-columns: 140px 1fr 1.6fr;
+  grid-template-areas:
+    "name price items"
+    "avail per items";
+  column-gap: 32px;
+  align-items: start;
+  padding: 28px 0;
+  border-radius: 0;
+  background: none;
+  border-bottom: 1px solid #e8e6e1;
+}
+.ap-plans > li h3 {
+  grid-area: name;
+  font-size: 1.75rem;
+}
+.ap-plans > li .pf-avail {
+  grid-area: avail;
+  justify-self: start;
+  margin: 8px 0 0;
+}
+.ap-plans > li .ap-price {
+  grid-area: price;
+  margin: 0;
+  font-family: var(--ap-display);
+  font-weight: 800;
+  font-size: 2.25rem;
+  line-height: 1;
+}
+.ap-plans > li .ap-per {
+  grid-area: per;
+  margin: 6px 0 0;
+}
+.ap-plans > li > ul {
+  grid-area: items;
+  padding: 0;
+  border: 0;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  gap: 8px 24px;
+  color: var(--ap-mute);
+}
+.ap-note {
+  text-align: left;
+}
+
+/* Footer: confident, with the wordmark. */
+.ap .site-footer {
+  background: var(--ap-bg);
+  color: var(--ap-mute);
+  border-top: 1px solid #e8e6e1;
+  font-size: 14px;
+}
+.ap .site-footer a {
+  color: var(--ap-text);
+}
+.ap .site-footer a:hover {
+  color: var(--ap-blue);
+}
+.ap .footer-lead > p:first-child {
+  font-family: var(--ap-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-size: 2rem;
+}
+.ap .footer-word {
+  display: block;
+  font-family: var(--ap-display);
+  font-weight: 800;
+  font-stretch: normal;
+  letter-spacing: -0.05em;
+  color: var(--ap-text);
+}
+
+@media (max-width: 900px) {
+  .ap .site-header nav {
+    margin: 0;
+  }
+  .ap-plans > li {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "name price"
+      "avail per"
+      "items items";
+    row-gap: 8px;
+  }
+  .ap-plans > li > ul {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 8px;
+  }
+}
+@media (max-width: 734px) {
+  .ap .header-cta {
+    min-height: 34px;
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+  .ap .header-cta::after {
+    display: none;
+  }
+  .ap .site-header .header-login {
+    font-size: 13px;
+  }
+  .ap-idk-bubble {
+    font-size: clamp(2.5rem, 13vw, 4rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap .site-header,
+  .ap .header-cta,
+  .ap .header-cta::after {
+    transition: none;
+  }
 }

@@ -21,8 +21,18 @@ import "./apple.css";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-const MANIFESTO =
-  "Welcly reads the pages you already published. It answers your visitors in your own words, at any hour. It shows the page every answer came from. And when the page is silent, it says so.";
+// Key phrases get Welcly's highlighter as they are read, like a sentence being found on a page.
+const MANIFESTO: Array<[string, boolean]> = [
+  [
+    "Welcly reads the pages you already published. It answers your visitors in",
+    false,
+  ],
+  ["your own words,", true],
+  ["at any hour. It shows", false],
+  ["the page every answer came from.", true],
+  ["And when the page is silent,", false],
+  ["it says so.", true],
+];
 
 const STORY = [
   ["11:04 pm. A visitor asks.", "Your shop is closed. Your website isn’t."],
@@ -129,7 +139,7 @@ export default function Home() {
 
   return (
     <div className="ap">
-      <SiteHeader />
+      <SiteHeader cta />
       <main id="main">
         {/* Hero */}
         <section className="hx" aria-labelledby="hx-h1">
@@ -179,14 +189,17 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Manifesto, lit word by word */}
+        {/* Manifesto: read word by word, key phrases highlighted */}
         <section className="ap-read" aria-label="What Welcly does">
           <p className="ap-words">
-            {MANIFESTO.split(" ").map((w, i) => (
-              <span className="w" key={i}>
-                {w}{" "}
-              </span>
-            ))}
+            {MANIFESTO.flatMap(([text, key], k) =>
+              text.split(" ").map((w, i) => (
+                <span className={key ? "w is-key" : "w"} key={`${k}-${i}`}>
+                  {w}
+                  {key ? <i className="w-hl" aria-hidden="true" /> : null}{" "}
+                </span>
+              )),
+            )}
           </p>
         </section>
 
@@ -238,9 +251,11 @@ export default function Home() {
 
         {/* I don't know. */}
         <section className="ap-idk" aria-labelledby="idk-t">
-          <h2 id="idk-t" className="ap-idk-word">
-            I don’t know.
-          </h2>
+          <div className="ap-idk-bubble">
+            <h2 id="idk-t" className="ap-idk-word">
+              I don’t know.
+            </h2>
+          </div>
           <p className="ap-idk-sub">
             Three words most chatbots never say. When your pages don’t have the
             answer, Welcly says so, and takes an email so you can reply.
@@ -330,7 +345,10 @@ export default function Home() {
             </p>
           </div>
           <div className="ap-laptop">
-            <div className="ap-laptop-lid">
+            <div className="ap-window">
+              <p className="ap-window-bar" aria-hidden="true">
+                <span>app.welcly.com/studio</span>
+              </p>
               <Image
                 src="/studio/light-home.jpg"
                 alt="Welcly Studio: a setup checklist for Northbank Coffee, with the live chatbot beside it."
@@ -339,7 +357,6 @@ export default function Home() {
                 sizes="(max-width: 1100px) 92vw, 1000px"
               />
             </div>
-            <div className="ap-laptop-base" aria-hidden="true" />
           </div>
         </section>
 

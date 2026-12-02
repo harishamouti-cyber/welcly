@@ -12,11 +12,19 @@ const links = [
   ["/example", "Try the sample shop"],
 ];
 
-export function SiteHeader({ tone = "paper" }: { tone?: "paper" | "ink" | "hero" }) {
+export function SiteHeader({
+  tone = "paper",
+  cta = false,
+}: {
+  tone?: "paper" | "ink" | "hero";
+  /** Show a "Start free" button beside Sign in (homepage). */
+  cta?: boolean;
+}) {
   const path = usePathname();
   const [openPath, setOpenPath] = useState<string | null>(null);
   const open = openPath === path;
-  const toneClass = tone === "ink" ? " is-ink" : tone === "hero" ? " is-hero" : "";
+  const toneClass =
+    tone === "ink" ? " is-ink" : tone === "hero" ? " is-hero" : "";
   return (
     <header className={`site-header wrap${toneClass}`}>
       <Link href="/" className="ed-wordmark" aria-label="Welcly home">
@@ -32,7 +40,11 @@ export function SiteHeader({ tone = "paper" }: { tone?: "paper" | "ink" | "hero"
       >
         {open ? "Close" : "Menu"}
       </button>
-      <nav id="site-menu" aria-label="Main navigation" data-open={open || undefined}>
+      <nav
+        id="site-menu"
+        aria-label="Main navigation"
+        data-open={open || undefined}
+      >
         {links.map(([href, label]) => (
           <Link
             href={href}
@@ -44,9 +56,16 @@ export function SiteHeader({ tone = "paper" }: { tone?: "paper" | "ink" | "hero"
           </Link>
         ))}
       </nav>
-      <Link className="header-login" href="/login">
-        Sign in
-      </Link>
+      <div className="header-actions">
+        <Link className="header-login" href="/login">
+          Sign in
+        </Link>
+        {cta ? (
+          <Link className="header-cta" href="/#start">
+            Start free
+          </Link>
+        ) : null}
+      </div>
     </header>
   );
 }
