@@ -198,7 +198,7 @@ export async function POST(req: Request) {
       greeting: `Hello, welcome to ${result.name}. What can I help you with?`,
       unknown_reply:
         "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      brand_color: result.brand?.brand_color || "#2438A8",
+      brand_color: result.brand?.brand_color || "#2D5BFF",
       visits_enabled: false,
       notify_email: user?.email || null,
       owner_id: user?.id || null,

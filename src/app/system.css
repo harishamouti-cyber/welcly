@@ -392,3 +392,141 @@ body {
     transform: rotate(360deg);
   }
 }
+
+/* =====================================================================================
+   Chat widget v18 (what visitors see on a shop's site). Calm and clear: the answer, its
+   source right under it, a few follow-ups, small thumbs. Shop colour stays on the header
+   and the visitor's bubbles via --shop / --shop-ink set inline by chat-panel.tsx.
+   ===================================================================================== */
+.chat-panel {
+  font-family: var(--body);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.chat-panel .chat-header {
+  gap: 10px;
+  padding: 14px 16px;
+}
+.chat-panel .chat-header h2 {
+  font-family: var(--body);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.chat-panel .chat-header p {
+  font-size: 12px;
+  opacity: 0.8;
+}
+.chat-panel .mae-avatar,
+.chat-panel .mae-avatar img {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+.chat-panel .chat-log {
+  gap: 10px;
+  padding-top: 16px;
+}
+.chat-panel .message {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.45;
+  border-radius: 18px;
+}
+.chat-panel .message.user {
+  border-bottom-right-radius: 6px;
+}
+.chat-panel .message.assistant {
+  border-bottom-left-radius: 6px;
+}
+/* Answer first, then its source, then follow-ups, then feedback. */
+.chat-panel .message.assistant > .citations {
+  order: 1;
+}
+.chat-panel .message.assistant > .catalog-chips:not(.feedback-row) {
+  order: 2;
+}
+.chat-panel .message.assistant > .feedback-row {
+  order: 3;
+}
+.chat-panel .citations {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 13px;
+}
+.chat-panel .catalog-chips:not(.feedback-row) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chat-panel .catalog-chips:not(.feedback-row) button {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  background: transparent;
+}
+.chat-panel .feedback-row {
+  justify-content: flex-end;
+  gap: 2px;
+}
+.chat-panel .feedback-row button {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mute);
+  opacity: 0.7;
+}
+.chat-panel .feedback-row button:hover {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.chat-panel .suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 16px 12px;
+}
+.chat-panel .suggestions button {
+  width: auto;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  text-align: left;
+}
+.chat-panel .chat-composer {
+  margin: 0 12px 8px;
+  border-radius: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chat-panel .message {
+    animation: chat-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Comfortable tap targets on phones (24px minimum, WCAG 2.2). */
+.hx-fine a,
+.ap-more {
+  display: inline-block;
+  padding-block: 6px;
+}
+.chat-panel .citations summary {
+  padding-block: 6px;
+}
+.consent {
+  min-height: 24px;
+}

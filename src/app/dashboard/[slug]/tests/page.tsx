@@ -17,7 +17,6 @@ export default async function TestsPage({ params }: { params: Promise<{ slug: st
   return (
     <DashboardShell shop={shop} active="/tests">
       <div className="dashboard-heading">
-        <p className="small muted">Check before visitors do</p>
         <h1>Answer tests</h1>
         <p>
           Save the questions that matter and what a good answer looks like. Run them any time; they

@@ -63,7 +63,9 @@ export function ChatPanel({
     [pageUrl, setPageUrl] = useState<string | undefined>(undefined),
     [orderOpen, setOrderOpen] = useState(false),
     [orderBusy, setOrderBusy] = useState(false),
-    [feedbackGiven, setFeedbackGiven] = useState<Record<string, "up" | "down">>({});
+    [feedbackGiven, setFeedbackGiven] = useState<Record<string, "up" | "down">>(
+      {},
+    );
   useEffect(() => {
     if (typeof window === "undefined") return;
     const onMsg = (ev: MessageEvent) => {
@@ -85,7 +87,8 @@ export function ChatPanel({
   }, []);
   const storageKey = `welcly-chat-${shop.slug}`;
   useEffect(() => {
-    if (typeof window === "undefined" || example || initialAnswer || autoAsk) return;
+    if (typeof window === "undefined" || example || initialAnswer || autoAsk)
+      return;
     try {
       const raw = sessionStorage.getItem(storageKey);
       if (!raw) return;
@@ -110,7 +113,8 @@ export function ChatPanel({
     }
   }, [storageKey, example, initialAnswer, autoAsk]);
   useEffect(() => {
-    if (typeof window === "undefined" || example || messages.length <= 1) return;
+    if (typeof window === "undefined" || example || messages.length <= 1)
+      return;
     try {
       sessionStorage.setItem(
         storageKey,
@@ -153,7 +157,11 @@ export function ChatPanel({
       if (result.conversation_id) setConversationId(result.conversation_id);
       setMessages((m) => {
         const last = m[m.length - 1];
-        if (last?.role === "assistant" && !last.assistant_message_id && streaming) {
+        if (
+          last?.role === "assistant" &&
+          !last.assistant_message_id &&
+          streaming
+        ) {
           return [...m.slice(0, -1), { ...result, role: "assistant" }];
         }
         return [...m, { ...result, role: "assistant" }];
@@ -188,7 +196,8 @@ export function ChatPanel({
           page_url:
             pageUrl ||
             (typeof window !== "undefined"
-              ? new URLSearchParams(window.location.search).get("page") || undefined
+              ? new URLSearchParams(window.location.search).get("page") ||
+                undefined
               : undefined),
           lang:
             typeof navigator !== "undefined"
@@ -203,7 +212,8 @@ export function ChatPanel({
         let buffer = "";
         let startedStream = false;
         let streamedText = "";
-        let finalPayload: (Omit<Message, "role"> & { error?: string }) | null = null;
+        let finalPayload: (Omit<Message, "role"> & { error?: string }) | null =
+          null;
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
@@ -211,18 +221,28 @@ export function ChatPanel({
           const frames = buffer.split("\n\n");
           buffer = frames.pop() || "";
           for (const frame of frames) {
-            const eventLine = frame.match(/^event:\s*(.+)$/m)?.[1]?.trim() || "message";
+            const eventLine =
+              frame.match(/^event:\s*(.+)$/m)?.[1]?.trim() || "message";
             const dataLine = frame.match(/^data:\s*(.+)$/m)?.[1];
             if (!dataLine) continue;
             const parsed = JSON.parse(dataLine) as Record<string, unknown>;
-            if (eventLine === "status" && typeof parsed.conversation_id === "string") {
+            if (
+              eventLine === "status" &&
+              typeof parsed.conversation_id === "string"
+            ) {
               setConversationId(parsed.conversation_id);
-            } else if (eventLine === "delta" && typeof parsed.text === "string") {
+            } else if (
+              eventLine === "delta" &&
+              typeof parsed.text === "string"
+            ) {
               streamedText += parsed.text;
               if (!startedStream) {
                 startedStream = true;
                 setStreaming(true);
-                setMessages((m) => [...m, { role: "assistant", content: streamedText }]);
+                setMessages((m) => [
+                  ...m,
+                  { role: "assistant", content: streamedText },
+                ]);
               } else {
                 const snapshot = streamedText;
                 setMessages((m) => [
@@ -233,12 +253,15 @@ export function ChatPanel({
             } else if (eventLine === "done") {
               finalPayload = parsed as Message;
             } else if (eventLine === "error") {
-              throw new Error(String(parsed.error || "Your message could not be sent."));
+              throw new Error(
+                String(parsed.error || "Your message could not be sent."),
+              );
             }
           }
         }
         if (finalPayload) {
-          if (finalPayload.conversation_id) setConversationId(finalPayload.conversation_id);
+          if (finalPayload.conversation_id)
+            setConversationId(finalPayload.conversation_id);
           setMessages((m) =>
             startedStream
               ? [...m.slice(0, -1), { ...finalPayload!, role: "assistant" }]
@@ -350,13 +373,16 @@ export function ChatPanel({
                   leadMode === "return"
                     ? [
                         "Return / exchange request",
-                        form.get("order_ref") ? `Order: ${String(form.get("order_ref")).trim()}` : "",
+                        form.get("order_ref")
+                          ? `Order: ${String(form.get("order_ref")).trim()}`
+                          : "",
                         String(form.get("note") || "").trim(),
                       ]
                         .filter(Boolean)
                         .join("\n")
                     : form.get("note") ||
-                      messages.filter((m) => m.role === "user").at(-1)?.content ||
+                      messages.filter((m) => m.role === "user").at(-1)
+                        ?.content ||
                       "",
                 when: form.get("when") || "",
                 kind:
@@ -370,11 +396,15 @@ export function ChatPanel({
                 page_url:
                   pageUrl ||
                   (typeof window !== "undefined"
-                    ? new URLSearchParams(window.location.search).get("page") || undefined
+                    ? new URLSearchParams(window.location.search).get("page") ||
+                      undefined
                     : undefined),
                 transcript: messages
                   .slice(-6)
-                  .map((m) => `${m.role === "user" ? "Shopper" : shop.bot_name || "Mae"}: ${m.content.slice(0, 260)}`)
+                  .map(
+                    (m) =>
+                      `${m.role === "user" ? "Shopper" : shop.bot_name || "Mae"}: ${m.content.slice(0, 260)}`,
+                  )
                   .join("\n"),
               },
         ),
@@ -433,8 +463,8 @@ export function ChatPanel({
         <div>
           <h2>{shop.name}</h2>
           <p>
-            <span className="status-dot" /> {shop.bot_name || "Mae"}
-            {example ? " · Sample shop" : ""}
+            <span className="status-dot" /> {shop.bot_name || "Mae"} answers
+            from this site’s pages{example ? ". Sample shop" : ""}
           </p>
         </div>
         <button
@@ -540,17 +570,22 @@ export function ChatPanel({
             {message.role === "assistant" &&
             message.assistant_message_id &&
             !example ? (
-              <div className="catalog-chips feedback-row" aria-label="Was this helpful">
+              <div
+                className="catalog-chips feedback-row"
+                aria-label="Was this helpful"
+              >
                 {feedbackGiven[message.assistant_message_id] ? (
                   <span className="feedback-thanks">
                     {feedbackGiven[message.assistant_message_id] === "up"
                       ? "Thanks for the feedback."
-                      : "Noted — flagged for the shop team."}
+                      : "Noted. The shop team will see it."}
                   </span>
                 ) : (
                   <>
                     <button
                       type="button"
+                      aria-label="Helpful"
+                      title="Helpful"
                       onClick={() => {
                         const mid = message.assistant_message_id!;
                         setFeedbackGiven((prev) => ({ ...prev, [mid]: "up" }));
@@ -565,13 +600,18 @@ export function ChatPanel({
                         });
                       }}
                     >
-                      Helpful
+                      <ThumbIcon />
                     </button>
                     <button
                       type="button"
+                      aria-label="Not helpful"
+                      title="Not helpful"
                       onClick={() => {
                         const mid = message.assistant_message_id!;
-                        setFeedbackGiven((prev) => ({ ...prev, [mid]: "down" }));
+                        setFeedbackGiven((prev) => ({
+                          ...prev,
+                          [mid]: "down",
+                        }));
                         void fetch(`/api/shops/${shop.slug}/feedback`, {
                           method: "POST",
                           headers: { "Content-Type": "application/json" },
@@ -583,7 +623,7 @@ export function ChatPanel({
                         });
                       }}
                     >
-                      Not helpful
+                      <ThumbIcon down />
                     </button>
                   </>
                 )}
@@ -608,7 +648,10 @@ export function ChatPanel({
                         if (el.open) {
                           onSources?.([source]);
                           requestAnimationFrame(() => {
-                            el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+                            el.scrollIntoView({
+                              block: "nearest",
+                              behavior: "smooth",
+                            });
                           });
                         }
                       }}
@@ -645,7 +688,11 @@ export function ChatPanel({
           </div>
         ))}
         {busy && !streaming && (
-          <div className="chat-thinking" role="status" aria-label={`${shop.bot_name || "Mae"} is typing`}>
+          <div
+            className="chat-thinking"
+            role="status"
+            aria-label={`${shop.bot_name || "Mae"} is typing`}
+          >
             <span className="typing-dots" aria-hidden="true">
               <span />
               <span />
@@ -837,7 +884,7 @@ export function ChatPanel({
           </p>
         )}
       </div>
-      {messages.filter((item) => item.role === "user").length < 2 &&
+      {messages.filter((item) => item.role === "user").length < 1 &&
         !leadMode && (
           <div className="suggestions">
             {(
@@ -857,7 +904,6 @@ export function ChatPanel({
                 disabled={busy}
               >
                 {q}
-                <span aria-hidden="true">↗</span>
               </button>
             ))}
           </div>
@@ -924,9 +970,15 @@ export function ChatPanel({
           </button>
         </div>
         {shop.show_powered_by !== false ||
-        (shop.plan !== "pro" && shop.plan !== "growth" && shop.plan !== "scale") ? (
+        (shop.plan !== "pro" &&
+          shop.plan !== "growth" &&
+          shop.plan !== "scale") ? (
           <a
-            href={example ? "/grader" : `/grader?ref=${encodeURIComponent(shop.slug)}`}
+            href={
+              example
+                ? "/grader"
+                : `/grader?ref=${encodeURIComponent(shop.slug)}`
+            }
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -937,5 +989,25 @@ export function ChatPanel({
         )}
       </div>
     </section>
+  );
+}
+
+/** Thumbs for the "was this helpful" row (no emoji in product UI). */
+function ThumbIcon({ down = false }: { down?: boolean }) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={down ? { transform: "rotate(180deg)" } : undefined}
+    >
+      <path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3Zm0 0 4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.1 21H7" />
+    </svg>
   );
 }

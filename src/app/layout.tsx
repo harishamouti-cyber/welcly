@@ -8,30 +8,6 @@ import "./edition.css";
 import "./home.css";
 import "./system.css";
 
-const display = localFont({
-  src: "../../node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2",
-  variable: "--font-display",
-  display: "swap",
-  weight: "100 900",
-  style: "normal",
-  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
-});
-const serif = localFont({
-  src: [
-    {
-      path: "../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2",
-      weight: "400",
-      style: "italic",
-    },
-  ],
-  variable: "--font-serif",
-  display: "swap",
-});
 const sans = localFont({
   src: "../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
   variable: "--font-sans",
@@ -93,7 +69,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${display.variable} ${serif.variable} ${sans.variable} ${cabinet.variable}`}
+      className={`${sans.variable} ${cabinet.variable}`}
     >
       <body>
         <a className="skip-link" href="#main">

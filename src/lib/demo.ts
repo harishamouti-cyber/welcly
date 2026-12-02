@@ -7,7 +7,7 @@ export const DEMO_SITE_URL = "https://northbank.example";
 
 export const demoBrand: ShopBrand = {
   logo_url: null,
-  brand_color: "#2438A8",
+  brand_color: "#2D5BFF",
   brand_font: "Newsreader",
 };
 
@@ -58,7 +58,7 @@ export const demoShop: Shop = {
   greeting: `Hello, welcome to ${DEMO_NAME}. What can I help you find?`,
   unknown_reply:
     "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-  brand_color: "#2438A8",
+  brand_color: "#2D5BFF",
   visits_enabled: false,
   notify_email: null,
   owner_id: null,

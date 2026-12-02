@@ -4,6 +4,12 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## v18 The first minute, Studio, widget, speed (2026-12-03, owner asked for recommendations 2 to 6)
+- First minute: the wait after pasting a site is a calm full-screen moment (`opening-counter.tsx`, `.wl` in system.css): the real address in blue, a progress bar (transform), three steps that tick from waiting to working to done, seconds so far, then the page titles. On arrival, Studio home runs the answer tests once (`first-answers.tsx`; no visitor chats, no messages used) and shows one real answer and one honest "I don't know", then "Put it on my site".
+- Studio: no eyebrow labels above titles and no "counter" copy; Billing speaks to owners ("Paid plans are coming soon") instead of developers; the install page leads with the steps, then the install check, then "Someone else edits your website?" with the email-to-developer button; one heading rhythm, radius 16 cards, 10px fields, forms max 640px. New chatbots default to Welcly blue `#2D5BFF` instead of navy.
+- Chat widget: the answer, then its source directly under it, then follow-up pills, then small thumbs (icons with labels, no emoji); starter questions only before the first message, without arrows; softer 18px bubbles with a tail corner; messages slide in (0.35s); header says "Mae answers from this site's pages".
+- Speed (throttled mid-range phone, Fast 3G-like, 4x CPU, production build): homepage LCP about 1.2s, CLS 0.001; pricing and sample shop about 1.3s, CLS 0. Unused Archivo and Instrument Serif fonts removed (fonts 200 KB to 70 KB). No horizontal overflow at 360 and 390px on the 9 main pages; small inline links and the citation toggle get 24px tap height.
+
 ## v17 One system for every page (2026-12-03, owner: "still things that look AI/vibe coded")
 The biggest remaining tell was inconsistency: the homepage had the new look while Pricing, Store grader, How it works, Sample shop, Sign in, About, the vs pages and the 404 still used the old wide Archivo headings, navy buttons and old nav.
 - Root tokens (`globals.css :root`, names unchanged): paper `#FCFCFA`, stone `#F3F1EC`, ink `#1D1D1F`, mute `#6E6E73`, line `#E8E6E1`, raised `#FFFFFF`, accent `#2D5BFF` (hover `#2447D9`), brass now maps to the accent; display font is Cabinet Grotesk.

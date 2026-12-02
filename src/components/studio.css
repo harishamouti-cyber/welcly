@@ -196,3 +196,39 @@
     opacity: 1;
   }
 }
+
+/* v18 Studio pass: one rhythm for every page. */
+.studio-app.studio-v8 .dashboard-heading {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 32px;
+  max-width: 62ch;
+}
+.studio-app.studio-v8 .dashboard-heading p {
+  color: var(--mute);
+  margin: 0;
+}
+.studio-app.studio-v8 .studio-card,
+.studio-app.studio-v8 .setup,
+.studio-app.studio-v8 .install-check,
+.studio-app.studio-v8 .page-list,
+.studio-app.studio-v8 .knowledge-upload {
+  border-radius: 16px;
+  border-color: var(--line);
+}
+.studio-app.studio-v8 .dev-handoff {
+  margin-top: 24px;
+  justify-items: start;
+}
+.studio-app.studio-v8 .dashboard-main :where(input, select, textarea) {
+  border-radius: 10px;
+}
+.studio-app.studio-v8 .dashboard-main form {
+  max-width: 640px;
+}
+.studio-app.studio-v8 .dashboard-sidebar nav a[aria-current] {
+  background: var(--raised);
+}
+.studio-app.studio-v8 .shop-monogram {
+  border-radius: 10px;
+}

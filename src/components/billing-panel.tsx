@@ -44,7 +44,7 @@ export function BillingPanel({ shop }: { shop: Shop }) {
             }
             setMessage(
               result.message ||
-                "Checkout is scaffolded. Add billing env vars to go live.",
+                "Paid plans are not open yet. We will email you when Pro is ready.",
             );
           } catch (e) {
             setMessage(

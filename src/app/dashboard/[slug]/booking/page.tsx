@@ -25,7 +25,6 @@ export default async function BookingPage({
   return (
     <DashboardShell shop={shop} active="/booking">
       <div className="dashboard-heading">
-        <p className="small muted">Inside the chat</p>
         <h1>Bookings</h1>
         <p>
           Add services and open times. Visitors pick a slot in Mae’s chat. You

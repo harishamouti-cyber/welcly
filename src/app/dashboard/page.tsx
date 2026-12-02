@@ -88,7 +88,7 @@ export default async function Dashboard({
                   <div>
                     <h2>{item.shop.name}</h2>
                     <p className="small muted">
-                      {botName(item.shop)} — {item.host}
+                      {botName(item.shop)} on {item.host}
                     </p>
                   </div>
                   <span className={`shop-status-pill${item.isLive ? " is-live" : ""}`}>
