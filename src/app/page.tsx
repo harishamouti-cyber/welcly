@@ -7,6 +7,7 @@ import { CreateMae } from "@/components/create-mae";
 import { CounterDemo } from "@/components/book/counter-demo";
 import { PhoneChat } from "@/components/apple/phone-chat";
 import { AppleMotion } from "@/components/apple/apple-motion";
+import { HeroLive } from "@/components/apple/hero-live";
 import {
   LiveCite,
   LiveCrawl,
@@ -109,20 +110,30 @@ export default function Home() {
       <SiteHeader />
       <main id="main">
         {/* Hero */}
-        <section className="ap-hero" aria-labelledby="ap-h1">
-          <div className="ap-hero-copy">
-            <h1 id="ap-h1">Welcly</h1>
-            <p className="ap-tag">
-              The shop chatbot that only says what your website says.
-            </p>
-            <div className="ap-ctas">
-              <a className="ap-btn" href="#start">
-                Create your chatbot
-              </a>
-              <Link className="ap-more" href="/example">
-                Try the sample shop
-              </Link>
+        <section className="hx" aria-labelledby="hx-h1">
+          <div className="hx-in">
+            <div className="hx-copy">
+              <p className="hx-badge">
+                For Shopify, Wix, Squarespace, WordPress and any website
+              </p>
+              <h1 id="hx-h1">
+                Your website, <span className="hx-mark">answering</span> every
+                customer.
+              </h1>
+              <p className="hx-sub">
+                Welcly turns the pages you already have into a chatbot that
+                answers visitors in seconds, shows the page it used, and says “I
+                don’t know” instead of guessing.
+              </p>
+              <div className="hx-create">
+                <CreateMae compact />
+              </div>
+              <p className="hx-fine">
+                Free to start, no card.{" "}
+                <Link href="/example">Try the sample shop</Link>
+              </p>
             </div>
+            <HeroLive />
           </div>
         </section>
 

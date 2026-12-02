@@ -4,6 +4,12 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## First screen v12 (2026-12-02, owner: "the first screen looks exactly like Apple; change only that")
+- Replaces the centred "Welcly" + tagline + blue pill. Everything below (scroll story, tiles, I don't know, laptop, demo, plans) is unchanged.
+- Split layout, left-aligned: a small outlined badge ("For Shopify, Wix, Squarespace, WordPress and any website"), H1 "Your website, answering every customer." (700, -0.045em) with "answering" in blue and a blue highlighter that sweeps in under it, sub line, the URL field right in the hero, "Free to start, no card. Try the sample shop ›".
+- Right: "Answering on shop websites" with a live stack of conversations (`hero-live.tsx`) from a café, a salon, a boutique and a clinic. The newest types its question, shows typing dots, streams its answer and its source; older cards slide back (translateY -34/-64px, scale 0.94/0.88, opacity 0.7/0.4, 0.7s). The clinic's answer is an honest "I don't know" with an email field. Runs only on screen; still under reduced motion.
+- Background: a faint dot grid (22px) with a soft blue glow behind the stack, fading out at the bottom.
+
 ## Version 11 changes (2026-12-02, Apple-style, chosen by the owner)
 The owner asked to drop the Vercel/Linear look and make the homepage "like Apple, animation and everything". v11 follows apple.com product pages.
 - Homepage tokens (scoped to `.ap` in `src/app/apple.css`): white `#FFFFFF`, light grey `#F5F5F7`, text `#1D1D1F`, secondary `#6E6E73`, hairline `#D2D2D7`, action blue `#0071E3` (links `#0066CC`), black `#000` for the manifesto and one tile. Font: the system stack (SF Pro on Apple devices), Geist elsewhere. Tiles and plan cards use radius 28, buttons are pills. No purple: the only gradient text is blue (`#0071E3` to `#42A1FF`) on "1 min" and grey on "I don't know.".
