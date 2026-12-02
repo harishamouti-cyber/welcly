@@ -4,6 +4,85 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## Version 11 changes (2026-12-02, Apple-style, chosen by the owner)
+The owner asked to drop the Vercel/Linear look and make the homepage "like Apple, animation and everything". v11 follows apple.com product pages.
+- Homepage tokens (scoped to `.ap` in `src/app/apple.css`): white `#FFFFFF`, light grey `#F5F5F7`, text `#1D1D1F`, secondary `#6E6E73`, hairline `#D2D2D7`, action blue `#0071E3` (links `#0066CC`), black `#000` for the manifesto and one tile. Font: the system stack (SF Pro on Apple devices), Geist elsewhere. Tiles and plan cards use radius 28, buttons are pills. No purple: the only gradient text is blue (`#0071E3` to `#42A1FF`) on "1 min" and grey on "I don't know.".
+- Structure: thin translucent nav; hero "Welcly" + "The shop chatbot that only says what your website says." + blue pill + "Try the sample shop ›" + a CSS-drawn phone with the chatbot; black manifesto that lights up word by word; "Get the highlights." tile grid; "I don't know." growing to fill the screen; Studio in a CSS laptop; "Try it yourself." demo; "Paste your website. That's the whole setup."; "Which plan is right for you?"; "Questions? Answers."; light Apple-style footer.
+
+### Motion Spec Table (v11)
+| Element | Trigger | From -> To | Duration / Ease | Mobile | Reduced motion |
+|---|---|---|---|---|---|
+| Hero title, tagline, buttons | load | opacity 0 -> 1, y 24 -> 0, 0.1s stagger | 1s expo-out curve | same | static |
+| Hero phone | load, then scroll | rise in (1.4s, delay 0.3s); scale 1.12 -> 0.9, yPercent 10 -> 0 | scrub 0.6 over the hero | scale 1 -> 0.94 | static |
+| Manifesto words | pinned scroll | opacity 0.16 -> 1 in reading order | scrub 0.5, +=160% | +=120% | all lit, no pin |
+| "I don't know." | pinned scroll | scale 0.42 -> 1, opacity 0.3 -> 1 | scrub 0.5, +=90% | same | full size, no pin |
+| Laptop | scroll | scale 0.82 -> 1, yPercent 6 -> 0 | scrub 0.6, top 80% to top 10% | same | static |
+| Questions + | open | rotate 45deg | 0.25s | same | instant |
+
+### v11.1 (2026-12-02, owner: "too much white space; more scrollytelling; animate every card")
+- Spacing tightened: sections 88px (64px on phones), pinned screens 82 to 88svh, tiles min 280px.
+- Scroll story (`.ap-story`): the phone pins beside four captions; scrolling plays the chat in order (question, typing dots, answer, source link pulse, second question, "I don't know", email field). Captions light up in turn (desktop: earlier ones dim to 0.28; phones: one caption at a time above the phone). +=280% desktop, +=220% phones.
+- Every tile has its own entrance on scroll (once, top 85%): tile rises (y 48, scale 0.96, 1s expo.out, staggered 0.08s per column), then: source tile bubbles pop in with back.out and the source fades up; the "60 sec" tile counts 0 to 60 while a blue bar fills (1.6s); the pages and missed-questions tiles slide rows in (0.12s stagger), pop the In/Out pills and count the totals up; the language tile pops its greetings, which then drift gently (sine, yoyo). Tiles lift 6px on hover (fine pointer).
+- Section titles and ledes rise in once (y 32, 1s expo.out); plans rise in with 0.1s stagger; the laptop also tilts from rotateX 14deg to flat.
+- v11.2 (owner: "only one card is animated"): after its entrance, every tile runs a gentle loop while on screen (paused off screen via ScrollTrigger): the source tile replays its two bubbles and pulses the source; the 60 sec tile refills the bar and recounts; the pages tile runs a checking wave down the rows (In pulses, Out shakes); the language tile lights one greeting at a time in blue; the missed-questions tile ticks its counts up (6, 7, 8, 9) and settles back. Off under reduced motion.
+- v11.3 (owner: "real time animation, in each card something happens"): the tile loops are replaced by live mini demos in `live-tiles.tsx`, each running only while on screen (IntersectionObserver) and showing a finished still under reduced motion: a visitor types a question, typing dots, the answer streams word by word, then its source (three questions in turn); a setup clock 0:00 to 1:00 with a filling bar and a log line ("Found 31 public pages" ... "Live on northbank.coffee"); a crawl feed where pages arrive, spin "Reading" and resolve to Read / Needs a login / Not your site / Left out by you; visitors write in Español, Français, Deutsch, Italiano and get answers in the same language; an inbox where counts go up, a new question arrives, the top one is answered once ("Writing answer", "Answered") and clears. New rows use a 0.45s rise; counts bump with a spring.
+
+## Version 10 changes (2026-12-02, dark minimal, chosen by the owner)
+The owner rejected v9 (film) and chose "dark and minimal tech, like Linear, Vercel or Raycast", while saying the old colours were too dark (the navy, cream and brass). v10 uses a neutral near-black and one bright blue. No photos, no film, no serif on the homepage.
+- Homepage tokens (scoped to `.dk` in `src/app/dark.css`): bg `#08090A`, surface `#0F1012`, surface 2 `#16171A`, hairline `rgba(255,255,255,0.08)` / `0.14`, text `#F4F5F6`, mute `#8B9099`, accent `#6E8BFF` (a lighter Welcly blue that reads on black). Primary buttons are near-white with dark text. A soft blue radial light sits above the hero and the closing band.
+- Hero: centred pill (sample shop), headline "The chatbot that only says what your website says." with a white-to-grey text gradient, sub, URL field, then the real Studio (dark mode screenshot) tilted back 22deg and flattening as you scroll, fading into the page.
+- Then: platforms row, a bento grid of five cards with small product UI and a pointer spotlight, the sample-shop demo on a dark stage, a Studio split with a screenshot, pricing cards (Pro outlined in blue), questions, closing "Paste your website."
+- Studio dark mode now uses the same neutral near-black (`#0B0C0E` / `#141518` / `#25272C`, accent `#6E8BFF`) instead of navy, and Studio titles are Geist 600 (no serif).
+
+### Motion Spec Table (v10)
+| Element | Trigger | From -> To | Duration / Ease | Mobile | Reduced motion |
+|---|---|---|---|---|---|
+| Hero pill, h1, sub, field | load | opacity 0 -> 1, y 16 -> 0, 0.08s stagger | 0.9s expo-out curve | same | static |
+| Hero Studio shot | load, then scroll | rise in (1.2s, delay 0.3s); rotateX 22deg -> 0, scale 0.94 -> 1 | scrub 0.6, top 85% to top 15% | flat, rise only | flat, static |
+| Card spotlight | pointer move (fine pointer) | circle follows pointer (transform), fades in | 0.35s opacity | off | off |
+| Card border, pill, field focus | hover/focus | border brightens | 0.25s | same | instant |
+| Demo, questions + | as v8 | | | | |
+
+## Version 9 changes (2026-12-02, "After hours", requested by the owner)
+The owner rejected v8's book style as too plain. v9 keeps v8's logo, demo and Studio work but replaces the homepage with a dark, cinematic, product-first page, using the method from the owner's reference video (a start frame and an end frame with camera motion between, played by scroll) built from free stock film instead of paid AI video.
+- Film hero (`cine/film-hero.tsx`): a real street at night (Pexels 3542109, free licence, credits in `public/photos/CREDITS.md`), silent, 1920x1080 at 2.6 Mbps for desktop and 854x480 for phones, poster frame first, played only while on screen. Headline: "Your shop closes at six. Your website doesn’t." Scrolling pins the film, pushes the camera in, lifts the headline away and brings a chat answering a visitor at 11:04 pm into focus (one answer with its source page, one honest "I don't know").
+- Page: steps + URL field (ink), the sample-shop demo (paper), "No page, no answer." (ink), real Studio screenshots (`public/studio/v8-*.jpg`), shop photos, prices and questions (paper), closing over the film poster: "Leave the lights on."
+- Type on the homepage: Geist only, 600, letter-spacing -0.04em to -0.055em on display. No serif, no book furniture.
+- Header is transparent over the film and scrolls away; footer is ink on this page.
+
+### Motion Spec Table (v9)
+| Element | Trigger | From -> To | Duration / Ease | Mobile | Reduced motion |
+|---|---|---|---|---|---|
+| Headline lines | load | masked rise, yPercent 110 -> 0 | 1.1s expo.out, 0.09s stagger | same | static |
+| Sub + buttons | load | opacity 0 -> 1, y 16 -> 0 | 0.9s expo.out, delay 0.55 | same | static |
+| Film camera | pinned scroll | scale 1.06 -> 1.42, x +6%, y -2% | scrub 0.8, +=160% | +=110% | no pin, poster still |
+| Headline out | pinned scroll | y -18%, opacity -> 0 | scrub | same | stays |
+| Dim layer | pinned scroll | opacity 0 -> 0.72 | scrub | same | none |
+| Chat in | pinned scroll | y 96 -> 0, scale 0.94 -> 1, opacity -> 1, then messages stagger | scrub | same | shown below headline |
+| Demo, buttons, questions + | as v8 | | | | |
+
+## Version 8 changes (2026-12-02, "The shop manual", requested by the owner)
+The owner rejected v6/v7: no homemade 3D objects and no quotation marks anywhere. v8 follows the owner's Awwwards playbook ("lead with the product, not effects; one signature interaction") and the book structure of Shopify Editions Winter '26 (title page, contents with Roman numerals and dotted leaders, chapter openers).
+- Title page (hero): serif headline + URL field on the left; on the right the product itself: a sample shop page (Northbank Coffee) with the Welcly chatbot on it. Visitors click a question; the exact sentence on the page is highlighted in brass and the answer appears with its source. "Gift cards?" has no sentence, so it says "I don't know" and asks for an email. This is the one signature moment (`counter-demo.tsx`).
+- Contents: chapters I to VI, italic Roman numerals in cobalt, dotted leaders, each links to its chapter.
+- Chapters: huge italic numeral, serif title, lead paragraph with a serif drop cap, and a small real-looking piece of the product. Layout alternates sides (II, IV, VI flip). Grounds: paper, stone, ink (IV).
+- Real photography strip (Unsplash, credits in `public/photos/CREDITS.md`), lightly desaturated. Price list and Notes (FAQ) as book pages with leaders.
+- Type on the homepage: Instrument Serif for every heading (and the footer wordmark), Geist for UI and body. Archivo stays only on inner pages until they are redone.
+- Logo: a brass desk bell on the cobalt tile (tap it and someone answers). Paths in `BELL` (brand.tsx). Favicon motion: the button presses, the dome rocks with a damped swing (0.9s), on load and on tab return, off under reduced motion, never loops.
+- Studio: page titles and card titles in the serif, all sidebar links visible (fixed a bug that hid every label except the current page), a "Needs you" list of missed questions grouped by wording at the top of Home once setup is done or when there are missed questions.
+- Removed: `fold-hero`, `quote-scene`, `quote-bookend`, `home-motion`, `fold.css` and the other unused v5 to v7 homepage parts.
+
+### Motion Spec Table (v8)
+| Element | Trigger | From -> To | Duration / Ease | Mobile | Reduced motion |
+|---|---|---|---|---|---|
+| Hero H1 | mount + fonts.ready | masked lines rise | 0.9s, 0.08s stagger, expo.out | same | static |
+| Demo message | step change (click, or first view) | opacity 0 -> 1, y 10 -> 0 | 0.5s power3.out | same | instant |
+| Demo highlight | answer shown | brass underlay sweeps along the sentence (background-size, paint only on 2 lines) | 0.7s expo-out curve | same | instant |
+| Contents row | hover | "Read" moves 4px left, title turns cobalt | 0.25s expo-out curve | none | colour only |
+| Notes + | open | rotate 45deg | 0.25s | same | instant |
+| Favicon bell | load, tab return | press 3px, damped rock ±11deg | 0.9s | same | off |
+No pinned scroll stage, no WebGL, no fade-up on sections.
+
 ## Version 7 changes (2026-12-01, "It quotes you", chosen by the owner)
 Concept: Welcly never invents; it quotes the shop's own pages. The brand object is a pair of sculpted quotation marks, the opening mark in cobalt glaze and the closing mark in brass, lit on ink. It replaces v6's paper sheets in the hero, the pinned story and the closing band (`quote-scene.ts`). The paper card system from v6 stays.
 - Pinned story: a visitor asks, the marks turn to face you and open, the exact sentence appears word by word between them with its source page, then lifts into the chat. For a question no page answers, the marks close on nothing and the clerk says "I don't know".

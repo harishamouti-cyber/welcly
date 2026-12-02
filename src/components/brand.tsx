@@ -44,12 +44,21 @@ export function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   );
 }
 
-/** The Welcly mark: the hub's enamel tile with its brass speech ring. Inline so it is crisp at any size. */
-/** One comma of the closing quote mark (the same outline as the 3D marks), unit scale. */
-export const QUOTE_COMMA =
-  "M-0.5 0A0.5 0.5 0 1 1 0.474 0.157C0.56 0.62 0.22 1.08 -0.38 1.3C-0.02 1 0.1 0.7 -0.05 0.497A0.5 0.5 0 0 1 -0.5 0Z";
+/** The Welcly desk bell: tap it and someone answers. Unit paths in a 64 box, shared with the favicon motion. */
+export const BELL = {
+  button: "M27.6 17h8.8a1.6 1.6 0 0 1 0 3.2h-8.8a1.6 1.6 0 0 1 0-3.2Z",
+  pin: "M30.9 19h2.2v9h-2.2Z",
+  dome: "M14 42C14 33 22 27 32 27S50 33 50 42Z",
+  base: "M13.3 44h37.4a2.3 2.3 0 0 1 0 4.6H13.3a2.3 2.3 0 0 1 0-4.6Z",
+} as const;
 
-export function LogoMark({ size = 28, className }: { size?: number; className?: string }) {
+export function LogoMark({
+  size = 28,
+  className,
+}: {
+  size?: number;
+  className?: string;
+}) {
   return (
     <svg
       className={className}
@@ -61,8 +70,10 @@ export function LogoMark({ size = 28, className }: { size?: number; className?: 
     >
       <rect x="4" y="4" width="56" height="56" rx="17" fill="#2438A8" />
       <g fill="#D9A83B">
-        <path transform="translate(22.5 26) scale(15)" d={QUOTE_COMMA} />
-        <path transform="translate(40.5 26) scale(15)" d={QUOTE_COMMA} />
+        <path d={BELL.button} />
+        <path d={BELL.pin} />
+        <path d={BELL.dome} />
+        <path d={BELL.base} />
       </g>
     </svg>
   );

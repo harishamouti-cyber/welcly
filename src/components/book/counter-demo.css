@@ -1,0 +1,206 @@
+/* The sample-shop demo: a shop page with the Welcly chatbot on it. Tokens only. */
+/* ---------- Counter demo (the signature moment) ---------- */
+.cd {
+  position: relative;
+  min-height: 520px;
+}
+.cd-window {
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  width: 64%;
+  box-shadow: 0 24px 64px -32px rgba(14, 18, 36, 0.35);
+}
+.cd-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.cd-dots {
+  display: flex;
+  gap: 4px;
+}
+.cd-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--line);
+}
+.cd-url {
+  font-size: 12px;
+  color: var(--mute);
+}
+.cd-page {
+  padding: 32px 96px 48px 32px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--mute);
+}
+.cd-page p + p {
+  margin-top: 12px;
+}
+.cd-shop {
+  font-size: 12px;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.cd-title {
+  font-size: 2rem;
+  line-height: 1.05;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+/* The highlight sweeps along each line of the sentence (paint only, on two lines of text). */
+.cd-s {
+  color: var(--ink);
+  background-image: linear-gradient(
+    transparent 55%,
+    rgba(217, 168, 59, 0.55) 55%
+  );
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cd-s.is-lit {
+  background-size: 100% 100%;
+}
+.cd-chat {
+  position: absolute;
+  right: 0;
+  top: 64px;
+  width: min(340px, 46%);
+  background: var(--raised);
+  border: 1px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 0 32px 64px -24px rgba(14, 18, 36, 0.45);
+  overflow: hidden;
+}
+.cd-chat-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--ink);
+  color: var(--raised);
+  font-size: 14px;
+  font-weight: 500;
+}
+.cd-chat-sub {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.7;
+}
+.cd-log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  min-height: 196px;
+  font-size: 14px;
+}
+.cd-msg {
+  max-width: 88%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  line-height: 1.45;
+}
+.cd-msg.is-visitor {
+  align-self: flex-end;
+  background: var(--accent);
+  color: var(--raised);
+}
+.cd-msg.is-mae {
+  align-self: flex-start;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.cd-status {
+  font-size: 12px;
+  color: var(--mute);
+}
+.cd-src {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--accent);
+}
+.cd-email {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 4px 4px 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  font-size: 12px;
+  color: var(--mute);
+  align-items: center;
+}
+.cd-email-btn {
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--raised);
+}
+.cd-asks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--line);
+}
+.cd-ask {
+  font: inherit;
+  font-size: 12px;
+  padding: 8px 12px;
+  min-height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color 0.25s,
+    border-color 0.25s;
+}
+.cd-ask:hover {
+  border-color: var(--ink);
+}
+.cd-ask[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--raised);
+}
+
+@media (max-width: 700px) {
+  .cd {
+    min-height: 0;
+  }
+  .cd-window {
+    width: 100%;
+  }
+  .cd-page {
+    padding: 24px 24px 32px;
+  }
+  .cd-chat {
+    position: relative;
+    top: auto;
+    width: auto;
+    margin: -24px 12px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cd-s,
+  .cd-ask {
+    transition: none;
+  }
+}

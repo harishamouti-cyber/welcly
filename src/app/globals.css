@@ -844,15 +844,9 @@ button:hover > .arrow {
   font-size: 14px;
   border-radius: 8px;
 }
-.dashboard-sidebar nav a span {
-  opacity: 0;
-}
 .dashboard-sidebar nav a:hover,
 .dashboard-sidebar nav a[aria-current] {
   background: var(--line);
-}
-.dashboard-sidebar nav a[aria-current] span {
-  opacity: 1;
 }
 .sidebar-new {
   font-size: 12px;
