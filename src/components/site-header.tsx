@@ -14,10 +14,10 @@ const links = [
 
 export function SiteHeader({
   tone = "paper",
-  cta = false,
+  cta = true,
 }: {
   tone?: "paper" | "ink" | "hero";
-  /** Show a "Start free" button beside Sign in (homepage). */
+  /** Show a "Start free" button beside Sign in. */
   cta?: boolean;
 }) {
   const path = usePathname();

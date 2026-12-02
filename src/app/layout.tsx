@@ -6,6 +6,7 @@ import { FaviconMotion } from "@/components/favicon-motion";
 import "./globals.css";
 import "./edition.css";
 import "./home.css";
+import "./system.css";
 
 const display = localFont({
   src: "../../node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2",

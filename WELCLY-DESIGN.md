@@ -4,6 +4,12 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## v17 One system for every page (2026-12-03, owner: "still things that look AI/vibe coded")
+The biggest remaining tell was inconsistency: the homepage had the new look while Pricing, Store grader, How it works, Sample shop, Sign in, About, the vs pages and the 404 still used the old wide Archivo headings, navy buttons and old nav.
+- Root tokens (`globals.css :root`, names unchanged): paper `#FCFCFA`, stone `#F3F1EC`, ink `#1D1D1F`, mute `#6E6E73`, line `#E8E6E1`, raised `#FFFFFF`, accent `#2D5BFF` (hover `#2447D9`), brass now maps to the accent; display font is Cabinet Grotesk.
+- `src/app/system.css` (loaded last) sets the shared chrome for every page: the v16 navigation bar (with "Start free →" on all marketing pages, `SiteHeader cta` now defaults on), the footer, ink buttons (`.btn`, `.btn-h`; secondary = outline), branded selection and focus. Headings on marketing pages are forced to Cabinet 800 / 700 with `#main:not(.dashboard-main)` so old page styles cannot make them thin or wide; Studio keeps its own type.
+- 404 rewritten in Welcly's voice: a visitor asks "Where is this page?", the bubble answers "I don't know. It isn't on welcly.com, so I won't guess.", then Home, Pricing and Try the sample shop. The old "nothing behind this counter / Mae" copy and the hidden MAE easter-egg hint are gone.
+
 ## v16 Welcly's own look (2026-12-03, owner: "still looks like Apple and AI; nav too; don't copy")
 Removed every Apple borrowing and AI-template tell from the homepage:
 - Colour: Apple's `#0071E3` replaced by Welcly blue `#2D5BFF` (links `#2447D9`), used for highlights, links and the logo dot only. Primary buttons are ink (`#1D1D1F`, radius 10) with an arrow, not blue pills. Links end in "→", not "›".
