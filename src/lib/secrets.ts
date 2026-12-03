@@ -102,6 +102,8 @@ export type ShopSecrets = {
   woo?: { site: string; key: string; secret: string };
   whatsapp?: { phone_number_id: string; token: string };
   instagram?: { account_id: string; token: string };
+  /** The owner's Meta app secret: proves webhook calls really come from Meta. */
+  meta_app_secret?: string;
 };
 
 async function readExtra(shopId: string): Promise<ShopSecrets> {
@@ -136,7 +138,7 @@ export async function setShopSecret<K extends keyof ShopSecrets>(
   value: ShopSecrets[K] | null,
 ) {
   const current = await readExtra(shopId);
-  if (value) current[name] = value;
+  if (value) current[name] = value as ShopSecrets[K];
   else delete current[name];
   const enc = Object.keys(current).length ? encryptSecret(JSON.stringify(current)) : null;
   if (hasDatabase) {

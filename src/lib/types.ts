@@ -66,6 +66,10 @@ export type SetupState = {
   /** Optional proactive prompt on product pages (off by default). */
   proactive_enabled?: boolean;
   proactive_message?: string;
+  /** Token the owner pastes into their Meta app's webhook settings (WhatsApp, Instagram). */
+  meta_verify_token?: string;
+  /** Which chat apps are connected (the tokens themselves are in shop_secrets). */
+  channels?: { whatsapp?: string | null; instagram?: string | null };
   /** Latest automatic Trust check summary after crawl. */
   trust_report?: TrustReportSummary;
   /** Calendar month (YYYY-MM) when limit-reached notice was last recorded. */

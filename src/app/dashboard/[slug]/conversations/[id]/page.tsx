@@ -45,6 +45,7 @@ export default async function ConversationDetail({
       <div className="dashboard-heading">
         <p className="small muted">
           {conversation.needs_reply ? "Needs reply" : "Conversation"}
+          {conversation.channel === "whatsapp" ? " · WhatsApp" : conversation.channel === "instagram" ? " · Instagram" : ""}
           {conversation.visitor_lang ? ` · ${conversation.visitor_lang}` : ""}
         </p>
         <h1>{conversation.preview || "Chat"}</h1>
@@ -99,7 +100,9 @@ export default async function ConversationDetail({
       <p className="small muted live-note">
         {ownerIsLive(conversation.owner_active_at)
           ? "You are live in this chat. The chatbot waits and passes the visitor’s messages to you. Your reply appears in their chat window."
-          : "Your reply appears in the visitor’s chat window if it is still open, and by email if they left one. After you reply, the chatbot waits 15 minutes for you."}
+          : conversation.channel === "whatsapp" || conversation.channel === "instagram"
+            ? `Your reply is sent to this customer on ${conversation.channel === "whatsapp" ? "WhatsApp" : "Instagram"}. After you reply, the chatbot waits 15 minutes for you.`
+            : "Your reply appears in the visitor’s chat window if it is still open, and by email if they left one. After you reply, the chatbot waits 15 minutes for you."}
       </p>
       <OwnerReply slug={slug} conversationId={id} handoffEmail={conversation.handoff_email} />
       <PushToggle slug={slug} />

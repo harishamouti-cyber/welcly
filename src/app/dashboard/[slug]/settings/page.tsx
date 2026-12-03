@@ -6,6 +6,7 @@ import { ApiKeyButton } from "@/components/api-key-button";
 import { DeleteChatbot } from "@/components/delete-chatbot";
 import { OrderLookupPanel } from "@/components/order-lookup-panel";
 import { WooOrderPanel } from "@/components/woo-order-panel";
+import { ChannelsPanel } from "@/components/channels-panel";
 import { PrivacyPanel } from "@/components/privacy-panel";
 import { getShopifyToken, getShopSecrets } from "@/lib/secrets";
 import { normalizeShopDomain } from "@/lib/shopify-orders";
@@ -83,6 +84,7 @@ export default async function Settings({
           suggestedSite={new URL(shop.site_url).origin}
         />
       ) : null}
+      <ChannelsPanel slug={shop.slug} />
       <ApiKeyButton slug={shop.slug} />
       <PrivacyPanel slug={shop.slug} />
       <p className="allowance small muted">

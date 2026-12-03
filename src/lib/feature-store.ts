@@ -97,6 +97,64 @@ export async function createConversation(
   return row;
 }
 
+/**
+ * The ongoing conversation with one WhatsApp or Instagram user, or a new one when they have been
+ * quiet for a day (a new day is a new conversation, like a new visit on the website).
+ */
+export async function channelConversation(
+  shopId: string,
+  channel: "whatsapp" | "instagram",
+  user: string,
+  preview: string,
+): Promise<{ conversation: ShopConversation; created: boolean }> {
+  const dayAgo = new Date(Date.now() - 24 * 3600_000).toISOString();
+  let found: ShopConversation | null = null;
+  if (hasDatabase) {
+    const { data, error } = await adminDb()
+      .from("shop_conversations")
+      .select("*")
+      .eq("shop_id", shopId)
+      .eq("channel", channel)
+      .eq("channel_user", user)
+      .gte("last_at", dayAgo)
+      .order("last_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    check(error);
+    found = data;
+  } else {
+    found = await localExtra(
+      (s) =>
+        s.conversations.find(
+          (c) => c.shop_id === shopId && c.channel === channel && c.channel_user === user && c.last_at >= dayAgo,
+        ) || null,
+    );
+  }
+  if (found) return { conversation: found, created: false };
+  const row: ShopConversation = {
+    id: randomUUID(),
+    shop_id: shopId,
+    started_at: new Date().toISOString(),
+    last_at: new Date().toISOString(),
+    visitor_lang: null,
+    needs_reply: false,
+    handoff_email: null,
+    handoff_note: null,
+    preview: preview.slice(0, 160),
+    channel,
+    channel_user: user,
+  };
+  if (hasDatabase) {
+    const { error } = await adminDb().from("shop_conversations").insert(row);
+    check(error);
+  } else {
+    await localExtra((s) => {
+      s.conversations.unshift(row);
+    }, true);
+  }
+  return { conversation: row, created: true };
+}
+
 export async function touchConversation(
   id: string,
   patch: Partial<

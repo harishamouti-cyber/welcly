@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { getShopSecrets } from "@/lib/secrets";
+import { sendChannelText } from "@/lib/channels";
 import { z } from "zod";
 import { getShop } from "@/lib/store";
 import {
@@ -55,6 +57,24 @@ export async function POST(
     );
 
     const replyText = (data.reply || data.content || "").trim();
+    // A WhatsApp or Instagram conversation: the reply goes out on that app, first. If Meta refuses
+    // it (for example WhatsApp's 24-hour rule), nothing is saved and the owner sees why.
+    if (conversation.channel === "whatsapp" || conversation.channel === "instagram") {
+      const secrets = await getShopSecrets(shop.id);
+      const conn =
+        conversation.channel === "whatsapp" && secrets.whatsapp
+          ? { channel: "whatsapp" as const, accountId: secrets.whatsapp.phone_number_id, token: secrets.whatsapp.token }
+          : conversation.channel === "instagram" && secrets.instagram
+            ? { channel: "instagram" as const, accountId: secrets.instagram.account_id, token: secrets.instagram.token }
+            : null;
+      if (!conn || !conversation.channel_user)
+        throw new HttpError(400, `${conversation.channel === "whatsapp" ? "WhatsApp" : "Instagram"} is no longer connected. Reconnect it in Settings to reply.`);
+      try {
+        await sendChannelText(conn, conversation.channel_user, replyText);
+      } catch (error) {
+        throw new HttpError(400, error instanceof Error ? error.message : "Meta refused the message.");
+      }
+    }
     const shouldSaveKnowledge = data.save_to_knowledge ?? Boolean(data.reply);
     const shouldSendEmail = data.send_email ?? Boolean(data.reply);
 

@@ -200,5 +200,6 @@ test("embed widget passes current page URL and gates proactive prompt on opt-in 
   assert.match(js, /encodeURIComponent\(location\.href\)/);
   assert.match(js, /proactive_enabled/);
   assert.match(js, /sessionStorage/);
-  assert.match(js, /\/products\?\//);
+  assert.match(js, /products\?/); // product pages (plus checkout, cart and pricing)
+  assert.match(js, /checkout\|cart/);
 });
