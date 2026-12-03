@@ -754,6 +754,22 @@ body {
     opacity: 0.55;
   }
 }
+.product-qa-panel {
+  margin: 32px 0;
+}
+.product-qa-panel ul {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+.product-qa-panel li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.product-qa-panel textarea {
+  width: 100%;
+  margin-top: 8px;
+}
 
 /* Security page */
 .two-step-qr {

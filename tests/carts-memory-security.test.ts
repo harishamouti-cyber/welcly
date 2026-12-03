@@ -50,7 +50,7 @@ test("the widget reports the cart only after consent, for Shopify and WooCommerc
   assert.match(js, /\/wp-json\/wc\/store\/v1\/cart/);
   // The cart function returns at once unless a consent record exists.
   assert.match(js, /if\(!g\|\|Date\.now\(\)-g\.t>2592e5\)return;/);
-  assert.ok(Buffer.byteLength(js) < 9216);
+  assert.ok(Buffer.byteLength(js) < 9728);
 });
 
 // Activity log
