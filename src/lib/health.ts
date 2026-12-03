@@ -30,6 +30,15 @@ export async function runHealthChecks(): Promise<{ ok: boolean; checks: Check[];
       if (error) throw new Error("not reachable");
       return "reachable";
     }),
+    timed("New chatbots", async () => {
+      // Saves a test chatbot in the database and undoes it at once (create_chatbot_selftest).
+      if (!hasDatabase) return "local storage (development)";
+      const { adminDb } = await import("./supabase");
+      const { data, error } = await adminDb().rpc("create_chatbot_selftest");
+      if (error) throw new Error("self-test unavailable");
+      if (data !== "ok") throw new Error("creating a chatbot fails");
+      return "can be created";
+    }),
     timed("Answers from pages", async () => {
       // The full answer path without the model: find passages on the sample shop and reply.
       const [{ answerQuestion }, { demoShop, demoPages }] = await Promise.all([import("./answers"), import("./demo")]);
