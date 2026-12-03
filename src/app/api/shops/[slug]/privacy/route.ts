@@ -2,8 +2,7 @@ import { z } from "zod";
 import { getLeads, getPages, getShop } from "@/lib/store";
 import { listConversations, listKnowledge } from "@/lib/feature-store";
 import { body, failure, HttpError, requireOwner, sameOrigin } from "@/lib/security";
-import { adminDb } from "@/lib/supabase";
-import { hasDatabase } from "@/lib/config";
+import { eraseVisitor, exportExtras, purgeOlderThan } from "@/lib/privacy";
 
 export const runtime = "nodejs";
 
@@ -17,12 +16,20 @@ export async function GET(
     const shop = await getShop(slug);
     if (!shop) throw new HttpError(404, "This chatbot could not be found.");
     await requireOwner(shop);
-    const [pages, conversations, leads, knowledge] = await Promise.all([
+    const [pages, conversations, leads, knowledge, extras] = await Promise.all([
       getPages(shop.id),
       listConversations(shop.id),
       getLeads(shop.id),
       listKnowledge(shop.id),
+      exportExtras(shop.id),
     ]);
+    // Each conversation with its messages, so the export holds the chats themselves.
+    const byConversation = new Map<string, typeof extras.messages>();
+    for (const m of extras.messages) {
+      const key = String(m.conversation_id || "");
+      if (!byConversation.has(key)) byConversation.set(key, []);
+      byConversation.get(key)!.push(m);
+    }
     const payload = {
       exported_at: new Date().toISOString(),
       shop: {
@@ -42,8 +49,10 @@ export async function GET(
         text: p.text,
       })),
       knowledge,
-      conversations,
+      conversations: conversations.map((c) => ({ ...c, messages: byConversation.get(c.id) || [] })),
       leads,
+      bookings: extras.bookings,
+      answer_tests: extras.answer_tests,
     };
     return new Response(JSON.stringify(payload, null, 2), {
       headers: {
@@ -73,57 +82,28 @@ export async function DELETE(
       z
         .object({
           email: z.email().max(254).optional(),
+          phone: z.string().trim().regex(/^[+\d][\d\s().-]{6,24}$/, "Use a phone number with at least 7 digits.").optional(),
           older_than_days: z.number().int().min(1).max(3650).optional(),
         })
-        .refine((v) => Boolean(v.email || v.older_than_days), {
-          message: "Provide an email to erase or older_than_days to purge.",
+        .refine((v) => Boolean(v.email || v.phone || v.older_than_days), {
+          message: "Give an email or phone number to erase, or a number of days to purge.",
         }),
     );
 
-    let removedLeads = 0;
-    let removedConversations = 0;
-
-    if (hasDatabase) {
-      if (data.email) {
-        const cleanEmail = data.email.trim().toLowerCase();
-        const { data: delLeads } = await adminDb()
-          .from("leads")
-          .delete()
-          .eq("shop_id", shop.id)
-          .ilike("email", cleanEmail)
-          .select("id");
-        removedLeads = delLeads?.length || 0;
-        const { data: delConvs } = await adminDb()
-          .from("shop_conversations")
-          .delete()
-          .eq("shop_id", shop.id)
-          .ilike("handoff_email", cleanEmail)
-          .select("id");
-        removedConversations = delConvs?.length || 0;
-      }
-      if (data.older_than_days) {
-        const cutoff = new Date(
-          Date.now() - data.older_than_days * 86400_000,
-        ).toISOString();
-        const { data: oldConvs } = await adminDb()
-          .from("shop_conversations")
-          .delete()
-          .eq("shop_id", shop.id)
-          .lt("last_at", cutoff)
-          .select("id");
-        removedConversations += oldConvs?.length || 0;
-        await adminDb()
-          .from("messages")
-          .delete()
-          .eq("shop_id", shop.id)
-          .lt("created_at", cutoff);
-      }
-    }
-
+    const erased = data.email || data.phone
+      ? await eraseVisitor(shop.id, { email: data.email, phone: data.phone })
+      : { conversations: 0, messages: 0, leads: 0, bookings: 0 };
+    const purged = data.older_than_days
+      ? await purgeOlderThan(shop.id, new Date(Date.now() - data.older_than_days * 86400_000).toISOString())
+      : 0;
+    const removedLeads = erased.leads;
+    const removedConversations = erased.conversations + purged;
     return Response.json({
       ok: true,
       removed_leads: removedLeads,
       removed_conversations: removedConversations,
+      removed_messages: erased.messages,
+      removed_bookings: erased.bookings,
     });
   } catch (error) {
     return failure(error);

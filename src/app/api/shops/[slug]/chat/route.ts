@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getShop, consumeMessage } from "@/lib/store";
 import { pagesFor } from "@/lib/warm";
 import { ownerIsLive } from "@/lib/live";
+import { VISITOR_LIMITS, hasNoWords, isRepeat, shopFlooded } from "@/lib/abuse";
 import { notifyOwnerPhones } from "@/lib/push";
 import { appUrl } from "@/lib/config";
 import { answerQuestion, pausedReply } from "@/lib/answers";
@@ -77,9 +78,12 @@ async function handleMessage(
 ): Promise<Payload> {
   const shop = await getShop(slug);
   if (!shop) throw new HttpError(404, "This chatbot could not be found.");
-  const [, , data] = await Promise.all([
-    limited(req, `chat:${shop.id}`, 20, 60),
-    limited(req, `shop-total:${shop.id}`, 200, 3600),
+  // Abuse limits (see abuse.ts): per visitor a minute, an hour and a day, and per shop.
+  const [flooded, , , , data] = await Promise.all([
+    shopFlooded(shop),
+    limited(req, `chat:${shop.id}`, VISITOR_LIMITS[0].count, VISITOR_LIMITS[0].seconds),
+    limited(req, `chat-h:${shop.id}`, VISITOR_LIMITS[1].count, VISITOR_LIMITS[1].seconds),
+    limited(req, `chat-d:${shop.id}`, VISITOR_LIMITS[2].count, VISITOR_LIMITS[2].seconds),
     body(
       req,
       z.object({
@@ -90,7 +94,17 @@ async function handleMessage(
       }),
     ),
   ]);
+  if (flooded)
+    throw new HttpError(429, "This chat is very busy right now. Please try again in a minute.");
   if (shop.paused) return pausedReply() as Payload;
+  // No words at all: a friendly nudge, without the model and without using the allowance.
+  if (hasNoWords(data.message))
+    return {
+      content: `Ask me anything about ${shop.name}: products, delivery, returns or opening hours.`,
+      sources: [],
+      unknown: false,
+      conversation_id: data.conversation_id,
+    } as Payload;
   // Start the pages read, and load the earlier conversation, side by side.
   const pagesPromise = pagesFor(shop);
   void pagesPromise.catch(() => {}); // an early return below must not leave it unhandled
@@ -133,6 +147,20 @@ async function handleMessage(
     } as Payload;
   }
 
+  // The same message for the third time in a row: repeat the last answer, free.
+  if (existingConv && data.conversation_id) {
+    const asked = priorMsgs.filter((m) => m.role === "user").map((m) => m.content);
+    const lastAnswer = [...priorMsgs].reverse().find((m) => m.role === "assistant");
+    if (lastAnswer && isRepeat(data.message, asked)) {
+      hooks.onConversation?.(data.conversation_id);
+      return {
+        content: lastAnswer.content,
+        sources: [],
+        unknown: false,
+        conversation_id: data.conversation_id,
+      } as Payload;
+    }
+  }
   // Only a message the chatbot will answer counts toward the monthly allowance.
   const withinLimit = await consumeMessage(shop);
   const searchOnly = !withinLimit;

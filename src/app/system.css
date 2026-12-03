@@ -631,3 +631,48 @@ body {
   gap: 24px;
   margin: 16px 0;
 }
+
+/* Status page */
+.status-headline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.25rem;
+}
+.status-headline .status-dot,
+.status-list li::before {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #1f9d55;
+  flex: none;
+}
+.status-headline.is-degraded .status-dot,
+.status-list li.is-degraded::before {
+  background: #c27c0e;
+}
+.status-headline.is-down .status-dot,
+.status-list li.is-down::before {
+  background: #c62828;
+}
+.status-list {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  max-width: 640px;
+}
+.status-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.status-list li::before {
+  content: "";
+}
+.status-list li span {
+  margin-left: auto;
+  color: var(--mute);
+  text-align: right;
+}

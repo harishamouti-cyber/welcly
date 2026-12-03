@@ -13,7 +13,8 @@ import {
   saveConversationMessages,
   touchConversation,
 } from "./feature-store";
-import { consumeMessage } from "./store";
+import { consumeLimit, consumeMessage } from "./store";
+import { VISITOR_LIMITS } from "./abuse";
 import { pagesFor } from "./warm";
 import { ownerIsLive } from "./live";
 import { notifyOwnerPhones } from "./push";
@@ -34,7 +35,7 @@ export async function handleChannelMessage(
   secrets: ShopSecrets,
   msg: IncomingMessage,
   deps: Deps = {},
-): Promise<"duplicate" | "not-connected" | "paused" | "to-owner" | "answered" | "failed"> {
+): Promise<"duplicate" | "not-connected" | "limited" | "paused" | "to-owner" | "answered" | "failed"> {
   try {
     const conn = connectionFor(msg, secrets);
     if (!conn) return "not-connected";
@@ -43,6 +44,14 @@ export async function handleChannelMessage(
     if (await sharedCacheGet(seenKey)) return "duplicate";
     // Marked as handled only once it is handled, so a failed attempt is retried by Meta.
     const handled = () => sharedCacheSet(seenKey, "1", { shopId: shop.id });
+
+    // The same abuse limits as the website, per WhatsApp number or Instagram user.
+    for (const l of VISITOR_LIMITS) {
+      if (!(await consumeLimit(`${msg.channel}-${l.name}:${shop.id}:${msg.from}`, l.count, l.seconds))) {
+        await handled();
+        return "limited";
+      }
+    }
 
     const { conversation } = await channelConversation(shop.id, msg.channel, msg.from, msg.text);
     const now = new Date().toISOString();

@@ -170,6 +170,14 @@ export function failure(error: unknown) {
     !/null value|violates|postgres|supabase|ECONN|stack|at\s+\//i.test(
       message,
     );
+  // Something actually broke (database, network, a crash), not a person's mistake: tell the
+  // founder. One alert per kind of error every 10 minutes; emails are removed from the text.
+  if (!userFacing) {
+    const clean = message.replace(/[^\s@]+@[^\s@]+/g, "[email]").slice(0, 160);
+    void import("./log").then(({ sendOpsAlert }) =>
+      sendOpsAlert(`server-error:${clean.slice(0, 40)}`, `Server error: ${clean}`),
+    );
+  }
   return Response.json(
     {
       error: userFacing

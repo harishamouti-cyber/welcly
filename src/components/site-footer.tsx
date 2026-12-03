@@ -27,6 +27,7 @@ export function SiteFooter() {
             <Link href="/vs/intercom-fin">Welcly vs Intercom Fin</Link>
             <Link href="/example">Sample shop</Link>
             <Link href="/changelog">Changelog</Link>
+            <Link href="/status">Status</Link>
           </div>
           <div>
             <p className="small muted">Company</p>

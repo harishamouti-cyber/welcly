@@ -1,0 +1,73 @@
+name: Backup
+
+# Every night: a full copy of the database (all shop data, and sign-in accounts), encrypted
+# with BACKUP_PASSPHRASE, kept for 14 days as a downloadable file in this repository's Actions.
+# The free Supabase plan keeps no backups of its own, so this is the only way back after a mistake.
+#
+# Needs two repository secrets (Settings > Secrets and variables > Actions):
+#   SUPABASE_DB_URL     the Session pooler connection string, with your database password in it
+#                       (Supabase > Connect > Session pooler; the direct address is IPv6-only and
+#                       GitHub cannot reach it)
+#   BACKUP_PASSPHRASE   a long password you keep safe; without it the backup cannot be opened
+# Until both are set, the job explains what is missing and does nothing.
+#
+# Restore: download the artifact, then
+#   openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in welcly-backup.sql.gz.enc -out welcly.sql.gz \
+#     -pass env:BACKUP_PASSPHRASE
+#   gunzip welcly.sql.gz && psql "$NEW_DATABASE_URL" -f welcly.sql
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Check settings
+        id: ready
+        run: |
+          if [ -z "$DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::warning::Backups are not set up yet: add SUPABASE_DB_URL and BACKUP_PASSPHRASE as repository secrets."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Dump (Postgres 17, same as the database)
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          docker run --rm -e DB_URL postgres:17 sh -c \
+            'pg_dump "$DB_URL" --schema=public --no-owner --no-privileges && pg_dump "$DB_URL" --schema=auth --data-only --table=auth.users --table=auth.identities --no-owner --no-privileges' \
+            | gzip -9 > welcly.sql.gz
+          SIZE=$(stat -c %s welcly.sql.gz)
+          echo "Compressed size: $SIZE bytes"
+          [ "$SIZE" -gt 1000 ] || { echo "::error::The backup is empty"; exit 1; }
+      - name: Encrypt
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in welcly.sql.gz -out welcly-backup.sql.gz.enc -pass env:BACKUP_PASSPHRASE
+          rm welcly.sql.gz
+          # Prove it opens with the passphrase before keeping it.
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in welcly-backup.sql.gz.enc -pass env:BACKUP_PASSPHRASE | gunzip | head -c 200 > /dev/null
+      - uses: actions/upload-artifact@v4
+        if: steps.ready.outputs.ok == 'true'
+        with:
+          name: welcly-backup-${{ github.run_id }}
+          path: welcly-backup.sql.gz.enc
+          retention-days: 14
+          if-no-files-found: error
+      - name: Alert on failure
+        if: failure()
+        env:
+          HOOK: ${{ secrets.OPS_ALERT_WEBHOOK_URL }}
+        run: |
+          MSG="[Welcly Alert] Nightly database backup failed. See ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          [ -n "$HOOK" ] && curl -fsS -X POST -H 'Content-Type: application/json' -d "{\"text\":\"$MSG\",\"content\":\"$MSG\"}" "$HOOK" || true
+          echo "$MSG"
