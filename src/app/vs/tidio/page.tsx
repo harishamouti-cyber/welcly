@@ -9,44 +9,54 @@ export const metadata: Metadata = {
   alternates: { canonical: "/vs/tidio" },
   title: "Welcly vs Tidio for online shops: a factual comparison",
   description:
-    "A clear comparison of Welcly and Tidio (including Lyro AI) for online stores: flat 1:1 message pricing, server-verified source citations, automatic Trust checks, and built-in selling tools.",
+    "A factual comparison of Welcly and Tidio (with Lyro AI) for online shops: prices, how usage is counted, add-ons, branding and live chat, checked on Tidio’s pricing page in December 2026.",
 };
 
 const COMPARE_ROWS: Array<[string, string, string]> = [
   [
-    "Pricing structure",
-    "One flat plan ($24/month coming soon; Draft free forever with no card).",
-    "Separate subscriptions for Customer Service, Flows, and Lyro AI conversations.",
+    "Price",
+    "Draft is free with no card. Pro is $24/month (coming soon) for 3 chatbots and 1,000 messages.",
+    "Starter $33/month with 50 AI and human conversations; Growth from $63/month (both billed annually). A free plan with 50 human conversations; 7-day trial on paid plans.",
   ],
   [
     "How usage is counted",
-    "1 visitor message = 1 message across up to 3 shops. Never goes silent at limit.",
-    "Lyro bills by AI conversation tiers; extra conversation packs or upgrades required when capped.",
+    "1 visitor message = 1 message, across up to 3 chatbots on Pro.",
+    "Conversations per month in tiers (50 to 1,000). With automatic upgrades on, at 95% of the limit the plan moves up to the next tier and its price.",
   ],
   [
-    "Grounded source verification",
-    "Server checks every cited quote word-for-word against your pages and shows expandable Source previews.",
-    "Lyro answers from uploaded FAQs/URLs without server-verified inline quote highlighting.",
+    "When the allowance runs out",
+    "The chatbot keeps answering with quotes from your pages (search-only mode) and still takes emails.",
+    "Upgrade to a higher tier, automatically or by hand.",
   ],
   [
-    "Branding removal",
-    "Included in Pro ($24/month) with no add-on.",
-    "Requires higher-tier plans or paid branding add-on.",
+    "Extras",
+    "Everything on this page is in the plan.",
+    "Add-ons: Flows $24/month, Help Center $10/month, Voice $16/month, Inbox AI from $8/month.",
   ],
   [
-    "Setup speed",
-    "Paste your URL. Deep sitemap + Shopify catalog crawl and Trust report in under 60 seconds.",
-    "Full helpdesk workspace setup with manual flows, rules, and Lyro knowledge configuration.",
+    "Remove the Powered by branding",
+    "Included in Pro.",
+    "Add-on: $20/month.",
   ],
   [
-    "Live chat agents & shared inbox",
-    "Email, phone, and WhatsApp handoff with full conversation transcript attached.",
-    "Full multi-seat live chat, ticketing, Instagram/Messenger inbox, and desktop apps.",
+    "Checking answers against your pages",
+    "Every quote shown is checked word for word against your pages, numbers must appear on your pages, and it says it doesn’t know otherwise.",
+    "Not described on the pricing page.",
   ],
   [
-    "Chatbots included",
-    `${PLAN_LIMITS.draft.chatbots} on Draft (free), ${PLAN_LIMITS.pro.chatbots} shared on Pro.`,
-    "1 project per subscription; multi-store setups billed separately.",
+    "Setup",
+    "Paste your website. First answers in about a minute; the rest of the site keeps being read in the background.",
+    "Set up the chat, then add knowledge for Lyro AI and any Flows.",
+  ],
+  [
+    "Talking to a person",
+    "Live chat with you in the same window, phone notifications, and replies on WhatsApp and Instagram (with your own Meta app).",
+    "Full live-chat inbox with up to 10 agent seats, ticketing, email, Messenger, Instagram and WhatsApp, desktop and mobile apps.",
+  ],
+  [
+    "Websites per plan",
+    `${PLAN_LIMITS.draft.chatbots} on Draft, ${PLAN_LIMITS.pro.chatbots} on Pro, ${PLAN_LIMITS.growth.chatbots} on Growth.`,
+    "Each plan covers one project; multiple projects on Plus (from $300/month).",
   ],
 ];
 
@@ -58,9 +68,9 @@ export default function VsTidioPage() {
         <section className="page-hero">
           <h1 data-hero>Welcly vs Tidio</h1>
           <p>
-            Tidio is a mature live-chat and helpdesk suite with Lyro AI as a separate add-on.
-            Welcly is built for online shops that want one honest, source-verified shopping
-            assistant without juggling three separate add-on bills.
+            Tidio is a mature live-chat and helpdesk suite with Lyro AI built into its plans.
+            Welcly is built for online shops that want one shopping assistant that answers only
+            from their own pages, in one plan without add-ons.
           </p>
         </section>
 
@@ -87,14 +97,14 @@ export default function VsTidioPage() {
             </tbody>
           </table>
           <p className="band-note">
-            Competitor details reflect Tidio&apos;s public pricing structure checked in November
-            2026 and may change.
+            Tidio details were checked on 3 December 2026 on tidio.com/pricing and can change at any
+            time. Check their page for current prices.
           </p>
         </section>
 
         <section className="closing">
           <h2>Test Welcly on your own store first</h2>
-          <p>Run a free Store Trust Grade or build a live Draft chatbot with no card required.</p>
+          <p>Grade your store for free, or build a Draft chatbot with no card required.</p>
           <div className="closing-actions">
             <Link className="btn" href="/grader">
               Grade my store free

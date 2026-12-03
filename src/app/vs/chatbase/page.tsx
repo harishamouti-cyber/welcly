@@ -7,51 +7,51 @@ import { PLAN_LIMITS } from "@/lib/plans";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/vs/chatbase" },
-  title: "Welcly vs Chatbase for online shops: a factual comparison for online shops",
+  title: "Welcly vs Chatbase for online shops: a factual comparison",
   description:
-    "A fair, factual comparison of Welcly and Chatbase for online stores: grounded answers with verbatim sources, flat 1:1 message pricing, branding removal included, and shop selling tools.",
+    "A factual comparison of Welcly and Chatbase for online shops: prices, how messages are counted, branding, channels and shop features, checked on Chatbase’s pricing page in December 2026.",
 };
 
 const COMPARE_ROWS: Array<[string, string, string]> = [
   [
-    "Starting paid price",
-    "$24/month (coming soon, Draft free with no card)",
-    "Plans start around $40/month (Hobby/Basic tiers up to $150/month; trial only)",
+    "Price",
+    "Draft is free with no card. Pro is $24/month (coming soon) for 3 chatbots and 1,000 messages.",
+    "Hobby $40/month, Basic $150/month, Business $500/month ($32, $120 and $400 a month billed yearly). 7-day trial; no free plan is listed.",
   ],
   [
     "How messages are counted",
-    "1 visitor message = 1 message. No credit multipliers.",
-    "Credit-based: 1 reply can consume 1 to 5+ credits depending on model and actions.",
+    "1 visitor message = 1 message, whatever model answers it.",
+    "Message credits. Each reply costs credits depending on the AI model, and more when Actions run (their example: 2 times the credits).",
   ],
   [
-    "When you hit the monthly limit",
-    "Never goes silent. It switches to search-only mode (verified quotes + email capture).",
-    "Bot stops replying until you buy extra credit packs or upgrade.",
+    "When the monthly allowance runs out",
+    "The chatbot keeps answering with quotes from your pages (search-only mode) and still takes emails.",
+    "Buy more credits (auto-recharge, $40 per 1,000) or upgrade. What the agent does at zero credits is not stated on the pricing page.",
   ],
   [
     "Remove the Powered by branding",
-    "Included in Pro ($24/month) at no extra charge.",
-    "Paid add-on ($99/month on public pricing page).",
+    "Included in Pro.",
+    "Add-on: $99/month.",
   ],
   [
     "Chatbots included",
-    `${PLAN_LIMITS.draft.chatbots} on Draft (free), ${PLAN_LIMITS.pro.chatbots} shared on Pro`,
-    "1 agent on entry paid plan; extra agents billed separately.",
+    `${PLAN_LIMITS.draft.chatbots} on Draft, ${PLAN_LIMITS.pro.chatbots} on Pro, ${PLAN_LIMITS.growth.chatbots} on Growth.`,
+    "1 agent on Hobby, Basic and Business; extra agents $25/month each.",
   ],
   [
-    "Grounding & source proof",
-    "Server-verified verbatim citations, Trust report after crawl, and honest 'I don't know' handoff.",
-    "General-purpose prompt and guardrails; no built-in server-side quote verification.",
+    "Checking answers against your pages",
+    "Every quote shown is checked word for word against your pages, numbers must appear on your pages, and it says it doesn’t know otherwise. A Trust report runs after the first read.",
+    "Not described on the pricing page.",
   ],
   [
-    "Built for online shops",
-    "Product cards with prices, page awareness, size advisor, product comparison, Shopify add-to-cart, out-of-stock capture, and sales attribution.",
-    "General chatbot builder; ecommerce actions require configuring custom Actions and extra credits.",
+    "Shop features",
+    "Product cards with price, stock and add-to-cart (Shopify and WooCommerce), size advice from your size chart, product comparison, order status (Shopify and WooCommerce), sales after chatting (Shopify).",
+    "Shopify integration listed on every plan; custom AI Actions (5 to 12 per agent).",
   ],
   [
-    "Multi-channel (WhatsApp, Instagram, Slack)",
-    "Website widget, iframe, public link, and optional WhatsApp handoff link.",
-    "Native multi-channel integrations (WhatsApp, Instagram, Messenger, Slack, Zendesk).",
+    "Channels",
+    "Website bubble, inline chat, public link, WhatsApp and Instagram (with your own Meta app), live chat with you in the same window.",
+    "WhatsApp, Messenger, Instagram, Slack and more on every plan; Zendesk, Salesforce and other helpdesks from Basic.",
   ],
 ];
 
@@ -92,8 +92,8 @@ export default function VsChatbasePage() {
             </tbody>
           </table>
           <p className="band-note">
-            Competitor details were checked on 20 November 2026 from Chatbase&apos;s public pricing
-            and documentation pages and can change at any time.
+            Chatbase details were checked on 3 December 2026 on chatbase.co/pricing and can change at
+            any time. Check their page for current prices.
           </p>
         </section>
 
@@ -105,19 +105,19 @@ export default function VsChatbasePage() {
             <article className="plan">
               <h2>Choose Welcly if you want</h2>
               <ul>
-                <li>Answers checked against your own pages with verbatim Source links</li>
-                <li>An automatic Trust report before you install on your storefront</li>
-                <li>Flat 1:1 message counts that switch to search-only mode instead of going silent</li>
-                <li>Product cards, page awareness, size advice, comparisons, and add-to-cart built in</li>
-                <li>Branding removal included in Pro with no $99/month add-on</li>
+                <li>Answers checked against your own pages, with the source shown</li>
+                <li>A free plan to try it on your real store</li>
+                <li>One message counted as one message, and no silence when the allowance runs out</li>
+                <li>Product cards, size advice, comparisons, order status and add-to-cart built in</li>
+                <li>Branding removal included in Pro instead of a $99/month add-on</li>
               </ul>
             </article>
             <article className="plan">
               <h2>Choose Chatbase if you want</h2>
               <ul>
-                <li>Native Instagram, Messenger, Slack, and Zendesk/Salesforce helpdesk channels today</li>
-                <li>Custom multi-step Actions connected to internal back-office APIs</li>
-                <li>A general support bot across non-ecommerce enterprise tools</li>
+                <li>Messenger, Slack and helpdesk integrations such as Zendesk and Salesforce</li>
+                <li>Custom AI Actions connected to your own systems</li>
+                <li>A general support agent for a business that is not a shop</li>
               </ul>
             </article>
           </div>
