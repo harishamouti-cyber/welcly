@@ -99,6 +99,7 @@ test("health checks: database, answers from pages, and the AI model (degraded, n
   const r = await runHealthChecks();
   const byName = Object.fromEntries(r.checks.map((c) => [c.name, c]));
   assert.equal(byName["Database"].ok, true);
+  assert.equal(byName["New chatbots"].ok, true);
   assert.equal(byName["Answers from pages"].ok, true);
   assert.equal(byName["AI model"].ok, false, "no provider in tests");
   assert.equal(r.ok, true, "page-text answers still work, so the service is up");
