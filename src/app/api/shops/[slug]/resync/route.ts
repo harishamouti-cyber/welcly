@@ -12,6 +12,7 @@ import {
 import { getPages, getShop, replacePages, updateShop } from "@/lib/store";
 import { changeSummary, diffSite } from "@/lib/changes";
 import { markSetup } from "@/lib/setup";
+import { warmAnswers } from "@/lib/answer-warm";
 import { appUrl } from "@/lib/config";
 
 export const runtime = "nodejs";
@@ -86,6 +87,13 @@ export async function POST(
       last_changes_at: new Date().toISOString(),
     });
 
+    if (result.finished) {
+      // Pages changed, so prepared answers have new keys: prepare the common ones again.
+      after(async () => {
+        const fresh = await getShop(slug).catch(() => null);
+        if (fresh) await warmAnswers(fresh, { deadlineMs: 45_000 });
+      });
+    }
     if (!result.finished) {
       after(async () => {
         try {

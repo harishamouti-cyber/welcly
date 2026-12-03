@@ -78,6 +78,10 @@ type CompleteOpts = {
   temperature?: number;
   maxTokens?: number;
   json?: boolean;
+  /** Receives the reply as it is written, on providers that can stream. Others reply once. */
+  onText?: (delta: string) => void;
+  /** Called when a provider fails after it began streaming and the next one starts over. */
+  onReset?: () => void;
 };
 
 export function configuredProviders(): ProviderId[] {
@@ -121,6 +125,7 @@ async function openAiCompatible(
       max_tokens: opts.maxTokens ?? 700,
       response_format: opts.json ? { type: "json_object" } : undefined,
       messages: opts.messages,
+      stream: opts.onText ? true : undefined,
     }),
   });
   if (!response.ok) {
@@ -128,10 +133,55 @@ async function openAiCompatible(
     error.status = response.status;
     throw error;
   }
+  if (opts.onText && response.body && /event-stream/i.test(response.headers.get("content-type") || "")) {
+    return readSse(id, response.body, opts.onText);
+  }
   const json = (await response.json()) as {
     choices?: { message?: { content?: string } }[];
   };
   const text = json.choices?.[0]?.message?.content?.trim();
+  if (!text) {
+    const error = new Error(`${id} empty`) as Error & { status?: number };
+    error.status = 502;
+    throw error;
+  }
+  return text;
+}
+
+/** Reads an OpenAI-style event stream, passing each piece of reply text on as it arrives. */
+async function readSse(
+  id: ProviderId,
+  body: ReadableStream<Uint8Array>,
+  onText: (delta: string) => void,
+) {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let text = "";
+  const take = (line: string) => {
+    const data = line.replace(/^data:\s*/, "").trim();
+    if (!data || data === "[DONE]") return;
+    try {
+      const json = JSON.parse(data) as { choices?: { delta?: { content?: string | null } }[] };
+      const piece = json.choices?.[0]?.delta?.content;
+      if (piece) {
+        text += piece;
+        onText(piece);
+      }
+    } catch {
+      /* a keep-alive or comment line */
+    }
+  };
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split(/\r?\n/);
+    buffer = lines.pop() || "";
+    for (const line of lines) if (line.startsWith("data:")) take(line);
+  }
+  if (buffer.startsWith("data:")) take(buffer);
+  text = text.trim();
   if (!text) {
     const error = new Error(`${id} empty`) as Error & { status?: number };
     error.status = 502;
@@ -362,10 +412,24 @@ function buildProviders(): Provider[] {
 export async function completeChat(opts: CompleteOpts): Promise<string | null> {
   const providers = buildProviders();
   if (!providers.length) return null;
+  let began = false;
+  const tracked: CompleteOpts = opts.onText
+    ? {
+        ...opts,
+        onText: (delta) => {
+          began = true;
+          opts.onText!(delta);
+        },
+      }
+    : opts;
   for (const provider of providers) {
     const started = Date.now();
+    if (began) {
+      opts.onReset?.();
+      began = false;
+    }
     try {
-      const text = await provider.complete(opts);
+      const text = await provider.complete(tracked);
       logEvent("llm", {
         provider: provider.id,
         tier: opts.tier,

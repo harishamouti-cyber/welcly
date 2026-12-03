@@ -75,7 +75,16 @@ async function runTick(slug: string, token?: string | null) {
         const fresh = await getShop(slug);
         if (fresh) {
           await prepareFirstRun(fresh);
-          await runTests(fresh);
+          // Tests and prepared answers side by side: both fill the shared answer memory, so the
+          // questions visitors ask most are answered in milliseconds from the first visit.
+          const { warmAnswers } = await import("@/lib/answer-warm");
+          const { listTests } = await import("@/lib/answer-tests");
+          const ready = (await getShop(slug)) || fresh;
+          const tested = (await listTests(ready.id)).map((t) => t.question);
+          await Promise.all([
+            runTests(ready),
+            warmAnswers(ready, { deadlineMs: 40_000, skip: tested }),
+          ]);
         }
       } catch (error) {
         console.error("Welcly answer tests after crawl failed:", error);
