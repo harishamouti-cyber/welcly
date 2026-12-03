@@ -446,7 +446,7 @@ export function SettingsForm({ shop }: { shop: Settings }) {
               checked={proactiveOn}
               onChange={(e) => setProactiveOn(e.target.checked)}
             />
-            <span>Offer help to visitors who may leave: one small, dismissible message per visit on product, cart, checkout and pricing pages, or when the mouse heads for the tab bar on a computer. Off by default.</span>
+            <span>Offer help to visitors who may leave: one small, dismissible message per visit. It shows on product, cart, checkout and pricing pages; on a computer when the mouse heads for the tab bar; on a phone when the visitor swipes quickly back up the page; and when someone returns from another app or tab. Off by default.</span>
           </label>
           <input
             id="proactive-message"

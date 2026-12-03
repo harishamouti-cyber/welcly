@@ -213,6 +213,9 @@ test("the widget tags Shopify carts during a chat and offers help before leaving
   assert.match(js, /\/cart\/update\.js/);
   assert.match(js, /welcly_chat/);
   assert.match(js, /checkout\|cart/);
-  assert.match(js, /mouseout/);
-  assert.ok(Buffer.byteLength(js) < 7168);
+  assert.match(js, /mouseout/); // computers: mouse heads for the tab bar
+  assert.match(js, /addEventListener\('scroll'/); // phones: quick swipe back up after reading down
+  assert.match(js, /visibilitychange/); // back from another app or tab
+  assert.match(js, /\{passive:true\}/); // never slows scrolling
+  assert.ok(Buffer.byteLength(js) < 8192);
 });

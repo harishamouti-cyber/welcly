@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/grader" },
   title: "Free store chatbot trust grader",
   description:
-    "Paste your online shop URL to check how well a grounded chatbot reads your policies and product catalog, and see our zero-hallucination Trust check in seconds.",
+    "Paste your online shop URL to check how well a grounded chatbot reads your policies and product catalog, and see which common customer questions your pages answer.",
 };
 
 export default function GraderPage() {

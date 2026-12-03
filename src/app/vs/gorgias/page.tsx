@@ -8,39 +8,44 @@ export const metadata: Metadata = {
   alternates: { canonical: "/vs/gorgias" },
   title: "Welcly vs Gorgias for online shops: a factual comparison",
   description:
-    "A clear comparison of Welcly and Gorgias for ecommerce stores: transparent flat pricing vs per-ticket and per-resolution AI billing, instant setup, and strict source grounding.",
+    "A factual comparison of Welcly and Gorgias for online shops: prices, AI billing, overage, channels and order status, checked on Gorgias’s pricing page in December 2026.",
 };
 
 const COMPARE_ROWS: Array<[string, string, string]> = [
   [
-    "Pricing model",
-    "Flat monthly plan ($24/month coming soon; Draft free). No per-resolution fees.",
-    "Monthly ticket tiers plus per-resolution AI Agent fees on top of base helpdesk plans.",
+    "Price",
+    "Draft is free with no card. Pro is $24/month (coming soon) for 3 chatbots and 1,000 messages.",
+    "Helpdesk plans priced by tickets a month, from $10/month for 50 tickets. AI Agent is charged per automated interaction: $1.00 on monthly contracts, $0.90 on annual.",
   ],
   [
-    "When traffic spikes",
-    "Never charges surprise overage fees; switches to search-only mode at monthly cap.",
-    "Overage ticket packs and AI resolution charges scale directly with holiday volume.",
+    "When volume goes up",
+    "No overage charges: at the monthly cap the chatbot keeps answering with quotes from your pages (search-only mode).",
+    "Extra tickets cost $0.36 to $0.40 each, and AI interactions above the plan’s allowance $1.50 each.",
   ],
   [
-    "Source verification",
-    "Every answer verified word-for-word against stored shop pages with expandable quotes and a Trust report.",
-    "Uses help-center articles and macros without customer-facing verbatim source verification.",
+    "Checking answers against your pages",
+    "Every quote shown is checked word for word against your pages, numbers must appear on your pages, and it says it doesn’t know otherwise.",
+    "Not described on the pricing page.",
   ],
   [
-    "Product selling tools",
-    "In-chat product cards, side-by-side comparisons, size advice, page awareness, and Shopify AJAX add-to-cart.",
-    "Focused primarily on post-purchase support tickets, refunds, and order management macros.",
+    "Before the sale",
+    "Product cards with price, stock and add-to-cart, side-by-side comparisons, size advice from your size chart, and help offered before visitors leave.",
+    "A helpdesk built around support conversations; AI Agent automates returns, order tracking and more.",
   ],
   [
-    "Order lookup",
-    "Read-only Shopify order status & tracking check verified by order number + email.",
-    "Deep two-way Shopify actions (edit orders, issue refunds, cancel orders from agent desk).",
+    "Order status",
+    "Read-only: the customer gives the order number and email (Shopify and WooCommerce).",
+    "Order management inside the helpdesk.",
   ],
   [
-    "Team size fit",
-    "Solo founders and small-to-midsize shops that want answers live in 60 seconds.",
-    "Larger ecommerce support teams running multi-agent email, voice, SMS, and social queues.",
+    "Channels",
+    "Website chat, WhatsApp and Instagram (with your own Meta app), live chat with you in the same window.",
+    "Email, live chat, SMS, voice, social and contact form; voice and SMS are add-ons.",
+  ],
+  [
+    "Best fit",
+    "Solo owners and small shops that want answers on their site within minutes.",
+    "Support teams handling a large volume of tickets across many channels.",
   ],
 ];
 
@@ -52,9 +57,9 @@ export default function VsGorgiasPage() {
         <section className="page-hero">
           <h1 data-hero>Welcly vs Gorgias</h1>
           <p>
-            Gorgias is a full ecommerce helpdesk built for multi-agent support teams managing
-            high ticket volume. Welcly is a fast, source-verified shopping assistant that
-            answers pre-sale and policy questions in 60 seconds without per-resolution billing.
+            Gorgias is a full ecommerce helpdesk for support teams handling many tickets. Welcly is
+            a shopping assistant that answers questions before and after the sale only from your own
+            pages, with one monthly price and no charge per answer.
           </p>
         </section>
 
@@ -81,14 +86,14 @@ export default function VsGorgiasPage() {
             </tbody>
           </table>
           <p className="band-note">
-            Competitor details reflect Gorgias&apos;s public pricing model checked in November
-            2026 and may change.
+            Gorgias details were checked on 3 December 2026 on gorgias.com/pricing and can change at
+            any time. Check their page for current prices.
           </p>
         </section>
 
         <section className="closing">
           <h2>See how Welcly grades your storefront</h2>
-          <p>Check your policy coverage and zero-hallucination Trust score in seconds.</p>
+          <p>See which common customer questions your website answers, for free.</p>
           <div className="closing-actions">
             <Link className="btn" href="/grader">
               Grade my store free
