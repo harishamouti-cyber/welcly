@@ -368,6 +368,8 @@ export async function addKnowledgeDoc(input: {
   };
   await appendPages(input.shopId, [page]);
   await indexPages(input.shopId, [page], "append");
+  // This server's short page memory must see the new answer on the very next question.
+  (await import("./warm")).forgetPages(input.shopId);
   const doc: KnowledgeDoc = {
     id: randomUUID(),
     shop_id: input.shopId,
@@ -389,6 +391,7 @@ export async function addKnowledgeDoc(input: {
 }
 
 export async function deleteKnowledgeDoc(shopId: string, id: string) {
+  (await import("./warm")).forgetPages(shopId);
   if (hasDatabase) {
     const { data } = await adminDb()
       .from("knowledge_docs")

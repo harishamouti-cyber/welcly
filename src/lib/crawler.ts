@@ -246,6 +246,92 @@ function extractJsonLd($: cheerio.CheerioAPI): string[] {
   return lines;
 }
 
+const PRICE = /(?:[$£€¥₹]|Rs\.?|PKR|USD|EUR|GBP|AED|CAD|AUD)\s?\d|\d(?:[.,]\d{1,2})?\s?(?:€|zł|kr|lei|Kč|₺|SAR|AED)(?!\w)/i;
+
+function cellText($: cheerio.CheerioAPI, el: Parameters<cheerio.CheerioAPI>[0]) {
+  return $(el).text().replace(/\s+/g, " ").trim();
+}
+
+/** One readable line per table row, labelled with its column headings and the table's title. */
+export function tableLines($: cheerio.CheerioAPI, root: ReturnType<cheerio.CheerioAPI>) {
+  const out: string[] = [];
+  root.find("table").each((_, table) => {
+    // Layout tables (whole paragraphs or other tables inside cells) are read as normal text.
+    if ($(table).find("table,p,ul,ol,div,h1,h2,h3,h4").length) return;
+    if ($(table).find("td,th").toArray().some((c) => cellText($, c).length > 160)) return;
+    const rows = $(table)
+      .find("tr")
+      .toArray()
+      .map((tr) => $(tr).children("th,td").toArray().map((c) => cellText($, c)))
+      .filter((r) => r.some(Boolean));
+    if (!rows.length) return;
+    const firstTr = $(table).find("tr").first();
+    const hasHead =
+      $(table).find("thead th, thead td").length > 0 ||
+      (firstTr.children("th").length > 0 && firstTr.children("td").length === 0);
+    const head = hasHead ? rows[0] : null;
+    const body = hasHead ? rows.slice(1) : rows;
+    const caption =
+      cellText($, $(table).find("caption").first()) ||
+      $(table).prevAll("h1,h2,h3,h4,h5,p,strong").first().text().replace(/\s+/g, " ").trim().slice(0, 80);
+    const label = caption && caption.length < 80 ? `${caption.replace(/[:.]$/, "")}: ` : "";
+    const before = out.length;
+    for (const row of body.slice(0, 120)) {
+      if (!row.some(Boolean)) continue;
+      let line: string;
+      if (head && head.length >= 2) {
+        const [first, ...rest] = row;
+        const firstName = head[0];
+        const pairs = rest
+          .map((v, i) => (v ? `${head[i + 1] || ""} ${v}`.trim() : ""))
+          .filter(Boolean);
+        line = `${firstName ? `${firstName} ` : ""}${first}${pairs.length ? `: ${pairs.join("; ")}` : ""}`;
+      } else if (row.length === 2) {
+        line = `${row[0]}: ${row[1]}`;
+      } else {
+        line = row.filter(Boolean).join(" | ");
+      }
+      line = `${label}${line}`.replace(/\s+/g, " ").trim();
+      if (line.length > 3 && line.length < 600) out.push(line);
+    }
+    // Mark it, so the general reader below does not read the same cells again one by one.
+    if (out.length > before) $(table).attr("data-welcly-read", "1");
+  });
+  return out;
+}
+
+/** Short items whose price sits in a separate tag ("Latte" + "£3.20") become one line. */
+export function priceLines($: cheerio.CheerioAPI, root: ReturnType<cheerio.CheerioAPI>) {
+  const out: string[] = [];
+  root.find("span,div,p,strong,em,b,small,dd,td").each((_, el) => {
+    if ($(el).children().length) return;
+    const own = cellText($, el);
+    if (!own || own.length > 40 || !PRICE.test(own)) return;
+    if ($(el).parents("table").length) return; // tables are read row by row
+    let node = $(el).parent();
+    for (let depth = 0; depth < 3 && node.length; depth++) {
+      // Text of each tag joined with spaces, so "Latte" and "£3.20" do not run together.
+      const t = node
+        .find("*")
+        .addBack()
+        .contents()
+        .toArray()
+        .filter((n) => n.type === "text")
+        .map((n) => $(n).text())
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (t.length > own.length + 2 && t.length <= 220) {
+        out.push(t);
+        return;
+      }
+      if (t.length > 220) return;
+      node = node.parent();
+    }
+  });
+  return [...new Set(out)].slice(0, 300);
+}
+
 export function extractPage(html: string, url: string) {
   const $ = cheerio.load(html);
   const documentTitle = $("title").first().text().replace(/\s+/g, " ").trim();
@@ -323,8 +409,15 @@ export function extractPage(html: string, url: string) {
     if (t && !parts.includes(t)) parts.push(t);
   };
 
+  // Tables (size charts, price lists, opening hours) become one line per row that keeps its
+  // column names, so "M | 96-101 | 81-86" reads as "Size M: Chest 96-101; Waist 81-86".
+  for (const line of tableLines($, root)) pushPart(line);
+  // Menus and price lists built from small blocks: "Latte" and "£3.20" in separate tags.
+  for (const line of priceLines($, root)) pushPart(line);
+
   root.find("h1,h2,h3,h4,p,li,dt,dd,address,td,blockquote").each((_, el) => {
     if ($(el).children("p,li").length) return;
+    if ($(el).closest("table[data-welcly-read]").length) return;
     const tag = el.tagName?.toLowerCase() || "";
     const t = $(el).text().replace(/\s+/g, " ").trim();
     if (/^h[1-4]$|^dt$/.test(tag)) {
@@ -474,9 +567,9 @@ export async function fetchPublicWithUrl(
   url: URL,
   host: string,
   redirects = 0,
-  accept: "text/html" | "application/json" | "application/xml" | "text/plain" = "text/html",
+  accept: "text/html" | "application/json" | "application/xml" | "text/plain" | "application/pdf" = "text/html",
   browserUa = false,
-): Promise<{ body: string; finalUrl: URL }> {
+): Promise<{ body: string; finalUrl: URL; bytes?: Uint8Array }> {
   if (!sameSiteHost(url.hostname, host) || redirects > 5)
     throw new Error("A page redirected away from the shop website.");
   normalizeSite(url.href);
@@ -554,14 +647,20 @@ export async function fetchPublicWithUrl(
     await response.body?.cancel();
     throw new Error("This shop did not publish an XML sitemap.");
   }
+  if (accept === "application/pdf" && !/pdf|octet-stream/i.test(contentType)) {
+    await response.body?.cancel();
+    throw new Error("This link is not a PDF.");
+  }
   if (accept === "text/plain" && contentType.includes("text/html")) {
     await response.body?.cancel();
     throw new Error("Expected plain text.");
   }
   const maxBytes =
-    accept === "application/json" || accept === "application/xml"
-      ? 3_000_000
-      : 2_500_000;
+    accept === "application/pdf"
+      ? 10_000_000
+      : accept === "application/json" || accept === "application/xml"
+        ? 3_000_000
+        : 2_500_000;
   const reader = response.body?.getReader();
   if (!reader) throw new Error("This page was empty.");
   const chunks: Uint8Array[] = [];
@@ -572,7 +671,7 @@ export async function fetchPublicWithUrl(
     size += value.byteLength;
     if (size > maxBytes) {
       await reader.cancel();
-      if (accept === "application/json")
+      if (accept === "application/json" || accept === "application/pdf")
         throw new Error("This page is too large to read.");
       chunks.push(
         value.subarray(0, Math.max(0, maxBytes - (size - value.byteLength))),
@@ -581,8 +680,11 @@ export async function fetchPublicWithUrl(
     }
     chunks.push(value);
   }
+  const all = Buffer.concat(chunks);
+  if (accept === "application/pdf")
+    return { body: "", finalUrl: url, bytes: new Uint8Array(all) };
   return {
-    body: Buffer.concat(chunks).toString("utf8"),
+    body: all.toString("utf8"),
     finalUrl: url,
   };
 }
