@@ -6,7 +6,7 @@ import { MarketingMotion } from "@/components/marketing-motion";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/vs/intercom-fin" },
-  title: "Welcly vs Intercom Fin — Factual comparison for online shops",
+  title: "Welcly vs Intercom Fin for online shops: a factual comparison",
   description:
     "A clear comparison of Welcly and Intercom Fin for ecommerce stores: flat $24/month pricing vs $0.99 per resolution + seat fees, 60-second setup, and server-verified source quotes.",
 };
@@ -24,7 +24,7 @@ const COMPARE_ROWS: Array<[string, string, string]> = [
   ],
   [
     "Setup time",
-    "Paste your URL — deep crawl, Shopify/WooCommerce catalog sync, and Trust report in under 60 seconds.",
+    "Paste your URL. Deep crawl, Shopify/WooCommerce catalog sync, and Trust report in under 60 seconds.",
     "Requires configuring Intercom workspace, Help Center articles, workflows, and Fin guidance.",
   ],
   [

@@ -982,7 +982,7 @@ export function ChatPanel({
             target="_blank"
             rel="noopener noreferrer"
           >
-            Welcomed by <strong>Welcly</strong>
+            Powered by&nbsp;<strong>Welcly</strong>
           </a>
         ) : (
           <span />

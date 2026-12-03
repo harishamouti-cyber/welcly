@@ -90,18 +90,18 @@ export function LiveDemo({ hideFullLink = false }: { hideFullLink?: boolean } = 
         <div>
           <p className="counter-label">
             <span className="counter-dot" />
-            The counter is open
+            Live sample shop
           </p>
-          <h2 id="counter-heading">Your words. A warm welcome.</h2>
+          <h2 id="counter-heading">Ask it. Then see the page it used.</h2>
           <p className="counter-now">{samples[selection].question}</p>
           <div className="counter-progress" aria-hidden="true">
             <span key={selection} />
           </div>
         </div>
         <p>
-          A fictional shop. A real, working Mae.
+          A made-up café with real pages.
           <br />
-          Go on, ask it something.
+          Pick a source page or type your own question.
         </p>
       </div>
       <div className="counter-grid">
@@ -167,7 +167,7 @@ export function LiveDemo({ hideFullLink = false }: { hideFullLink?: boolean } = 
           </div>
           <div className="source-bottom">
             <span className="status-dot" />
-            The answer starts here.
+            Every answer comes from a page like this.
           </div>
         </div>
         <div className="counter-connection" aria-hidden="true">

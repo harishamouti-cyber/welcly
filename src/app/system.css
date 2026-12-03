@@ -530,3 +530,48 @@ body {
 .consent {
   min-height: 24px;
 }
+
+/* v19: inner pages share the nav's 1240 column, so every edge lines up from header to footer. */
+.h2 :is(.page-hero, .band, .closing, .example-hero, .example-notes),
+.h2 .site-footer {
+  padding-inline: max(var(--margin), calc((100% - 1240px) / 2));
+}
+.h2 .counter.wrap {
+  width: 100%;
+  max-width: none;
+}
+.h2 .example-hero + .counter.wrap {
+  width: calc(100% - 2 * max(var(--margin), calc((100% - 1240px) / 2)));
+}
+
+/* v19: the sample-shop demo. Nothing under 12px, quieter labels. */
+.counter.wrap :is(
+    .counter-label,
+    .counter-top > p,
+    .source-browser,
+    .stillroom-brand > span,
+    .source-tabs button,
+    .source-page-label,
+    .source-page-content .text-link,
+    .source-bottom,
+    .counter-bottom
+  ) {
+  font-size: 12px;
+}
+.counter.wrap .source-tabs button {
+  min-height: 28px;
+}
+.chat-panel .chat-actions,
+.chat-panel .chat-actions :is(a, button),
+.chat-panel .chat-bottom > a {
+  font-size: 12px;
+}
+.ap :is(.ap-chat-meta, .ap-chat-time) {
+  font-size: 12px;
+}
+.h2 pre code {
+  font-size: 13px;
+}
+.sample-shop :is(.sample-notice, .sample-header nav) {
+  font-size: 12px;
+}

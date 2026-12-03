@@ -6,7 +6,7 @@ import { MarketingMotion } from "@/components/marketing-motion";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/vs/gorgias" },
-  title: "Welcly vs Gorgias — Factual comparison for online shops",
+  title: "Welcly vs Gorgias for online shops: a factual comparison",
   description:
     "A clear comparison of Welcly and Gorgias for ecommerce stores: transparent flat pricing vs per-ticket and per-resolution AI billing, instant setup, and strict source grounding.",
 };

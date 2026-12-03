@@ -43,9 +43,9 @@ export default function Example() {
           </h2>
           <div>
             <p>
-              “Where is my order?”
+              Where is my order?
               <br />
-              “Do you have the Kenya roast in stock?”
+              Do you have the Kenya roast in stock?
             </p>
             <p>
               Those details aren’t on the sample website. Mae should say
