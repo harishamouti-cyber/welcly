@@ -1,0 +1,54 @@
+name: Uptime
+
+# Every hour: is welcly.vercel.app up, and can chatbots answer? Every 6 hours, also a real
+# chat answer through the AI model (the speed check). On a failure this job fails, GitHub
+# emails the repository owner, and an alert goes to OPS_ALERT_WEBHOOK_URL when that secret is set.
+on:
+  schedule:
+    - cron: "7 * * * *" # health, every hour
+    - cron: "37 */6 * * *" # a real answer through the AI model, every 6 hours
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  uptime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: https://welcly.vercel.app
+    steps:
+      - name: Health (website, database, answers)
+        id: health
+        if: github.event.schedule != '37 */6 * * *'
+        run: |
+          for attempt in 1 2 3; do
+            if curl -fsS --max-time 20 "$SITE/api/health" -o health.json \
+              && curl -fsS --max-time 20 -o /dev/null "$SITE/" \
+              && curl -fsS --max-time 20 -o /dev/null "$SITE/embed.js"; then
+              cat health.json; exit 0
+            fi
+            echo "Attempt $attempt failed"; cat health.json 2>/dev/null || true; sleep 20
+          done
+          exit 1
+      - uses: actions/checkout@v4
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '37 */6 * * *'
+      - uses: actions/setup-node@v4
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '37 */6 * * *'
+        with:
+          node-version: 22
+      - name: A real answer (every 6 hours)
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '37 */6 * * *'
+        run: node scripts/speed-check.mjs "$SITE"
+      - name: Alert
+        if: failure()
+        env:
+          HOOK: ${{ secrets.OPS_ALERT_WEBHOOK_URL }}
+        run: |
+          MSG="[Welcly Alert] Uptime check failed for $SITE. See ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          if [ -n "$HOOK" ]; then
+            curl -fsS -X POST -H 'Content-Type: application/json' \
+              -d "{\"text\":\"$MSG\",\"content\":\"$MSG\"}" "$HOOK" || true
+          fi
+          echo "$MSG"

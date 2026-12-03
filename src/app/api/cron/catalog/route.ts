@@ -5,6 +5,7 @@ import { hasDatabase, appUrl } from "@/lib/config";
 import { getPages, getShop, updateShop } from "@/lib/store";
 import { changeSummary, diffSite, type SiteChanges } from "@/lib/changes";
 import { markSetup } from "@/lib/setup";
+import { purgeOlderThan } from "@/lib/privacy";
 import type { CatalogItem } from "@/lib/types";
 import { randomBytes } from "node:crypto";
 
@@ -133,16 +134,10 @@ export async function GET(req: Request) {
       );
       if (retentionDays > 0) {
         const cutoff = new Date(now - retentionDays * 86400_000).toISOString();
-        await adminDb()
-          .from("shop_conversations")
-          .delete()
-          .eq("shop_id", shop.id)
-          .lt("last_at", cutoff);
-        await adminDb()
-          .from("messages")
-          .delete()
-          .eq("shop_id", shop.id)
-          .lt("created_at", cutoff);
+        // Messages first, then conversations (see privacy.ts); a failure is logged, not hidden.
+        await purgeOlderThan(shop.id, cutoff).catch((error) =>
+          console.error("Welcly retention purge failed for", shop.slug, error),
+        );
       }
     }
     return Response.json({ ok: true, refreshed, resynced });

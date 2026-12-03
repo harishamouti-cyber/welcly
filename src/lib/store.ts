@@ -159,6 +159,8 @@ export async function deleteChatbot(id: string) {
   if (id === demoShop.id) return;
   if (hasDatabase) {
     check((await adminDb().from("shops").delete().eq("id", id)).error);
+    // Remembered answers have no link to the shop row, so they are removed by hand.
+    check((await adminDb().from("answer_cache").delete().eq("shop_id", id)).error);
     return;
   }
   await local((s) => {

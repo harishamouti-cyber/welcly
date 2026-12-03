@@ -17,9 +17,9 @@ const g = globalThis as typeof globalThis & { __welclyAlertTimes?: Map<string, n
 const alertTimes = (g.__welclyAlertTimes ||= new Map<string, number>());
 
 /**
- * Throttled operational alert (at most once per 10 min per key) sent to
- * OPS_ALERT_WEBHOOK_URL (compatible with both Slack & Discord webhooks).
- * Never sends secrets or visitor PII.
+ * Throttled operational alert (at most once per 10 min per key), sent to every configured place:
+ * OPS_ALERT_WEBHOOK_URL (Slack or Discord webhook) and OPS_ALERT_EMAIL (by Resend).
+ * Never sends secrets or visitor PII. Always logged, so it is visible in Vercel logs too.
  */
 export async function sendOpsAlert(
   key: string,
@@ -28,7 +28,11 @@ export async function sendOpsAlert(
   fetchImpl: typeof fetch = fetch,
 ): Promise<boolean> {
   const url = process.env.OPS_ALERT_WEBHOOK_URL?.trim();
-  if (!url || !/^https:\/\//i.test(url)) return false;
+  const email = process.env.OPS_ALERT_EMAIL?.trim();
+  const canEmail = Boolean(email && process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+  const canHook = Boolean(url && /^https:\/\//i.test(url));
+  logEvent("alert", { key, summary: summary.slice(0, 200) });
+  if (!canHook && !canEmail) return false;
   const now = Date.now();
   const last = alertTimes.get(key) || 0;
   if (now - last < 10 * 60 * 1000) return false;
@@ -40,18 +44,33 @@ export async function sendOpsAlert(
         .join(" ")
     : "";
   const message = meta ? `[Welcly Alert] ${summary} (${meta})` : `[Welcly Alert] ${summary}`;
-  try {
-    const res = await fetchImpl(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      // Send both `text` (Slack) and `content` (Discord) so either webhook accepts it.
-      body: JSON.stringify({ text: message, content: message }),
-      signal: AbortSignal.timeout(5000),
-    });
-    return res.ok;
-  } catch {
-    return false;
-  }
+  const sends: Promise<boolean>[] = [];
+  if (canHook)
+    sends.push(
+      fetchImpl(url!, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        // Send both `text` (Slack) and `content` (Discord) so either webhook accepts it.
+        body: JSON.stringify({ text: message, content: message }),
+        signal: AbortSignal.timeout(5000),
+      }).then((r) => r.ok, () => false),
+    );
+  if (canEmail)
+    sends.push(
+      fetchImpl("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: process.env.EMAIL_FROM,
+          to: [email],
+          subject: `[Welcly alert] ${summary.slice(0, 90)}`,
+          text: `${message}\n\nTime: ${new Date(now).toISOString()}`,
+        }),
+        signal: AbortSignal.timeout(5000),
+      }).then((r) => r.ok, () => false),
+    );
+  const results = await Promise.all(sends);
+  return results.some(Boolean);
 }
 
 export function resetOpsAlertThrottle() {

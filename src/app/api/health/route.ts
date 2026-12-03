@@ -1,32 +1,26 @@
 import { configuredProviders } from "@/lib/providers";
 import { hasAuth, hasDatabase } from "@/lib/config";
-import { adminDb } from "@/lib/supabase";
 import { shopifyOAuthConfigured } from "@/lib/shopify-oauth";
+import { runHealthChecks } from "@/lib/health";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
-/** Liveness & readiness probe. Reports provider/DB health, never secrets. */
+/**
+ * Liveness and readiness probe for the uptime monitor: 200 when chatbots can answer, 503 when
+ * something they need is down. Reports what is configured, never secrets.
+ */
 export async function GET() {
-  let databaseOk = !hasDatabase;
-  let databaseLatencyMs: number | null = null;
-  if (hasDatabase) {
-    const t0 = Date.now();
-    try {
-      const { error } = await adminDb().from("shops").select("id").limit(1);
-      databaseOk = !error;
-      databaseLatencyMs = Date.now() - t0;
-    } catch {
-      databaseOk = false;
-      databaseLatencyMs = Date.now() - t0;
-    }
-  }
-  const ok = databaseOk;
+  const result = await runHealthChecks();
+  const database = result.checks.find((c) => c.name === "Database");
   return Response.json(
     {
-      ok,
+      ok: result.ok,
+      checks: result.checks,
+      at: result.at,
       database: hasDatabase,
-      database_ok: databaseOk,
-      database_latency_ms: databaseLatencyMs,
+      database_ok: Boolean(database?.ok),
+      database_latency_ms: hasDatabase ? (database?.ms ?? null) : null,
       auth: hasAuth,
       providers: configuredProviders(),
       shopify_oauth: shopifyOAuthConfigured(),
@@ -35,7 +29,8 @@ export async function GET() {
       plans: ["draft", "pro", "growth", "scale"],
       email: Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM),
       keepalive: Boolean(process.env.CRON_SECRET),
+      alerts: Boolean(process.env.OPS_ALERT_WEBHOOK_URL || process.env.OPS_ALERT_EMAIL),
     },
-    { status: ok ? 200 : 503, headers: { "Cache-Control": "no-store" } },
+    { status: result.ok ? 200 : 503, headers: { "Cache-Control": "no-store" } },
   );
 }
