@@ -3,6 +3,7 @@ import { cacheKey, normalizeQuestion, sharedCacheGet, sharedCacheSet } from "./a
 import { createAnswerStreamer, inventedNumber, quoteInChunk } from "./answer-stream";
 import { englishSearchTerms, questionLanguage } from "./search-terms";
 import { matchOwnerAnswer } from "./owner-answers";
+import { deliveryWindow, findSize } from "./fit-and-delivery";
 import { allowModelCall, modelKilled } from "./spend";
 import { detectMisuse, stripInstructions } from "./untrusted";
 import { logEvent } from "./log";
@@ -945,9 +946,11 @@ export async function answerQuestion(
   // A photo that matched a product, with a simple "do you have it / how much" question: the
   // product list answers it straight away, no model call.
   const photoItem = opts?.photoProduct;
+  const exact = photoItem ? null : fitOrDelivery(question, clean, opts?.lang);
   const result = applyChatbotSwitches(
     shop,
-    photoItem && PHOTO_SIMPLE.test(question.replace(new RegExp(`\\s*${photoItem.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`), ""))
+    exact ??
+    (photoItem && PHOTO_SIMPLE.test(question.replace(new RegExp(`\\s*${photoItem.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`), ""))
       ? {
           content: photoProductReply(photoItem),
           sources: [{ title: photoItem.title, url: photoItem.url, quote: [photoItem.title, photoItem.price, photoItem.variant].filter(Boolean).join(" · ") }],
@@ -956,7 +959,7 @@ export async function answerQuestion(
           chips: ["Similar", "Cheaper options"],
           confidence: 0.9,
         }
-      : await answerFromSite(effective, clean, question, opts),
+      : await answerFromSite(effective, clean, question, opts)),
   );
   logEvent("chat", {
     ok: true,
@@ -1700,6 +1703,46 @@ export function isComparisonPage(url: string, title = "") {
 
 /** A question that compares the shop with something else: comparison pages count in full. */
 const COMPARATIVE = /\b(vs\.?|versus|compare[ds]?|comparison|cheaper|more expensive|better|worse|difference|differ|alternative|instead of|than)\b/i;
+
+/**
+ * Size and delivery-date questions answered exactly from the shop's pages (fit-and-delivery.ts),
+ * in English only (other languages go to the model, which translates). Null when not certain.
+ */
+function fitOrDelivery(question: string, pages: SourcePage[], lang?: string): Answer | null {
+  if (lang && !/^en\b/i.test(lang) && questionLanguage(question) !== "English") return null;
+  const fit = findSize(question, pages);
+  if (fit?.size && fit.row) {
+    const between = fit.between && fit.between.length > 1 ? ` Your measurements also fit ${fit.between.filter((x) => x !== fit.size).join(" and ")}; for a looser fit, go up.` : "";
+    return {
+      content: `From the size chart, ${fit.size} fits you best. ${fit.row.line}.${between}`,
+      sources: [{ title: fit.row.page.title, url: fit.row.page.url, quote: fit.row.line }],
+      unknown: false,
+      confidence: 0.9,
+    };
+  }
+  if (fit && !fit.size && fit.rows.length) {
+    // Outside every size on the chart: say so, with the nearest end of the chart, never a guess.
+    const last = fit.rows[fit.rows.length - 1];
+    const first = fit.rows[0];
+    return {
+      content: `Your measurements are outside this size chart, which goes from ${first.size} to ${last.size}. ${first.line}. ${last.line}. The shop can tell you whether another fit or size would work.`,
+      sources: [{ title: last.page.title, url: last.page.url, quote: last.line }],
+      unknown: false,
+      prompt: "email",
+      confidence: 0.85,
+    };
+  }
+  const window = deliveryWindow(question, pages);
+  if (window) {
+    return {
+      content: `If you order today, it should arrive between ${window.from} and ${window.to}. ${window.sentence}`,
+      sources: [{ title: window.page.title, url: window.page.url, quote: window.sentence }],
+      unknown: false,
+      confidence: 0.9,
+    };
+  }
+  return null;
+}
 
 const OWNER_TITLE = "Answer from the shop owner";
 

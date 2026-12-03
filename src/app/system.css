@@ -822,3 +822,12 @@ body {
   margin-top: 6px;
   font-size: 12px;
 }
+.accuracy-set .ptable {
+  max-width: 560px;
+}
+.accuracy-misses {
+  padding-left: 18px;
+}
+.accuracy-misses li {
+  margin: 0 0 12px;
+}
