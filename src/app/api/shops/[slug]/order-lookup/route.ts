@@ -1,3 +1,4 @@
+import { recordAudit } from "@/lib/audit";
 import { z } from "zod";
 import { getShop, updateShop } from "@/lib/store";
 import { body, failure, HttpError, limited, requireOwner, sameOrigin } from "@/lib/security";
@@ -68,12 +69,14 @@ export async function PUT(req: Request, ctx: Ctx) {
       }
       await setShopifyToken(shop.id, data.token);
       await updateShop(shop.id, { shopify_domain: domain, order_lookup_enabled: data.enabled });
+      await recordAudit(shop, "orders.connected", { platform: "shopify", domain });
       return Response.json({ ok: true, connected: true, enabled: data.enabled, domain, store: storeName });
     }
     const connected = Boolean(await getShopifyToken(shop.id));
     if (data.enabled && !connected)
       throw new HttpError(400, "Connect your Shopify store before turning order lookup on.");
     await updateShop(shop.id, { shopify_domain: domain, order_lookup_enabled: data.enabled });
+    await recordAudit(shop, "settings.updated", { fields: ["order_lookup_enabled"], enabled: data.enabled });
     return Response.json({ ok: true, connected, enabled: data.enabled, domain });
   } catch (error) {
     return failure(error);
@@ -87,6 +90,7 @@ export async function DELETE(req: Request, ctx: Ctx) {
     const shop = await owned(ctx);
     await setShopifyToken(shop.id, null);
     await updateShop(shop.id, { order_lookup_enabled: false });
+    await recordAudit(shop, "orders.disconnected", { platform: "shopify" });
     return Response.json({ ok: true });
   } catch (error) {
     return failure(error);

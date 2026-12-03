@@ -68,6 +68,10 @@ export type SetupState = {
   proactive_message?: string;
   /** Token the owner pastes into their Meta app's webhook settings (WhatsApp, Instagram). */
   meta_verify_token?: string;
+  /** Send one follow-up email to shoppers who chatted, agreed to contact and left items in the cart. */
+  cart_followup_enabled?: boolean;
+  /** Offer visitors "remember me on this device" (Welcome back…). On unless switched off. */
+  remember_visitors?: boolean;
   /** Which chat apps are connected (the tokens themselves are in shop_secrets). */
   channels?: { whatsapp?: string | null; instagram?: string | null };
   /** Latest automatic Trust check summary after crawl. */
@@ -193,6 +197,7 @@ export type PublicShop = Pick<
   | "order_lookup_enabled"
 > & {
   widget_theme?: "light" | "dark" | "auto";
+  remember_visitors?: boolean;
 };
 export type Lead = {
   id: string;
@@ -279,6 +284,20 @@ export type ShopConversation = {
   channel?: "web" | "whatsapp" | "instagram";
   /** The visitor's id on that channel (a WhatsApp number or Instagram user id). */
   channel_user?: string | null;
+  /** The cart of a shopper who chatted and agreed to be contacted (see cart-followup.ts). */
+  cart?: CartSummary | null;
+  cart_at?: string | null;
+  cart_reminded_at?: string | null;
+  converted_at?: string | null;
+};
+export type CartSummary = {
+  platform: "shopify" | "woocommerce";
+  items: Array<{ title: string; quantity: number }>;
+  /** Total in minor units (cents, pence). */
+  total: number | null;
+  currency: string | null;
+  /** The shop's own cart page, to come back to. */
+  cart_url: string;
 };
 export type KnowledgeDoc = {
   id: string;
@@ -321,6 +340,8 @@ export function publicShop(s: Shop): PublicShop {
     languages: s.languages || [],
     order_lookup_enabled: s.order_lookup_enabled === true,
     widget_theme: s.setup?.widget_theme || "light",
+    // Offer "remember me on this device" (the visitor still decides).
+    remember_visitors: s.setup?.remember_visitors !== false,
   };
 }
 export function isPro(shop: Shop | PublicShop) {

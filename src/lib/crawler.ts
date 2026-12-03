@@ -258,7 +258,12 @@ export function tableLines($: cheerio.CheerioAPI, root: ReturnType<cheerio.Cheer
   root.find("table").each((_, table) => {
     // Layout tables (whole paragraphs or other tables inside cells) are read as normal text.
     if ($(table).find("table,p,ul,ol,div,h1,h2,h3,h4").length) return;
-    if ($(table).find("td,th").toArray().some((c) => cellText($, c).length > 160)) return;
+    // Long cells usually mean layout, unless the table has a heading row: then it is a data table
+    // (a comparison table, say) and every cell must keep its column name.
+    const headed =
+      $(table).find("thead th, thead td").length > 0 ||
+      $(table).find("tr").first().children("th").length >= 2;
+    if (!headed && $(table).find("td,th").toArray().some((c) => cellText($, c).length > 160)) return;
     const rows = $(table)
       .find("tr")
       .toArray()
@@ -292,7 +297,7 @@ export function tableLines($: cheerio.CheerioAPI, root: ReturnType<cheerio.Cheer
         line = row.filter(Boolean).join(" | ");
       }
       line = `${label}${line}`.replace(/\s+/g, " ").trim();
-      if (line.length > 3 && line.length < 600) out.push(line);
+      if (line.length > 3 && line.length < 1600) out.push(line);
     }
     // Mark it, so the general reader below does not read the same cells again one by one.
     if (out.length > before) $(table).attr("data-welcly-read", "1");
@@ -300,34 +305,52 @@ export function tableLines($: cheerio.CheerioAPI, root: ReturnType<cheerio.Cheer
   return out;
 }
 
-/** Short items whose price sits in a separate tag ("Latte" + "£3.20") become one line. */
+/** "$ 79" and "£ 3.40" (symbol and number in separate tags) written as "$79", "£3.40". */
+function joinCurrency(text: string) {
+  return text.replace(/([$£€¥₹])\s+(\d)/g, "$1$2");
+}
+
+/** Text of an element with every tag's text joined by spaces ("Latte" + "£3.20" = "Latte £3.20"). */
+function spacedText($: cheerio.CheerioAPI, el: Parameters<cheerio.CheerioAPI>[0]) {
+  return joinCurrency(
+    $(el)
+      .find("*")
+      .addBack()
+      .contents()
+      .toArray()
+      .filter((n) => n.type === "text")
+      .map((n) => $(n).text())
+      .join(" ")
+      .replace(/\s+/g, " ")
+      .trim(),
+  );
+}
+
+/**
+ * Prices with what they belong to: the smallest block holding a price ("Growth $79 A month,
+ * for busy stores…", "Flat white £3.40"), even when the symbol, the number and the name sit in
+ * separate tags. Tables are left to tableLines.
+ */
 export function priceLines($: cheerio.CheerioAPI, root: ReturnType<cheerio.CheerioAPI>) {
   const out: string[] = [];
-  root.find("span,div,p,strong,em,b,small,dd,td").each((_, el) => {
-    if ($(el).children().length) return;
-    const own = cellText($, el);
-    if (!own || own.length > 40 || !PRICE.test(own)) return;
-    if ($(el).parents("table").length) return; // tables are read row by row
-    let node = $(el).parent();
-    for (let depth = 0; depth < 3 && node.length; depth++) {
-      // Text of each tag joined with spaces, so "Latte" and "£3.20" do not run together.
-      const t = node
-        .find("*")
-        .addBack()
-        .contents()
-        .toArray()
-        .filter((n) => n.type === "text")
-        .map((n) => $(n).text())
-        .join(" ")
-        .replace(/\s+/g, " ")
-        .trim();
-      if (t.length > own.length + 2 && t.length <= 220) {
-        out.push(t);
-        return;
-      }
-      if (t.length > 220) return;
-      node = node.parent();
+  const hasPrice = (t: string) => PRICE.test(t);
+  root.find("li,div,article,section,p,dd,span").each((_, el) => {
+    if ($(el).parents("table").length) return;
+    const t = spacedText($, el);
+    if (t.length < 3 || t.length > 260 || !hasPrice(t)) return;
+    // Only the smallest such block: none of its children holds a price on its own.
+    const childWithPrice = $(el)
+      .children()
+      .toArray()
+      .some((c) => hasPrice(spacedText($, c)));
+    if (childWithPrice) return;
+    // A bare price ("$79") needs its label: use the parent block instead when it is still short.
+    if (/^[^\p{L}]*$/u.test(t)) {
+      const parent = spacedText($, $(el).parent()[0]);
+      if (parent.length <= 260) out.push(parent);
+      return;
     }
+    out.push(t);
   });
   return [...new Set(out)].slice(0, 300);
 }

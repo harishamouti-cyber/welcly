@@ -1,3 +1,4 @@
+import { recordAudit } from "@/lib/audit";
 import { randomUUID } from "node:crypto";
 import { getShopSecrets } from "@/lib/secrets";
 import { sendChannelText } from "@/lib/channels";
@@ -145,6 +146,7 @@ export async function POST(
       owner_active_at: new Date().toISOString(),
     });
 
+    await recordAudit(shop, "reply.sent", { conversation_id: id, emailed: emailSent, saved_as_answer: Boolean(savedDocId) });
     return Response.json({
       ok: true,
       resolved: true,

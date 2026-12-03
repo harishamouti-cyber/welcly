@@ -1,3 +1,4 @@
+import { recordAudit } from "@/lib/audit";
 import { z } from "zod";
 import { getLeads, getPages, getShop } from "@/lib/store";
 import { listConversations, listKnowledge } from "@/lib/feature-store";
@@ -54,6 +55,7 @@ export async function GET(
       bookings: extras.bookings,
       answer_tests: extras.answer_tests,
     };
+    await recordAudit(shop, "privacy.exported");
     return new Response(JSON.stringify(payload, null, 2), {
       headers: {
         "Content-Type": "application/json; charset=utf-8",
@@ -98,6 +100,7 @@ export async function DELETE(
       : 0;
     const removedLeads = erased.leads;
     const removedConversations = erased.conversations + purged;
+    await recordAudit(shop, "privacy.erased", { by_email: Boolean(data.email), by_phone: Boolean(data.phone), older_than_days: data.older_than_days ?? null, conversations: removedConversations });
     return Response.json({
       ok: true,
       removed_leads: removedLeads,

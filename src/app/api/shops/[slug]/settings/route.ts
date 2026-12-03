@@ -1,3 +1,4 @@
+import { recordAudit } from "@/lib/audit";
 import { z } from "zod";
 import { randomBytes } from "node:crypto";
 import { getShop, updateShop } from "@/lib/store";
@@ -119,6 +120,8 @@ export async function PATCH(
           handoff_phone: z.string().trim().max(40).optional(),
           handoff_whatsapp: z.string().trim().max(200).optional(),
           proactive_enabled: boolish.optional(),
+          cart_followup_enabled: boolish.optional(),
+          remember_visitors: boolish.optional(),
           proactive_message: z.string().trim().max(160).optional(),
           widget_theme: z.enum(["light", "dark", "auto"]).optional(),
           retention_days: z
@@ -230,6 +233,14 @@ export async function PATCH(
       nextSetup.proactive_enabled = data.proactive_enabled;
       setupChanged = true;
     }
+    if (data.cart_followup_enabled !== undefined) {
+      nextSetup.cart_followup_enabled = data.cart_followup_enabled;
+      setupChanged = true;
+    }
+    if (data.remember_visitors !== undefined) {
+      nextSetup.remember_visitors = data.remember_visitors;
+      setupChanged = true;
+    }
     if (data.proactive_message !== undefined) {
       if (data.proactive_message) nextSetup.proactive_message = data.proactive_message;
       else delete nextSetup.proactive_message;
@@ -250,6 +261,7 @@ export async function PATCH(
     }
 
     await updateShop(shop.id, patch);
+    await recordAudit(shop, "settings.updated", { fields: Object.keys(data) });
     return Response.json({ ok: true, webhook_secret: webhookSecret });
   } catch (error) {
     return failure(error);

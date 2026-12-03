@@ -68,6 +68,8 @@ export async function ownerAccess(shop: Shop) {
     data: { user },
   } = await client.auth.getUser();
   if (!user) return false;
+  // Two-step login is on for this person but this sign-in has not given the code yet.
+  if (await needsSecondStep(client)) return false;
   if (shop.owner_id === user.id) return true;
   // Team seats: invited members with matching email can access the counter.
   if (user.email) {
@@ -80,6 +82,23 @@ export async function ownerAccess(shop: Shop) {
     }
   }
   return false;
+}
+/**
+ * True when the signed-in person has two-step login turned on and this session has not passed
+ * it yet (Supabase assurance level aal1 while aal2 is possible).
+ */
+export async function needsSecondStep(
+  client?: Awaited<ReturnType<typeof authClient>>,
+): Promise<boolean> {
+  const c = client === undefined ? await authClient() : client;
+  if (!c) return false;
+  try {
+    const { data, error } = await c.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (error || !data) return false;
+    return data.nextLevel === "aal2" && data.currentLevel !== "aal2";
+  } catch {
+    return false;
+  }
 }
 export async function requireOwner(shop: Shop) {
   if (!(await ownerAccess(shop)))

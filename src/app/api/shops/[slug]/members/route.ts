@@ -1,3 +1,4 @@
+import { recordAudit } from "@/lib/audit";
 import { z } from "zod";
 import { getShop } from "@/lib/store";
 import {
@@ -41,6 +42,7 @@ export async function POST(
     );
     const member = await inviteMember(shop.id, data.email);
     await notifyInvite(shop, data.email);
+    await recordAudit(shop, "member.invited", { email: member.email });
     return Response.json({ ok: true, member }, { status: 201 });
   } catch (error) {
     return failure(error);
@@ -59,6 +61,7 @@ export async function DELETE(
     await requireOwner(shop);
     const data = await body(req, z.object({ id: z.string().uuid() }));
     await removeMember(shop.id, data.id);
+    await recordAudit(shop, "member.removed", { member_id: data.id });
     return Response.json({ ok: true });
   } catch (error) {
     return failure(error);

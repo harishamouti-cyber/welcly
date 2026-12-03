@@ -167,6 +167,10 @@ export async function touchConversation(
       | "visitor_lang"
       | "last_at"
       | "owner_active_at"
+      | "cart"
+      | "cart_at"
+      | "cart_reminded_at"
+      | "converted_at"
     >
   >,
 ) {

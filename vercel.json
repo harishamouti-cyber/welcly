@@ -1,5 +1,7 @@
 {
-  "regions": ["dub1"],
+  "regions": [
+    "dub1"
+  ],
   "crons": [
     {
       "path": "/api/cron/catalog",
@@ -20,6 +22,10 @@
     {
       "path": "/api/cron/keepalive",
       "schedule": "0 12 * * *"
+    },
+    {
+      "path": "/api/cron/carts",
+      "schedule": "30 16 * * *"
     }
   ]
 }
