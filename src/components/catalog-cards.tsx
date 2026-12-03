@@ -26,6 +26,19 @@ function shopifyCartUrl(card: CatalogItem): string | null {
   }
 }
 
+/** A store's own add-to-cart link (WooCommerce), only on the same site as the product. */
+function otherCartUrl(card: CatalogItem): string | null {
+  if (card.kind !== "product" || card.available === false || !card.cart_url) return null;
+  try {
+    const cart = new URL(card.cart_url);
+    const page = new URL(card.url);
+    if (!/^https?:$/.test(cart.protocol)) return null;
+    return cart.hostname.replace(/^www\./, "") === page.hostname.replace(/^www\./, "") ? cart.href : null;
+  } catch {
+    return null;
+  }
+}
+
 function trackSalesEvent(
   shopSlug: string | undefined,
   kind: "product_click" | "add_to_cart",
@@ -124,7 +137,7 @@ export function CatalogCards({
       <div className="catalog-row" role="list">
         {cards.map((card) => {
           const cardKey = `${card.kind}-${card.id}`;
-          const cartUrl = shopifyCartUrl(card);
+          const cartUrl = shopifyCartUrl(card) || otherCartUrl(card);
           const state = card.variant_id ? cartState[card.variant_id] : undefined;
           const hasValidImage = Boolean(card.image && !brokenImages[cardKey]);
           const stockBadge =

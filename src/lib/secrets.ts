@@ -93,3 +93,61 @@ export async function getShopifyToken(shopId: string): Promise<string | null> {
     return null;
   }
 }
+
+/**
+ * Other owner connections (WooCommerce keys, WhatsApp and Instagram tokens), stored together as
+ * one encrypted JSON object per shop in `shop_secrets.extra_enc`. Never sent to the browser.
+ */
+export type ShopSecrets = {
+  woo?: { site: string; key: string; secret: string };
+  whatsapp?: { phone_number_id: string; token: string };
+  instagram?: { account_id: string; token: string };
+};
+
+async function readExtra(shopId: string): Promise<ShopSecrets> {
+  let enc: string | null = null;
+  if (hasDatabase) {
+    const { data, error } = await adminDb()
+      .from("shop_secrets")
+      .select("extra_enc")
+      .eq("shop_id", shopId)
+      .maybeSingle();
+    if (error) throw new Error("Could not read the shop's connections.");
+    enc = (data as { extra_enc?: string | null } | null)?.extra_enc ?? null;
+  } else {
+    enc = await local((rows) => rows[`${shopId}:extra`] ?? null);
+  }
+  if (!enc) return {};
+  try {
+    return JSON.parse(decryptSecret(enc)) as ShopSecrets;
+  } catch {
+    return {};
+  }
+}
+
+export async function getShopSecrets(shopId: string): Promise<ShopSecrets> {
+  return readExtra(shopId);
+}
+
+/** Sets (or with null, removes) one connection, keeping the others. */
+export async function setShopSecret<K extends keyof ShopSecrets>(
+  shopId: string,
+  name: K,
+  value: ShopSecrets[K] | null,
+) {
+  const current = await readExtra(shopId);
+  if (value) current[name] = value;
+  else delete current[name];
+  const enc = Object.keys(current).length ? encryptSecret(JSON.stringify(current)) : null;
+  if (hasDatabase) {
+    const { error } = await adminDb()
+      .from("shop_secrets")
+      .upsert({ shop_id: shopId, extra_enc: enc, updated_at: new Date().toISOString() });
+    if (error) throw new Error("Could not save the connection.");
+    return;
+  }
+  await local((rows) => {
+    if (enc) rows[`${shopId}:extra`] = enc;
+    else delete rows[`${shopId}:extra`];
+  }, true);
+}

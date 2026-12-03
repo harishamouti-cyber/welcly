@@ -75,8 +75,9 @@ export async function POST(
       const doc = await addKnowledgeDoc({
         shopId: shop.id,
         kind: "qa",
-        title: question.slice(0, 120),
-        content: `Q: ${question}\nA: ${replyText}`,
+        title: question.slice(0, 160),
+        // Just the answer: the knowledge store adds the "Q:/A:" framing itself.
+        content: replyText,
       });
       savedDocId = doc.id;
     }

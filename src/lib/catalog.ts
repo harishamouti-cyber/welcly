@@ -1052,7 +1052,26 @@ type WooProduct = {
     currency_code?: string;
   };
   attributes?: Array<{ name?: string; terms?: Array<{ name?: string }> }>;
+  type?: string;
+  is_purchasable?: boolean;
 };
+
+/**
+ * WooCommerce's own add-to-cart link, for simple products that can be bought and are in stock.
+ * Products with options (size, colour) need a choice first, so they link to their page instead.
+ */
+export function wooCartUrl(raw: Pick<WooProduct, "id" | "type" | "is_purchasable" | "is_in_stock">, origin: string) {
+  if (raw.type !== "simple" || raw.is_purchasable === false || raw.is_in_stock === false) return null;
+  const id = String(raw.id ?? "");
+  if (!/^\d+$/.test(id)) return null;
+  try {
+    const u = new URL(origin);
+    if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+    return `${u.origin}/?add-to-cart=${id}`;
+  } catch {
+    return null;
+  }
+}
 
 /** Parses WooCommerce public Store API (/wp-json/wc/store/v1/products) into CatalogItems. */
 export function parseWooProductsJson(
@@ -1110,6 +1129,7 @@ export function parseWooProductsJson(
       available: typeof raw.is_in_stock === "boolean" ? raw.is_in_stock : null,
       sold_out_options: null,
       variant_id: null,
+      cart_url: wooCartUrl(raw, origin),
     });
   }
   return items;

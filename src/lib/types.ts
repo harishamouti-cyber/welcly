@@ -24,6 +24,8 @@ export type CatalogItem = {
   sold_out_options?: string | null;
   /** Shopify first available variant ID for public /cart/{id}:1 add-to-cart links. */
   variant_id?: string | null;
+  /** Other stores: a public add-to-cart link on the shop's own site (WooCommerce simple products). */
+  cart_url?: string | null;
 };
 export type ShopBrand = {
   logo_url: string | null;
