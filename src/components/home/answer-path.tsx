@@ -4,9 +4,9 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 
 const STEPS = [
-  ["A visitor asks", "“Do you take returns on sale items?”"],
+  ["A visitor asks", "Do you take returns on sale items?"],
   ["Search your pages", "Only the text Welcly stored from your site, nothing else."],
-  ["Find the passage", "“Sale items can be returned within 14 days.” on /returns"],
+  ["Find the passage", "Sale items can be returned within 14 days. Found on /returns"],
   ["Answer with the source", "In your words, with a link to the page."],
 ];
 

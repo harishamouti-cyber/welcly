@@ -27,14 +27,14 @@ const ROWS: [string, boolean | string, boolean | string, boolean | string, boole
     scale.messages.toLocaleString("en-US"),
   ],
   ["Answers only from your public pages, with verbatim sources", true, true, true, true],
-  ["“I don’t know” and email handoff when a page is silent", true, true, true, true],
+  ["Says I don’t know and takes an email when a page is silent", true, true, true, true],
   ["Exact product cards with real photos, prices & add-to-cart", true, true, true, true],
   ["Attributed sales & cart value tracking", true, true, true, true],
   ["Direct inbox reply & 1-click knowledge teaching", true, true, true, true],
   ["Booking slots, lead capture & Monday report email", true, true, true, true],
   ["Resync on demand, daily or weekly + Shopify webhooks", true, true, true, true],
   ["Team members, CSV/Q&A import, API & signed webhooks", true, true, true, true],
-  ["Hide “Welcomed by Welcly” badge", false, true, true, true],
+  ["Hide the Powered by Welcly link", false, true, true, true],
 ];
 
 const FAQ = [
@@ -42,8 +42,8 @@ const FAQ = [
   ["Do I need a Shopify store?", "No. Welcly works from the public pages of any website: a store, a practice, a studio, an agency, a venue. Shopify stores also get product cards, add-to-cart links, and optional order lookup."],
   ["What counts as a message?", "One visitor message counts as one message. No credits, no model multipliers, and no surprises. The allowance is shared across all chatbots on your account and resets each calendar month."],
   ["What happens when the allowance runs out?", "Your chatbot never goes silent. It switches to search-only mode (verified quotes directly from your pages, product cards, and email capture) and lets you know until the limit resets next month."],
-  ["Is removing the Welcly badge extra?", "No. Removing “Powered by Welcly” is included in Pro at $24/month — no separate branding add-on."],
-  ["When can I pay for Pro?", "Pro ($24/month) is coming soon. Start free with Draft now — no payment is collected yet."],
+  ["Is removing the Welcly badge extra?", "No. Hiding the Powered by Welcly link is included in Pro at $24/month. There is no separate branding add-on."],
+  ["When can I pay for Pro?", "Pro ($24/month) is coming soon. Start free with Draft now. No payment is collected yet."],
 ] as const;
 
 function Cell({ v }: { v: boolean | string }) {
@@ -91,7 +91,7 @@ export default function Pricing() {
               <ul>
                 <li>{pro.chatbots} chatbots on one account</li>
                 <li>{pro.messages.toLocaleString("en-US")} messages a month, shared</li>
-                <li>Hide “Welcomed by Welcly” badge</li>
+                <li>Hide the Powered by Welcly link</li>
               </ul>
               <Link className="btn-h" href="/#shop-url">
                 Start with a draft
@@ -125,7 +125,7 @@ export default function Pricing() {
             </article>
           </div>
           <p className="band-note">
-            Paid plans ($24–$199/mo) are coming soon — no payment is collected yet. Comparing tools?{" "}
+            Paid plans ($24–$199/mo) are coming soon. No payment is collected yet. Comparing tools?{" "}
             <Link className="text-link" href="/vs/chatbase">
               See Welcly vs Chatbase
             </Link>

@@ -282,7 +282,7 @@ export function SettingsForm({ shop }: { shop: Settings }) {
               onChange={(e) => setColor(e.target.value)}
             />
             <span className="small muted">
-              {color.toUpperCase()} — {brandContrast.toFixed(1)}:1 WCAG contrast (auto{" "}
+              {color.toUpperCase()} · {brandContrast.toFixed(1)}:1 WCAG contrast (auto{" "}
               {brandInk === "#FFFFFF" ? "white" : "ink"} text)
             </span>
           </div>
@@ -309,7 +309,7 @@ export function SettingsForm({ shop }: { shop: Settings }) {
             name="brand_font"
             value={font}
             onChange={(e) => setFont(e.target.value)}
-            placeholder="Optional — from your site when available"
+            placeholder="Optional. Taken from your site when available"
             maxLength={80}
           />
         </div>
@@ -527,7 +527,7 @@ export function SettingsForm({ shop }: { shop: Settings }) {
               value="true"
               defaultChecked={shop.show_powered_by !== false}
             />
-            <span>Show “Powered by Welcly” (can hide on the paid plan)</span>
+            <span>Show the Powered by Welcly link (you can hide it on the paid plan)</span>
           </label>
         </div>
         <div className="field catalog-refresh">
@@ -588,7 +588,7 @@ export function SettingsForm({ shop }: { shop: Settings }) {
       </form>
       <aside className="settings-preview" aria-label="Live widget preview">
         <div className="settings-preview-head">
-          <p className="small muted">Live preview — updates as you edit</p>
+          <p className="small muted">Live preview. Updates as you edit</p>
           <span className="small muted">
             {widgetTheme[0].toUpperCase() + widgetTheme.slice(1)} theme
           </span>

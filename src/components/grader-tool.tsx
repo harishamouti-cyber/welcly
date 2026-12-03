@@ -104,7 +104,7 @@ export function GraderTool() {
           <div className="grader-card-head">
             <div>
               <p className="small muted">
-                {result.sample ? "Sample store report" : "Live store check"} — {result.site_url}
+                {result.sample ? "Sample store report" : "Live store check"}: {result.site_url}
               </p>
               <h2>{result.name}</h2>
             </div>

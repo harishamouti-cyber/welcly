@@ -7,7 +7,7 @@ import { PLAN_LIMITS } from "@/lib/plans";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/vs/chatbase" },
-  title: "Welcly vs Chatbase — Factual comparison for online shops",
+  title: "Welcly vs Chatbase for online shops: a factual comparison for online shops",
   description:
     "A fair, factual comparison of Welcly and Chatbase for online stores: grounded answers with verbatim sources, flat 1:1 message pricing, branding removal included, and shop selling tools.",
 };
@@ -25,11 +25,11 @@ const COMPARE_ROWS: Array<[string, string, string]> = [
   ],
   [
     "When you hit the monthly limit",
-    "Never goes silent — switches to search-only mode (verified quotes + email capture).",
+    "Never goes silent. It switches to search-only mode (verified quotes + email capture).",
     "Bot stops replying until you buy extra credit packs or upgrade.",
   ],
   [
-    "Remove 'Powered by' branding",
+    "Remove the Powered by branding",
     "Included in Pro ($24/month) at no extra charge.",
     "Paid add-on ($99/month on public pricing page).",
   ],

@@ -17,7 +17,7 @@ export function BillingPanel({ shop }: { shop: Shop }) {
           <li>1,000 messages a month across all your chatbots</li>
           <li>Public link + embed widget</li>
           <li>Visitor emails and human handoff</li>
-          <li>Hide “Powered by Welcly” on the paid plan</li>
+          <li>Hide the Powered by Welcly link on the paid plan</li>
         </ul>
         <p className="small muted">
           Status: {active ? "Pro active" : `Draft · ${shop.plan_status || "inactive"}`}

@@ -8,7 +8,7 @@ import { appUrl } from "@/lib/config";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/docs/api" },
-  title: "API & Webhooks Reference — Welcly",
+  title: "API and webhooks reference",
   description:
     "Developer reference for Welcly's server-to-server REST API (/api/v1/chat, /api/v1/leads, /api/v1/usage) and signed HMAC-SHA256 webhooks.",
 };
@@ -129,15 +129,15 @@ export default function ApiDocsPage() {
             </p>
             <ul>
               <li>
-                <code>lead.created</code> — fired when a shopper submits an email, visit, return
+                <code>lead.created</code>: fired when a shopper submits an email, visit, return
                 request, or human handoff (includes <code>page_url</code> and recent{" "}
                 <code>transcript</code>).
               </li>
               <li>
-                <code>answer.created</code> — fired on grounded replies with confidence score.
+                <code>answer.created</code>: fired on grounded replies with confidence score.
               </li>
               <li>
-                <code>answer.missed</code> — fired when the pages do not answer a question or
+                <code>answer.missed</code>: fired when the pages do not answer a question or
                 search-only limit mode activates.
               </li>
             </ul>

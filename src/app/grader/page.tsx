@@ -6,7 +6,7 @@ import { GraderTool } from "@/components/grader-tool";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/grader" },
-  title: "Free Store Chatbot Trust Grader — Welcly",
+  title: "Free store chatbot trust grader",
   description:
     "Paste your online shop URL to check how well a grounded chatbot reads your policies and product catalog, and see our zero-hallucination Trust check in seconds.",
 };

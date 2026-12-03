@@ -7,7 +7,7 @@ import { PLAN_LIMITS } from "@/lib/plans";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/vs/tidio" },
-  title: "Welcly vs Tidio — Factual comparison for online shops",
+  title: "Welcly vs Tidio for online shops: a factual comparison",
   description:
     "A clear comparison of Welcly and Tidio (including Lyro AI) for online stores: flat 1:1 message pricing, server-verified source citations, automatic Trust checks, and built-in selling tools.",
 };
@@ -35,7 +35,7 @@ const COMPARE_ROWS: Array<[string, string, string]> = [
   ],
   [
     "Setup speed",
-    "Paste your URL — deep sitemap + Shopify catalog crawl and Trust report in under 60 seconds.",
+    "Paste your URL. Deep sitemap + Shopify catalog crawl and Trust report in under 60 seconds.",
     "Full helpdesk workspace setup with manual flows, rules, and Lyro knowledge configuration.",
   ],
   [

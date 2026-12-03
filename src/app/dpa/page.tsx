@@ -6,7 +6,7 @@ import { MarketingMotion } from "@/components/marketing-motion";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/dpa" },
-  title: "Data Processing Agreement (GDPR) — Welcly",
+  title: "Data processing agreement (GDPR)",
   description:
     "How Welcly processes shop visitor data under GDPR and UK GDPR: data minimization, retention controls, sub-processors, JSON export, and shopper erasure.",
 };
