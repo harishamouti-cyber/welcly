@@ -28,6 +28,7 @@ export function SiteFooter() {
             <Link href="/example">Sample shop</Link>
             <Link href="/changelog">Changelog</Link>
             <Link href="/status">Status</Link>
+            <Link href="/accuracy">Accuracy</Link>
           </div>
           <div>
             <p className="small muted">Company</p>
