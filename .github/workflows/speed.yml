@@ -1,23 +1,59 @@
 name: Speed
 
-# After every deploy (each pull request preview and each release), ask the deployed site real
-# questions and fail if answers are slower than the limits in scripts/speed-check.mjs.
+# After every deploy (each pull request preview and each release to welcly.vercel.app), ask the
+# deployed site real questions and fail if answers are slower than the limits in
+# scripts/speed-check.mjs. Vercel reports a finished deploy as a commit status named "Vercel";
+# the result is posted back on the same commit as a "Speed" check, so it shows on the PR.
 on:
-  deployment_status:
+  status:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Site to check
+        default: https://welcly.vercel.app
 
 permissions:
   contents: read
+  pull-requests: read
+  statuses: write
 
 jobs:
   speed:
-    if: github.event.deployment_status.state == 'success'
+    if: github.event_name == 'workflow_dispatch' || (github.event.context == 'Vercel' && github.event.state == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      SHA: ${{ github.event.sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/speed-check.mjs "$URL"
-        env:
-          URL: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+      - name: Find the deployed address
+        id: url
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "url=${{ inputs.url }}" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # A commit already in main is a release: check the live site.
+          ONMAIN=$(gh api repos/$REPO/compare/$SHA...main --jq .status 2>/dev/null || true)
+          if [ "$ONMAIN" = "identical" ] || [ "$ONMAIN" = "ahead" ]; then
+            echo "url=https://welcly.vercel.app" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          PR=$(gh api repos/$REPO/commits/$SHA/pulls --jq '.[0].number // empty')
+          if [ -z "$PR" ]; then echo "No pull request or release for $SHA; nothing to check."; exit 0; fi
+          URL=$(gh api repos/$REPO/issues/$PR/comments --jq '.[] | select(.user.login == "vercel[bot]") | .body' | grep -oE 'https://[a-z0-9-]+\.vercel\.app' | grep -v '^https://vercel\.app' | head -1)
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+      - name: Speed check
+        id: check
+        if: steps.url.outputs.url != ''
+        run: node scripts/speed-check.mjs "${{ steps.url.outputs.url }}"
+      - name: Post the result on the commit
+        if: always() && github.event_name == 'status' && steps.url.outputs.url != ''
+        run: |
+          STATE=$([ "${{ steps.check.outcome }}" = "success" ] && echo success || echo failure)
+          DESC=$([ "$STATE" = success ] && echo "Answers within the speed limits" || echo "Answers slower than the limits")
+          gh api repos/$REPO/statuses/$SHA -f state=$STATE -f context=Speed -f description="$DESC" \
+            -f target_url="${{ github.server_url }}/$REPO/actions/runs/${{ github.run_id }}"
