@@ -446,7 +446,7 @@ export function SettingsForm({ shop }: { shop: Settings }) {
               checked={proactiveOn}
               onChange={(e) => setProactiveOn(e.target.checked)}
             />
-            <span>Show one dismissible prompt on product &amp; cart pages (off by default)</span>
+            <span>Offer help to visitors who may leave: one small, dismissible message per visit on product, cart, checkout and pricing pages, or when the mouse heads for the tab bar on a computer. Off by default.</span>
           </label>
           <input
             id="proactive-message"
@@ -455,7 +455,7 @@ export function SettingsForm({ shop }: { shop: Settings }) {
             value={proactiveMsg}
             onChange={(e) => setProactiveMsg(e.target.value)}
             maxLength={160}
-            aria-label="Proactive product page message"
+            aria-label="Message on product pages"
           />
         </div>
         <div className="field">
