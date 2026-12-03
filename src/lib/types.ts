@@ -79,6 +79,10 @@ export type SetupState = {
   sales_currency?: string;
   recent_carted_ids?: Array<{ id: string; price_cents: number; at: string }>;
   attributed_order_ids?: string[];
+  /** Shopify orders whose cart was tagged during a chat (see revenue.ts). */
+  chat_orders?: number;
+  chat_revenue_cents?: number;
+  attributed_orders?: Array<{ id: string; cents: number; at: string; conversation: string }>;
   /** Widget surface appearance: light (default), dark, or auto (follows OS). */
   widget_theme?: "light" | "dark" | "auto";
   /** GDPR conversation retention window in days (0 = keep indefinitely). */

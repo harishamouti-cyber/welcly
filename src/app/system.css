@@ -602,3 +602,23 @@ body {
 .live-note {
   margin-top: 24px;
 }
+.faq-suggestions {
+  margin: 32px 0;
+}
+.faq-suggestions ol {
+  margin: 12px 0;
+  padding-left: 20px;
+}
+.faq-suggestions li {
+  margin: 0 0 12px;
+}
+.faq-suggestions li p {
+  margin: 4px 0 0;
+  color: var(--mute);
+}
+.faq-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}

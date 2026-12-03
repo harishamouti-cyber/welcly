@@ -151,6 +151,17 @@ export function ChatPanel({
     }
   }, [storageKey, example, messages, conversationId, teamWaitFrom]);
 
+  // On a Shopify store, tell the page this shopper chatted, so it can tag their cart. Orders from
+  // tagged carts are counted as sales after chatting (and nothing else is).
+  useEffect(() => {
+    if (example || !conversationId || typeof window === "undefined" || window.parent === window) return;
+    try {
+      window.parent.postMessage({ welclyChatted: conversationId }, "*");
+    } catch {
+      /* not embedded on a store page */
+    }
+  }, [example, conversationId]);
+
   // Live handoff: while waiting for a person, check every few seconds (only while this chat is on
   // screen) for replies the shop team wrote in Studio, and show each one once.
   useEffect(() => {

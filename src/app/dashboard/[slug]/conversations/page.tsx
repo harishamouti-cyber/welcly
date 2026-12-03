@@ -10,6 +10,9 @@ import { UnansweredQa } from "@/components/unanswered-qa";
 import { ConversationsInbox } from "@/components/conversations-inbox";
 import { PushToggle } from "@/components/push-toggle";
 import { groupQuestions } from "@/lib/group-questions";
+import { getPages } from "@/lib/store";
+import { answeredByOwner, faqSuggestions } from "@/lib/faq";
+import { FaqSuggestions } from "@/components/faq-suggestions";
 import { botName } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -25,11 +28,17 @@ export default async function ConversationsPage({
 }) {
   const { slug } = await params;
   const shop = await ownedShop(slug);
-  const [conversations, stats, unanswered] = await Promise.all([
+  const [conversations, stats, allUnanswered, pages] = await Promise.all([
     listConversations(shop.id),
     conversationStats(shop.id),
     unansweredQuestions(shop.id),
+    getPages(shop.id),
   ]);
+  // Questions you have since answered drop off the list; your answers become FAQ suggestions.
+  const unanswered = allUnanswered.filter(
+    (item) => !answeredByOwner(String(item.content || ""), pages),
+  );
+  const faq = faqSuggestions(pages);
 
   return (
     <DashboardShell
@@ -102,6 +111,8 @@ export default async function ConversationsPage({
           latest: group.latest,
         }))}
       />
+
+      <FaqSuggestions items={faq} siteUrl={shop.site_url} />
 
       <ConversationsInbox
         slug={slug}

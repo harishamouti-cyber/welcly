@@ -17,7 +17,7 @@ var sec=document.createElement('section'),btn=document.createElement('button'),f
 function frameSrc(){return base+'/a/'+shop+'?embed=1&page='+encodeURIComponent(location.href);}
 frame.id='welcly-frame';frame.title='Chat with '+bot+' at '+d.name;frame.hidden=true;frame.referrerPolicy='strict-origin';
 btn.type='button';btn.className='launcher';btn.textContent='Ask '+bot;btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls','welcly-frame');
-var n=null;
+var n=null,tagged=null;
 function dismiss(){if(n){n.remove();n=null;}try{sessionStorage.setItem('welcly-nudge-'+shop,'1');}catch(e){}}
 function sendPage(){if(frame.src&&frame.contentWindow)frame.contentWindow.postMessage({welclyPageUrl:location.href},base);}
 function openChat(){dismiss();if(!frame.src)frame.src=frameSrc();frame.hidden=false;h.setAttribute('data-open','');sec.setAttribute('data-open','');btn.textContent='Close';btn.setAttribute('aria-expanded','true');frame.focus();sendPage();}
@@ -28,7 +28,7 @@ sec.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
 window.addEventListener('popstate',sendPage);window.addEventListener('hashchange',sendPage);
 window.addEventListener('message',function(e){
 if(e.origin!==base||!e.data||typeof e.data!=='object')return;
-if(e.data.welclyClose){close();return;}
+if(e.data.welclyClose){close();return;}var c=e.data.welclyChatted;if(c&&window.Shopify&&/^[0-9a-f-]{36}$/.test(c)&&tagged!==c){tagged=c;fetch(location.origin+'/cart/update.js',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({attributes:{welcly_chat:c}})}).catch(function(){});}
 var add=e.data.welclyAddToCart;
 if(add&&/^[0-9]+$/.test(String(add.variantId||''))){
 var vid=String(add.variantId);
