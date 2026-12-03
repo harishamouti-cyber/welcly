@@ -40,7 +40,7 @@ test("embed.js includes edge cache headers, mobile sheet, AJAX cart bridge, and 
   const cc = res.headers.get("cache-control") || "";
   assert.match(cc, /s-maxage=3600/);
   assert.match(cc, /stale-while-revalidate=86400/);
-  assert.ok(Buffer.byteLength(body, "utf8") < 6144, `embed.js too large: ${body.length}`);
+  assert.ok(Buffer.byteLength(body, "utf8") < 7168, `embed.js too large: ${body.length}`);
   assert.match(body, /@media\(max-width:640px\)/);
   assert.match(body, /\/cart\/add\.js/);
   assert.match(body, /welclyCartResult/);

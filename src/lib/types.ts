@@ -24,6 +24,8 @@ export type CatalogItem = {
   sold_out_options?: string | null;
   /** Shopify first available variant ID for public /cart/{id}:1 add-to-cart links. */
   variant_id?: string | null;
+  /** Other stores: a public add-to-cart link on the shop's own site (WooCommerce simple products). */
+  cart_url?: string | null;
 };
 export type ShopBrand = {
   logo_url: string | null;
@@ -64,6 +66,10 @@ export type SetupState = {
   /** Optional proactive prompt on product pages (off by default). */
   proactive_enabled?: boolean;
   proactive_message?: string;
+  /** Token the owner pastes into their Meta app's webhook settings (WhatsApp, Instagram). */
+  meta_verify_token?: string;
+  /** Which chat apps are connected (the tokens themselves are in shop_secrets). */
+  channels?: { whatsapp?: string | null; instagram?: string | null };
   /** Latest automatic Trust check summary after crawl. */
   trust_report?: TrustReportSummary;
   /** Calendar month (YYYY-MM) when limit-reached notice was last recorded. */
@@ -77,6 +83,10 @@ export type SetupState = {
   sales_currency?: string;
   recent_carted_ids?: Array<{ id: string; price_cents: number; at: string }>;
   attributed_order_ids?: string[];
+  /** Shopify orders whose cart was tagged during a chat (see revenue.ts). */
+  chat_orders?: number;
+  chat_revenue_cents?: number;
+  attributed_orders?: Array<{ id: string; cents: number; at: string; conversation: string }>;
   /** Widget surface appearance: light (default), dark, or auto (follows OS). */
   widget_theme?: "light" | "dark" | "auto";
   /** GDPR conversation retention window in days (0 = keep indefinitely). */
@@ -250,6 +260,8 @@ export type ChatMessage = {
   created_at: string;
   conversation_id?: string | null;
   unknown?: boolean;
+  /** Written by the shop owner in Studio, not the chatbot. */
+  from_owner?: boolean;
 };
 export type ShopConversation = {
   id: string;
@@ -261,6 +273,12 @@ export type ShopConversation = {
   handoff_email: string | null;
   handoff_note: string | null;
   preview: string;
+  /** When the owner last replied in Studio; the chatbot steps aside while they are chatting. */
+  owner_active_at?: string | null;
+  /** The website widget (default), WhatsApp or Instagram. */
+  channel?: "web" | "whatsapp" | "instagram";
+  /** The visitor's id on that channel (a WhatsApp number or Instagram user id). */
+  channel_user?: string | null;
 };
 export type KnowledgeDoc = {
   id: string;

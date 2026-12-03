@@ -13,6 +13,9 @@ import { Arrow } from "@/components/brand";
 import { OwnerReply } from "@/components/owner-reply";
 import { FixAnswer } from "@/components/fix-answer";
 import { SaveAsTest } from "@/components/save-as-test";
+import { LiveRefresh } from "@/components/live-refresh";
+import { PushToggle } from "@/components/push-toggle";
+import { ownerIsLive } from "@/lib/live";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -42,6 +45,7 @@ export default async function ConversationDetail({
       <div className="dashboard-heading">
         <p className="small muted">
           {conversation.needs_reply ? "Needs reply" : "Conversation"}
+          {conversation.channel === "whatsapp" ? " · WhatsApp" : conversation.channel === "instagram" ? " · Instagram" : ""}
           {conversation.visitor_lang ? ` · ${conversation.visitor_lang}` : ""}
         </p>
         <h1>{conversation.preview || "Chat"}</h1>
@@ -56,7 +60,11 @@ export default async function ConversationDetail({
       </div>
       <div className="conversation-thread">
         {messages.map((m, i) => {
-          const asked = m.role !== "user" ? messages.slice(0, i).reverse().find((x) => x.role === "user") : null;
+          // Your own replies are not chatbot answers to fix or check.
+          const asked =
+            m.role !== "user" && !m.from_owner
+              ? messages.slice(0, i).reverse().find((x) => x.role === "user")
+              : null;
           const matchedSource =
             asked && !m.unknown
               ? retrieve(String(asked.content), pages, shop.name)[0] || null
@@ -64,7 +72,7 @@ export default async function ConversationDetail({
           return (
             <article key={m.id} className={`thread-${m.role}`}>
               <p className="small muted">
-                {m.role === "user" ? "Visitor" : "Chatbot"}
+                {m.role === "user" ? "Visitor" : m.from_owner ? "You" : "Chatbot"}
                 {m.unknown ? ", unanswered" : ""}
               </p>
               <p>{m.content}</p>
@@ -89,7 +97,16 @@ export default async function ConversationDetail({
           );
         })}
       </div>
-      <OwnerReply slug={slug} conversationId={id} />
+      <p className="small muted live-note">
+        {ownerIsLive(conversation.owner_active_at)
+          ? "You are live in this chat. The chatbot waits and passes the visitor’s messages to you. Your reply appears in their chat window."
+          : conversation.channel === "whatsapp" || conversation.channel === "instagram"
+            ? `Your reply is sent to this customer on ${conversation.channel === "whatsapp" ? "WhatsApp" : "Instagram"}. After you reply, the chatbot waits 15 minutes for you.`
+            : "Your reply appears in the visitor’s chat window if it is still open, and by email if they left one. After you reply, the chatbot waits 15 minutes for you."}
+      </p>
+      <OwnerReply slug={slug} conversationId={id} handoffEmail={conversation.handoff_email} />
+      <PushToggle slug={slug} />
+      <LiveRefresh slug={slug} conversationId={id} after={messages.at(-1)?.created_at || conversation.started_at} />
     </DashboardShell>
   );
 }

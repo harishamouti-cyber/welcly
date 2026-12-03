@@ -47,44 +47,42 @@ test("revenue attribution records cart value, matches 48h Shopify orders, and pr
   assert.equal(setup.sales_carts, 1);
   assert.equal(setup.sales_cart_value_cents, 12900);
 
+  // An order from a shopper who never chatted is not counted, even with the same product.
+  const untagged = attributeShopifyOrder(
+    setup,
+    { id: 9000, subtotal_price: "129.00", line_items: [{ product_id: 777, price: "129.00", quantity: 1 }] },
+    t0 + 3600_000,
+  );
+  assert.equal(untagged.matched, false);
+
+  // The widget tagged this shopper's cart while they chatted: the whole order counts.
+  const tag = { name: "welcly_chat", value: "8d5bea86-e319-409f-88a9-7099b93cf983" };
   const firstOrder = attributeShopifyOrder(
     setup,
-    {
-      id: 9001,
-      line_items: [
-        { product_id: 777, price: "129.00", quantity: 2 },
-        { product_id: 999, price: "40.00", quantity: 1 },
-      ],
-    },
+    { id: 9001, currency: "USD", subtotal_price: "298.00", note_attributes: [tag] },
     t0 + 3600_000,
   );
   assert.equal(firstOrder.matched, true);
-  assert.equal(firstOrder.attributedCents, 25800);
-  assert.equal(firstOrder.setup.sales_orders, 1);
-  assert.equal(firstOrder.setup.sales_revenue_cents, 25800);
+  assert.equal(firstOrder.attributedCents, 29800);
+  assert.equal(firstOrder.setup.chat_orders, 1);
+  assert.equal(firstOrder.setup.chat_revenue_cents, 29800);
 
   // Duplicate webhook delivery for the same order ID must not double count.
   const dupOrder = attributeShopifyOrder(
     firstOrder.setup,
-    {
-      id: 9001,
-      line_items: [{ product_id: 777, price: "129.00", quantity: 2 }],
-    },
+    { id: 9001, subtotal_price: "298.00", note_attributes: [tag] },
     t0 + 3700_000,
   );
   assert.equal(dupOrder.matched, false);
-  assert.equal(dupOrder.setup.sales_revenue_cents, 25800);
+  assert.equal(dupOrder.setup.chat_revenue_cents, 29800);
 
-  // Order arriving after 48h window should not attribute.
-  const staleOrder = attributeShopifyOrder(
+  // A tag that is not a conversation id is ignored.
+  const junk = attributeShopifyOrder(
     firstOrder.setup,
-    {
-      id: 9002,
-      line_items: [{ product_id: 777, price: "129.00", quantity: 1 }],
-    },
-    t0 + 60 * 3600_000,
+    { id: 9002, subtotal_price: "10.00", note_attributes: [{ name: "welcly_chat", value: "<script>" }] },
+    t0 + 3800_000,
   );
-  assert.equal(staleOrder.matched, false);
+  assert.equal(junk.matched, false);
 });
 
 test("tiered pricing supports Draft, Pro, Growth, and Scale limits and badge removal", () => {

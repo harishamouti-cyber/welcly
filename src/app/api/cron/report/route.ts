@@ -3,7 +3,12 @@ import { botName, type SetupState } from "@/lib/types";
 import { claimCron, releaseCron } from "@/lib/cron-lock";
 import { adminDb } from "@/lib/supabase";
 import { hasDatabase } from "@/lib/config";
-import { formatRevenue } from "@/lib/revenue";
+import { attributedSince, formatRevenue } from "@/lib/revenue";
+import { weeklyReport } from "@/lib/weekly-report";
+import { groupQuestions } from "@/lib/group-questions";
+import { getPages } from "@/lib/store";
+import { answeredByOwner } from "@/lib/faq";
+import { appUrl } from "@/lib/config";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -39,7 +44,7 @@ async function countSince(
   return count || 0;
 }
 
-/** Monday digest: questions, bookings, leads, missed questions. */
+/** Monday email: questions answered, time saved, leads, what the site is missing, sales from chat. */
 export async function GET(req: Request) {
   try {
     const secret = process.env.CRON_SECRET;
@@ -48,70 +53,89 @@ export async function GET(req: Request) {
       throw new HttpError(401, "Unauthorized");
     if (!hasDatabase || !process.env.RESEND_API_KEY || !process.env.EMAIL_FROM)
       return Response.json({ ok: true, sent: 0, note: "email not configured" });
-
-    const since = new Date(Date.now() - 7 * 86400000).toISOString();
+    const sinceMs = Date.now() - 7 * 86400000;
+    const since = new Date(sinceMs).toISOString();
     const bucket = weekBucket();
     let sent = 0;
-
-    for (let from = 0; from < 400; from += 40) {
+    for (let from = 0; from < 2000; from += 40) {
       const { data, error } = await adminDb()
         .from("shops")
-        .select("id,name,notify_email,bot_name,setup")
+        .select("id,slug,name,notify_email,bot_name,setup")
         .not("notify_email", "is", null)
+        .order("created_at")
         .range(from, from + 39);
       if (error) throw new Error(error.message);
       if (!data?.length) break;
-
       for (const shop of data) {
         if (!shop.notify_email) continue;
-        const [leads, bookings, missed] = await Promise.all([
+        const [questions, missed, leads, bookings] = await Promise.all([
+          countSince("messages", shop.id, since, { role: "user" }),
+          countSince("messages", shop.id, since, { role: "user", unknown: true }),
           countSince("leads", shop.id, since),
           countSince("bookings", shop.id, since),
-          countSince("messages", shop.id, since, {
-            role: "user",
-            unknown: true,
-          }),
         ]);
-        if (!leads && !bookings && !missed) continue;
+        if (!questions && !leads && !bookings) continue;
         const job = `report:${shop.id}`;
         const claimed = await claimCron(job, bucket);
         if (!claimed) continue;
-        const { data: previews } = await adminDb()
-          .from("shop_conversations")
-          .select("preview")
-          .eq("shop_id", shop.id)
-          .gte("started_at", since)
-          .limit(40);
-        const top = new Map<string, number>();
-        for (const row of previews || []) {
-          const key = (row.preview || "").trim();
-          if (key.length < 4) continue;
-          top.set(key, (top.get(key) || 0) + 1);
-        }
-        const lines = [...top.entries()]
-          .sort((a, b) => b[1] - a[1])
-          .slice(0, 5)
-          .map(([q, count]) => `- ${q} (${count})`);
+        const [{ data: asked }, { data: unanswered }, { count: handoffs }] = await Promise.all([
+          adminDb()
+            .from("messages")
+            .select("id,content,created_at")
+            .eq("shop_id", shop.id)
+            .eq("role", "user")
+            .gte("created_at", since)
+            .order("created_at", { ascending: false })
+            .limit(300),
+          adminDb()
+            .from("messages")
+            .select("id,content,created_at")
+            .eq("shop_id", shop.id)
+            .eq("role", "user")
+            .eq("unknown", true)
+            .gte("created_at", since)
+            .order("created_at", { ascending: false })
+            .limit(200),
+          adminDb()
+            .from("leads")
+            .select("id", { count: "exact", head: true })
+            .eq("shop_id", shop.id)
+            .eq("kind", "handoff")
+            .gte("created_at", since),
+        ]);
+        // Questions the owner has already answered are not news: leave them out of the email.
+        const pages = await getPages(shop.id).catch(() => []);
+        const stillMissing = (unanswered || []).filter(
+          (r) => !answeredByOwner(String(r.content || ""), pages),
+        );
+        const top = (rows: { id: unknown; content: unknown; created_at: unknown }[] | null) =>
+          groupQuestions(
+            (rows || [])
+              .map((r) => ({ id: String(r.id), content: String(r.content || "").trim(), created_at: String(r.created_at) }))
+              .filter((r) => r.content.length >= 4),
+          ).map((g) => ({ question: g.question.slice(0, 140), count: g.count }));
         const setup = (shop.setup || {}) as SetupState;
-        const revenueLine =
-          (setup.sales_revenue_cents || 0) > 0
-            ? `Attributed sales from chat: ${formatRevenue(setup.sales_revenue_cents || 0, setup.sales_currency || "$")} (${setup.sales_orders || 0} orders, ${setup.sales_carts || 0} add to carts)`
-            : (setup.sales_cart_value_cents || 0) > 0
-              ? `Chat add-to-cart value: ${formatRevenue(setup.sales_cart_value_cents || 0, setup.sales_currency || "$")} (${setup.sales_carts || 0} add to carts, ${setup.sales_clicks || 0} product clicks)`
-              : null;
-        const text = [
-          `Weekly chatbot report for ${shop.name} (${botName(shop)})`,
-          "",
-          ...(revenueLine ? [revenueLine] : []),
-          `Leads this week: ${leads}`,
-          `Bookings this week: ${bookings}`,
-          `Missed questions this week: ${missed}`,
-          "",
-          "Top questions:",
-          ...(lines.length ? lines : ["- none yet"]),
-          "",
-          "Open the dashboard to add answers or confirm bookings.",
-        ].join("\n");
+        const sales = attributedSince(setup, sinceMs);
+        const report = weeklyReport({
+          shopName: shop.name,
+          botName: botName(shop),
+          dashboardUrl: `${appUrl}/dashboard/${shop.slug}`,
+          questions,
+          missed,
+          openMissed: stillMissing.length,
+          leads,
+          bookings,
+          handoffs: handoffs || 0,
+          topQuestions: top(asked),
+          topMissed: top(stillMissing),
+          sales: sales.orders
+            ? { orders: sales.orders, revenue: formatRevenue(sales.cents, setup.sales_currency || "$") }
+            : null,
+        });
+        if (!report) {
+          await releaseCron(job, bucket);
+          continue;
+        }
         const response = await fetch("https://api.resend.com/emails", {
           method: "POST",
           headers: {
@@ -121,9 +145,11 @@ export async function GET(req: Request) {
           body: JSON.stringify({
             from: process.env.EMAIL_FROM,
             to: [shop.notify_email],
-            subject: `${botName(shop)}’s week at ${shop.name}`,
-            text,
+            subject: report.subject,
+            text: report.text,
+            html: report.html,
           }),
+          signal: AbortSignal.timeout(10000),
         });
         if (!response.ok) {
           await releaseCron(job, bucket);

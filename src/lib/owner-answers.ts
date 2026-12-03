@@ -83,7 +83,10 @@ export function ownerQas(pages: SourcePage[]) {
   return pages.flatMap((page) => {
     if (!page.url.startsWith("welcly://knowledge/")) return [];
     const m = page.text.match(/^Q:\s*([^\n]+)\nA:\s*([\s\S]+)$/);
-    return m ? [{ page, question: m[1].trim(), answer: m[2].trim() }] : [];
+    if (!m) return [];
+    // Inbox replies saved before a fix stored "Q: … A: …" inside the answer: keep the answer only.
+    const answer = m[2].trim().replace(/^Q:[^\n]*\nA:\s*/, "").trim();
+    return answer ? [{ page, question: m[1].trim(), answer }] : [];
   });
 }
 

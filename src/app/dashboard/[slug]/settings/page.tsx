@@ -5,8 +5,10 @@ import { SettingsForm } from "@/components/settings-form";
 import { ApiKeyButton } from "@/components/api-key-button";
 import { DeleteChatbot } from "@/components/delete-chatbot";
 import { OrderLookupPanel } from "@/components/order-lookup-panel";
+import { WooOrderPanel } from "@/components/woo-order-panel";
+import { ChannelsPanel } from "@/components/channels-panel";
 import { PrivacyPanel } from "@/components/privacy-panel";
-import { getShopifyToken } from "@/lib/secrets";
+import { getShopifyToken, getShopSecrets } from "@/lib/secrets";
 import { normalizeShopDomain } from "@/lib/shopify-orders";
 import { shopifyOAuthConfigured } from "@/lib/shopify-oauth";
 import { messageCapForPlan, messagesUsed } from "@/lib/store";
@@ -22,6 +24,10 @@ export default async function Settings({
 }) {
   const { slug } = await params,
     shop = await ownedShop(slug);
+  const shopifyConnected = Boolean(await getShopifyToken(shop.id));
+  const woo = await getShopSecrets(shop.id)
+    .then((s) => s.woo || null)
+    .catch(() => null);
   return (
     <DashboardShell shop={shop} active="/settings">
       <div className="dashboard-heading">
@@ -64,12 +70,21 @@ export default async function Settings({
       <OrderLookupPanel
         slug={shop.slug}
         enabled={shop.order_lookup_enabled === true}
-        connected={Boolean(await getShopifyToken(shop.id))}
+        connected={shopifyConnected}
         domain={shop.shopify_domain || null}
         suggestedDomain={normalizeShopDomain(shop.site_url)}
         oauthReady={shopifyOAuthConfigured()}
         webhooksRegisteredAt={shop.setup?.shopify_webhooks_registered_at || null}
       />
+      {!shopifyConnected ? (
+        <WooOrderPanel
+          slug={shop.slug}
+          connected={Boolean(woo)}
+          site={woo?.site || null}
+          suggestedSite={new URL(shop.site_url).origin}
+        />
+      ) : null}
+      <ChannelsPanel slug={shop.slug} />
       <ApiKeyButton slug={shop.slug} />
       <PrivacyPanel slug={shop.slug} />
       <p className="allowance small muted">

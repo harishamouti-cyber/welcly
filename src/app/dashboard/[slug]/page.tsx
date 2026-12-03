@@ -10,6 +10,7 @@ import {
 import { listTests } from "@/lib/answer-tests";
 import { conversationStats, unansweredQuestions } from "@/lib/feature-store";
 import { setupSteps } from "@/lib/setup";
+import { answeredByOwner } from "@/lib/faq";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { CopyBox } from "@/components/copy-box";
 import { CrawlProgress } from "@/components/crawl-progress";
@@ -35,7 +36,7 @@ export default async function StudioHome({
 }) {
   const { slug } = await params;
   const shop = await ownedShop(slug);
-  const [pages, leads, tests, used, convStats, missedRows] = await Promise.all([
+  const [pages, leads, tests, used, convStats, allMissed] = await Promise.all([
     getPages(shop.id),
     getLeads(shop.id),
     listTests(shop.id),
@@ -43,6 +44,8 @@ export default async function StudioHome({
     conversationStats(shop.id),
     unansweredQuestions(shop.id),
   ]);
+  // Questions you have since answered are done: they leave the to-do list.
+  const missedRows = allMissed.filter((row) => !answeredByOwner(String(row.content || ""), pages));
   // Missed questions grouped by wording, most asked first: the owner's to-do list.
   const missedGroups = Array.from(
     missedRows
@@ -304,29 +307,18 @@ export default async function StudioHome({
           </div>
           <div className="insights-metric">
             <p className="small muted">
-              {(shop.setup?.sales_revenue_cents || 0) > 0
-                ? "Attributed revenue"
-                : "Chat cart value"}
+              {(shop.setup?.chat_orders || 0) > 0 ? "Sales after chatting" : "Add to cart from chat"}
             </p>
             <p className="insights-number">
-              {(shop.setup?.sales_revenue_cents || 0) > 0
-                ? formatRevenue(
-                    shop.setup?.sales_revenue_cents || 0,
-                    shop.setup?.sales_currency || "$",
-                  )
-                : (shop.setup?.sales_cart_value_cents || 0) > 0
-                  ? formatRevenue(
-                      shop.setup?.sales_cart_value_cents || 0,
-                      shop.setup?.sales_currency || "$",
-                    )
-                  : `${shop.setup?.sales_carts || 0}`}
+              {(shop.setup?.chat_orders || 0) > 0
+                ? formatRevenue(shop.setup?.chat_revenue_cents || 0, shop.setup?.sales_currency || "$")
+                : `${shop.setup?.sales_carts || 0}`}
             </p>
             <p className="small muted">
-              {(shop.setup?.sales_orders || 0) > 0
-                ? `${shop.setup?.sales_orders} orders, `
+              {(shop.setup?.chat_orders || 0) > 0
+                ? `${shop.setup?.chat_orders} ${shop.setup?.chat_orders === 1 ? "order" : "orders"} from shoppers who chatted, `
                 : ""}
-              {shop.setup?.sales_carts || 0} add to carts,{" "}
-              {shop.setup?.sales_clicks || 0} clicks
+              {shop.setup?.sales_clicks || 0} product clicks
             </p>
           </div>
         </div>

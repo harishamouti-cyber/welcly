@@ -1019,3 +1019,30 @@ export async function crawlSite(input: string, shopId: string) {
     }
   }
 }
+
+/**
+ * A request to an API on a shop's own public site (for example its WooCommerce REST API),
+ * with the same protection as page reads: HTTPS only, the address must resolve to a public
+ * IP (pinned for the connection, so DNS cannot be switched mid-request), no redirects.
+ */
+export async function fetchShopApi(
+  url: URL,
+  init: { method?: "GET" | "POST"; headers?: Record<string, string>; body?: string; timeoutMs?: number } = {},
+) {
+  if (url.protocol !== "https:") throw new Error("The shop's API must use https.");
+  const hostname = url.hostname.replace(/^\[|\]$/g, "");
+  const agent = await getPinnedAgent(hostname);
+  const response = await secureFetch(url, {
+    method: init.method || "GET",
+    dispatcher: agent,
+    redirect: "manual",
+    signal: AbortSignal.timeout(init.timeoutMs ?? 10000),
+    headers: { "user-agent": "Welcly/1.0 (order lookup)", accept: "application/json", ...init.headers },
+    body: init.body,
+  });
+  if (response.status >= 300 && response.status < 400) {
+    await response.body?.cancel();
+    throw Object.assign(new Error("The shop's API redirected."), { status: response.status });
+  }
+  return response;
+}

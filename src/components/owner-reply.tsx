@@ -2,30 +2,55 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export function OwnerReply({ slug, conversationId }: { slug: string; conversationId: string }) {
+/**
+ * Reply as the shop. The reply shows up live in the visitor's chat window if it is still open.
+ * Optionally it is also emailed to them (when they left an email), and saved as the chatbot's
+ * answer to their question for next time.
+ */
+export function OwnerReply({
+  slug,
+  conversationId,
+  handoffEmail = null,
+}: {
+  slug: string;
+  conversationId: string;
+  handoffEmail?: string | null;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
   return (
     <form
-      className="field"
+      className="field owner-reply"
       onSubmit={async (event) => {
         event.preventDefault();
-        const content = String(new FormData(event.currentTarget).get("content") || "");
+        const form = event.currentTarget; // React clears currentTarget after the first await
+        const data = new FormData(form);
+        const content = String(data.get("content") || "");
         setBusy(true);
         setError("");
+        setStatus("");
         try {
-          const response = await fetch(
-            `/api/shops/${slug}/conversations/${conversationId}/reply`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ content }),
-            },
-          );
+          const response = await fetch(`/api/shops/${slug}/conversations/${conversationId}/reply`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              content,
+              send_email: Boolean(handoffEmail) && data.get("email") === "on",
+              save_to_knowledge: data.get("save") === "on",
+            }),
+          });
           const result = await response.json();
           if (!response.ok) throw new Error(result.error || "Please try again.");
-          event.currentTarget.reset();
+          form.reset();
+          setStatus(
+            result.email_status === "sent"
+              ? `Sent, and emailed to ${handoffEmail}.`
+              : result.email_status === "failed" || result.email_status === "unconfigured"
+                ? "Sent to the chat. The email could not be sent."
+                : "Sent.",
+          );
           router.refresh();
         } catch (err) {
           setError(err instanceof Error ? err.message : "Please try again.");
@@ -36,11 +61,24 @@ export function OwnerReply({ slug, conversationId }: { slug: string; conversatio
     >
       <label htmlFor="owner-reply">Reply as the shop</label>
       <textarea id="owner-reply" name="content" required maxLength={2000} rows={3} />
+      {handoffEmail ? (
+        <label className="check small">
+          <input type="checkbox" name="email" defaultChecked /> Also email it to {handoffEmail}
+        </label>
+      ) : null}
+      <label className="check small">
+        <input type="checkbox" name="save" /> Save as the chatbot’s answer to this question
+      </label>
       <button className="btn secondary" type="submit" disabled={busy}>
         {busy ? "Sending…" : "Send reply"}
       </button>
+      {status ? (
+        <p className="small success" role="status">
+          {status}
+        </p>
+      ) : null}
       {error ? (
-        <p className="small" role="alert">
+        <p className="small error" role="alert">
           {error}
         </p>
       ) : null}

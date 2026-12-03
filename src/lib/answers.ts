@@ -662,7 +662,7 @@ export function composeFallback(
   const top = matches[0]?.content || "";
   // The owner's own Q&A: give their answer as written.
   const qa = pageText.match(/^Q:[^\n]*\nA:\s*([\s\S]+)/);
-  if (qa) return qa[1].trim().slice(0, 600);
+  if (qa) return qa[1].trim().replace(/^Q:[^\n]*\nA:\s*/, "").trim().slice(0, 600);
   const collection = top.match(/^Collection:\s*(.+)/);
   if (collection) {
     const name = collection[1].split("\n")[0].trim();

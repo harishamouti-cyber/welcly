@@ -76,6 +76,11 @@ export function recordSalesEvent(
 export type ShopifyOrderPayload = {
   id?: number | string;
   currency?: string;
+  subtotal_price?: string | number | null;
+  current_subtotal_price?: string | number | null;
+  total_price?: string | number | null;
+  /** Cart attributes copied onto the order; Welcly's widget sets `welcly_chat` when the shopper chats. */
+  note_attributes?: Array<{ name?: string; value?: string | null }>;
   line_items?: Array<{
     product_id?: number | string | null;
     price?: string | number | null;
@@ -83,9 +88,19 @@ export type ShopifyOrderPayload = {
   }>;
 };
 
+/** The chat conversation that tagged this order's cart, or null when the shopper never chatted. */
+export function chatTagOf(order: ShopifyOrderPayload) {
+  const tag = (order.note_attributes || []).find((a) => a?.name === "welcly_chat");
+  const value = String(tag?.value || "").trim();
+  return /^[0-9a-f-]{8,64}$/i.test(value) ? value : null;
+}
+
+const CURRENCY: Record<string, string> = { USD: "$", GBP: "£", EUR: "€", CAD: "CA$", AUD: "A$", NZD: "NZ$", INR: "₹", JPY: "¥", PKR: "Rs " };
+
 /**
- * Attributes a completed Shopify order when one or more purchased line items match
- * products added to cart through Welcly within the last 48 hours (zero shopper PII).
+ * Counts a completed Shopify order as a sale after chatting only when its cart was tagged by the
+ * widget during a chat (cart attribute `welcly_chat`). No guessing from product overlap: an order
+ * from someone who never chatted is never counted, and the same order is counted once.
  */
 export function attributeShopifyOrder(
   current: SetupState | undefined,
@@ -94,46 +109,29 @@ export function attributeShopifyOrder(
 ): { setup: SetupState; matched: boolean; attributedCents: number } {
   const setup: SetupState = { ...(current || {}) };
   const orderId = order.id != null ? String(order.id) : "";
-  const seenOrders = Array.isArray(setup.attributed_order_ids)
-    ? setup.attributed_order_ids
-    : [];
-  if (orderId && seenOrders.includes(orderId)) {
+  const seen = Array.isArray(setup.attributed_order_ids) ? setup.attributed_order_ids : [];
+  const conversation = chatTagOf(order);
+  if (!conversation || !orderId || seen.includes(orderId))
     return { setup, matched: false, attributedCents: 0 };
-  }
+  const cents = parsePriceCents(
+    String(order.current_subtotal_price ?? order.subtotal_price ?? order.total_price ?? ""),
+    null,
+  );
+  if (cents <= 0) return { setup, matched: false, attributedCents: 0 };
+  if (!setup.sales_currency && order.currency)
+    setup.sales_currency = CURRENCY[order.currency.toUpperCase()] || `${order.currency.toUpperCase()} `;
+  setup.chat_orders = (setup.chat_orders || 0) + 1;
+  setup.chat_revenue_cents = (setup.chat_revenue_cents || 0) + cents;
+  setup.attributed_order_ids = [...seen, orderId].slice(-200);
+  setup.attributed_orders = [
+    ...(setup.attributed_orders || []),
+    { id: orderId, cents, at: new Date(nowMs).toISOString(), conversation },
+  ].slice(-200);
+  return { setup, matched: true, attributedCents: cents };
+}
 
-  const cutoff = nowMs - ATTRIBUTION_WINDOW_MS;
-  const recent = (setup.recent_carted_ids || []).filter((item) => {
-    const ts = Date.parse(item.at);
-    return Number.isFinite(ts) && ts >= cutoff;
-  });
-  if (!recent.length) {
-    return { setup, matched: false, attributedCents: 0 };
-  }
-
-  const recentIds = new Set(recent.map((r) => r.id.replace(/^shopify-/, "")));
-  let attributedCents = 0;
-
-  for (const line of order.line_items || []) {
-    if (line.product_id == null) continue;
-    const pid = String(line.product_id).replace(/^shopify-/, "");
-    if (!recentIds.has(pid)) continue;
-    const unitCents = parsePriceCents(
-      line.price != null ? String(line.price) : null,
-      null,
-    );
-    const qty = Math.max(1, Math.min(99, Number(line.quantity) || 1));
-    attributedCents += unitCents * qty;
-  }
-
-  if (attributedCents <= 0) {
-    return { setup, matched: false, attributedCents: 0 };
-  }
-
-  setup.sales_orders = (setup.sales_orders || 0) + 1;
-  setup.sales_revenue_cents = (setup.sales_revenue_cents || 0) + attributedCents;
-  if (orderId) {
-    setup.attributed_order_ids = [...seenOrders, orderId].slice(-100);
-  }
-  setup.recent_carted_ids = recent;
-  return { setup, matched: true, attributedCents };
+/** Sales after chatting since a moment (for the weekly email). */
+export function attributedSince(setup: SetupState | undefined, sinceMs: number) {
+  const rows = (setup?.attributed_orders || []).filter((o) => Date.parse(o.at) >= sinceMs);
+  return { orders: rows.length, cents: rows.reduce((n, o) => n + (o.cents || 0), 0) };
 }

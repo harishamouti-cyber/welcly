@@ -1,9 +1,12 @@
 import { randomUUID } from "node:crypto";
+import { getShopSecrets } from "@/lib/secrets";
+import { sendChannelText } from "@/lib/channels";
 import { z } from "zod";
 import { getShop } from "@/lib/store";
 import {
   addKnowledgeDoc,
   getConversation,
+  getConversationMessages,
   saveConversationMessages,
   touchConversation,
 } from "@/lib/feature-store";
@@ -54,6 +57,24 @@ export async function POST(
     );
 
     const replyText = (data.reply || data.content || "").trim();
+    // A WhatsApp or Instagram conversation: the reply goes out on that app, first. If Meta refuses
+    // it (for example WhatsApp's 24-hour rule), nothing is saved and the owner sees why.
+    if (conversation.channel === "whatsapp" || conversation.channel === "instagram") {
+      const secrets = await getShopSecrets(shop.id);
+      const conn =
+        conversation.channel === "whatsapp" && secrets.whatsapp
+          ? { channel: "whatsapp" as const, accountId: secrets.whatsapp.phone_number_id, token: secrets.whatsapp.token }
+          : conversation.channel === "instagram" && secrets.instagram
+            ? { channel: "instagram" as const, accountId: secrets.instagram.account_id, token: secrets.instagram.token }
+            : null;
+      if (!conn || !conversation.channel_user)
+        throw new HttpError(400, `${conversation.channel === "whatsapp" ? "WhatsApp" : "Instagram"} is no longer connected. Reconnect it in Settings to reply.`);
+      try {
+        await sendChannelText(conn, conversation.channel_user, replyText);
+      } catch (error) {
+        throw new HttpError(400, error instanceof Error ? error.message : "Meta refused the message.");
+      }
+    }
     const shouldSaveKnowledge = data.save_to_knowledge ?? Boolean(data.reply);
     const shouldSendEmail = data.send_email ?? Boolean(data.reply);
 
@@ -66,17 +87,24 @@ export async function POST(
         created_at: new Date().toISOString(),
         conversation_id: id,
         unknown: false,
+        // Shown in the visitor's open chat as the shop team, live.
+        from_owner: true,
       },
     ]);
 
     let savedDocId: string | null = null;
     if (shouldSaveKnowledge && replyText.length >= 3) {
-      const question = (conversation.preview || "Shopper question").trim();
+      // The visitor's latest question is the one this reply answers.
+      const lastAsked = (await getConversationMessages(id))
+        .filter((m) => m.role === "user")
+        .at(-1)?.content;
+      const question = (lastAsked || conversation.preview || "Shopper question").trim();
       const doc = await addKnowledgeDoc({
         shopId: shop.id,
         kind: "qa",
-        title: question.slice(0, 120),
-        content: `Q: ${question}\nA: ${replyText}`,
+        title: question.slice(0, 160),
+        // Just the answer: the knowledge store adds the "Q:/A:" framing itself.
+        content: replyText,
       });
       savedDocId = doc.id;
     }
@@ -111,7 +139,11 @@ export async function POST(
       }
     }
 
-    await touchConversation(conversation.id, { needs_reply: false });
+    // The owner is now in the chat: for the next few minutes the chatbot steps aside.
+    await touchConversation(conversation.id, {
+      needs_reply: false,
+      owner_active_at: new Date().toISOString(),
+    });
 
     return Response.json({
       ok: true,

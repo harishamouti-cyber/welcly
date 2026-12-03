@@ -3,6 +3,8 @@ import { z } from "zod";
 import { getShop, saveLead } from "@/lib/store";
 import { body, failure, HttpError, limited, sameOrigin } from "@/lib/security";
 import { notifyOwner } from "@/lib/notify";
+import { notifyOwnerPhones } from "@/lib/push";
+import { appUrl } from "@/lib/config";
 import { dispatchShopEvent } from "@/lib/hooks";
 import {
   getConversation,
@@ -98,6 +100,20 @@ export async function POST(
         handoff_note: lead.note,
       });
     }
+    // Buzz the owner's phone: someone is waiting, with a link straight to the conversation.
+    await notifyOwnerPhones(shop.id, {
+      title:
+        kind === "handoff"
+          ? `${shop.name}: a visitor wants a person`
+          : kind === "visit"
+            ? `${shop.name}: visit request`
+            : `${shop.name}: new email lead`,
+      body: (lead.note || email).slice(0, 160),
+      url: conversation_id
+        ? `${appUrl}/dashboard/${shop.slug}/conversations/${conversation_id}`
+        : `${appUrl}/dashboard/${shop.slug}/leads`,
+      tag: conversation_id || lead.id,
+    }).catch(() => 0);
     return Response.json({ ok: true });
   } catch (error) {
     return failure(error);
