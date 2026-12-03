@@ -1,0 +1,23 @@
+name: Speed
+
+# After every deploy (each pull request preview and each release), ask the deployed site real
+# questions and fail if answers are slower than the limits in scripts/speed-check.mjs.
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+jobs:
+  speed:
+    if: github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/speed-check.mjs "$URL"
+        env:
+          URL: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}

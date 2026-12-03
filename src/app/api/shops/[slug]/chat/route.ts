@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { after } from "next/server";
 import { z } from "zod";
-import { getShop, getPages, consumeMessage } from "@/lib/store";
+import { getShop, consumeMessage } from "@/lib/store";
+import { pagesFor } from "@/lib/warm";
 import { answerQuestion, pausedReply } from "@/lib/answers";
 import { body, failure, HttpError, limited, sameOrigin } from "@/lib/security";
 import { dispatchShopEvent } from "@/lib/hooks";
@@ -28,6 +29,32 @@ function chunkWords(text: string): string[] {
   return out;
 }
 
+/**
+ * Wake-up ping, sent when a visitor hovers or opens the chat bubble: load this route's code, open
+ * the database connection and read the shop's pages now, so the first question skips all of it.
+ * No message is used and nothing is saved.
+ */
+const woke = new Map<string, number>();
+export async function GET(
+  _req: Request,
+  { params }: { params: Promise<{ slug: string }> },
+) {
+  const { slug } = await params;
+  const headers = { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" };
+  // Once per shop per server every 20 seconds is plenty; extra pings cost nothing.
+  if (!/^[a-z0-9-]{1,90}$/.test(slug) || (woke.get(slug) || 0) > Date.now() - 20_000)
+    return new Response(null, { status: 204, headers });
+  woke.set(slug, Date.now());
+  if (woke.size > 1000) woke.delete(woke.keys().next().value as string);
+  try {
+    const shop = await getShop(slug);
+    if (shop && !shop.paused) await pagesFor(shop);
+  } catch {
+    /* a failed warm-up only means the first question does the work */
+  }
+  return new Response(null, { status: 204, headers });
+}
+
 export async function POST(
   req: Request,
   { params }: { params: Promise<{ slug: string }> },
@@ -52,7 +79,7 @@ export async function POST(
     );
     if (shop.paused) return Response.json(pausedReply());
     // Start pages read, monthly allowance check, and prior conversation load in parallel.
-    const pagesPromise = getPages(shop.id);
+    const pagesPromise = pagesFor(shop);
     const [withinLimit, existingConv, priorMsgs] = await Promise.all([
       consumeMessage(shop),
       data.conversation_id

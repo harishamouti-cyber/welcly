@@ -1,3 +1,5 @@
+/** Hovering, focusing or touching the bubble loads the chat window early; the window then wakes
+ * the chat server (GET /api/shops/[slug]/chat), so the first question meets a warm server. */
 export async function GET() {
   const script = `(function(){
 var s=document.currentScript;if(!s)return;
@@ -21,6 +23,7 @@ function sendPage(){if(frame.src&&frame.contentWindow)frame.contentWindow.postMe
 function openChat(){dismiss();if(!frame.src)frame.src=frameSrc();frame.hidden=false;h.setAttribute('data-open','');sec.setAttribute('data-open','');btn.textContent='Close';btn.setAttribute('aria-expanded','true');frame.focus();sendPage();}
 function close(){frame.hidden=true;h.removeAttribute('data-open');sec.removeAttribute('data-open');btn.textContent='Ask '+bot;btn.setAttribute('aria-expanded','false');btn.focus();}
 btn.onclick=function(){if(!frame.hidden){close();return;}openChat();};
+function warm(){if(!frame.src)frame.src=frameSrc();}['pointerenter','focus','touchstart'].forEach(function(e){btn.addEventListener(e,warm,{passive:true});});
 sec.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
 window.addEventListener('popstate',sendPage);window.addEventListener('hashchange',sendPage);
 window.addEventListener('message',function(e){

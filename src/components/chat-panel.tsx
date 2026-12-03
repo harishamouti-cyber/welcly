@@ -86,6 +86,13 @@ export function ChatPanel({
     };
   }, []);
   const storageKey = `welcly-chat-${shop.slug}`;
+  // Wake the chat server as soon as the panel is on screen, so the first question is not slowed
+  // by a cold start. Uses no message and saves nothing.
+  useEffect(() => {
+    void fetch(`/api/shops/${shop.slug}/chat`, { method: "GET", cache: "no-store" }).catch(
+      () => {},
+    );
+  }, [shop.slug]);
   useEffect(() => {
     if (typeof window === "undefined" || example || initialAnswer || autoAsk)
       return;

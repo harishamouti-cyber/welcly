@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier --write src tests next.config.ts playwright.config.ts postcss.config.mjs package.json README.md",
     "eval": "node --import tsx scripts/eval-answers.ts",
+    "speed": "node scripts/speed-check.mjs",
     "eval:gate": "EVAL_MAX_MADE_UP=0 node --import tsx scripts/eval-answers.ts sites && EVAL_MAX_MADE_UP=0 node --import tsx scripts/eval-answers.ts holdout",
     "build:wordpress": "mkdir -p dist && cd integrations/wordpress && rm -f ../../dist/welcly-wordpress.zip && zip -qr ../../dist/welcly-wordpress.zip welcly"
   },
