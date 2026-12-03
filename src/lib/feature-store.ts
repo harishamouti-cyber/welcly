@@ -108,6 +108,7 @@ export async function touchConversation(
       | "handoff_note"
       | "visitor_lang"
       | "last_at"
+      | "owner_active_at"
     >
   >,
 ) {

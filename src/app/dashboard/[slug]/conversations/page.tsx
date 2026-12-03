@@ -8,6 +8,7 @@ import {
 } from "@/lib/feature-store";
 import { UnansweredQa } from "@/components/unanswered-qa";
 import { ConversationsInbox } from "@/components/conversations-inbox";
+import { PushToggle } from "@/components/push-toggle";
 import { groupQuestions } from "@/lib/group-questions";
 import { botName } from "@/lib/types";
 
@@ -83,6 +84,8 @@ export default async function ConversationsPage({
           </ol>
         </section>
       )}
+
+      <PushToggle slug={slug} />
 
       <UnansweredQa
         slug={slug}

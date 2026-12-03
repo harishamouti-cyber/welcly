@@ -4,6 +4,7 @@ import { getShop } from "@/lib/store";
 import {
   addKnowledgeDoc,
   getConversation,
+  getConversationMessages,
   saveConversationMessages,
   touchConversation,
 } from "@/lib/feature-store";
@@ -66,12 +67,18 @@ export async function POST(
         created_at: new Date().toISOString(),
         conversation_id: id,
         unknown: false,
+        // Shown in the visitor's open chat as the shop team, live.
+        from_owner: true,
       },
     ]);
 
     let savedDocId: string | null = null;
     if (shouldSaveKnowledge && replyText.length >= 3) {
-      const question = (conversation.preview || "Shopper question").trim();
+      // The visitor's latest question is the one this reply answers.
+      const lastAsked = (await getConversationMessages(id))
+        .filter((m) => m.role === "user")
+        .at(-1)?.content;
+      const question = (lastAsked || conversation.preview || "Shopper question").trim();
       const doc = await addKnowledgeDoc({
         shopId: shop.id,
         kind: "qa",
@@ -112,7 +119,11 @@ export async function POST(
       }
     }
 
-    await touchConversation(conversation.id, { needs_reply: false });
+    // The owner is now in the chat: for the next few minutes the chatbot steps aside.
+    await touchConversation(conversation.id, {
+      needs_reply: false,
+      owner_active_at: new Date().toISOString(),
+    });
 
     return Response.json({
       ok: true,

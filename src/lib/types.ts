@@ -252,6 +252,8 @@ export type ChatMessage = {
   created_at: string;
   conversation_id?: string | null;
   unknown?: boolean;
+  /** Written by the shop owner in Studio, not the chatbot. */
+  from_owner?: boolean;
 };
 export type ShopConversation = {
   id: string;
@@ -263,6 +265,12 @@ export type ShopConversation = {
   handoff_email: string | null;
   handoff_note: string | null;
   preview: string;
+  /** When the owner last replied in Studio; the chatbot steps aside while they are chatting. */
+  owner_active_at?: string | null;
+  /** The website widget (default), WhatsApp or Instagram. */
+  channel?: "web" | "whatsapp" | "instagram";
+  /** The visitor's id on that channel (a WhatsApp number or Instagram user id). */
+  channel_user?: string | null;
 };
 export type KnowledgeDoc = {
   id: string;

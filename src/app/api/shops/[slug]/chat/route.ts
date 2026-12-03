@@ -3,6 +3,9 @@ import { after } from "next/server";
 import { z } from "zod";
 import { getShop, consumeMessage } from "@/lib/store";
 import { pagesFor } from "@/lib/warm";
+import { ownerIsLive } from "@/lib/live";
+import { notifyOwnerPhones } from "@/lib/push";
+import { appUrl } from "@/lib/config";
 import { answerQuestion, pausedReply } from "@/lib/answers";
 import { body, failure, HttpError, limited, sameOrigin } from "@/lib/security";
 import { dispatchShopEvent } from "@/lib/hooks";
@@ -88,10 +91,10 @@ async function handleMessage(
     ),
   ]);
   if (shop.paused) return pausedReply() as Payload;
-  // Start pages read, monthly allowance check, and prior conversation load in parallel.
+  // Start the pages read, and load the earlier conversation, side by side.
   const pagesPromise = pagesFor(shop);
-  const [withinLimit, existingConv, priorMsgs] = await Promise.all([
-    consumeMessage(shop),
+  void pagesPromise.catch(() => {}); // an early return below must not leave it unhandled
+  const [existingConv, priorMsgs] = await Promise.all([
     data.conversation_id
       ? getConversation(shop.id, data.conversation_id)
       : Promise.resolve(null),
@@ -99,6 +102,39 @@ async function handleMessage(
       ? getConversationMessages(data.conversation_id)
       : Promise.resolve([]),
   ]);
+  // The owner is chatting with this visitor right now: pass the message on instead of answering.
+  if (existingConv && data.conversation_id && ownerIsLive(existingConv.owner_active_at)) {
+    const now = new Date().toISOString();
+    await saveConversationMessages([
+      {
+        id: randomUUID(),
+        shop_id: shop.id,
+        role: "user",
+        content: data.message,
+        created_at: now,
+        conversation_id: data.conversation_id,
+        unknown: false,
+      },
+    ]);
+    await touchConversation(data.conversation_id, { needs_reply: true, preview: existingConv.preview });
+    hooks.onConversation?.(data.conversation_id);
+    void notifyOwnerPhones(shop.id, {
+      title: `${shop.name}: new message`,
+      body: data.message,
+      url: `${appUrl}/dashboard/${shop.slug}/conversations/${data.conversation_id}`,
+      tag: data.conversation_id,
+    }).catch(() => {});
+    return {
+      content: `Sent to the ${shop.name} team. They are in this chat and will reply here.`,
+      sources: [],
+      unknown: false,
+      live: true,
+      conversation_id: data.conversation_id,
+    } as Payload;
+  }
+
+  // Only a message the chatbot will answer counts toward the monthly allowance.
+  const withinLimit = await consumeMessage(shop);
   const searchOnly = !withinLimit;
   if (searchOnly) {
     const period = new Date().toISOString().slice(0, 7);
@@ -177,7 +213,8 @@ async function handleMessage(
         shop_id: shop.id,
         role: "assistant",
         content: answer.content,
-        created_at: now,
+        // One millisecond later, so the question always sorts before its answer.
+        created_at: new Date(Date.parse(now) + 1).toISOString(),
         conversation_id: activeConversationId,
         unknown: false,
       },

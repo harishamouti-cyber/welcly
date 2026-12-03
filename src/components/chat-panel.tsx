@@ -22,7 +22,16 @@ type Message = {
   ask_contact?: boolean;
   assistant_message_id?: string;
   conversation_id?: string;
+  /** A reply typed by the shop team in Studio, delivered live. */
+  from_owner?: boolean;
+  /** The id of that reply, so it is shown once. */
+  owner_message_id?: string;
+  /** The team is in this chat; the chatbot passed the message on. */
+  live?: boolean;
 };
+
+/** How long the chat keeps checking for a reply from the shop team after a handoff. */
+const TEAM_WAIT_MS = 30 * 60 * 1000;
 export function ChatPanel({
   shop,
   example = false,
@@ -60,6 +69,8 @@ export function ChatPanel({
     [leadSent, setLeadSent] = useState(false),
     [leadBusy, setLeadBusy] = useState(false),
     [conversationId, setConversationId] = useState<string | null>(null),
+    // When the visitor handed over to a person: the chat checks for the team's reply until then + 30 min.
+    [teamWaitFrom, setTeamWaitFrom] = useState<number | null>(null),
     [pageUrl, setPageUrl] = useState<string | undefined>(undefined),
     [orderOpen, setOrderOpen] = useState(false),
     [orderBusy, setOrderBusy] = useState(false),
@@ -103,6 +114,7 @@ export function ChatPanel({
         messages?: Message[];
         conversationId?: string | null;
         savedAt?: number;
+        teamWaitFrom?: number | null;
       };
       if (
         saved.savedAt &&
@@ -113,6 +125,8 @@ export function ChatPanel({
         queueMicrotask(() => {
           setMessages(saved.messages!);
           if (saved.conversationId) setConversationId(saved.conversationId);
+          if (saved.teamWaitFrom && Date.now() - saved.teamWaitFrom < TEAM_WAIT_MS)
+            setTeamWaitFrom(saved.teamWaitFrom);
         });
       }
     } catch {
@@ -129,12 +143,62 @@ export function ChatPanel({
           messages: messages.slice(-24),
           conversationId,
           savedAt: Date.now(),
+          teamWaitFrom,
         }),
       );
     } catch {
       /* storage quota or private mode */
     }
-  }, [storageKey, example, messages, conversationId]);
+  }, [storageKey, example, messages, conversationId, teamWaitFrom]);
+
+  // Live handoff: while waiting for a person, check every few seconds (only while this chat is on
+  // screen) for replies the shop team wrote in Studio, and show each one once.
+  useEffect(() => {
+    if (example || !conversationId || !teamWaitFrom) return;
+    let stopped = false;
+    const tick = async () => {
+      if (stopped || document.visibilityState !== "visible") return;
+      if (Date.now() - teamWaitFrom > TEAM_WAIT_MS) {
+        setTeamWaitFrom(null);
+        return;
+      }
+      try {
+        const res = await fetch(`/api/shops/${shop.slug}/conversations/${conversationId}/live`, {
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          replies?: { id: string; content: string; created_at: string }[];
+        };
+        const replies = data.replies || [];
+        if (!replies.length) return;
+        setMessages((m) => {
+          const seen = new Set(m.map((x) => x.owner_message_id).filter(Boolean));
+          const fresh = replies.filter((r) => !seen.has(r.id));
+          if (!fresh.length) return m;
+          return [
+            ...m,
+            ...fresh.map((r) => ({
+              role: "assistant" as const,
+              content: r.content,
+              from_owner: true,
+              owner_message_id: r.id,
+            })),
+          ];
+        });
+        // A reply came in: keep the line open a while longer for the next one.
+        setTeamWaitFrom(Date.now());
+      } catch {
+        /* the next tick tries again */
+      }
+    };
+    void tick();
+    const timer = window.setInterval(() => void tick(), 5000);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+    };
+  }, [example, conversationId, teamWaitFrom, shop.slug]);
   const log = useRef<HTMLDivElement>(null),
     input = useRef<HTMLInputElement>(null);
   const id = useId();
@@ -162,6 +226,7 @@ export function ChatPanel({
     setMessages((m) => [...m, { role: "user", content: text }]);
     const applyFinal = (result: Omit<Message, "role"> & { error?: string }) => {
       if (result.conversation_id) setConversationId(result.conversation_id);
+      if (result.live) setTeamWaitFrom(Date.now());
       setMessages((m) => {
         const last = m[m.length - 1];
         if (
@@ -269,6 +334,7 @@ export function ChatPanel({
         if (finalPayload) {
           if (finalPayload.conversation_id)
             setConversationId(finalPayload.conversation_id);
+          if (finalPayload.live) setTeamWaitFrom(Date.now());
           setMessages((m) =>
             startedStream
               ? [...m.slice(0, -1), { ...finalPayload!, role: "assistant" }]
@@ -419,6 +485,8 @@ export function ChatPanel({
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
       setLeadSent(true);
+      // Someone at the shop may now reply right here in this chat.
+      if (conversationId && leadMode !== "booking") setTeamWaitFrom(Date.now());
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Your email could not be saved.",
@@ -520,9 +588,15 @@ export function ChatPanel({
         data-lenis-prevent
       >
         {messages.map((message, index) => (
-          <div className={`message ${message.role}`} key={index}>
+          <div
+            className={`message ${message.role}${message.from_owner ? " from-owner" : ""}`}
+            key={message.owner_message_id || index}
+          >
+            {message.from_owner ? (
+              <span className="message-who">{shop.name} team</span>
+            ) : null}
             <span className="sr-only">
-              {message.role === "user" ? "You" : shop.bot_name || "Mae"}:{" "}
+              {message.role === "user" ? "You" : message.from_owner ? `${shop.name} team` : shop.bot_name || "Mae"}:{" "}
             </span>
             <p>{message.content}</p>
             {message.slots?.length ? (

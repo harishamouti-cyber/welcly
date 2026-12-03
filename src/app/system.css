@@ -575,3 +575,30 @@ body {
 .sample-shop :is(.sample-notice, .sample-header nav) {
   font-size: 12px;
 }
+
+/* Live handoff: a reply from the shop team, set apart from the chatbot's answers. */
+.chat-panel .message.assistant.from-owner {
+  border-color: color-mix(in srgb, var(--shop-color, var(--accent)) 45%, transparent);
+  background: color-mix(in srgb, var(--shop-color, var(--accent)) 6%, #fff);
+}
+.chat-panel .message-who {
+  display: block;
+  margin: 0 0 4px 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute, #6e6e73);
+}
+.owner-reply .check,
+.push-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.push-toggle {
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.live-note {
+  margin-top: 24px;
+}
