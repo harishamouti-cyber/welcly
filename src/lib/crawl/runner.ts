@@ -21,6 +21,7 @@ import {
   urlExcluded,
   CRAWL_BATCH_SIZE,
   crawlPageCap,
+  isPdfUrl,
 } from "./discover";
 import { readViaJina } from "./jina";
 
@@ -178,11 +179,45 @@ export function isPasswordGate(text: string, url = "") {
   );
 }
 
+/** At most this many PDFs per site: menus, size guides and price lists, not whole catalogues. */
+export const MAX_SITE_PDFS = 10;
+
+/** A PDF on the shop's own site, read like a page. Its title is the file name, tidied. */
+async function fetchPdfPage(href: string, host: string, shopId: string): Promise<SourcePage | null> {
+  try {
+    const fetched = await fetchPublicWithUrl(new URL(href), host, 0, "application/pdf");
+    if (!fetched.bytes?.length) return null;
+    const { pdfText } = await import("@/lib/pdf");
+    const { text } = await pdfText(fetched.bytes);
+    const clean = text.slice(0, 26000);
+    if (clean.length < 40) return null;
+    const file = decodeURIComponent(fetched.finalUrl.pathname.split("/").pop() || "Document")
+      .replace(/\.pdf$/i, "")
+      .replace(/[-_]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    return {
+      id: randomUUID(),
+      shop_id: shopId,
+      url: fetched.finalUrl.href,
+      title: `${file.charAt(0).toUpperCase()}${file.slice(1)} (PDF)`.slice(0, 160),
+      text: clean,
+      fetched_at: new Date().toISOString(),
+    };
+  } catch {
+    return null;
+  }
+}
+
 async function fetchPage(
   href: string,
   host: string,
   shopId: string,
-): Promise<{ page: SourcePage; catalog: CatalogItem[] } | null> {
+): Promise<{ page: SourcePage; catalog: CatalogItem[]; pdfLinks?: string[] } | null> {
+  if (isPdfUrl(href)) {
+    const page = await fetchPdfPage(href, host, shopId);
+    return page ? { page, catalog: [] } : null;
+  }
   try {
     const fetched = await fetchPublicWithUrl(new URL(href), host);
     let page = extractReadable(fetched.body, fetched.finalUrl.href);
@@ -205,6 +240,17 @@ async function fetchPage(
         return og ? [og] : [];
       })(),
     );
+    // PDFs this page links to on the same site (a size guide on a product page, a menu).
+    const pdfLinks = page.links
+      .map((l) => {
+        try {
+          return new URL(l.href, fetched.finalUrl).href.split("#")[0];
+        } catch {
+          return "";
+        }
+      })
+      .filter((u) => u && isPdfUrl(u) && new URL(u).hostname.replace(/^www\./, "") === host.replace(/^www\./, ""))
+      .slice(0, 5);
     return {
       page: {
         id: randomUUID(),
@@ -215,6 +261,7 @@ async function fetchPage(
         fetched_at: fetchedAt,
       },
       catalog,
+      pdfLinks,
     };
   } catch {
     return null;
@@ -434,6 +481,13 @@ export async function continueCrawl(opts: {
       have.add(result.page.url);
       pages.push(result.page);
       newCatalog.push(...result.catalog);
+      // Queue linked PDFs, up to the per-site limit and the page cap.
+      for (const pdf of result.pdfLinks || []) {
+        const pdfCount = [...have, ...queue].filter(isPdfUrl).length;
+        if (pdfCount >= MAX_SITE_PDFS || have.size + queue.length >= cap) break;
+        if (!have.has(pdf) && !queue.includes(pdf) && !urlExcluded(pdf, opts.excluded))
+          queue.push(pdf);
+      }
     }
   }
 

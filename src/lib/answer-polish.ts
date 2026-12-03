@@ -1,3 +1,4 @@
+import { questionLanguage } from "./search-terms";
 /** Small, testable steps applied to every answer after it is made. */
 
 /** Removes all emojis, flags, and pictographic symbols from a reply. */
@@ -140,7 +141,17 @@ export function withTextFragment(url: string, quote: string) {
   return `${url}#:~:text=${text}`;
 }
 
-export type VisitorLanguage = "Urdu" | "Arabic" | "Hindi";
+export type VisitorLanguage =
+  | "Urdu"
+  | "Arabic"
+  | "Hindi"
+  | "Spanish"
+  | "French"
+  | "German"
+  | "Portuguese"
+  | "Italian"
+  | "Turkish"
+  | "Dutch";
 
 const STRINGS: Record<VisitorLanguage, { decline: string; prefix: string; unsure: string }> = {
   Urdu: {
@@ -158,14 +169,49 @@ const STRINGS: Record<VisitorLanguage, { decline: string; prefix: string; unsure
     prefix: "हमारी वेबसाइट पर यह लिखा है (अंग्रेज़ी में):",
     unsure: "अगर इससे जवाब नहीं मिला, तो अपना ईमेल छोड़ दें।",
   },
+  Spanish: {
+    decline: "Esa información no está en nuestra web. Déjanos tu correo y la tienda te responderá.",
+    prefix: "Esto es lo que dice nuestra web (en inglés):",
+    unsure: "Si esto no responde a tu pregunta, déjanos tu correo.",
+  },
+  French: {
+    decline: "Cette information ne figure pas sur notre site. Laissez votre e-mail et la boutique vous répondra.",
+    prefix: "Voici ce qu’indique notre site (en anglais) :",
+    unsure: "Si cela ne répond pas à votre question, laissez votre e-mail.",
+  },
+  German: {
+    decline: "Diese Information steht nicht auf unserer Website. Hinterlassen Sie Ihre E-Mail-Adresse, dann antwortet Ihnen der Shop.",
+    prefix: "Das steht auf unserer Website (auf Englisch):",
+    unsure: "Falls das Ihre Frage nicht beantwortet, hinterlassen Sie Ihre E-Mail-Adresse.",
+  },
+  Portuguese: {
+    decline: "Essa informação não está no nosso site. Deixe seu e-mail e a loja vai responder.",
+    prefix: "Isto é o que diz o nosso site (em inglês):",
+    unsure: "Se isso não responder à sua pergunta, deixe seu e-mail.",
+  },
+  Italian: {
+    decline: "Questa informazione non è sul nostro sito. Lascia la tua email e il negozio ti risponderà.",
+    prefix: "Ecco cosa dice il nostro sito (in inglese):",
+    unsure: "Se questo non risponde alla tua domanda, lascia la tua email.",
+  },
+  Turkish: {
+    decline: "Bu bilgi web sitemizde yok. E-posta adresinizi bırakın, mağaza size yanıt versin.",
+    prefix: "Web sitemizde şöyle yazıyor (İngilizce):",
+    unsure: "Bu sorunuzu yanıtlamadıysa e-posta adresinizi bırakın.",
+  },
+  Dutch: {
+    decline: "Die informatie staat niet op onze website. Laat je e-mailadres achter, dan antwoordt de winkel je.",
+    prefix: "Dit staat op onze website (in het Engels):",
+    unsure: "Beantwoordt dit je vraag niet? Laat dan je e-mailadres achter.",
+  },
 };
 
 export function visitorLanguage(text: string): VisitorLanguage | null {
-  if (/[ऀ-ॿ]/.test(text)) return "Hindi";
-  if (/[؀-ۿ]/.test(text))
-    return /[ٹڈڑںےۓہھگچپژک]/.test(text) || /(کیا|ہے|ہیں|آپ|میں|نہیں)/.test(text) ? "Urdu" : "Arabic";
-  return null;
+  const lang = questionLanguage(text);
+  return lang && lang in STRINGS ? (lang as VisitorLanguage) : null;
 }
+
+const LATIN: ReadonlySet<VisitorLanguage> = new Set(["Spanish", "French", "German", "Portuguese", "Italian", "Turkish", "Dutch"]);
 
 /** Mostly Latin letters: an English answer taken straight from the page text. */
 export function looksEnglish(text: string) {
@@ -183,7 +229,12 @@ export function localizeFallback(
   lang: VisitorLanguage | null,
   unsure = false,
 ) {
-  if (!lang || !looksEnglish(answer.content)) return answer.content;
+  if (!lang) return answer.content;
+  // Only English page text gets the note; a reply already in the visitor's language is left alone.
+  const english = LATIN.has(lang)
+    ? answer.unknown || questionLanguage(answer.content) === "English"
+    : looksEnglish(answer.content);
+  if (!english) return answer.content;
   const s = STRINGS[lang];
   if (answer.unknown) return s.decline;
   return `${s.prefix}\n${answer.content}${unsure ? `\n\n${s.unsure}` : ""}`;

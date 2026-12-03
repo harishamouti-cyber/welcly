@@ -35,6 +35,15 @@ export function urlExcluded(href: string, patterns?: string[]) {
 const SKIP =
   /\/(cart|checkout|account|login|signin|register|wishlist|admin|cdn\/|assets\/|\.jpg|\.png|\.gif|\.webp|\.svg|\.css|\.js|\.pdf)(\?|$)/i;
 
+/** PDFs on the shop's own site (menus, size guides, price lists) are read like pages. */
+export function isPdfUrl(href: string) {
+  try {
+    return /\.pdf$/i.test(new URL(href).pathname);
+  } catch {
+    return false;
+  }
+}
+
 export function scoreUrl(href: string) {
   try {
     const path = new URL(href).pathname.toLowerCase();
@@ -145,12 +154,14 @@ function uniqueCap(urls: string[], cap: number) {
       }
     })
     .filter(Boolean)
-    .filter((u) => !SKIP.test(u))
+    .filter((u) => isPdfUrl(u) || !SKIP.test(u))
     .map((u) => ({ u, s: scoreUrl(u) }))
     .sort((a, b) => b.s - a.s);
   const out: string[] = [];
+  let pdfs = 0;
   for (const item of scored) {
     if (seen.has(item.u)) continue;
+    if (isPdfUrl(item.u) && ++pdfs > 10) continue; // a few menus and guides, not whole archives
     seen.add(item.u);
     out.push(item.u);
     if (out.length >= cap) break;

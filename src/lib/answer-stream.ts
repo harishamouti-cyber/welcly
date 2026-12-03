@@ -15,9 +15,49 @@ export function quoteInChunk(quote: string, content: string) {
   return q.length >= 12 && squash(content).includes(q);
 }
 
+/**
+ * True when the answer has a number that is not on the pages. The same number written the way
+ * another language writes it still counts as on the pages: "4pm" may be "16 Uhr" or "16:00",
+ * and "3.40" may be "3,40".
+ */
 export function inventedNumber(answer: string, blob: string) {
   const hay = squash(blob);
-  return (answer.match(/\d+(?:[.,]\d+)?/g) || []).some((n) => !hay.includes(n));
+  // Whole numbers only: "3" is not on a page just because "£3.40" is. Thousands separators and
+  // decimal commas are read the same way on both sides ("1,200" = "1200", "3,40" = "3.40").
+  const norm = (n: string) => {
+    const t = n.replace(/(\d)[,.](?=\d{3}(?!\d))/g, "$1");
+    return t.replace(",", ".");
+  };
+  const NUM = /\d+(?:[.,]\d+)*/g;
+  const onPage = new Set<string>();
+  for (const n of hay.match(NUM) || []) {
+    const v = norm(n);
+    onPage.add(v);
+    const whole = v.match(/^(\d+)\.0+$/); // "£12.00" also allows "£12"
+    if (whole) onPage.add(whole[1]);
+  }
+  // The same time written another way: "4pm" may be "16 Uhr", "16:00" or "16.00".
+  const times = new Set<string>();
+  for (const m of hay.matchAll(/\b(\d{1,2})(?:[:.](\d{2}))?\s?(am|pm|a\.m\.|p\.m\.)/gi)) {
+    const h = Number(m[1]);
+    const pm = /^p/i.test(m[3]);
+    times.add(String(pm && h < 12 ? h + 12 : !pm && h === 12 ? 0 : h));
+    times.add(String(h));
+    if (h < 10) times.add(`0${h}`);
+    times.add(m[2] || "00");
+  }
+  // 24-hour times already on the page ("16:00") count as well.
+  for (const m of hay.matchAll(/\b(\d{1,2}):(\d{2})\b/g)) {
+    times.add(String(Number(m[1])));
+    times.add(m[2]);
+  }
+  return (answer.match(NUM) || []).some((raw) => {
+    const n = norm(raw);
+    if (onPage.has(n) || onPage.has(n.replace(/\.0+$/, ""))) return false;
+    if (times.has(n)) return false;
+    const clock = n.match(/^(\d{1,2})\.(\d{2})$/) || raw.match(/^(\d{1,2})[,.:](\d{2})$/);
+    return !(clock && times.has(String(Number(clock[1]))) && times.has(clock[2]));
+  });
 }
 
 type Chunk = { page_id: string; content: string };

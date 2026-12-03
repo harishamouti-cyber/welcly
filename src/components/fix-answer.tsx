@@ -11,7 +11,7 @@ export function FixAnswer({ slug, question, current }: { slug: string; question:
   if (saved)
     return (
       <p className="fix-answer-done small" role="status">
-        Saved. This answer is used from now on.
+        Saved. It is used from now on for this question, the same question in other words, and in any language.
       </p>
     );
 
