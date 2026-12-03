@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { getPages, getShop, removePage, updateShop } from "@/lib/store";
+import { forgetPages } from "@/lib/warm";
 import { body, failure, HttpError, limited, requireOwner, sameOrigin } from "@/lib/security";
 
 export const runtime = "nodejs";
@@ -21,6 +22,7 @@ export async function DELETE(req: Request, ctx: { params: Promise<{ slug: string
     if (path !== "/" && !excluded.includes(path) && excluded.length < 100)
       await updateShop(shop.id, { excluded_paths: [...excluded, path] });
     await removePage(shop.id, page.id);
+    forgetPages(shop.id);
     return Response.json({ ok: true, excluded: path });
   } catch (error) {
     return failure(error);
