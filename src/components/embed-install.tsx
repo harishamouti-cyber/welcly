@@ -10,54 +10,54 @@ const PLATFORMS = [
     id: "shopify",
     label: "Shopify",
     steps: [
-      "In Shopify admin, open Online Store → Themes → Edit code.",
-      "Open theme.liquid (or turn on the Welcly App Embed block once installed).",
-      "Paste the embed snippet just before </body>, then save.",
+      "In Shopify admin, open Online Store › Themes.",
+      "Next to your current theme, open the ⋯ menu › Edit code, then open layout/theme.liquid.",
+      "Paste the snippet on the line just above </body>, then Save.",
     ],
   },
   {
     id: "wordpress",
     label: "WordPress / Woo",
     steps: [
-      "Install the lightweight Welcly WordPress plugin (or open a header/footer plugin).",
-      "Paste the embed snippet before </body> on every page.",
-      "Clear your page cache and reload. WooCommerce products sync automatically.",
+      "Download the plugin below. It is made for this chatbot.",
+      "In WordPress, open Plugins › Add New › Upload Plugin, choose the zip, then Install Now.",
+      "Click Activate. Clear your cache plugin if you use one, then reload your site.",
     ],
   },
   {
     id: "webflow",
     label: "Webflow",
     steps: [
-      "Open Project Settings → Custom Code.",
-      "Paste the embed snippet into the Footer Code box.",
-      "Save changes and publish your site.",
+      "Open Site settings › Custom code (needs a paid site plan).",
+      "Paste the snippet into Footer code.",
+      "Save changes, then Publish your site.",
     ],
   },
   {
     id: "wix",
     label: "Wix",
     steps: [
-      "Open Settings → Custom Code (or Tracking & Analytics).",
-      "Add a new code snippet that loads on all pages.",
-      "Paste the embed snippet and place it in the body end.",
+      "In your site dashboard, open Settings › Custom code (needs a Premium plan and a connected domain).",
+      "Click + Add Custom Code and paste the snippet.",
+      "Choose All pages, Load code once, place it in Body - end, then Apply.",
     ],
   },
   {
     id: "squarespace",
     label: "Squarespace",
     steps: [
-      "Go to Settings → Advanced → Code Injection.",
-      "Paste the embed snippet into the Footer box.",
-      "Save, then visit your live site to confirm the bubble.",
+      "Open Settings › Advanced › Code Injection (in newer accounts: Website › Pages › Custom code › Code Injection).",
+      "Paste the snippet into the Footer box (needs a Core plan or higher).",
+      "Save, then open your live site to see the bubble.",
     ],
   },
   {
     id: "html",
     label: "Plain HTML",
     steps: [
-      "Open the HTML template that wraps your storefront.",
-      "Paste the embed snippet just before </body>.",
-      "Deploy or refresh. The chatbot bubble appears in the chosen corner.",
+      "Open the HTML template that wraps your pages.",
+      "Paste the snippet just before </body>.",
+      "Deploy or refresh. The bubble appears in the chosen corner.",
     ],
   },
 ] as const;
@@ -133,6 +133,16 @@ export function EmbedInstall({
               <li key={step}>{step}</li>
             ))}
           </ol>
+          {platform === "wordpress" ? (
+            <p>
+              <a className="btn" href={`/api/shops/${slug}/wordpress-plugin`} download>
+                Download the WordPress plugin
+              </a>
+            </p>
+          ) : null}
+          {platform === "wordpress" ? (
+            <p className="small muted">Prefer pasting code? Use the snippet below in a header and footer plugin.</p>
+          ) : null}
           <CopyBox text={snippet} label="Copy embed code" />
           <p className="small muted">
             Paste just before <code>&lt;/body&gt;</code>. The bubble appears in
