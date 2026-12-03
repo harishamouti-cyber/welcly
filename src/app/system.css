@@ -754,3 +754,55 @@ body {
     opacity: 0.55;
   }
 }
+
+/* Security page */
+.two-step-qr {
+  display: block;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px;
+}
+.activity-log {
+  margin: 32px 0;
+}
+.activity-log ol {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.activity-log li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Returning visitors */
+.chat-panel .remember-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 0 12px 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line, #e8e6e1);
+  border-radius: 12px;
+  background: #fff;
+  font-size: 13px;
+}
+.chat-panel .remember-ask span {
+  flex: 1 1 200px;
+  color: var(--ink, #1d1d1f);
+}
+.chat-panel .remember-ask .btn {
+  min-height: 32px;
+  padding: 6px 14px;
+}
+.chat-panel .forget-me {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 12px;
+}

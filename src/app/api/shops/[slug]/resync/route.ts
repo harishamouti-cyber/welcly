@@ -1,3 +1,4 @@
+import { recordAudit } from "@/lib/audit";
 import { randomBytes } from "node:crypto";
 import { DEMO_SITE_URL } from "@/lib/demo";
 import { after } from "next/server";
@@ -111,6 +112,7 @@ export async function POST(
       });
     }
 
+    await recordAudit(shop, "site.reread", { pages: result.done });
     return Response.json({
       ok: true,
       status: result.finished ? "ready" : "running",

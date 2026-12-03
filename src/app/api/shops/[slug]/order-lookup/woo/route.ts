@@ -1,3 +1,4 @@
+import { recordAudit } from "@/lib/audit";
 import { z } from "zod";
 import { getShop, updateShop } from "@/lib/store";
 import { body, failure, HttpError, limited, requireOwner, sameOrigin } from "@/lib/security";
@@ -64,6 +65,7 @@ export async function PUT(req: Request, ctx: Ctx) {
     }
     await setShopSecret(shop.id, "woo", creds);
     await updateShop(shop.id, { order_lookup_enabled: true });
+    await recordAudit(shop, "orders.connected", { platform: "woocommerce", site });
     return Response.json({ ok: true, connected: true, enabled: true, site });
   } catch (error) {
     return failure(error);
@@ -77,6 +79,7 @@ export async function DELETE(req: Request, ctx: Ctx) {
     const shop = await owned(ctx);
     await setShopSecret(shop.id, "woo", null);
     if (!shop.shopify_domain) await updateShop(shop.id, { order_lookup_enabled: false });
+    await recordAudit(shop, "orders.disconnected", { platform: "woocommerce" });
     return Response.json({ ok: true, connected: false });
   } catch (error) {
     return failure(error);

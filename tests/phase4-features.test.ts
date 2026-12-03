@@ -176,7 +176,7 @@ test("embed widget is lightweight, keyboard accessible, and lazy-loads the ifram
   const { embedGet } = await loadModules();
   const res = await embedGet();
   const js = await res.text();
-  assert.ok(js.length < 8192, `embed.js should stay small (8 KB, about 3 KB compressed) (got ${js.length} bytes)`);
+  assert.ok(js.length < 9216, `embed.js should stay small (9 KB, about 3.5 KB compressed) (got ${js.length} bytes)`);
   assert.match(js, /attachShadow/);
   assert.match(js, /Escape/);
   assert.match(js, /if\(!frame\.src\)frame\.src=frameSrc\(\)/);

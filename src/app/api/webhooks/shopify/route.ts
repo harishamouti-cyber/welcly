@@ -6,7 +6,8 @@ import {
   applyShopifyProductWebhook,
   verifyShopifyWebhookHmac,
 } from "@/lib/shopify-oauth";
-import { attributeShopifyOrder, type ShopifyOrderPayload } from "@/lib/revenue";
+import { attributeShopifyOrder, chatTagOf, type ShopifyOrderPayload } from "@/lib/revenue";
+import { getConversation, touchConversation } from "@/lib/feature-store";
 import { adminDb } from "@/lib/supabase";
 import { hasDatabase } from "@/lib/config";
 import { logEvent } from "@/lib/log";
@@ -76,6 +77,13 @@ export async function POST(req: Request) {
     }
 
     if (topic === "orders/create") {
+      // The shopper who chatted bought: no follow-up email for their cart.
+      const chatId = chatTagOf(payload as ShopifyOrderPayload);
+      // Only this shop's own conversation (the tag comes from the shopper's browser).
+      const chat = chatId ? await getConversation(shop.id, chatId).catch(() => null) : null;
+      if (chat) {
+        await touchConversation(chat.id, { converted_at: new Date().toISOString(), cart: null }).catch(() => {});
+      }
       const { setup, matched, attributedCents } = attributeShopifyOrder(
         shop.setup,
         payload as ShopifyOrderPayload,

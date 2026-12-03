@@ -32,6 +32,13 @@ jobs:
             echo "Attempt $attempt failed"; cat health.json 2>/dev/null || true; sleep 20
           done
           exit 1
+      - name: Abandoned-cart emails (hourly, when CRON_SECRET is set)
+        if: github.event.schedule != '37 */6 * * *'
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "CRON_SECRET not set; Vercel sends these once a day."; exit 0; fi
+          curl -fsS --max-time 60 -H "Authorization: Bearer $CRON_SECRET" "$SITE/api/cron/carts"
       - uses: actions/checkout@v4
         if: github.event_name == 'workflow_dispatch' || github.event.schedule == '37 */6 * * *'
       - uses: actions/setup-node@v4

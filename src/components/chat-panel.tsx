@@ -30,7 +30,30 @@ type Message = {
   live?: boolean;
   /** The visitor's own photo, shown in their bubble (never saved). */
   photo?: string;
+  /** "Welcome back" greeting from this device's memory (with a Forget me link). */
+  welcome_back?: boolean;
 };
+
+/** Returning visitors: kept only in this browser, only after the visitor said yes. */
+const MEMORY_MIN_MS = 30 * 60 * 1000;
+const MEMORY_MAX_MS = 30 * 24 * 3600 * 1000;
+type Remembered = { items: CatalogItem[]; at: number };
+const memoryKeys = (slug: string) => ({ choice: `welcly-remember-${slug}`, data: `welcly-memory-${slug}` });
+function readStore(key: string) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function writeStore(key: string, value: string | null) {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch {
+    /* storage blocked: nothing is remembered */
+  }
+}
 
 /** A photo the visitor attached: read on the server while they type. */
 type Attached = {
@@ -108,6 +131,8 @@ export function ChatPanel({
     // When the visitor handed over to a person: the chat checks for the team's reply until then + 30 min.
     [teamWaitFrom, setTeamWaitFrom] = useState<number | null>(null),
     [attached, setAttached] = useState<Attached | null>(null),
+    // Ask once per visit whether to remember what they looked at (returning visitors).
+    [rememberAsk, setRememberAsk] = useState(false),
     [pageUrl, setPageUrl] = useState<string | undefined>(undefined),
     [orderOpen, setOrderOpen] = useState(false),
     [orderBusy, setOrderBusy] = useState(false),
@@ -188,6 +213,81 @@ export function ChatPanel({
       /* storage quota or private mode */
     }
   }, [storageKey, example, messages, conversationId, teamWaitFrom]);
+
+  // Returning visitor who said yes last time: open with what they looked at, from this device.
+  useEffect(() => {
+    if (example || initialAnswer || autoAsk || shop.remember_visitors === false) return;
+    const keys = memoryKeys(shop.slug);
+    if (readStore(keys.choice) !== "yes") return;
+    try {
+      const restored = sessionStorage.getItem(storageKey);
+      if (restored) return; // the same visit: the chat is already restored
+    } catch {
+      /* no session storage */
+    }
+    let memory: Remembered | null = null;
+    try {
+      memory = JSON.parse(readStore(keys.data) || "null");
+    } catch {
+      memory = null;
+    }
+    const age = memory ? Date.now() - memory.at : 0;
+    if (!memory?.items?.length || age < MEMORY_MIN_MS || age > MEMORY_MAX_MS) return;
+    const first = memory.items[0];
+    queueMicrotask(() =>
+      setMessages((m) =>
+        m.length <= 1
+          ? [
+              {
+                role: "assistant",
+                content: `Welcome back to ${shop.name}. Still thinking about the ${first.title}?`,
+                cards: memory!.items.slice(0, 2),
+                welcome_back: true,
+              },
+            ]
+          : m,
+      ),
+    );
+  }, [example, initialAnswer, autoAsk, shop.remember_visitors, shop.slug, shop.name, storageKey]);
+
+  // After the visitor sees products: remember them if they said yes, or ask once per visit.
+  useEffect(() => {
+    if (example || shop.remember_visitors === false) return;
+    const last = [...messages].reverse().find((m) => m.role === "assistant" && m.cards?.some((c) => c.kind === "product"));
+    if (!last || last.welcome_back) return;
+    const keys = memoryKeys(shop.slug);
+    const choice = readStore(keys.choice);
+    if (choice === "yes") {
+      const items = (last.cards || []).filter((c) => c.kind === "product").slice(0, 2);
+      writeStore(keys.data, JSON.stringify({ items, at: Date.now() } satisfies Remembered));
+    } else if (choice !== "no") {
+      queueMicrotask(() => setRememberAsk(true));
+    }
+  }, [messages, example, shop.remember_visitors, shop.slug]);
+
+  function decideRemember(yes: boolean) {
+    const keys = memoryKeys(shop.slug);
+    writeStore(keys.choice, yes ? "yes" : "no");
+    if (yes) {
+      const last = [...messages].reverse().find((m) => m.role === "assistant" && m.cards?.some((c) => c.kind === "product"));
+      const items = (last?.cards || []).filter((c) => c.kind === "product").slice(0, 2);
+      if (items.length) writeStore(keys.data, JSON.stringify({ items, at: Date.now() } satisfies Remembered));
+    }
+    setRememberAsk(false);
+  }
+
+  function forgetMe() {
+    const keys = memoryKeys(shop.slug);
+    writeStore(keys.data, null);
+    writeStore(keys.choice, "no");
+    setMessages((m) =>
+      m.map((x) =>
+        x.welcome_back
+          ? { role: "assistant", content: "Done. Nothing is remembered on this device any more. What can I help you with?" }
+          : x,
+      ),
+    );
+  }
 
   // On a Shopify store, tell the page this shopper chatted, so it can tag their cart. Orders from
   // tagged carts are counted as sales after chatting (and nothing else is).
@@ -578,6 +678,15 @@ export function ChatPanel({
       setLeadSent(true);
       // Someone at the shop may now reply right here in this chat.
       if (conversationId && leadMode !== "booking") setTeamWaitFrom(Date.now());
+      // The shopper agreed to be contacted: the shop's page may now report their cart, so the
+      // shop can send one helpful email if they leave items behind (only if the owner turned it on).
+      if (conversationId && !example && window.parent !== window) {
+        try {
+          window.parent.postMessage({ welclyConsent: conversationId }, "*");
+        } catch {
+          /* not on a shop page */
+        }
+      }
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Your email could not be saved.",
@@ -694,6 +803,11 @@ export function ChatPanel({
               <img className="message-photo" src={message.photo} alt="Photo you sent" />
             ) : null}
             <p>{message.content}</p>
+            {message.welcome_back ? (
+              <button type="button" className="text-button forget-me" onClick={forgetMe}>
+                Forget me on this device
+              </button>
+            ) : null}
             {message.slots?.length ? (
               <div className="slot-picks">
                 {message.slots.map((slot) => (
@@ -1089,6 +1203,17 @@ export function ChatPanel({
           {error}
         </p>
       )}
+      {rememberAsk ? (
+        <div className="remember-ask" role="group" aria-label="Remember this device">
+          <span>Remember what you looked at on this device, so I can pick up next time?</span>
+          <button type="button" className="btn secondary" onClick={() => decideRemember(true)}>
+            Yes
+          </button>
+          <button type="button" className="text-button" onClick={() => decideRemember(false)}>
+            No thanks
+          </button>
+        </div>
+      ) : null}
       {attached ? (
         <div className={`photo-chip is-${attached.state}`} role="status" aria-live="polite">
           {/* eslint-disable-next-line @next/next/no-img-element */}
