@@ -13,6 +13,7 @@ import { groupQuestions } from "@/lib/group-questions";
 import { getPages } from "@/lib/store";
 import { answeredByOwner, faqSuggestions } from "@/lib/faq";
 import { FaqSuggestions } from "@/components/faq-suggestions";
+import { ProductQaPanel } from "@/components/product-qa-panel";
 import { botName } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -113,6 +114,8 @@ export default async function ConversationsPage({
       />
 
       <FaqSuggestions items={faq} siteUrl={shop.site_url} />
+
+      <ProductQaPanel slug={slug} />
 
       <ConversationsInbox
         slug={slug}

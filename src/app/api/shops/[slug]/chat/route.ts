@@ -6,6 +6,7 @@ import { pagesFor } from "@/lib/warm";
 import { ownerIsLive } from "@/lib/live";
 import { VISITOR_LIMITS, hasNoWords, isRepeat, shopFlooded } from "@/lib/abuse";
 import { photoDescription, photoQuestion } from "@/lib/photo";
+import { recordProductQuestion } from "@/lib/product-qa";
 import { notifyOwnerPhones } from "@/lib/push";
 import { appUrl } from "@/lib/config";
 import { answerQuestion, pausedReply } from "@/lib/answers";
@@ -232,6 +233,25 @@ async function handleMessage(
     ),
     conversationPromise,
   ]);
+  // An answer about exactly one product: keep the question for that product's page (the owner
+  // approves before anything is shown). Photo questions are left out (their text is generated).
+  const products = (answer.cards || []).filter((c) => c.kind === "product");
+  if (!answer.unknown && !photo && products.length === 1) {
+    const item = products[0];
+    const save = () =>
+      recordProductQuestion({
+        shopId: shop.id,
+        productUrl: item.url,
+        productTitle: item.title,
+        question: data.message,
+        answer: answer.content,
+      });
+    try {
+      after(save);
+    } catch {
+      void save();
+    }
+  }
   const now = new Date().toISOString();
   const userMessageId = randomUUID();
   const assistantMessageId = randomUUID();
