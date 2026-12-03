@@ -5,6 +5,7 @@ import { getShop, consumeMessage } from "@/lib/store";
 import { pagesFor } from "@/lib/warm";
 import { ownerIsLive } from "@/lib/live";
 import { VISITOR_LIMITS, hasNoWords, isRepeat, shopFlooded } from "@/lib/abuse";
+import { photoDescription, photoQuestion } from "@/lib/photo";
 import { notifyOwnerPhones } from "@/lib/push";
 import { appUrl } from "@/lib/config";
 import { answerQuestion, pausedReply } from "@/lib/answers";
@@ -91,14 +92,22 @@ async function handleMessage(
         conversation_id: z.string().uuid().optional(),
         lang: z.string().trim().max(16).optional(),
         page_url: z.string().trim().max(2000).optional(),
+        photo_id: z.string().regex(/^[a-f0-9]{64}$/).optional(),
       }),
     ),
   ]);
+  // A photo question: the photo was read when it was attached; add what it shows to the question.
+  const photo = data.photo_id ? await photoDescription(data.photo_id) : null;
+  if (data.photo_id && !photo)
+    throw new HttpError(400, "That photo has expired. Please attach it again.");
+  const photoMatch = photo ? photoQuestion(data.message, photo, shop.catalog || []) : null;
+  const questionText = photoMatch ? photoMatch.text : data.message;
+  const savedText = photo ? `${data.message} [photo: ${photo}]` : data.message;
   if (flooded)
     throw new HttpError(429, "This chat is very busy right now. Please try again in a minute.");
   if (shop.paused) return pausedReply() as Payload;
   // No words at all: a friendly nudge, without the model and without using the allowance.
-  if (hasNoWords(data.message))
+  if (!photo && hasNoWords(data.message))
     return {
       content: `Ask me anything about ${shop.name}: products, delivery, returns or opening hours.`,
       sources: [],
@@ -124,7 +133,7 @@ async function handleMessage(
         id: randomUUID(),
         shop_id: shop.id,
         role: "user",
-        content: data.message,
+        content: savedText,
         created_at: now,
         conversation_id: data.conversation_id,
         unknown: false,
@@ -148,7 +157,7 @@ async function handleMessage(
   }
 
   // The same message for the third time in a row: repeat the last answer, free.
-  if (existingConv && data.conversation_id) {
+  if (!photo && existingConv && data.conversation_id) {
     const asked = priorMsgs.filter((m) => m.role === "user").map((m) => m.content);
     const lastAnswer = [...priorMsgs].reverse().find((m) => m.role === "assistant");
     if (lastAnswer && isRepeat(data.message, asked)) {
@@ -212,12 +221,13 @@ async function handleMessage(
 
   const [answer, activeConversationId] = await Promise.all([
     pagesPromise.then((pages) =>
-      answerQuestion(shop, pages, data.message, {
+      answerQuestion(shop, pages, questionText, {
         lang: data.lang,
         history,
         searchOnly,
         pageUrl: data.page_url,
         onDelta: hooks.onDelta,
+        photoProduct: photoMatch?.product ?? null,
       }),
     ),
     conversationPromise,
@@ -231,7 +241,7 @@ async function handleMessage(
         id: userMessageId,
         shop_id: shop.id,
         role: "user",
-        content: data.message,
+        content: savedText,
         created_at: now,
         conversation_id: activeConversationId,
         unknown: Boolean(answer.unknown),

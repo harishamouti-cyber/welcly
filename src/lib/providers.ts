@@ -82,6 +82,8 @@ type CompleteOpts = {
   onText?: (delta: string) => void;
   /** Called when a provider fails after it began streaming and the next one starts over. */
   onReset?: () => void;
+  /** Ask DeepSeek on Token Router to answer without its thinking step (short, simple tasks). */
+  noThinking?: boolean;
 };
 
 export function configuredProviders(): ProviderId[] {
@@ -126,6 +128,8 @@ async function openAiCompatible(
       response_format: opts.json ? { type: "json_object" } : undefined,
       messages: opts.messages,
       stream: opts.onText ? true : undefined,
+      // Only Token Router's DeepSeek understands this; other providers would reject it.
+      ...(opts.noThinking && id === "tokenrouter" ? { thinking: { type: "disabled" } } : {}),
     }),
   });
   if (!response.ok) {
@@ -456,6 +460,45 @@ export async function completeChat(opts: CompleteOpts): Promise<string | null> {
     providers: providers.map((p) => p.id).join(","),
     tier: opts.tier,
   });
+  return null;
+}
+
+/** Providers that accept a photo in the standard (OpenAI-style) message format. */
+const VISION_PROVIDERS: ProviderId[] = ["tokenrouter", "llm", "orcarouter", "openrouter"];
+
+/**
+ * Reads one photo with the first provider that can, falling through on errors like
+ * completeChat. Returns the model's short text, or null when none could.
+ */
+export async function completeVision(prompt: string, imageDataUrl: string): Promise<string | null> {
+  const providers = buildProviders().filter((p) => VISION_PROVIDERS.includes(p.id));
+  for (const provider of providers) {
+    const started = Date.now();
+    try {
+      const text = await provider.complete({
+        tier: "light",
+        maxTokens: 600,
+        temperature: 0,
+        noThinking: true,
+        messages: [
+          {
+            role: "user",
+            // Text plus the photo: the message format every vision provider here accepts.
+            content: [
+              { type: "text", text: prompt },
+              { type: "image_url", image_url: { url: imageDataUrl } },
+            ] as unknown as string,
+          },
+        ],
+      });
+      logEvent("vision", { provider: provider.id, ok: true, latency_ms: Date.now() - started });
+      return text;
+    } catch (error) {
+      const status = (error as { status?: number }).status ?? 0;
+      logEvent("vision", { provider: provider.id, ok: false, status, latency_ms: Date.now() - started });
+      if (!shouldFallback(status || null)) return null;
+    }
+  }
   return null;
 }
 

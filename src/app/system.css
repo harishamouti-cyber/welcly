@@ -676,3 +676,81 @@ body {
   color: var(--mute);
   text-align: right;
 }
+
+/* Photo questions */
+.chat-panel .photo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-left: 4px;
+  border-radius: 999px;
+  color: var(--mute, #6e6e73);
+  cursor: pointer;
+}
+.chat-panel .photo-btn:hover {
+  color: var(--ink, #1d1d1f);
+  background: color-mix(in srgb, var(--ink, #1d1d1f) 6%, transparent);
+}
+.chat-panel .photo-btn:focus-within {
+  outline: 2px solid var(--shop-color, var(--accent));
+  outline-offset: 2px;
+}
+.chat-panel .photo-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 12px 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line, #e8e6e1);
+  border-radius: 12px;
+  background: #fff;
+  font-size: 13px;
+}
+.chat-panel .photo-chip img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex: none;
+}
+.chat-panel .photo-chip span {
+  flex: 1;
+  color: var(--mute, #6e6e73);
+}
+.chat-panel .photo-chip.is-error span {
+  color: #b3261e;
+}
+.chat-panel .photo-chip button {
+  border: 0;
+  background: transparent;
+  font-size: 18px;
+  line-height: 1;
+  padding: 4px 8px;
+  min-height: 32px;
+  cursor: pointer;
+  color: var(--mute, #6e6e73);
+}
+.chat-panel .message-photo {
+  display: block;
+  max-width: 180px;
+  max-height: 180px;
+  margin: 0 0 6px auto;
+  border-radius: 12px;
+  object-fit: cover;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chat-panel .photo-chip.is-reading img {
+    animation: photo-pulse 1.2s ease-in-out infinite alternate;
+  }
+}
+@keyframes photo-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.55;
+  }
+}

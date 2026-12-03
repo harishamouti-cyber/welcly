@@ -125,7 +125,8 @@ export async function limited(
       "A few too many requests. Please try again in a minute.",
     );
 }
-export async function body<T>(req: Request, schema: z.ZodType<T>): Promise<T> {
+/** Reads a JSON body of at most `maxBytes` (16 KB unless a route needs more, like a photo). */
+export async function body<T>(req: Request, schema: z.ZodType<T>, maxBytes = 16384): Promise<T> {
   if (!req.headers.get("content-type")?.includes("application/json"))
     throw new HttpError(415, "Please send a JSON request.");
   const reader = req.body?.getReader();
@@ -136,7 +137,7 @@ export async function body<T>(req: Request, schema: z.ZodType<T>): Promise<T> {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > 16384) {
+    if (size > maxBytes) {
       await reader.cancel();
       throw new HttpError(413, "That request is too long.");
     }

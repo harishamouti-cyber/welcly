@@ -907,7 +907,23 @@ export type AnswerOpts = {
   pageUrl?: string;
   /** Verified answer text as the model writes it (see answer-stream.ts). */
   onDelta?: (text: string) => void;
+  /** The catalog product a shopper's photo matched (see photo.ts). */
+  photoProduct?: CatalogItem | null;
 };
+
+/** "Do you have this?", "how much is it?": a photo question the product list answers by itself. */
+const PHOTO_SIMPLE =
+  /^\s*(do you (have|sell|stock|carry)|have you got|is (this|it) (available|in stock)|how much|what('s| is) the price|price|cost|available|in stock|what is this|is this yours)\b[^?]*\??\s*(how much[^?]*\??)?\s*$/i;
+
+/** Plain reply about the product a photo matched, from the shop's own catalog data. */
+export function photoProductReply(item: CatalogItem) {
+  const bits = [
+    `This looks like our ${item.title}${item.price ? `, ${item.price}` : ""}.`,
+    item.variant ? `It comes in ${item.variant.replace(/ · /g, ", ")}.` : "",
+    item.available === false ? "It’s sold out right now." : item.available === true ? "It’s in stock." : "",
+  ].filter(Boolean);
+  return bits.join(" ");
+}
 
 export async function answerQuestion(
   shop: Shop,
@@ -926,9 +942,21 @@ export async function answerQuestion(
     const text = stripInstructions(p.text);
     return text === p.text ? p : { ...p, text };
   });
+  // A photo that matched a product, with a simple "do you have it / how much" question: the
+  // product list answers it straight away, no model call.
+  const photoItem = opts?.photoProduct;
   const result = applyChatbotSwitches(
     shop,
-    await answerFromSite(effective, clean, question, opts),
+    photoItem && PHOTO_SIMPLE.test(question.replace(new RegExp(`\\s*${photoItem.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`), ""))
+      ? {
+          content: photoProductReply(photoItem),
+          sources: [{ title: photoItem.title, url: photoItem.url, quote: [photoItem.title, photoItem.price, photoItem.variant].filter(Boolean).join(" · ") }],
+          unknown: false,
+          cards: [photoItem],
+          chips: ["Similar", "Cheaper options"],
+          confidence: 0.9,
+        }
+      : await answerFromSite(effective, clean, question, opts),
   );
   logEvent("chat", {
     ok: true,

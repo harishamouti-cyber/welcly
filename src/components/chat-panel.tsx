@@ -28,7 +28,43 @@ type Message = {
   owner_message_id?: string;
   /** The team is in this chat; the chatbot passed the message on. */
   live?: boolean;
+  /** The visitor's own photo, shown in their bubble (never saved). */
+  photo?: string;
 };
+
+/** A photo the visitor attached: read on the server while they type. */
+type Attached = {
+  dataUrl: string;
+  state: "reading" | "ready" | "error";
+  id?: string;
+  error?: string;
+  done: Promise<string | null>;
+};
+
+/** Shrinks a photo in the browser to at most 768 px, as JPEG, so it uploads and reads fast. */
+async function shrinkPhoto(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("That file is not a photo we can read."));
+      el.src = url;
+    });
+    for (const [max, quality] of [[768, 0.8], [640, 0.7], [512, 0.6]] as const) {
+      const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const data = canvas.toDataURL("image/jpeg", quality);
+      if (data.length <= 390_000) return data;
+    }
+    throw new Error("That photo is too large. Try another one.");
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
 
 /** How long the chat keeps checking for a reply from the shop team after a handoff. */
 const TEAM_WAIT_MS = 30 * 60 * 1000;
@@ -71,6 +107,7 @@ export function ChatPanel({
     [conversationId, setConversationId] = useState<string | null>(null),
     // When the visitor handed over to a person: the chat checks for the team's reply until then + 30 min.
     [teamWaitFrom, setTeamWaitFrom] = useState<number | null>(null),
+    [attached, setAttached] = useState<Attached | null>(null),
     [pageUrl, setPageUrl] = useState<string | undefined>(undefined),
     [orderOpen, setOrderOpen] = useState(false),
     [orderBusy, setOrderBusy] = useState(false),
@@ -140,7 +177,8 @@ export function ChatPanel({
       sessionStorage.setItem(
         storageKey,
         JSON.stringify({
-          messages: messages.slice(-24),
+          // Photos stay out of storage: they are large and private.
+          messages: messages.slice(-24).map((m) => (m.photo ? { ...m, photo: undefined } : m)),
           conversationId,
           savedAt: Date.now(),
           teamWaitFrom,
@@ -228,13 +266,54 @@ export function ChatPanel({
     // One automatic question. Listing `ask` here would reschedule the frame every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoAsk]);
-  async function ask(text: string) {
-    if (!text.trim() || busy) return;
+  /** Attach a photo: shrink it and start reading it at once, while the visitor types. */
+  async function attachPhoto(file: File | undefined) {
+    if (!file) return;
+    setError("");
+    let dataUrl: string;
+    try {
+      dataUrl = await shrinkPhoto(file);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "That photo could not be used.");
+      return;
+    }
+    let settle: (id: string | null) => void = () => {};
+    const done = new Promise<string | null>((r) => (settle = r));
+    setAttached({ dataUrl, state: "reading", done });
+    try {
+      const res = await fetch(`/api/shops/${shop.slug}/photo`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: dataUrl }),
+      });
+      const json = (await res.json()) as { photo_id?: string; error?: string };
+      if (!res.ok || !json.photo_id) throw new Error(json.error || "I couldn’t look at that photo.");
+      setAttached((a) => (a && a.dataUrl === dataUrl ? { ...a, state: "ready", id: json.photo_id } : a));
+      settle(json.photo_id);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "I couldn’t look at that photo.";
+      setAttached((a) => (a && a.dataUrl === dataUrl ? { ...a, state: "error", error: msg } : a));
+      settle(null);
+    }
+  }
+
+  async function ask(raw: string) {
+    const photo = attached && attached.state !== "error" ? attached : null;
+    const text = raw.trim() || (photo ? "Do you have this?" : "");
+    if (!text || busy) return;
     setQuestion("");
     setError("");
     setBusy(true);
     setStreaming(false);
-    setMessages((m) => [...m, { role: "user", content: text }]);
+    setAttached(null);
+    setMessages((m) => [...m, { role: "user", content: text, ...(photo ? { photo: photo.dataUrl } : {}) }]);
+    // The photo is usually read already; if not, wait for it here.
+    const photoId = photo ? (photo.id ?? (await photo.done)) : null;
+    if (photo && !photoId) {
+      setBusy(false);
+      setError("I couldn’t look at that photo. Please describe the item in words.");
+      return;
+    }
     const applyFinal = (result: Omit<Message, "role"> & { error?: string }) => {
       if (result.conversation_id) setConversationId(result.conversation_id);
       if (result.live) setTeamWaitFrom(Date.now());
@@ -275,6 +354,7 @@ export function ChatPanel({
         },
         body: JSON.stringify({
           message: text,
+          ...(photoId ? { photo_id: photoId } : {}),
           conversation_id: conversationId || undefined,
           page_url:
             pageUrl ||
@@ -609,6 +689,10 @@ export function ChatPanel({
             <span className="sr-only">
               {message.role === "user" ? "You" : message.from_owner ? `${shop.name} team` : shop.bot_name || "Mae"}:{" "}
             </span>
+            {message.photo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className="message-photo" src={message.photo} alt="Photo you sent" />
+            ) : null}
             <p>{message.content}</p>
             {message.slots?.length ? (
               <div className="slot-picks">
@@ -1005,6 +1089,22 @@ export function ChatPanel({
           {error}
         </p>
       )}
+      {attached ? (
+        <div className={`photo-chip is-${attached.state}`} role="status" aria-live="polite">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={attached.dataUrl} alt="Your photo" />
+          <span>
+            {attached.state === "reading"
+              ? "Looking at your photo… type your question meanwhile."
+              : attached.state === "ready"
+                ? "Photo ready. Ask about it, or just send."
+                : attached.error}
+          </span>
+          <button type="button" aria-label="Remove photo" onClick={() => setAttached(null)}>
+            ×
+          </button>
+        </div>
+      ) : null}
       <form
         className="chat-composer"
         onSubmit={(e) => {
@@ -1012,6 +1112,28 @@ export function ChatPanel({
           void ask(question);
         }}
       >
+        <label className="photo-btn" title="Add a photo">
+          <span className="sr-only">Add a photo of what you’re looking for</span>
+          <input
+            type="file"
+            accept="image/*"
+            hidden
+            disabled={busy}
+            onChange={(e) => {
+              void attachPhoto(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.2-1.6A1.5 1.5 0 0 1 10.5 4h3a1.5 1.5 0 0 1 1.2.6L15.9 6h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
+            <circle cx="12" cy="12.5" r="3.2" stroke="currentColor" strokeWidth="1.6" />
+          </svg>
+        </label>
         <label className="sr-only" htmlFor={`${id}-question`}>
           Ask the shop a question
         </label>
@@ -1027,7 +1149,7 @@ export function ChatPanel({
         <button
           aria-label="Send message"
           type="submit"
-          disabled={busy || !question.trim()}
+          disabled={busy || (!question.trim() && !(attached && attached.state !== "error"))}
         >
           <Arrow />
         </button>
