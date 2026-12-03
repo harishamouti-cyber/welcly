@@ -1438,14 +1438,25 @@ async function answerFromSite(
   }
   // Comparison pages ("Us vs Them") also describe other companies. For a question about the shop
   // itself, its own pages come first; for a comparison question they count in full.
-  if (!COMPARATIVE.test(question)) {
+  // Sites with language versions (/fr/, /de/…): pages in the visitor's language come first, so a
+  // French shopper is answered from the French pages and an English one from the English pages.
+  const wantLang = LANG_CODES[qLang && qLang !== "English" ? qLang : "English"] || null;
+  const multilingual = pages.some((p) => pageLang(p.url));
+  const comparative = COMPARATIVE.test(question);
+  if (!comparative || multilingual) {
     const order = new Map(matches.map((m, i) => [m, i]));
+    const weight = (m: (typeof matches)[number]) => {
+      let w = !comparative && isComparisonPage(m.url, m.title) ? 0.6 : 1;
+      if (multilingual && wantLang) {
+        const lang = pageLang(m.url) || "en";
+        w *= lang === wantLang ? 1.25 : 0.8;
+      }
+      return w;
+    };
     matches.sort((a, b) => {
       // The owner's own answers always stay first.
       if ((a.title === OWNER_TITLE) !== (b.title === OWNER_TITLE)) return a.title === OWNER_TITLE ? -1 : 1;
-      const pa = isComparisonPage(a.url, a.title) ? 0.6 : 1;
-      const pb = isComparisonPage(b.url, b.title) ? 0.6 : 1;
-      return b.score * pb - a.score * pa || order.get(a)! - order.get(b)!;
+      return b.score * weight(b) - a.score * weight(a) || order.get(a)! - order.get(b)!;
     });
   }
   retrievalScore = matches[0]?.score ?? null;
@@ -1699,6 +1710,28 @@ export function isComparisonPage(url: string, title = "") {
     /(^|\/)(vs|versus|compare|comparison|alternatives?)(\/|-|$)|-vs-|-versus-|-alternatives?(\/|$)/.test(path) ||
     /\b(vs\.?|versus|compared (to|with)|alternatives? to)\b/i.test(title)
   );
+}
+
+const LANG_CODES: Record<string, string> = {
+  English: "en", Spanish: "es", French: "fr", German: "de", Italian: "it", Portuguese: "pt", Dutch: "nl",
+  Turkish: "tr", Polish: "pl", Urdu: "ur", Arabic: "ar", Hindi: "hi", Japanese: "ja", Chinese: "zh",
+  Korean: "ko", Russian: "ru", Greek: "el", Hebrew: "he", Thai: "th",
+};
+const KNOWN_CODES = new Set(Object.values(LANG_CODES));
+
+/** The language of a page from its address: /fr/…, /de-at/…, /pt_br/…, or fr.shop.com. Null if none. */
+export function pageLang(url: string): string | null {
+  try {
+    const u = new URL(url);
+    const seg = u.pathname.split("/")[1]?.toLowerCase() || "";
+    const fromPath = seg.match(/^([a-z]{2})(?:[-_][a-z]{2})?$/)?.[1];
+    if (fromPath && KNOWN_CODES.has(fromPath)) return fromPath;
+    const sub = u.hostname.split(".")[0].toLowerCase();
+    if (u.hostname.split(".").length > 2 && KNOWN_CODES.has(sub)) return sub;
+  } catch {
+    /* not a web address (owner answers) */
+  }
+  return null;
 }
 
 /** A question that compares the shop with something else: comparison pages count in full. */

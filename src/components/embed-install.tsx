@@ -153,6 +153,11 @@ export function EmbedInstall({
             on your site and the allowed domains in Settings.
           </p>
           <CopyBox text={iframeSnippet} label="Copy iframe code" />
+          <p className="small muted">
+            Have a physical shop, café or salon?{" "}
+            <a href={`/dashboard/${slug}/poster`}>Print a QR poster</a> for the counter, menus or receipts: customers
+            scan it and ask on their phone.
+          </p>
         </section>
 
         <section className="embed-card">

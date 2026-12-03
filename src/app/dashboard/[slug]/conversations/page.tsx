@@ -14,6 +14,7 @@ import { getPages } from "@/lib/store";
 import { answeredByOwner, faqSuggestions } from "@/lib/faq";
 import { FaqSuggestions } from "@/components/faq-suggestions";
 import { ProductQaPanel } from "@/components/product-qa-panel";
+import { questionsBeforeLeaving } from "@/lib/leaving";
 import { botName } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +41,7 @@ export default async function ConversationsPage({
     (item) => !answeredByOwner(String(item.content || ""), pages),
   );
   const faq = faqSuggestions(pages);
+  const leaving = await questionsBeforeLeaving(shop.id).catch(() => []);
 
   return (
     <DashboardShell
@@ -112,6 +114,27 @@ export default async function ConversationsPage({
           latest: group.latest,
         }))}
       />
+
+      {leaving.length ? (
+        <section className="leaving-report" aria-labelledby="leaving-title">
+          <h2 id="leaving-title">Questions before shoppers left</h2>
+          <p className="small muted">
+            The last question in chats from the past 30 days that ended with no email, booking or order. Improve these
+            answers first: they may be costing you sales.
+          </p>
+          <ol>
+            {leaving.map((l) => (
+              <li key={l.question}>
+                <strong>{l.question}</strong>{" "}
+                <span className="small muted">
+                  {l.count} {l.count === 1 ? "chat" : "chats"}
+                  {l.unanswered ? `, ${l.unanswered} not answered` : ""}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
 
       <FaqSuggestions items={faq} siteUrl={shop.site_url} />
 
