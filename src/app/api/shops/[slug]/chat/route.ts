@@ -112,12 +112,16 @@ export async function POST(
     }
 
     const activeConversationId = conversationId;
-    const computePayload = async (deferPersistence = false) => {
+    const computePayload = async (
+      deferPersistence = false,
+      onDelta?: (text: string) => void,
+    ) => {
       const answer = await answerQuestion(shop, await pagesPromise, data.message, {
         lang: data.lang,
         history,
         searchOnly,
         pageUrl: data.page_url,
+        onDelta,
       });
       const now = new Date().toISOString();
       const userMessageId = randomUUID();
@@ -183,14 +187,22 @@ export async function POST(
             );
           };
           try {
-            // Immediately signal typing while the grounded answer is generated and verified.
+            // Signal typing at once. Verified words then stream as the model writes them; the
+            // final, fully checked answer in "done" replaces whatever was shown.
             send("status", { typing: true, conversation_id: activeConversationId });
-            const payload = await computePayload(true);
-            const chunks = chunkWords(payload.content);
-            for (const chunk of chunks) {
-              send("delta", { text: chunk });
-              if (chunks.length > 1) {
-                await new Promise((resolve) => setTimeout(resolve, 18));
+            let live = false;
+            const payload = await computePayload(true, (text) => {
+              live = true;
+              send("delta", { text });
+            });
+            if (!live) {
+              // A remembered or prepared answer arrives whole: show it quickly, a few words at a time.
+              const chunks = chunkWords(payload.content);
+              for (const chunk of chunks) {
+                send("delta", { text: chunk });
+                if (chunks.length > 1) {
+                  await new Promise((resolve) => setTimeout(resolve, 12));
+                }
               }
             }
             send("done", payload);
