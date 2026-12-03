@@ -1,3 +1,4 @@
+import { recordAudit } from "@/lib/audit";
 import { z } from "zod";
 import { getShop } from "@/lib/store";
 import { body, failure, HttpError, limited, requireOwner, sameOrigin } from "@/lib/security";
@@ -83,6 +84,7 @@ export async function PUT(req: Request, ctx: Ctx) {
       await setShopSecret(shop.id, "whatsapp", { phone_number_id: data.account_id, token: data.token });
     else await setShopSecret(shop.id, "instagram", { account_id: data.account_id, token: data.token });
     await markSetup(shop, { channels: { ...(shop.setup?.channels || {}), [data.channel]: label } });
+    await recordAudit(shop, "channel.connected", { channel: data.channel, account: label });
     return Response.json({ ok: true, channel: data.channel, label });
   } catch (error) {
     return failure(error);
@@ -96,6 +98,7 @@ export async function DELETE(req: Request, ctx: Ctx) {
     const data = await body(req, z.object({ channel: z.enum(["whatsapp", "instagram"]) }));
     await setShopSecret(shop.id, data.channel, null);
     await markSetup(shop, { channels: { ...(shop.setup?.channels || {}), [data.channel]: null } });
+    await recordAudit(shop, "channel.disconnected", { channel: data.channel });
     return Response.json({ ok: true });
   } catch (error) {
     return failure(error);

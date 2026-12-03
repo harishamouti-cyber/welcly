@@ -54,6 +54,8 @@ export function SettingsForm({ shop }: { shop: Settings }) {
       shop.setup?.widget_theme || "light",
     ),
     [proactiveOn, setProactiveOn] = useState(shop.setup?.proactive_enabled === true),
+    [cartOn, setCartOn] = useState(shop.setup?.cart_followup_enabled === true),
+    [rememberOn, setRememberOn] = useState(shop.setup?.remember_visitors !== false),
     [proactiveMsg, setProactiveMsg] = useState(
       shop.setup?.proactive_message ||
         "Questions about sizing or shipping for this item?",
@@ -144,6 +146,8 @@ export function SettingsForm({ shop }: { shop: Settings }) {
                 handoff_phone: String(form.get("handoff_phone") || ""),
                 handoff_whatsapp: String(form.get("handoff_whatsapp") || ""),
                 proactive_enabled: proactiveOn ? "true" : "false",
+                cart_followup_enabled: cartOn ? "true" : "false",
+                remember_visitors: rememberOn ? "true" : "false",
                 proactive_message: proactiveMsg,
                 widget_theme: widgetTheme,
                 retention_days: Number(form.get("retention_days") || 0),
@@ -457,6 +461,35 @@ export function SettingsForm({ shop }: { shop: Settings }) {
             maxLength={160}
             aria-label="Message on product pages"
           />
+        </div>
+        <div className="field">
+          <label className="consent" htmlFor="cart-followup">
+            <input
+              id="cart-followup"
+              type="checkbox"
+              checked={cartOn}
+              onChange={(e) => setCartOn(e.target.checked)}
+            />
+            <span>
+              Abandoned-cart email (Shopify and WooCommerce): when a shopper who chatted and agreed to be contacted
+              leaves items in their cart, send them one helpful email 3 hours later, with their items and a link back.
+              Never after an order, never twice. Off by default.
+            </span>
+          </label>
+        </div>
+        <div className="field">
+          <label className="consent" htmlFor="remember-visitors">
+            <input
+              id="remember-visitors"
+              type="checkbox"
+              checked={rememberOn}
+              onChange={(e) => setRememberOn(e.target.checked)}
+            />
+            <span>
+              Remember returning visitors who say yes: after they look at products, the chat asks whether to remember
+              them on that device, and next time greets them with what they looked at. Stored only on their device.
+            </span>
+          </label>
         </div>
         <div className="field">
           <label htmlFor="retention-days">Conversation retention (GDPR)</label>

@@ -1,3 +1,4 @@
+import { recordAudit } from "@/lib/audit";
 import { z } from "zod";
 import { getShop } from "@/lib/store";
 import {
@@ -55,6 +56,7 @@ export async function POST(
       title: data.title,
       content: data.content,
     });
+    await recordAudit(shop, "knowledge.added", { kind: data.kind, title: data.title });
     return Response.json({ ok: true, doc }, { status: 201 });
   } catch (error) {
     return failure(error);
@@ -73,6 +75,7 @@ export async function DELETE(
     await requireOwner(shop);
     const data = await body(req, z.object({ id: z.string().uuid() }));
     await deleteKnowledgeDoc(shop.id, data.id);
+    await recordAudit(shop, "knowledge.deleted", { id: data.id });
     return Response.json({ ok: true });
   } catch (error) {
     return failure(error);

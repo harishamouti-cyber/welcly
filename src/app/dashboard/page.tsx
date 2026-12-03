@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { authClient } from "@/lib/supabase";
+import { needsSecondStep } from "@/lib/security";
 import {
   getLeads,
   listShops,
@@ -29,6 +30,7 @@ export default async function Dashboard({
   const auth = await authClient(),
     user = auth ? (await auth.auth.getUser()).data.user : null;
   if (auth && !user) redirect("/login");
+  if (auth && (await needsSecondStep(auth))) redirect("/login/verify?next=%2Fdashboard");
   const shops = user ? await listShops(user.id) : [];
   const allowance = canCreateChatbot(shops);
 

@@ -1,3 +1,4 @@
+import { recordAudit } from "@/lib/audit";
 import { z } from "zod";
 import { getPages, getShop, removePage, updateShop } from "@/lib/store";
 import { forgetPages } from "@/lib/warm";
@@ -23,6 +24,7 @@ export async function DELETE(req: Request, ctx: { params: Promise<{ slug: string
       await updateShop(shop.id, { excluded_paths: [...excluded, path] });
     await removePage(shop.id, page.id);
     forgetPages(shop.id);
+    await recordAudit(shop, "page.removed", { path });
     return Response.json({ ok: true, excluded: path });
   } catch (error) {
     return failure(error);

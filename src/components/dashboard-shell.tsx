@@ -84,6 +84,7 @@ export function DashboardShell({
                   [
                     ["/embed", "Put it on your site"],
                     ["/team", "Team"],
+                    ["/security", "Security"],
                     ["/billing", "Billing"],
                   ],
                 ],
