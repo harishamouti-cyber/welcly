@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { getShop, saveLead } from "@/lib/store";
+import { getShop, saveLead, updateShop } from "@/lib/store";
+import { addWatch, watchedProduct } from "@/lib/restock";
 import { checkReturnOrder } from "@/lib/returns";
 import { body, failure, HttpError, limited, sameOrigin } from "@/lib/security";
 import { notifyOwner } from "@/lib/notify";
@@ -23,7 +24,7 @@ export async function POST(
     const shop = await getShop(slug);
     if (!shop) throw new HttpError(404, "This chatbot could not be found.");
     await limited(req, `lead:${shop.id}`, 5, 3600);
-    const { email, phone, note, when, kind, conversation_id, page_url, transcript } =
+    const { email, phone, note, when, kind, conversation_id, page_url, transcript, restock } =
       await body(
         req,
         z.object({
@@ -35,6 +36,13 @@ export async function POST(
           conversation_id: z.string().uuid().optional(),
           page_url: z.string().trim().max(500).optional(),
           transcript: z.string().trim().max(2000).optional(),
+          restock: z
+            .object({
+              url: z.string().trim().max(500),
+              title: z.string().trim().max(200),
+              option: z.string().trim().max(80).optional(),
+            })
+            .optional(),
           consent: z.literal(true, {
             error: "Please agree to be contacted about your question.",
           }),
@@ -64,7 +72,14 @@ export async function POST(
     const cleanPageUrl =
       page_url && /^https?:\/\//i.test(page_url) ? page_url.slice(0, 300) : "";
     const orderCheck = kind === "handoff" ? await checkReturnOrder(shop, note, email) : null;
+    // Only the shop's own catalog products can be watched for a back-in-stock email.
+    const watched =
+      restock && kind === "email" ? watchedProduct(restock.url, shop.catalog || []) : null;
+    const watchOption = watched && restock?.option ? restock.option : undefined;
     const composedNote = [
+      watched
+        ? `Back-in-stock request: ${watched.title}${watchOption ? ` (${watchOption})` : ""}`
+        : "",
       kind === "visit" ? `Preferred time: ${when}` : "",
       orderCheck || "",
       note,
@@ -85,6 +100,19 @@ export async function POST(
       notification_status: "pending",
     };
     await saveLead(lead);
+    if (watched)
+      await updateShop(shop.id, {
+        setup: {
+          ...(shop.setup || {}),
+          restock: addWatch(shop.setup?.restock, {
+            lead: lead.id,
+            url: watched.url,
+            title: watched.title,
+            ...(watchOption ? { option: watchOption } : {}),
+            at: lead.created_at,
+          }),
+        },
+      });
     await notifyOwner(shop, lead, {
       pageUrl: cleanPageUrl || undefined,
       transcript: safeTranscript || undefined,
