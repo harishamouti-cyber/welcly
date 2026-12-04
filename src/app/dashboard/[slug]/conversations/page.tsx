@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EmailDraftPanel } from "@/components/email-draft-panel";
 import { ownedShop } from "@/lib/dashboard";
 import { DashboardShell } from "@/components/dashboard-shell";
 import {
@@ -139,6 +140,8 @@ export default async function ConversationsPage({
       <FaqSuggestions items={faq} siteUrl={shop.site_url} />
 
       <ProductQaPanel slug={slug} />
+
+      <EmailDraftPanel slug={slug} />
 
       <ConversationsInbox
         slug={slug}
