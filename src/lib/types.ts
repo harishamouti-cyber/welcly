@@ -1,3 +1,4 @@
+import { activeNotice } from "./notice";
 export type SourcePage = {
   id: string;
   shop_id: string;
@@ -97,6 +98,10 @@ export type SetupState = {
   retention_days?: 0 | 30 | 90 | 365;
   /** Timestamp when Shopify real-time webhooks were last registered. */
   shopify_webhooks_registered_at?: string;
+  /** Short owner notice (holiday closure, shipping delay) shown in the chat and added to delivery answers. */
+  notice?: string;
+  /** Last day the notice shows (YYYY-MM-DD). No date: until the owner clears it. */
+  notice_until?: string;
 };
 export type ResyncInterval = "off" | "daily" | "weekly";
 export type ShopPlan = "draft" | "pro" | "growth" | "scale";
@@ -198,6 +203,8 @@ export type PublicShop = Pick<
 > & {
   widget_theme?: "light" | "dark" | "auto";
   remember_visitors?: boolean;
+  /** The owner's notice while it is in force (holiday closure, shipping delay). */
+  notice?: string | null;
 };
 export type Lead = {
   id: string;
@@ -342,6 +349,7 @@ export function publicShop(s: Shop): PublicShop {
     widget_theme: s.setup?.widget_theme || "light",
     // Offer "remember me on this device" (the visitor still decides).
     remember_visitors: s.setup?.remember_visitors !== false,
+    notice: activeNotice(s),
   };
 }
 export function isPro(shop: Shop | PublicShop) {

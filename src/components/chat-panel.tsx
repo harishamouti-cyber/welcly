@@ -779,6 +779,11 @@ export function ChatPanel({
           </svg>
         </button>
       </div>
+      {shop.notice ? (
+        <p className="chat-notice">
+          <strong>Note from the shop:</strong> {shop.notice}
+        </p>
+      ) : null}
       <div
         className="chat-log"
         role="log"

@@ -149,6 +149,8 @@ export function SettingsForm({ shop }: { shop: Settings }) {
                 cart_followup_enabled: cartOn ? "true" : "false",
                 remember_visitors: rememberOn ? "true" : "false",
                 proactive_message: proactiveMsg,
+                notice: String(form.get("notice") || ""),
+                notice_until: String(form.get("notice_until") || ""),
                 widget_theme: widgetTheme,
                 retention_days: Number(form.get("retention_days") || 0),
                 launcher_position: form.get("launcher_position") || "right",
@@ -403,6 +405,29 @@ export function SettingsForm({ shop }: { shop: Settings }) {
           {shop.api_key_prefix ? (
             <p className="small muted">API key starts with {shop.api_key_prefix}</p>
           ) : null}
+        </div>
+        <div className="field">
+          <label htmlFor="shop-notice">Shop notice (optional)</label>
+          <input
+            id="shop-notice"
+            name="notice"
+            type="text"
+            defaultValue={shop.setup?.notice || ""}
+            placeholder="Closed 24 to 26 December. Orders placed then ship on 27 December."
+            maxLength={200}
+            aria-describedby="shop-notice-help"
+          />
+          <label htmlFor="shop-notice-until" className="small">Show until (optional)</label>
+          <input
+            id="shop-notice-until"
+            name="notice_until"
+            type="date"
+            defaultValue={shop.setup?.notice_until || ""}
+          />
+          <p id="shop-notice-help" className="small muted">
+            Shown at the top of the chat and added to answers about delivery, orders and opening
+            times. It disappears by itself after the date. Leave it empty to remove it.
+          </p>
         </div>
         <div className="field">
           <label htmlFor="handoff-email">Human handoff email (optional)</label>
