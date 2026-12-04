@@ -58,6 +58,7 @@ export function stockReply(product: CatalogItem, asked: string[], variants: Vari
     sources: [{ title: product.title, url: product.url, quote: match.map((v) => `${v.title}: ${v.available ? "in stock" : "sold out"}`).join("; ") }],
     unknown: false,
     confidence: 0.95,
+    ...(inStock.length ? {} : { restock: { url: product.url, title: product.title, option: want } }),
   };
 }
 

@@ -929,6 +929,19 @@ export function photoProductReply(item: CatalogItem) {
   return bits.join(" ");
 }
 
+/** Sold out: offer a back-in-stock email when the shop collects emails, otherwise drop the offer. */
+function offerRestock(shop: Shop, answer: Answer): Answer {
+  if (!answer.restock) return answer;
+  if (shop.leads_enabled === false) return { ...answer, restock: undefined };
+  if (answer.prompt === "email") return answer;
+  return {
+    ...answer,
+    content: `${answer.content} Leave your email and we’ll let you know when it’s back.`,
+    prompt: "email",
+    ask_contact: true,
+  };
+}
+
 export async function answerQuestion(
   shop: Shop,
   pages: SourcePage[],
@@ -986,7 +999,7 @@ export async function answerQuestion(
         }
       : await answerFromSite(effective, clean, question, opts)),
   );
-  const result = shop.paused ? answered : withNotice(answered, notice, question, shop.site_url);
+  const result = shop.paused ? answered : withNotice(offerRestock(shop, answered), notice, question, shop.site_url);
   logEvent("chat", {
     ok: true,
     search_only: Boolean(opts?.searchOnly),
@@ -1372,7 +1385,9 @@ async function answerFromSite(
       unknown: false,
       cards: [stock.item],
       confidence: 0.92,
-      ...(stock.outOfStock && leadsOn ? { prompt: "email" as const, ask_contact: true } : {}),
+      ...(stock.outOfStock && leadsOn
+        ? { prompt: "email" as const, ask_contact: true, restock: { url: stock.item.url, title: stock.item.title } }
+        : {}),
     });
 
   // Whole-catalogue questions get exact answers from the product list.

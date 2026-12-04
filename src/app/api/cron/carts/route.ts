@@ -4,6 +4,7 @@ import { hasDatabase } from "@/lib/config";
 import { dueForFollowup, followupEmail, GIVE_UP_MS, WAIT_MS } from "@/lib/cart-followup";
 import { botName, type CartSummary } from "@/lib/types";
 import { logEvent } from "@/lib/log";
+import { runRestock } from "@/lib/restock-run";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -11,7 +12,8 @@ export const maxDuration = 60;
 /**
  * Sends the one abandoned-cart email for each shop that turned it on. Runs on a schedule
  * (Vercel cron, and the hourly GitHub monitor when CRON_SECRET is set there). The email is
- * marked as sent before it goes out, so two runs at once can never send it twice.
+ * marked as sent before it goes out, so two runs at once can never send it twice. Also sends
+ * back-in-stock emails (see restock-run.ts).
  */
 export async function GET(req: Request) {
   try {
@@ -78,7 +80,12 @@ export async function GET(req: Request) {
       if (res?.ok) sent++;
       logEvent("cart_followup", { shop: row.shop_id, ok: Boolean(res?.ok) });
     }
-    return Response.json({ ok: true, sent });
+    // Back-in-stock emails ride on the same daily run.
+    const restocked = await runRestock().catch((e) => {
+      logEvent("restock_email", { ok: false, error: String(e).slice(0, 200) });
+      return 0;
+    });
+    return Response.json({ ok: true, sent, restocked });
   } catch (error) {
     return failure(error);
   }

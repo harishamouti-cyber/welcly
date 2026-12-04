@@ -98,11 +98,14 @@ export type SetupState = {
   retention_days?: 0 | 30 | 90 | 365;
   /** Timestamp when Shopify real-time webhooks were last registered. */
   shopify_webhooks_registered_at?: string;
+  /** Shoppers waiting for a sold-out product (lead id holds their email, so erasure removes it). */
+  restock?: RestockWatch[];
   /** Short owner notice (holiday closure, shipping delay) shown in the chat and added to delivery answers. */
   notice?: string;
   /** Last day the notice shows (YYYY-MM-DD). No date: until the owner clears it. */
   notice_until?: string;
 };
+export type RestockWatch = { lead: string; url: string; title: string; option?: string; at: string };
 export type ResyncInterval = "off" | "daily" | "weekly";
 export type ShopPlan = "draft" | "pro" | "growth" | "scale";
 export type ChatbotTone = "friendly" | "professional" | "playful" | "concise";
@@ -261,6 +264,8 @@ export type Answer = {
   chips?: string[];
   slots?: OpenSlot[];
   ask_contact?: boolean;
+  /** A sold-out product the shopper can ask to hear about when it is back. */
+  restock?: { url: string; title: string; option?: string };
   /** 0 to 1. Lower when the pages did not contain the answer. */
   confidence?: number;
 };

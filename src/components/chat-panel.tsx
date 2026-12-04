@@ -20,6 +20,7 @@ type Message = {
   prompt?: "email" | "visit" | "handoff" | "booking" | "order" | "return";
   slots?: OpenSlot[];
   ask_contact?: boolean;
+  restock?: { url: string; title: string; option?: string };
   assistant_message_id?: string;
   conversation_id?: string;
   /** A reply typed by the shop team in Studio, delivered live. */
@@ -649,6 +650,10 @@ export function ChatPanel({
                         ?.content ||
                       "",
                 when: form.get("when") || "",
+                restock:
+                  leadMode === "email"
+                    ? messages.filter((m) => m.role === "assistant").at(-1)?.restock
+                    : undefined,
                 kind:
                   leadMode === "visit"
                     ? "visit"
