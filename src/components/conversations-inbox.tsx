@@ -74,11 +74,13 @@ export function ConversationsInbox({
         email_sent?: boolean;
         email_status?: string;
         saved_doc_id?: string | null;
+        translated_to?: string | null;
       };
       if (!response.ok) throw new Error(result.error || "Could not save reply.");
       setResolvedIds((prev) => ({ ...prev, [active.id]: true }));
       setTeachAnswer("");
       const parts: string[] = [];
+      if (result.translated_to) parts.push(`Sent in ${result.translated_to}, the shopper's language.`);
       if (result.email_sent) parts.push(`Reply emailed to ${active.handoff_email}.`);
       if (result.saved_doc_id) parts.push(`Saved to ${botName}'s knowledge.`);
       parts.push("Marked resolved.");
