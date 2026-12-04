@@ -150,6 +150,8 @@ export function SettingsForm({ shop }: { shop: Settings }) {
                 remember_visitors: rememberOn ? "true" : "false",
                 proactive_message: proactiveMsg,
                 notice: String(form.get("notice") || ""),
+                leave_offer_code: String(form.get("leave_offer_code") || "").trim(),
+                leave_offer_text: String(form.get("leave_offer_text") || ""),
                 notice_until: String(form.get("notice_until") || ""),
                 widget_theme: widgetTheme,
                 retention_days: Number(form.get("retention_days") || 0),
@@ -405,6 +407,32 @@ export function SettingsForm({ shop }: { shop: Settings }) {
           {shop.api_key_prefix ? (
             <p className="small muted">API key starts with {shop.api_key_prefix}</p>
           ) : null}
+        </div>
+        <div className="field">
+          <label htmlFor="leave-offer-code">Discount for shoppers about to leave (optional)</label>
+          <input
+            id="leave-offer-code"
+            name="leave_offer_code"
+            type="text"
+            defaultValue={shop.setup?.leave_offer_code || ""}
+            placeholder="STAY10"
+            pattern="[A-Za-z0-9_\-]{2,30}"
+            maxLength={30}
+            aria-describedby="leave-offer-help"
+          />
+          <label htmlFor="leave-offer-text" className="small">What it gives</label>
+          <input
+            id="leave-offer-text"
+            name="leave_offer_text"
+            type="text"
+            defaultValue={shop.setup?.leave_offer_text || ""}
+            placeholder="10% off your first order"
+            maxLength={80}
+          />
+          <p id="leave-offer-help" className="small muted">
+            Use a code you created in your shop. It shows once per visit, in a small message, when
+            a shopper looks about to leave. Leave the code empty to turn it off.
+          </p>
         </div>
         <div className="field">
           <label htmlFor="shop-notice">Shop notice (optional)</label>

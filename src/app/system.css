@@ -930,3 +930,9 @@ body {
   font-size: 14px;
   line-height: 1.45;
 }
+
+.chat-related {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}

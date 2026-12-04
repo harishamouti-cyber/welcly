@@ -100,6 +100,10 @@ export type SetupState = {
   shopify_webhooks_registered_at?: string;
   /** Shoppers waiting for a sold-out product (lead id holds their email, so erasure removes it). */
   restock?: RestockWatch[];
+  /** Discount code offered once per visit to shoppers about to leave (the owner's own code). */
+  leave_offer_code?: string;
+  /** What the code gives, e.g. "10% off your first order". */
+  leave_offer_text?: string;
   /** Short owner notice (holiday closure, shipping delay) shown in the chat and added to delivery answers. */
   notice?: string;
   /** Last day the notice shows (YYYY-MM-DD). No date: until the owner clears it. */
@@ -264,6 +268,8 @@ export type Answer = {
   chips?: string[];
   slots?: OpenSlot[];
   ask_contact?: boolean;
+  /** Similar in-stock products from the same shop, shown under a one-product answer. */
+  related?: CatalogItem[];
   /** A sold-out product the shopper can ask to hear about when it is back. */
   restock?: { url: string; title: string; option?: string };
   /** 0 to 1. Lower when the pages did not contain the answer. */
