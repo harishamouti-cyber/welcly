@@ -58,6 +58,9 @@ export async function POST(
     void dispatchShopEvent(shop, "booking.created", {
       booking_id: booking.id,
       email: data.email,
+      phone: data.phone || null,
+      name: data.name || null,
+      note: data.note || null,
     });
     return Response.json({ ok: true, booking_id: booking.id }, { status: 201 });
   } catch (error) {

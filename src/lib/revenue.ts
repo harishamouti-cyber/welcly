@@ -135,3 +135,8 @@ export function attributedSince(setup: SetupState | undefined, sinceMs: number) 
   const rows = (setup?.attributed_orders || []).filter((o) => Date.parse(o.at) >= sinceMs);
   return { orders: rows.length, cents: rows.reduce((n, o) => n + (o.cents || 0), 0) };
 }
+
+/** Sales after chatting in the last 30 days (Studio's "pays for itself" line). */
+export function lastMonthSales(setup: SetupState | undefined) {
+  return attributedSince(setup, Date.now() - 30 * 86400_000);
+}

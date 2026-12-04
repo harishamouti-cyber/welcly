@@ -20,7 +20,8 @@ import { FirstAnswers } from "@/components/first-answers";
 import { Arrow } from "@/components/brand";
 import { appUrl } from "@/lib/config";
 import { daysAgoIso, groupPages, summarizeLearned } from "@/lib/page-kinds";
-import { formatRevenue } from "@/lib/revenue";
+import { formatRevenue, lastMonthSales } from "@/lib/revenue";
+import { PLAN_LIMITS } from "@/lib/plans";
 import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
@@ -320,6 +321,24 @@ export default async function StudioHome({
                 : ""}
               {shop.setup?.sales_clicks || 0} product clicks
             </p>
+            {(() => {
+              // "Pays for itself": sales after chatting in the last 30 days against the plan price.
+              // Compared only in dollars; other currencies show both figures side by side.
+              const month = lastMonthSales(shop.setup);
+              const price = PLAN_LIMITS[shop.plan || "draft"]?.priceUsd || 0;
+              if (!month.orders || !price) return null;
+              const cur = shop.setup?.sales_currency || "$";
+              const times = month.cents / 100 / price;
+              return (
+                <p className="small roi-line">
+                  {cur === "$" || cur === "US$"
+                    ? times >= 1
+                      ? `Last 30 days: ${formatRevenue(month.cents, cur)} in sales after chatting, ${times >= 10 ? Math.round(times) : times.toFixed(1)}× what Welcly costs you.`
+                      : `Last 30 days: ${formatRevenue(month.cents, cur)} in sales after chatting. Your plan is $${price} a month.`
+                    : `Last 30 days: ${formatRevenue(month.cents, cur)} in sales after chatting. Your plan is $${price} a month.`}
+                </p>
+              );
+            })()}
           </div>
         </div>
         {convStats.top.length ? (
