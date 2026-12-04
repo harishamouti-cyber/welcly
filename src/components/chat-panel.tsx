@@ -21,6 +21,7 @@ type Message = {
   slots?: OpenSlot[];
   ask_contact?: boolean;
   restock?: { url: string; title: string; option?: string };
+  related?: CatalogItem[];
   assistant_message_id?: string;
   conversation_id?: string;
   /** A reply typed by the shop team in Studio, delivered live. */
@@ -851,6 +852,18 @@ export function ChatPanel({
                 onChip={(text) => void ask(text)}
                 onRequestVisit={() => setLeadMode("visit")}
               />
+            ) : null}
+            {message.related?.length ? (
+              <div className="chat-related">
+                <p className="small muted">You might also like</p>
+                <CatalogCards
+                  cards={message.related}
+                  visitsEnabled={shop.visits_enabled}
+                  shopSlug={example ? undefined : shop.slug}
+                  onChip={(text) => void ask(text)}
+                  onRequestVisit={() => setLeadMode("visit")}
+                />
+              </div>
             ) : null}
             {message.role === "assistant" &&
             message.chips?.length &&

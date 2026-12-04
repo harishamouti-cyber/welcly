@@ -6,6 +6,7 @@ import { matchOwnerAnswer } from "./owner-answers";
 import { deliveryWindow, findSize } from "./fit-and-delivery";
 import { liveStockAnswer } from "./stock";
 import { activeNotice, withNotice } from "./notice";
+import { giftFinder, relatedItems } from "./selling";
 import { fetchShopApi } from "./crawler";
 import { allowModelCall, modelKilled } from "./spend";
 import { detectMisuse, stripInstructions } from "./untrusted";
@@ -929,6 +930,14 @@ export function photoProductReply(item: CatalogItem) {
   return bits.join(" ");
 }
 
+/** One product answered: show up to two similar in-stock products from the same shop. */
+function withRelated(answer: Answer, catalog: CatalogItem[]): Answer {
+  const products = (answer.cards || []).filter((c) => c.kind === "product");
+  if (answer.unknown || products.length !== 1 || answer.cards!.length !== 1) return answer;
+  const related = relatedItems(products[0], catalog);
+  return related.length ? { ...answer, related } : answer;
+}
+
 /** Sold out: offer a back-in-stock email when the shop collects emails, otherwise drop the offer. */
 function offerRestock(shop: Shop, answer: Answer): Answer {
   if (!answer.restock) return answer;
@@ -999,7 +1008,9 @@ export async function answerQuestion(
         }
       : await answerFromSite(effective, clean, question, opts)),
   );
-  const result = shop.paused ? answered : withNotice(offerRestock(shop, answered), notice, question, shop.site_url);
+  const result = shop.paused
+    ? answered
+    : withNotice(withRelated(offerRestock(shop, answered), shop.catalog || []), notice, question, shop.site_url);
   logEvent("chat", {
     ok: true,
     search_only: Boolean(opts?.searchOnly),
@@ -1388,6 +1399,18 @@ async function answerFromSite(
       ...(stock.outOfStock && leadsOn
         ? { prompt: "email" as const, ask_contact: true, restock: { url: stock.item.url, title: stock.item.title } }
         : {}),
+    });
+
+  // Gift finder: who is it for, then budget, then three real products.
+  const gift = giftFinder(question, shop.catalog || []);
+  if (gift)
+    return finish({
+      content: gift.content,
+      sources: gift.items.map((c) => ({ title: c.title, url: c.url, quote: [c.title, c.price].filter(Boolean).join(" · ") })),
+      unknown: false,
+      ...(gift.items.length ? { cards: gift.items } : {}),
+      chips: gift.chips,
+      confidence: 0.9,
     });
 
   // Whole-catalogue questions get exact answers from the product list.

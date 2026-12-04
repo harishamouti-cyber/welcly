@@ -1,3 +1,4 @@
+import { leaveOffer } from "@/lib/offer";
 import { getShop } from "@/lib/store";
 import { appUrl } from "@/lib/config";
 import { shopOrigins } from "@/lib/security";
@@ -37,6 +38,7 @@ export async function GET(
       show_powered_by: isPro(shop) ? shop.show_powered_by !== false : true,
       greeting: shop.greeting,
       proactive_enabled: shop.setup?.proactive_enabled === true,
+      leave_offer: leaveOffer(shop.setup),
       proactive_message:
         shop.setup?.proactive_message ||
         "Questions about sizing or shipping for this item?",
