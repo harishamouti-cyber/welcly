@@ -20,7 +20,7 @@ import { FirstAnswers } from "@/components/first-answers";
 import { Arrow } from "@/components/brand";
 import { appUrl } from "@/lib/config";
 import { daysAgoIso, groupPages, summarizeLearned } from "@/lib/page-kinds";
-import { attributedSince, formatRevenue } from "@/lib/revenue";
+import { formatRevenue, lastMonthSales } from "@/lib/revenue";
 import { PLAN_LIMITS } from "@/lib/plans";
 import { cookies } from "next/headers";
 
@@ -324,7 +324,7 @@ export default async function StudioHome({
             {(() => {
               // "Pays for itself": sales after chatting in the last 30 days against the plan price.
               // Compared only in dollars; other currencies show both figures side by side.
-              const month = attributedSince(shop.setup, Date.now() - 30 * 86400_000);
+              const month = lastMonthSales(shop.setup);
               const price = PLAN_LIMITS[shop.plan || "draft"]?.priceUsd || 0;
               if (!month.orders || !price) return null;
               const cur = shop.setup?.sales_currency || "$";
