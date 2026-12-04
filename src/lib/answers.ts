@@ -5,6 +5,7 @@ import { englishSearchTerms, questionLanguage } from "./search-terms";
 import { matchOwnerAnswer } from "./owner-answers";
 import { deliveryWindow, findSize } from "./fit-and-delivery";
 import { liveStockAnswer } from "./stock";
+import { activeNotice, withNotice } from "./notice";
 import { fetchShopApi } from "./crawler";
 import { allowModelCall, modelKilled } from "./spend";
 import { detectMisuse, stripInstructions } from "./untrusted";
@@ -945,6 +946,17 @@ export async function answerQuestion(
     const text = stripInstructions(p.text);
     return text === p.text ? p : { ...p, text };
   });
+  // The owner's temporary notice (holiday closure, shipping delay) is a page the model can quote.
+  const notice = activeNotice(shop);
+  if (notice)
+    clean.push({
+      id: "shop-notice",
+      shop_id: shop.id,
+      url: shop.site_url,
+      title: "Shop notice",
+      text: notice,
+      fetched_at: new Date().toISOString(),
+    });
   // A photo that matched a product, with a simple "do you have it / how much" question: the
   // product list answers it straight away, no model call.
   const photoItem = opts?.photoProduct;
@@ -960,7 +972,7 @@ export async function answerQuestion(
             (url) => fetchShopApi(url, { timeoutMs: 2500 }) as never,
           )
         : null));
-  const result = applyChatbotSwitches(
+  const answered = applyChatbotSwitches(
     shop,
     exact ??
     (photoItem && PHOTO_SIMPLE.test(question.replace(new RegExp(`\\s*${photoItem.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`), ""))
@@ -974,6 +986,7 @@ export async function answerQuestion(
         }
       : await answerFromSite(effective, clean, question, opts)),
   );
+  const result = shop.paused ? answered : withNotice(answered, notice, question, shop.site_url);
   logEvent("chat", {
     ok: true,
     search_only: Boolean(opts?.searchOnly),

@@ -920,3 +920,13 @@ body {
   margin-top: 6px;
   color: var(--ink, inherit);
 }
+
+.chat-panel .chat-notice {
+  margin: 0;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--stone);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+}

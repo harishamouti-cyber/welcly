@@ -123,6 +123,10 @@ export async function PATCH(
           cart_followup_enabled: boolish.optional(),
           remember_visitors: boolish.optional(),
           proactive_message: z.string().trim().max(160).optional(),
+          notice: z.string().trim().max(200).optional(),
+          notice_until: z
+            .union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.literal("")])
+            .optional(),
           widget_theme: z.enum(["light", "dark", "auto"]).optional(),
           retention_days: z
             .union([z.number(), z.string()])
@@ -239,6 +243,16 @@ export async function PATCH(
     }
     if (data.remember_visitors !== undefined) {
       nextSetup.remember_visitors = data.remember_visitors;
+      setupChanged = true;
+    }
+    if (data.notice !== undefined) {
+      if (data.notice) nextSetup.notice = data.notice;
+      else delete nextSetup.notice;
+      setupChanged = true;
+    }
+    if (data.notice_until !== undefined) {
+      if (data.notice_until) nextSetup.notice_until = data.notice_until;
+      else delete nextSetup.notice_until;
       setupChanged = true;
     }
     if (data.proactive_message !== undefined) {
