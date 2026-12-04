@@ -130,3 +130,21 @@ export async function lookupWooOrder(input: {
   const order = (found || []).find(matches);
   return order ? { found: true, reply: describeWooOrder(order) } : { found: false, reply: NOT_FOUND_REPLY };
 }
+
+/**
+ * A WooCommerce order a shopper just placed, checked with the shop's own key: the order key from
+ * the thank-you page address must match (so only the buyer's page can report it) and the order
+ * must be under 2 days old. Null otherwise.
+ */
+export async function verifiedWooSale(input: { creds: WooCreds; orderId: string; orderKey: string; fetchImpl?: FetchLike; nowMs?: number }) {
+  if (!/^\d{1,12}$/.test(input.orderId) || !/^wc_order_[A-Za-z0-9]{4,40}$/.test(input.orderKey)) return null;
+  const o = await getJson<WooOrder & { order_key?: string; total?: string; currency?: string }>(
+    input.creds,
+    `orders/${input.orderId}`,
+    input.fetchImpl || fetch,
+  );
+  if (!o || o.order_key !== input.orderKey || /cancelled|failed|refunded/.test(o.status || "")) return null;
+  const at = Date.parse(o.date_created ? `${o.date_created.replace(/Z?$/, "")}Z` : "");
+  if (!Number.isFinite(at) || (input.nowMs ?? Date.now()) - at > 2 * 86400_000) return null;
+  return { id: `woo-${o.id ?? input.orderId}`, total: String(o.total ?? ""), currency: o.currency || "" };
+}

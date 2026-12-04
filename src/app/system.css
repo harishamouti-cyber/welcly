@@ -904,3 +904,19 @@ body {
     padding: 24mm 16mm;
   }
 }
+.leads-export {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.leads-export details {
+  margin: 12px 0;
+}
+.leads-export summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.roi-line {
+  margin-top: 6px;
+  color: var(--ink, inherit);
+}
