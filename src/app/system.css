@@ -967,3 +967,19 @@ body {
   padding-left: 18px;
   line-height: 1.5;
 }
+
+.ai-checks {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.45;
+}
+.ai-checks li {
+  display: flex;
+  gap: 8px;
+}
+.ai-checks .is-todo > span:first-child {
+  color: var(--mute);
+}
