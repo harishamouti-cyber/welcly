@@ -96,9 +96,9 @@ export default function Home() {
   const { draft, pro, growth, scale } = PLAN_LIMITS;
   const plans = [
     [
-      "Draft",
       "Free",
-      "while you try it",
+      "$0",
+      "no card needed",
       [
         `${draft.chatbots} chatbot`,
         `${draft.messages} messages a month`,
@@ -404,8 +404,8 @@ export default function Home() {
             <ul className="ap-plans">
               {plans.map(([name, price, per, items]) => (
                 <li key={name}>
-                  <p className={`pf-avail${name === "Draft" ? " is-now" : ""}`}>
-                    {name === "Draft" ? "Available now" : "Coming soon"}
+                  <p className={`pf-avail${name === "Free" ? " is-now" : ""}`}>
+                    {name === "Free" ? "Available now" : "Coming soon"}
                   </p>
                   <h3>{name}</h3>
                   <p className="ap-price">{price}</p>

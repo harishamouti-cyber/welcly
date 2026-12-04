@@ -38,12 +38,12 @@ const ROWS: [string, boolean | string, boolean | string, boolean | string, boole
 ];
 
 const FAQ = [
-  ["Is there a free plan?", `Yes. Draft is free while you try it: ${draft.chatbots} chatbot and ${draft.messages} messages a month. No card.`],
+  ["Is there a free plan?", `Yes. The Free plan includes ${draft.chatbots} chatbot and ${draft.messages} messages a month. No card.`],
   ["Do I need a Shopify store?", "No. Welcly works from the public pages of any website: a store, a practice, a studio, an agency, a venue. Shopify stores also get product cards, add-to-cart links, and optional order lookup."],
   ["What counts as a message?", "One visitor message counts as one message. No credits, no model multipliers, and no surprises. The allowance is shared across all chatbots on your account and resets each calendar month."],
   ["What happens when the allowance runs out?", "Your chatbot never goes silent. It switches to search-only mode (verified quotes directly from your pages, product cards, and email capture) and lets you know until the limit resets next month."],
   ["Is removing the Welcly badge extra?", "No. Hiding the Powered by Welcly link is included in Pro at $24/month. There is no separate branding add-on."],
-  ["When can I pay for Pro?", "Pro ($24/month) is coming soon. Start free with Draft now. No payment is collected yet."],
+  ["When can I pay for Pro?", "Pro ($24/month) is coming soon. Start on the Free plan now. No payment is collected yet."],
 ] as const;
 
 function Cell({ v }: { v: boolean | string }) {
@@ -66,13 +66,13 @@ export default function Pricing() {
       <main id="main">
         <section className="page-hero">
           <h1 data-hero>Start free. Grow without per-resolution surprises.</h1>
-          <p>Flat 1:1 message pricing across every tier, no seat fees, and Draft needs no card.</p>
+          <p>Flat 1:1 message pricing across every tier, no seat fees, and the Free plan needs no card.</p>
         </section>
 
         <section className="band is-tight" aria-label="Plans">
           <div className="plans plans-four">
             <article className="plan">
-              <h2>Draft</h2>
+              <h2>Free</h2>
               <p className="price">$0</p>
               <p className="plan-sub">Free while you try it</p>
               <ul>
@@ -143,7 +143,7 @@ export default function Pricing() {
                 <th scope="col">
                   <span className="sr-only">Feature</span>
                 </th>
-                <th scope="col">Draft</th>
+                <th scope="col">Free</th>
                 <th scope="col">Pro</th>
                 <th scope="col">Growth</th>
                 <th scope="col">Scale</th>

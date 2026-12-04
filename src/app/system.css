@@ -959,3 +959,11 @@ body {
   font-size: 14px;
   line-height: 1.45;
 }
+
+.value-list {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 12px;
+  padding-left: 18px;
+  line-height: 1.5;
+}

@@ -15,7 +15,7 @@ export const PLAN_LIMITS: Record<
   ShopPlan,
   { chatbots: number; messages: number; label: string; priceUsd: number }
 > = {
-  draft: { chatbots: 1, messages: 200, label: "Draft", priceUsd: 0 },
+  draft: { chatbots: 1, messages: 200, label: "Free", priceUsd: 0 },
   pro: { chatbots: 3, messages: 1000, label: "Pro", priceUsd: 24 },
   growth: { chatbots: 10, messages: 5000, label: "Growth", priceUsd: 79 },
   scale: { chatbots: 25, messages: 20000, label: "Scale", priceUsd: 199 },
@@ -75,5 +75,5 @@ export function chatbotLimitMessage(plan: ShopPlan) {
   if (plan === "pro") {
     return `Your Pro plan includes ${limit} chatbots. Delete one to make room for a new one.`;
   }
-  return `Your Draft plan includes ${limit} chatbot. Upgrade to Pro for up to ${PLAN_LIMITS.pro.chatbots}.`;
+  return `Your Free plan includes ${limit} chatbot. Upgrade to Pro for up to ${PLAN_LIMITS.pro.chatbots}.`;
 }
