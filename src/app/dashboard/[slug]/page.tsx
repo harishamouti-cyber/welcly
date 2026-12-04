@@ -8,7 +8,7 @@ import {
   messageCapForPlan,
 } from "@/lib/store";
 import { listTests } from "@/lib/answer-tests";
-import { conversationStats, unansweredQuestions } from "@/lib/feature-store";
+import { conversationStats, feedbackStats, unansweredQuestions, unhelpfulAnswers } from "@/lib/feature-store";
 import { setupSteps } from "@/lib/setup";
 import { answeredByOwner } from "@/lib/faq";
 import { DashboardShell } from "@/components/dashboard-shell";
@@ -37,14 +37,17 @@ export default async function StudioHome({
 }) {
   const { slug } = await params;
   const shop = await ownedShop(slug);
-  const [pages, leads, tests, used, convStats, allMissed] = await Promise.all([
+  const [pages, leads, tests, used, convStats, allMissed, ratings, unhelpful] = await Promise.all([
     getPages(shop.id),
     getLeads(shop.id),
     listTests(shop.id),
     messagesUsed(shop),
     conversationStats(shop.id),
     unansweredQuestions(shop.id),
+    feedbackStats(shop.id),
+    unhelpfulAnswers(shop.id),
   ]);
+  const rated = ratings.helpful + ratings.unhelpful;
   // Questions you have since answered are done: they leave the to-do list.
   const missedRows = allMissed.filter((row) => !answeredByOwner(String(row.content || ""), pages));
   // Missed questions grouped by wording, most asked first: the owner's to-do list.
@@ -203,6 +206,13 @@ export default async function StudioHome({
           <p className="studio-stat">{leads.length}</p>
         </div>
         <div>
+          <p className="small muted">Shopper ratings</p>
+          <p className="studio-stat">
+            {rated ? `${Math.round((ratings.helpful / rated) * 100)}%` : "–"}
+            <span> {rated ? `helpful (${ratings.helpful} up, ${ratings.unhelpful} down)` : "no ratings yet"}</span>
+          </p>
+        </div>
+        <div>
           <p className="small muted">Pages read</p>
           <p className="studio-stat">
             {sitePages.length}
@@ -227,6 +237,32 @@ export default async function StudioHome({
             pages and email capture) so it stays live for visitors until the
             limit resets next month.
           </p>
+        </section>
+      ) : null}
+
+      {unhelpful.length ? (
+        <section className="studio-card" aria-labelledby="unhelpful-title">
+          <div className="studio-card-head">
+            <h2 id="unhelpful-title">Answers shoppers marked not helpful</h2>
+            <Link className="text-link" href={`/dashboard/${slug}/conversations`}>
+              Inbox
+              <Arrow />
+            </Link>
+          </div>
+          <ul className="unhelpful-list">
+            {unhelpful.map((u, i) => (
+              <li key={i}>
+                {u.conversation_id ? (
+                  <Link href={`/dashboard/${slug}/conversations/${u.conversation_id}`}>
+                    {u.answer.length > 160 ? `${u.answer.slice(0, 158)}…` : u.answer}
+                  </Link>
+                ) : (
+                  <span>{u.answer.length > 160 ? `${u.answer.slice(0, 158)}…` : u.answer}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+          <p className="small muted">Open one to see the question, then teach the right answer.</p>
         </section>
       ) : null}
 

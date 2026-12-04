@@ -150,6 +150,8 @@ export function SettingsForm({ shop }: { shop: Settings }) {
                 remember_visitors: rememberOn ? "true" : "false",
                 proactive_message: proactiveMsg,
                 notice: String(form.get("notice") || ""),
+                alert_url: String(form.get("alert_url") || "").trim(),
+                saved_replies: String(form.get("saved_replies") || ""),
                 leave_offer_code: String(form.get("leave_offer_code") || "").trim(),
                 leave_offer_text: String(form.get("leave_offer_text") || ""),
                 notice_until: String(form.get("notice_until") || ""),
@@ -407,6 +409,36 @@ export function SettingsForm({ shop }: { shop: Settings }) {
           {shop.api_key_prefix ? (
             <p className="small muted">API key starts with {shop.api_key_prefix}</p>
           ) : null}
+        </div>
+        <div className="field">
+          <label htmlFor="alert-url">Slack or Discord alerts (optional)</label>
+          <input
+            id="alert-url"
+            name="alert_url"
+            type="url"
+            defaultValue={shop.setup?.alert_url || ""}
+            placeholder="https://hooks.slack.com/services/…"
+            maxLength={300}
+            aria-describedby="alert-url-help"
+          />
+          <p id="alert-url-help" className="small muted">
+            Paste an incoming-webhook link from Slack or Discord. You get a message for each new
+            lead, booking and question the chatbot couldn’t answer.
+          </p>
+        </div>
+        <div className="field">
+          <label htmlFor="saved-replies">Saved replies (optional)</label>
+          <textarea
+            id="saved-replies"
+            name="saved_replies"
+            rows={4}
+            defaultValue={(shop.setup?.saved_replies || []).join("\n")}
+            placeholder={"Thanks for your message! We’ll get back to you within a day.\nYour order is on its way. You’ll get a tracking email shortly."}
+            aria-describedby="saved-replies-help"
+          />
+          <p id="saved-replies-help" className="small muted">
+            One per line, up to 20. They appear as buttons above the reply box in your inbox.
+          </p>
         </div>
         <div className="field">
           <label htmlFor="leave-offer-code">Discount for shoppers about to leave (optional)</label>

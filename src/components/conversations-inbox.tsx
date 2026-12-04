@@ -1,4 +1,5 @@
 "use client";
+import { SavedReplies } from "./saved-replies";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { ShopConversation } from "@/lib/types";
@@ -8,10 +9,12 @@ export function ConversationsInbox({
   slug,
   botName,
   conversations,
+  savedReplies,
 }: {
   slug: string;
   botName: string;
   conversations: ShopConversation[];
+  savedReplies?: string[];
 }) {
   const [filter, setFilter] = useState<"all" | "needs_reply" | "has_email">("all");
   const [query, setQuery] = useState("");
@@ -214,6 +217,7 @@ export function ConversationsInbox({
                     ? `Reply to ${active.handoff_email} and teach ${botName}`
                     : `Teach ${botName} the official answer for this question`}
                 </label>
+                <SavedReplies replies={savedReplies} onPick={setTeachAnswer} />
                 <textarea
                   id="inbox-teach-input"
                   rows={3}

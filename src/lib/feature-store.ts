@@ -565,3 +565,38 @@ export async function memberShopIdsForEmail(email: string): Promise<string[]> {
 export async function ensureKnowledgeInPages(shopId: string) {
   return getPages(shopId);
 }
+
+/** The latest answers shoppers marked "not helpful", newest first, for the owner to review. */
+export async function unhelpfulAnswers(shopId: string, limit = 5) {
+  let rows: FeedbackRow[];
+  if (hasDatabase) {
+    const { data, error } = await adminDb()
+      .from("message_feedback")
+      .select("*")
+      .eq("shop_id", shopId)
+      .eq("helpful", false)
+      .not("message_id", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(limit);
+    check(error);
+    rows = (data || []) as FeedbackRow[];
+  } else {
+    rows = await localExtra((s) =>
+      s.feedback.filter((f) => f.shop_id === shopId && !f.helpful && f.message_id).reverse().slice(0, limit),
+    );
+  }
+  const ids = rows.map((r) => r.message_id!) as string[];
+  if (!ids.length) return [];
+  let messages: Pick<ChatMessage, "id" | "content">[];
+  if (hasDatabase) {
+    const { data, error } = await adminDb().from("messages").select("id,content").eq("shop_id", shopId).in("id", ids);
+    check(error);
+    messages = data || [];
+  } else {
+    messages = await localExtra((s) => s.messages.filter((m) => m.shop_id === shopId && ids.includes(m.id)));
+  }
+  const byId = new Map(messages.map((m) => [m.id, m.content]));
+  return rows
+    .filter((r) => byId.has(r.message_id!))
+    .map((r) => ({ answer: byId.get(r.message_id!)!, conversation_id: r.conversation_id, at: r.created_at }));
+}
