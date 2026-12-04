@@ -747,6 +747,18 @@ export function ChatPanel({
             <span className="status-dot" /> {shop.bot_name || "Mae"} answers
             from this site’s pages{example ? ". Sample shop" : ""}
           </p>
+          {shop.checked ? (
+            <a
+              className="checked-badge"
+              href="/accuracy"
+              target="_blank"
+              rel="noopener"
+              title="Welcly tests this chatbot with real questions after every website read"
+            >
+              <span aria-hidden="true">✓</span> Checked: {shop.checked.passed} of {shop.checked.total} test
+              questions right, nothing made up
+            </a>
+          ) : null}
         </div>
         <button
           className="reset-chat"

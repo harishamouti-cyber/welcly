@@ -144,6 +144,7 @@ export default async function ConversationsPage({
         slug={slug}
         botName={botName(shop)}
         conversations={conversations}
+        savedReplies={shop.setup?.saved_replies}
       />
     </DashboardShell>
   );

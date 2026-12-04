@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { SavedReplies } from "./saved-replies";
 import { useRouter } from "next/navigation";
 
 /**
@@ -11,11 +12,14 @@ export function OwnerReply({
   slug,
   conversationId,
   handoffEmail = null,
+  savedReplies,
 }: {
   slug: string;
   conversationId: string;
   handoffEmail?: string | null;
+  savedReplies?: string[];
 }) {
+  const box = useRef<HTMLTextAreaElement>(null);
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -61,7 +65,16 @@ export function OwnerReply({
       }}
     >
       <label htmlFor="owner-reply">Reply as the shop</label>
-      <textarea id="owner-reply" name="content" required maxLength={2000} rows={3} />
+      <SavedReplies
+        replies={savedReplies}
+        onPick={(text) => {
+          if (box.current) {
+            box.current.value = text;
+            box.current.focus();
+          }
+        }}
+      />
+      <textarea ref={box} id="owner-reply" name="content" required maxLength={2000} rows={3} />
       {handoffEmail ? (
         <label className="check small">
           <input type="checkbox" name="email" defaultChecked /> Also email it to {handoffEmail}

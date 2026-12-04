@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 import { normalizeSite } from "./crawler";
 import { logEvent } from "./log";
 import type { Shop } from "./types";
+import { alertText, sendChatAlert } from "./chat-alerts";
 
 export function signWebhook(secret: string, body: string) {
   return createHmac("sha256", secret).update(body).digest("hex");
@@ -9,6 +10,20 @@ export function signWebhook(secret: string, body: string) {
 
 /** One-shot POST. A down endpoint does not fail the visitor's request. */
 export async function dispatchShopEvent(
+  shop: Pick<Shop, "id" | "slug" | "webhook_url" | "webhook_secret"> & Partial<Pick<Shop, "name" | "setup">>,
+  event: string,
+  data: Record<string, string | number | boolean | null>,
+) {
+  // The Slack/Discord alert and the owner's own webhook go out side by side.
+  await Promise.all([
+    shop.setup?.alert_url
+      ? sendChatAlert(shop.setup.alert_url, alertText(shop.name || shop.slug, event, data))
+      : null,
+    postWebhook(shop, event, data),
+  ]);
+}
+
+async function postWebhook(
   shop: Pick<Shop, "id" | "slug" | "webhook_url" | "webhook_secret">,
   event: string,
   data: Record<string, string | number | boolean | null>,

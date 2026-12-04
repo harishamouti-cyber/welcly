@@ -3,6 +3,7 @@ import { z } from "zod";
 import { randomBytes } from "node:crypto";
 import { getShop, updateShop } from "@/lib/store";
 import { normalizeSite } from "@/lib/crawler";
+import { alertTarget } from "@/lib/chat-alerts";
 import {
   body,
   failure,
@@ -126,6 +127,23 @@ export async function PATCH(
           notice: z.string().trim().max(200).optional(),
           leave_offer_code: z.union([z.string().trim().regex(/^[A-Za-z0-9_-]{2,30}$/), z.literal("")]).optional(),
           leave_offer_text: z.string().trim().max(80).optional(),
+          alert_url: z
+            .string()
+            .trim()
+            .max(300)
+            .optional()
+            .refine((v) => !v || alertTarget(v) !== null, {
+              message: "Paste a Slack or Discord webhook link (https://hooks.slack.com/… or https://discord.com/api/webhooks/…).",
+            }),
+          saved_replies: z
+            .string()
+            .max(10000)
+            .optional()
+            .transform((v) =>
+              v === undefined
+                ? undefined
+                : v.split("\n").map((s) => s.trim().slice(0, 500)).filter(Boolean).slice(0, 20),
+            ),
           notice_until: z
             .union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.literal("")])
             .optional(),
@@ -247,7 +265,12 @@ export async function PATCH(
       nextSetup.remember_visitors = data.remember_visitors;
       setupChanged = true;
     }
-    for (const key of ["leave_offer_code", "leave_offer_text"] as const) {
+    if (data.saved_replies !== undefined) {
+      if (data.saved_replies.length) nextSetup.saved_replies = data.saved_replies;
+      else delete nextSetup.saved_replies;
+      setupChanged = true;
+    }
+    for (const key of ["leave_offer_code", "leave_offer_text", "alert_url"] as const) {
       if (data[key] === undefined) continue;
       if (data[key]) nextSetup[key] = data[key];
       else delete nextSetup[key];

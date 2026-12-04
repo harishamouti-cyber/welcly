@@ -100,6 +100,10 @@ export type SetupState = {
   shopify_webhooks_registered_at?: string;
   /** Shoppers waiting for a sold-out product (lead id holds their email, so erasure removes it). */
   restock?: RestockWatch[];
+  /** Slack or Discord incoming-webhook link for new leads, bookings and missed questions. */
+  alert_url?: string;
+  /** Owner's one-click replies in the inbox. */
+  saved_replies?: string[];
   /** Discount code offered once per visit to shoppers about to leave (the owner's own code). */
   leave_offer_code?: string;
   /** What the code gives, e.g. "10% off your first order". */
@@ -212,6 +216,8 @@ export type PublicShop = Pick<
   remember_visitors?: boolean;
   /** The owner's notice while it is in force (holiday closure, shipping delay). */
   notice?: string | null;
+  /** Latest automatic self-test, shown as a "Checked" badge when nothing was made up. */
+  checked?: { passed: number; total: number } | null;
 };
 export type Lead = {
   id: string;
@@ -361,7 +367,13 @@ export function publicShop(s: Shop): PublicShop {
     // Offer "remember me on this device" (the visitor still decides).
     remember_visitors: s.setup?.remember_visitors !== false,
     notice: activeNotice(s),
+    checked: checkedBadge(s.setup?.trust_report),
   };
+}
+/** Badge numbers from the self-test: only when it ran on enough questions and made nothing up. */
+export function checkedBadge(r: TrustReportSummary | undefined) {
+  if (!r || r.made_up > 0 || r.total < 5) return null;
+  return { passed: r.known_passed + r.unknown_passed, total: r.total };
 }
 export function isPro(shop: Shop | PublicShop) {
   return shop.plan === "pro";

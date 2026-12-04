@@ -104,7 +104,9 @@ export default async function ConversationDetail({
             ? `Your reply is sent to this customer on ${conversation.channel === "whatsapp" ? "WhatsApp" : "Instagram"}. After you reply, the chatbot waits 15 minutes for you.`
             : "Your reply appears in the visitor’s chat window if it is still open, and by email if they left one. After you reply, the chatbot waits 15 minutes for you."}
       </p>
-      <OwnerReply slug={slug} conversationId={id} handoffEmail={conversation.handoff_email} />
+      <OwnerReply slug={slug} conversationId={id} handoffEmail={conversation.handoff_email}
+        savedReplies={shop.setup?.saved_replies}
+      />
       <PushToggle slug={slug} />
       <LiveRefresh slug={slug} conversationId={id} after={messages.at(-1)?.created_at || conversation.started_at} />
     </DashboardShell>
