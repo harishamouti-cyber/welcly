@@ -83,6 +83,7 @@ export function DashboardShell({
                   "Ship",
                   [
                     ["/embed", "Put it on your site"],
+                    ["/ai", "Found by AI"],
                     ["/team", "Team"],
                     ["/security", "Security"],
                     ["/billing", "Billing"],
