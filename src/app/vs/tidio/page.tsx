@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 const COMPARE_ROWS: Array<[string, string, string]> = [
   [
     "Price",
-    "Draft is free with no card. Pro is $24/month (coming soon) for 3 chatbots and 1,000 messages.",
+    "The Free plan needs no card. Pro is $24/month (coming soon) for 3 chatbots and 1,000 messages.",
     "Starter $33/month with 50 AI and human conversations; Growth from $63/month (both billed annually). A free plan with 50 human conversations; 7-day trial on paid plans.",
   ],
   [
@@ -55,7 +55,7 @@ const COMPARE_ROWS: Array<[string, string, string]> = [
   ],
   [
     "Websites per plan",
-    `${PLAN_LIMITS.draft.chatbots} on Draft, ${PLAN_LIMITS.pro.chatbots} on Pro, ${PLAN_LIMITS.growth.chatbots} on Growth.`,
+    `${PLAN_LIMITS.draft.chatbots} on Free, ${PLAN_LIMITS.pro.chatbots} on Pro, ${PLAN_LIMITS.growth.chatbots} on Growth.`,
     "Each plan covers one project; multiple projects on Plus (from $300/month).",
   ],
 ];
@@ -104,7 +104,7 @@ export default function VsTidioPage() {
 
         <section className="closing">
           <h2>Test Welcly on your own store first</h2>
-          <p>Grade your store for free, or build a Draft chatbot with no card required.</p>
+          <p>Grade your store for free, or build a free chatbot with no card required.</p>
           <div className="closing-actions">
             <Link className="btn" href="/grader">
               Grade my store free

@@ -7,6 +7,6 @@ export const contentType = "image/png";
 export default function Image() {
   return ogCard({
     title: "Start free. One message is one message.",
-    line: "Draft is free. Paid plans are coming soon.",
+    line: "Free plan, no card. Paid plans are coming soon.",
   });
 }

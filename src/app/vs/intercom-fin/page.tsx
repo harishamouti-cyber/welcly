@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 const COMPARE_ROWS: Array<[string, string, string]> = [
   [
     "Price",
-    "Draft is free with no card. Pro is $24/month (coming soon) for 3 chatbots and 1,000 messages; Growth $79/month for 5,000.",
+    "The Free plan needs no card. Pro is $24/month (coming soon) for 3 chatbots and 1,000 messages; Growth $79/month for 5,000.",
     "Fin AI Agent: $0.99 per outcome. With Intercom’s helpdesk, seats from $19 to $132 a month each (billed annually). On another helpdesk: no seat cost, $49/month minimum including 50 outcomes.",
   ],
   [

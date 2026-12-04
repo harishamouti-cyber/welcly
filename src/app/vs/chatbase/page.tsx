@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 const COMPARE_ROWS: Array<[string, string, string]> = [
   [
     "Price",
-    "Draft is free with no card. Pro is $24/month (coming soon) for 3 chatbots and 1,000 messages.",
+    "The Free plan needs no card. Pro is $24/month (coming soon) for 3 chatbots and 1,000 messages.",
     "Hobby $40/month, Basic $150/month, Business $500/month ($32, $120 and $400 a month billed yearly). 7-day trial; no free plan is listed.",
   ],
   [
@@ -35,7 +35,7 @@ const COMPARE_ROWS: Array<[string, string, string]> = [
   ],
   [
     "Chatbots included",
-    `${PLAN_LIMITS.draft.chatbots} on Draft, ${PLAN_LIMITS.pro.chatbots} on Pro, ${PLAN_LIMITS.growth.chatbots} on Growth.`,
+    `${PLAN_LIMITS.draft.chatbots} on Free, ${PLAN_LIMITS.pro.chatbots} on Pro, ${PLAN_LIMITS.growth.chatbots} on Growth.`,
     "1 agent on Hobby, Basic and Business; extra agents $25/month each.",
   ],
   [
