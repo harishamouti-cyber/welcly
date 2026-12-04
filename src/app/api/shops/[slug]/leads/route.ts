@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { getShop, saveLead } from "@/lib/store";
+import { checkReturnOrder } from "@/lib/returns";
 import { body, failure, HttpError, limited, sameOrigin } from "@/lib/security";
 import { notifyOwner } from "@/lib/notify";
 import { notifyOwnerPhones } from "@/lib/push";
@@ -62,8 +63,10 @@ export async function POST(
     }
     const cleanPageUrl =
       page_url && /^https?:\/\//i.test(page_url) ? page_url.slice(0, 300) : "";
+    const orderCheck = kind === "handoff" ? await checkReturnOrder(shop, note, email) : null;
     const composedNote = [
       kind === "visit" ? `Preferred time: ${when}` : "",
+      orderCheck || "",
       note,
       cleanPageUrl ? `Page: ${cleanPageUrl}` : "",
       safeTranscript ? `Transcript:\n${safeTranscript}` : "",

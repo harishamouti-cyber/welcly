@@ -45,11 +45,12 @@ export function OwnerReply({
           if (!response.ok) throw new Error(result.error || "Please try again.");
           form.reset();
           setStatus(
-            result.email_status === "sent"
+            (result.translated_to ? `Translated to ${result.translated_to}. ` : "") +
+            (result.email_status === "sent"
               ? `Sent, and emailed to ${handoffEmail}.`
               : result.email_status === "failed" || result.email_status === "unconfigured"
                 ? "Sent to the chat. The email could not be sent."
-                : "Sent.",
+                : "Sent."),
           );
           router.refresh();
         } catch (err) {

@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { getShopSecrets } from "@/lib/secrets";
 import { sendChannelText } from "@/lib/channels";
 import { z } from "zod";
+import { translateOwnerReply } from "@/lib/answers";
 import { getShop } from "@/lib/store";
 import {
   addKnowledgeDoc,
@@ -51,6 +52,7 @@ export async function POST(
           content: z.string().trim().min(1).max(2000).optional(),
           save_to_knowledge: z.boolean().optional(),
           send_email: z.boolean().optional(),
+          translate: z.boolean().optional(),
         })
         .refine((v) => Boolean(v.reply || v.content), {
           message: "Reply text is required.",
@@ -58,6 +60,14 @@ export async function POST(
     );
 
     const replyText = (data.reply || data.content || "").trim();
+    // In the shopper's language: the owner writes in theirs, the shopper reads in theirs.
+    const shopperText = (await getConversationMessages(id))
+      .filter((m) => m.role === "user")
+      .slice(-3)
+      .map((m) => m.content)
+      .join("\n");
+    const translated = data.translate === false ? null : await translateOwnerReply(shop, replyText, shopperText).catch(() => null);
+    const sentText = translated?.text || replyText;
     // A WhatsApp or Instagram conversation: the reply goes out on that app, first. If Meta refuses
     // it (for example WhatsApp's 24-hour rule), nothing is saved and the owner sees why.
     if (conversation.channel === "whatsapp" || conversation.channel === "instagram") {
@@ -71,7 +81,7 @@ export async function POST(
       if (!conn || !conversation.channel_user)
         throw new HttpError(400, `${conversation.channel === "whatsapp" ? "WhatsApp" : "Instagram"} is no longer connected. Reconnect it in Settings to reply.`);
       try {
-        await sendChannelText(conn, conversation.channel_user, replyText);
+        await sendChannelText(conn, conversation.channel_user, sentText);
       } catch (error) {
         throw new HttpError(400, error instanceof Error ? error.message : "Meta refused the message.");
       }
@@ -84,7 +94,7 @@ export async function POST(
         id: randomUUID(),
         shop_id: shop.id,
         role: "assistant",
-        content: replyText,
+        content: sentText,
         created_at: new Date().toISOString(),
         conversation_id: id,
         unknown: false,
@@ -126,7 +136,7 @@ export async function POST(
               to: [conversation.handoff_email],
               ...(shop.notify_email ? { reply_to: shop.notify_email } : {}),
               subject: `Re: ${conversation.preview.slice(0, 80) || shop.name}`,
-              text: [replyText, "", `— ${shop.name}`, shop.site_url].join("\n"),
+              text: [sentText, "", `— ${shop.name}`, shop.site_url].join("\n"),
             }),
             signal: AbortSignal.timeout(8000),
           });
@@ -148,6 +158,7 @@ export async function POST(
 
     await recordAudit(shop, "reply.sent", { conversation_id: id, emailed: emailSent, saved_as_answer: Boolean(savedDocId) });
     return Response.json({
+      translated_to: translated?.lang || null,
       ok: true,
       resolved: true,
       saved_doc_id: savedDocId,
