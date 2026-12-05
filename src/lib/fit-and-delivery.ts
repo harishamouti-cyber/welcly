@@ -10,27 +10,53 @@ const PARTS = ["chest", "bust", "waist", "hips", "hip", "length", "inseam", "nec
 
 type Row = { size: string; ranges: Record<string, [number, number]>; unit: "cm" | "in"; line: string; page: SourcePage };
 
+type PageRow = Omit<Row, "page">;
+
+/**
+ * Per-page results kept until the page text changes. Every answer runs the size finder and the
+ * delivery-date finder over every page; splitting and matching each page again was most of the
+ * time an answer took on a big shop.
+ */
+function perPageCache<T>(read: (text: string) => T, max = 5000) {
+  const store = new Map<string, { text: string; value: T }>();
+  return (page: SourcePage): T => {
+    const hit = store.get(page.url);
+    if (hit && hit.text === page.text) return hit.value;
+    const value = read(page.text);
+    store.delete(page.url);
+    store.set(page.url, { text: page.text, value });
+    if (store.size > max) store.delete(store.keys().next().value as string);
+    return value;
+  };
+}
+
+const pageSizeRows = perPageCache((text): PageRow[] => {
+  const rows: PageRow[] = [];
+  // Most pages have no size chart: skip splitting them at all.
+  if (!/size\s+[A-Z0-9]{1,5}(?:\/[A-Z0-9]{1,4})?\s*:/i.test(text)) return rows;
+  for (const line of text.split("\n")) {
+    const m = line.match(/size\s+([A-Z0-9]{1,5}(?:\/[A-Z0-9]{1,4})?)\s*:\s*(.+)$/i);
+    if (!m) continue;
+    const unit: "cm" | "in" = /\bin(ch(es)?)?\b|"/i.test(line) && !/\bcm\b/i.test(line) ? "in" : "cm";
+    const ranges: Record<string, [number, number]> = {};
+    for (const part of m[2].split(/;\s*/)) {
+      const p = part.match(/([a-z]+)[^0-9]*?(\d+(?:\.\d+)?)(?:\s*(?:-|–|to)\s*(\d+(?:\.\d+)?))?/i);
+      if (!p) continue;
+      const name = p[1].toLowerCase().replace(/^hip$/, "hips").replace(/^bust$/, "chest");
+      if (!PARTS.includes(name) && !PARTS.includes(p[1].toLowerCase())) continue;
+      const a = Number(p[2]);
+      const b = p[3] ? Number(p[3]) : a;
+      ranges[name] = [Math.min(a, b), Math.max(a, b)];
+    }
+    if (Object.keys(ranges).length) rows.push({ size: m[1].toUpperCase(), ranges, unit, line: line.trim() });
+  }
+  return rows;
+});
+
 /** Size rows from table lines on size-chart pages. */
 export function sizeRows(pages: SourcePage[]): Row[] {
   const rows: Row[] = [];
-  for (const page of pages) {
-    for (const line of page.text.split("\n")) {
-      const m = line.match(/size\s+([A-Z0-9]{1,5}(?:\/[A-Z0-9]{1,4})?)\s*:\s*(.+)$/i);
-      if (!m) continue;
-      const unit: "cm" | "in" = /\bin(ch(es)?)?\b|"/i.test(line) && !/\bcm\b/i.test(line) ? "in" : "cm";
-      const ranges: Record<string, [number, number]> = {};
-      for (const part of m[2].split(/;\s*/)) {
-        const p = part.match(/([a-z]+)[^0-9]*?(\d+(?:\.\d+)?)(?:\s*(?:-|–|to)\s*(\d+(?:\.\d+)?))?/i);
-        if (!p) continue;
-        const name = p[1].toLowerCase().replace(/^hip$/, "hips").replace(/^bust$/, "chest");
-        if (!PARTS.includes(name) && !PARTS.includes(p[1].toLowerCase())) continue;
-        const a = Number(p[2]);
-        const b = p[3] ? Number(p[3]) : a;
-        ranges[name] = [Math.min(a, b), Math.max(a, b)];
-      }
-      if (Object.keys(ranges).length) rows.push({ size: m[1].toUpperCase(), ranges, unit, line: line.trim(), page });
-    }
-  }
+  for (const page of pages) for (const row of pageSizeRows(page)) rows.push({ ...row, page });
   return rows;
 }
 
@@ -80,6 +106,24 @@ export function addDays(from: Date, days: number, working: boolean) {
 
 const COUNTRY_WORDS = /\b(uk|united kingdom|england|scotland|wales|ireland|eu|europe|usa|us|united states|canada|australia|new zealand|germany|france|spain|italy|netherlands|international|worldwide|pakistan|india|uae)\b/gi;
 
+type DeliveryTime = { min: number; max: number; working: boolean; sentence: string; places: string[] };
+
+/** Delivery times a page states ("7 to 10 working days" in a sentence about delivery). */
+const pageDeliveryTimes = perPageCache((text): DeliveryTime[] => {
+  const found: DeliveryTime[] = [];
+  // No "N days" anywhere on the page: nothing to find, skip splitting it.
+  if (!/\d\s*(working|business)?\s*days?/i.test(text)) return found;
+  for (const sentence of text.split(/(?<=[.!?])\s+|\n/)) {
+    const m = sentence.match(/(\d{1,2})\s*(?:-|–|to)\s*(\d{1,2})\s*(working|business)?\s*days?|(\d{1,2})\s*(working|business)?\s*days?/i);
+    if (!m || !/(deliver|ship|arriv|dispatch|post)/i.test(sentence)) continue;
+    const min = Number(m[1] || m[4]);
+    const max = Number(m[2] || m[4]);
+    if (!(min > 0 && max >= min && max <= 60)) continue;
+    found.push({ min, max, working: Boolean(m[3] || m[5]), sentence: sentence.trim(), places: (sentence.match(COUNTRY_WORDS) || []).map((c) => c.toLowerCase()) });
+  }
+  return found;
+});
+
 /**
  * "When would it arrive in Canada?" + "Delivery to Canada … usually takes 7 to 10 working days"
  * → dates. Only when the page sentence names the same place the shopper asked about, or the
@@ -88,17 +132,8 @@ const COUNTRY_WORDS = /\b(uk|united kingdom|england|scotland|wales|ireland|eu|eu
 export function deliveryWindow(question: string, pages: SourcePage[], now = new Date()) {
   if (!/\b(when|how long|arrive|arrival|delivery time|deliver(ed|y)? by|get it|receive|ship(ping)? time|days? (to|for) (deliver|arrive|ship))\b/i.test(question)) return null;
   const asked = (question.match(COUNTRY_WORDS) || []).map((c) => c.toLowerCase());
-  const found: Array<{ min: number; max: number; working: boolean; sentence: string; page: SourcePage; places: string[] }> = [];
-  for (const page of pages) {
-    for (const sentence of page.text.split(/(?<=[.!?])\s+|\n/)) {
-      const m = sentence.match(/(\d{1,2})\s*(?:-|–|to)\s*(\d{1,2})\s*(working|business)?\s*days?|(\d{1,2})\s*(working|business)?\s*days?/i);
-      if (!m || !/(deliver|ship|arriv|dispatch|post)/i.test(sentence)) continue;
-      const min = Number(m[1] || m[4]);
-      const max = Number(m[2] || m[4]);
-      if (!(min > 0 && max >= min && max <= 60)) continue;
-      found.push({ min, max, working: Boolean(m[3] || m[5]), sentence: sentence.trim(), page, places: (sentence.match(COUNTRY_WORDS) || []).map((c) => c.toLowerCase()) });
-    }
-  }
+  const found: Array<DeliveryTime & { page: SourcePage }> = [];
+  for (const page of pages) for (const f of pageDeliveryTimes(page)) found.push({ ...f, page });
   const pick = asked.length
     ? found.find((f) => f.places.some((p) => asked.includes(p)))
     : new Set(found.map((f) => `${f.min}-${f.max}`)).size === 1

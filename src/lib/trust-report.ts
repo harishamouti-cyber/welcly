@@ -26,6 +26,49 @@ export type TrustCheckQuestion = {
   expectUnknown: boolean;
 };
 
+const TOPIC_CHECKS: Array<[RegExp, string]> = [
+  [/ship|shipping|delivery|dispatch/i, "What are your shipping options?"],
+  [/free shipping|free delivery|orders over/i, "When is shipping free?"],
+  [/return|returns|refund/i, "What is your return policy?"],
+  [/exchange/i, "Can I exchange an item?"],
+  [/size guide|size chart|sizing/i, "Do you have a size guide?"],
+  [/care|wash|washing|clean/i, "How should I care for your products?"],
+  [/hour|open|monday|tuesday|saturday|sunday/i, "What are your opening hours?"],
+  [/contact|email|support|phone/i, "How can I contact you?"],
+  [/warranty|guarantee/i, "Do you offer a warranty?"],
+  [/wholesale|bulk/i, "Do you offer wholesale?"],
+  [/international|canada|worldwide|abroad/i, "Do you ship internationally?"],
+  [/gift|wrapping/i, "Do you have gift options?"],
+  [/vegan|organic|gluten|ingredients|materials/i, "What materials or ingredients do you use?"],
+  [/discount|student|sale/i, "Do you offer any discounts?"],
+  [/parking|address|located|road|street/i, "Where are you located?"],
+];
+
+/** Which topics a page mentions, one bit per TOPIC_CHECKS row, kept until the page changes. */
+const PAGE_TOPICS = new Map<string, { title: string; text: string; bits: number }>();
+
+function siteTopics(pages: SourcePage[]): number {
+  const all = (1 << TOPIC_CHECKS.length) - 1;
+  let bits = 0;
+  for (const page of pages) {
+    let hit = PAGE_TOPICS.get(page.url);
+    if (!hit || hit.text !== page.text || hit.title !== page.title) {
+      const doc = `${page.title}\n${page.text}`;
+      let pageBits = 0;
+      TOPIC_CHECKS.forEach(([pattern], i) => {
+        if (pattern.test(doc)) pageBits |= 1 << i;
+      });
+      hit = { title: page.title, text: page.text, bits: pageBits };
+      PAGE_TOPICS.delete(page.url);
+      PAGE_TOPICS.set(page.url, hit);
+      if (PAGE_TOPICS.size > 5000) PAGE_TOPICS.delete(PAGE_TOPICS.keys().next().value as string);
+    }
+    bits |= hit.bits;
+    if (bits === all) break;
+  }
+  return bits;
+}
+
 /**
  * Builds up to 30 realistic shopper questions grounded in the shop's own pages and catalog,
  * plus 10 unanswerable questions to prove the chatbot says "I don't know" honestly.
@@ -43,29 +86,12 @@ export function buildTrustQuestions(
     known.push(q.trim());
   };
 
-  const blob = pages.map((p) => `${p.title}\n${p.text}`).join("\n");
-  const topicChecks: Array<[RegExp, string]> = [
-    [/ship|shipping|delivery|dispatch/i, "What are your shipping options?"],
-    [/free shipping|free delivery|orders over/i, "When is shipping free?"],
-    [/return|returns|refund/i, "What is your return policy?"],
-    [/exchange/i, "Can I exchange an item?"],
-    [/size guide|size chart|sizing/i, "Do you have a size guide?"],
-    [/care|wash|washing|clean/i, "How should I care for your products?"],
-    [/hour|open|monday|tuesday|saturday|sunday/i, "What are your opening hours?"],
-    [/contact|email|support|phone/i, "How can I contact you?"],
-    [/warranty|guarantee/i, "Do you offer a warranty?"],
-    [/wholesale|bulk/i, "Do you offer wholesale?"],
-    [/international|canada|worldwide|abroad/i, "Do you ship internationally?"],
-    [/gift|wrapping/i, "Do you have gift options?"],
-    [/vegan|organic|gluten|ingredients|materials/i, "What materials or ingredients do you use?"],
-    [/discount|student|sale/i, "Do you offer any discounts?"],
-    [/parking|address|located|road|street/i, "Where are you located?"],
-  ];
   // Questions for this kind of business first (a salon gets booking and prices), then the rest.
   for (const q of packQuestions(businessType(pages), pages)) add(q);
-  for (const [pattern, q] of topicChecks) {
-    if (pattern.test(blob)) add(q);
-  }
+  const topics = siteTopics(pages);
+  TOPIC_CHECKS.forEach(([, q], i) => {
+    if (topics & (1 << i)) add(q);
+  });
 
   // Pull product-specific price/details questions directly from the shop's catalog.
   const products = catalog.filter((c) => c.kind === "product" && c.title);

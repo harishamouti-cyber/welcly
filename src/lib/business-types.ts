@@ -164,25 +164,51 @@ export const PACKS: Record<BusinessType, Pack> = {
 };
 
 /** Guesses the kind of business from page titles (weighted) and the start of each page. */
+type PageSignals = {
+  title: string;
+  text: string;
+  inTitle: boolean[][];
+  inText: boolean[][];
+};
+const TYPES = Object.keys(PACKS) as BusinessType[];
+const PAGE_SIGNALS = new Map<string, PageSignals>();
+
+/** Which business signals a page shows, kept until the page changes (a big shop has many pages). */
+function pageSignals(page: SourcePage): PageSignals {
+  const hit = PAGE_SIGNALS.get(page.url);
+  if (hit && hit.text === page.text && hit.title === page.title) return hit;
+  const head = page.text.slice(0, 3000);
+  const value: PageSignals = {
+    title: page.title,
+    text: page.text,
+    inTitle: TYPES.map((t) => PACKS[t].signals.map((s) => s.test(page.title))),
+    inText: TYPES.map((t) => PACKS[t].signals.map((s) => s.test(head))),
+  };
+  PAGE_SIGNALS.delete(page.url);
+  PAGE_SIGNALS.set(page.url, value);
+  if (PAGE_SIGNALS.size > 5000)
+    PAGE_SIGNALS.delete(PAGE_SIGNALS.keys().next().value as string);
+  return value;
+}
+
 export function businessType(pages: SourcePage[]): BusinessType {
   const site = pages.filter(
     (p) => !p.url.startsWith("welcly://") && !/products\.json/.test(p.url),
   );
-  const titles = site.map((p) => p.title).join("\n");
-  const text = site.map((p) => p.text.slice(0, 3000)).join("\n");
+  const signals = site.map(pageSignals);
   let best: BusinessType = "shop";
   let bestScore = 0;
-  for (const type of Object.keys(PACKS) as BusinessType[]) {
+  TYPES.forEach((type, ti) => {
     let score = 0;
-    for (const signal of PACKS[type].signals) {
-      if (signal.test(titles)) score += 3;
-      if (signal.test(text)) score += 1;
-    }
+    PACKS[type].signals.forEach((_, si) => {
+      if (signals.some((p) => p.inTitle[ti][si])) score += 3;
+      if (signals.some((p) => p.inText[ti][si])) score += 1;
+    });
     if (score > bestScore) {
       best = type;
       bestScore = score;
     }
-  }
+  });
   // A couple of passing mentions is not enough to stop being a plain shop.
   return bestScore >= 4 ? best : "shop";
 }
