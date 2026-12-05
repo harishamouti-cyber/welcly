@@ -92,7 +92,14 @@ export async function POST(
       // Pages changed, so prepared answers have new keys: prepare the common ones again.
       after(async () => {
         const fresh = await getShop(slug).catch(() => null);
-        if (fresh) await warmAnswers(fresh, { deadlineMs: 45_000 });
+        if (!fresh) return;
+        const { reviewAfterReread } = await import("@/lib/answer-changes");
+        await Promise.all([
+          warmAnswers(fresh, { deadlineMs: 45_000 }),
+          reviewAfterReread(slug).catch((error) =>
+            console.error("Welcly answer review failed:", error),
+          ),
+        ]);
       });
     }
     if (!result.finished) {

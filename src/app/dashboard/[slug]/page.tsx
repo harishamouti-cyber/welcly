@@ -17,6 +17,8 @@ import { CrawlProgress } from "@/components/crawl-progress";
 import { ResyncPanel } from "@/components/resync-panel";
 import { SetupChecklist } from "@/components/setup-checklist";
 import { FirstAnswers } from "@/components/first-answers";
+import { AnswerChangesCard, ConflictsCard } from "@/components/review-cards";
+import { findConflicts } from "@/lib/conflicts";
 import { Arrow } from "@/components/brand";
 import { appUrl } from "@/lib/config";
 import { daysAgoIso, groupPages, summarizeLearned } from "@/lib/page-kinds";
@@ -108,6 +110,8 @@ export default async function StudioHome({
   const learned = summarizeLearned(pages, shop.catalog || []);
   const running =
     shop.crawl_status === "running" || shop.crawl_status === "pending";
+  // Two pages stating one fact differently. Checked once the read is finished.
+  const conflicts = running ? [] : findConflicts(pages);
   const steps = setupSteps(shop, pages, tests);
   const cap = messageCapForPlan(shop.plan, shop.plan_status);
   const bot = shop.bot_name || "Mae";
@@ -164,6 +168,13 @@ export default async function StudioHome({
       {!steps.every((st) => st.done) && !running ? (
         <FirstAnswers tests={tests} host={host} bot={bot} slug={slug} />
       ) : null}
+
+      <AnswerChangesCard
+        changes={shop.setup?.answer_changes || []}
+        at={shop.setup?.answer_changes_at}
+        slug={slug}
+      />
+      <ConflictsCard conflicts={conflicts} slug={slug} />
 
       {missedGroups.length || steps.every((st) => st.done) ? (
         <section className="studio-needs" aria-labelledby="needs-title">

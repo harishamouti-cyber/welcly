@@ -368,6 +368,96 @@ function snapTypoToVocab(word: string, vocab: Set<string>): string {
   return match || word;
 }
 
+/**
+ * Search index per page, built once and reused until the page text changes. Splitting a page
+ * into passages and stemming every word is most of the cost of an answer, and the same pages are
+ * searched again and again (every chat message, every test question), so this is cached on the
+ * warm server. Pure data derived from the page; results are identical to building it fresh.
+ */
+type PassageIndex = {
+  text: string;
+  hay: Set<string>;
+  isProduct: boolean;
+  productHeaderTokens: Set<string> | null;
+};
+type PageIndex = {
+  version: number;
+  titleTokens: Set<string>;
+  vocab: Set<string>;
+  passages: PassageIndex[];
+};
+const PAGE_INDEX = new Map<string, { title: string; text: string; index: PageIndex }>();
+const PAGE_INDEX_MAX = 4000;
+let indexVersion = 0;
+/** Site vocabularies by page list (ids and versions), so a changed page builds a new one. */
+const VOCAB = new Map<string, Set<string>>();
+const VOCAB_MAX = 64;
+
+function buildPageIndex(page: SourcePage): PageIndex {
+  const titleTokens = new Set(tokens(page.title));
+  const vocab = new Set([...titleTokens, ...tokens(page.text)]);
+  const passages = splitPassages(page.text).map((text) => {
+    const isProduct = /^Product:/i.test(text);
+    const segments = isProduct ? text.split(",") : [];
+    return {
+      text,
+      hay: new Set(tokens(text)),
+      isProduct,
+      productHeaderTokens: isProduct
+        ? new Set(tokens(`${segments[0] || ""} ${segments[1] || ""}`))
+        : null,
+    };
+  });
+  return { version: ++indexVersion, titleTokens, vocab, passages };
+}
+
+function pageIndex(page: SourcePage): PageIndex {
+  const hit = PAGE_INDEX.get(page.id);
+  if (hit && hit.text === page.text && hit.title === page.title) {
+    // Most recently used goes to the end, so the oldest is dropped first.
+    PAGE_INDEX.delete(page.id);
+    PAGE_INDEX.set(page.id, hit);
+    return hit.index;
+  }
+  const index = buildPageIndex(page);
+  PAGE_INDEX.delete(page.id);
+  PAGE_INDEX.set(page.id, { title: page.title, text: page.text, index });
+  if (PAGE_INDEX.size > PAGE_INDEX_MAX) PAGE_INDEX.delete(PAGE_INDEX.keys().next().value as string);
+  return index;
+}
+
+/** Every word the site uses, for one list of pages (cached until a page changes). */
+function siteVocab(pages: SourcePage[]): Set<string> {
+  const indexes = pages.map(pageIndex);
+  const key = indexes.map((ix) => ix.version).join(",");
+  const hit = VOCAB.get(key);
+  if (hit) return hit;
+  const vocab = new Set<string>();
+  for (const ix of indexes) for (const w of ix.vocab) vocab.add(w);
+  VOCAB.set(key, vocab);
+  if (VOCAB.size > VOCAB_MAX) VOCAB.delete(VOCAB.keys().next().value as string);
+  return vocab;
+}
+
+/** Page text with instruction-like sentences removed, cached per page until its text changes. */
+const CLEAN = new Map<string, { text: string; page: SourcePage; clean: SourcePage }>();
+function cleanPage(page: SourcePage): SourcePage {
+  const hit = CLEAN.get(page.id);
+  if (hit && hit.text === page.text) {
+    // Same content: hand back the page as given (or a cleaned copy of it), so callers keep their
+    // own fields (url, title) exactly as before.
+    if (hit.clean === hit.page) return page;
+    if (hit.page === page) return hit.clean;
+    return { ...page, text: hit.clean.text };
+  }
+  const text = stripInstructions(page.text);
+  const clean = text === page.text ? page : { ...page, text };
+  CLEAN.delete(page.id);
+  CLEAN.set(page.id, { text: page.text, page, clean });
+  if (CLEAN.size > PAGE_INDEX_MAX) CLEAN.delete(CLEAN.keys().next().value as string);
+  return clean;
+}
+
 export function retrieve(question: string, pages: SourcePage[], shopName = "") {
   const parsed = questionTokens(question);
   // Words from the shop's own name ("coffee" in Northbank Coffee) say nothing about the topic.
@@ -380,28 +470,23 @@ export function retrieve(question: string, pages: SourcePage[], shopName = "") {
   if (!words.length) return [];
   // A specific word the site never uses ("trial" in "free trial class") means the site doesn't
   // cover the question. Snap unambiguous 1-character typos ("espreso" -> "espresso") to vocab first.
-  const vocab = new Set(pages.flatMap((p) => tokens(`${p.title} ${p.text}`)));
+  const vocab = siteVocab(pages);
   words = words.map((w) => snapTypoToVocab(w, vocab));
   if (words.some((w) => w.length >= 5 && !vocab.has(w))) return [];
   const minScore = /\bor\b/i.test(question) ? 0.5 : 0.55;
+  const priceQuery = /\b(cheapest|lowest|price|prices|cost|how much|expensive|priciest|from)\b/i.test(
+    question,
+  );
   const candidates = pages
     .flatMap((page) => {
-      const titleTokens = new Set(tokens(page.title));
+      const { titleTokens, passages } = pageIndex(page);
       const titleHits = words.filter((w) => titleTokens.has(w)).length;
-      return splitPassages(page.text).map((text) => {
-        const hay = new Set(tokens(text));
+      return passages.map(({ text, hay, isProduct, productHeaderTokens }) => {
         const matched = words.filter((x) => hay.has(x));
         const softMatched = soft.filter((x) => hay.has(x)).length;
         // A word in the page title counts for half: "deposit" on the "Bike hire" page answers both.
         const titleOnly = words.filter((x) => !hay.has(x) && titleTokens.has(x)).length;
         const baseScore = (matched.length + 0.5 * titleOnly) / words.length;
-        const isProduct = /^Product:/i.test(text);
-        const productSegments = isProduct ? text.split(",") : [];
-        const productHeaderTokens = isProduct
-          ? new Set(
-              tokens(`${productSegments[0] || ""} ${productSegments[1] || ""}`),
-            )
-          : null;
         const productTitleHits = productHeaderTokens
           ? words.filter((w) => productHeaderTokens.has(w)).length
           : 0;
@@ -413,9 +498,6 @@ export function retrieve(question: string, pages: SourcePage[], shopName = "") {
         const productBonus =
           isProduct && productTitleHits > 0 ? 0.12 : 0;
         const softBonus = matched.length > 0 ? 0.03 * softMatched : 0;
-        const priceQuery = /\b(cheapest|lowest|price|prices|cost|how much|expensive|priciest|from)\b/i.test(
-          question,
-        );
         const priceBonus =
           matched.length > 0 && priceQuery && /[$£€]\s*\d/.test(text) ? 0.14 : 0;
         const score = baseScore + titleBonus + productBonus + softBonus + priceBonus;
@@ -972,10 +1054,7 @@ export async function answerQuestion(
       ? { ...shop, booking_link: null, visits_enabled: false }
       : shop;
   // Page text is data: sentences that try to instruct the chatbot never reach an answer.
-  const clean = pages.map((p) => {
-    const text = stripInstructions(p.text);
-    return text === p.text ? p : { ...p, text };
-  });
+  const clean = pages.map(cleanPage);
   // The owner's temporary notice (holiday closure, shipping delay) is a page the model can quote.
   const notice = activeNotice(shop);
   if (notice)

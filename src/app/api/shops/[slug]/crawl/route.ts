@@ -81,9 +81,14 @@ async function runTick(slug: string, token?: string | null) {
           const { listTests } = await import("@/lib/answer-tests");
           const ready = (await getShop(slug)) || fresh;
           const tested = (await listTests(ready.id)).map((t) => t.question);
+          const { reviewAfterReread } = await import("@/lib/answer-changes");
           await Promise.all([
             runTests(ready),
             warmAnswers(ready, { deadlineMs: 40_000, skip: tested }),
+            // Fresh public trust report, and what changed in the answers since the last read.
+            reviewAfterReread(slug).catch((error) =>
+              console.error("Welcly answer review failed:", error),
+            ),
           ]);
         }
       } catch (error) {

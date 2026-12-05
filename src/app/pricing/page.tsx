@@ -43,6 +43,7 @@ const FAQ = [
   ["What counts as a message?", "One visitor message counts as one message. No credits, no model multipliers, and no surprises. The allowance is shared across all chatbots on your account and resets each calendar month."],
   ["What happens when the allowance runs out?", "Your chatbot never goes silent. It switches to search-only mode (verified quotes directly from your pages, product cards, and email capture) and lets you know until the limit resets next month."],
   ["Is removing the Welcly badge extra?", "No. Hiding the Powered by Welcly link is included in Pro at $24/month. There is no separate branding add-on."],
+  ["What is the made-up answer promise?", "On any paid plan, if your chatbot tells a shopper something your pages and your added answers don’t say, send us the chat. We refund that month in full. Every answer is checked against your pages before it is shown, so we expect to pay this rarely."],
   ["When can I pay for Pro?", "Pro ($24/month) is coming soon. Start on the Free plan now. No payment is collected yet."],
 ] as const;
 
@@ -130,6 +131,19 @@ export default function Pricing() {
               See Welcly vs Chatbase
             </Link>
             .
+          </p>
+        </section>
+
+        <section className="band is-tight promise-band" aria-labelledby="promise-title">
+          <h2 id="promise-title">If it makes something up, that month is free.</h2>
+          <p>
+            On any paid plan, if your chatbot tells a shopper something your pages don&apos;t say,
+            send us the chat and we refund the month. Every answer is checked against your pages
+            before it is shown, and each chatbot has a public{" "}
+            <Link className="text-link" href="/a/northbank-coffee/checked">
+              Checked page
+            </Link>{" "}
+            with its latest test.
           </p>
         </section>
 

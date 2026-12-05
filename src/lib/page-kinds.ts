@@ -1,4 +1,5 @@
 import type { CatalogItem, SourcePage } from "@/lib/types";
+import { businessType, packQuestions } from "./business-types";
 
 export type PageKind = "products" | "policies" | "pages";
 
@@ -73,17 +74,12 @@ export function groupPages(pages: SourcePage[]) {
 }
 
 export function starterQuestions(pages: SourcePage[]) {
-  const blob = pages.map((page) => `${page.title}\n${page.text}`).join("\n");
-  const found: Array<[RegExp, string]> = [
-    [/ship|deliver|canada/i, "Do you ship to Canada?"],
-    [/hour|open|tuesday|monday|sunday/i, "What are your opening hours?"],
-    [/return|refund/i, "Can I return something?"],
-    [/dog|visit/i, "Are dogs welcome?"],
-    [/price|\$|cost/i, "What does it cost?"],
-  ];
-  const picks = found
-    .filter(([pattern]) => pattern.test(blob))
-    .map(([, q]) => q);
+  // The kind of business decides which questions come first (business-types.ts); a plain
+  // shop's questions fill any gap. Every pick is a topic the pages actually cover.
+  const type = businessType(pages);
+  const picks = [...packQuestions(type, pages)];
+  if (type !== "shop")
+    for (const q of packQuestions("shop", pages)) if (!picks.includes(q)) picks.push(q);
   if (!picks.length && pages[0]) picks.push(`What is on ${pages[0].title}?`);
   return picks.slice(0, 4);
 }
