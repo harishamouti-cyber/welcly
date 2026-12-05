@@ -1,4 +1,5 @@
 import { answerQuestion } from "./answers";
+import { businessType, packQuestions } from "./business-types";
 import type {
   CatalogItem,
   Shop,
@@ -60,6 +61,8 @@ export function buildTrustQuestions(
     [/discount|student|sale/i, "Do you offer any discounts?"],
     [/parking|address|located|road|street/i, "Where are you located?"],
   ];
+  // Questions for this kind of business first (a salon gets booking and prices), then the rest.
+  for (const q of packQuestions(businessType(pages), pages)) add(q);
   for (const [pattern, q] of topicChecks) {
     if (pattern.test(blob)) add(q);
   }

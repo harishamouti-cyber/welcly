@@ -20,7 +20,9 @@ export function SiteFooter() {
             <Link href="/#how">How it works</Link>
             <Link href="/pricing">Pricing</Link>
             <Link href="/grader">Store trust grader</Link>
+            <Link href="/ai-check">Can ChatGPT find your shop?</Link>
             <Link href="/docs/api">API &amp; Webhooks</Link>
+            <Link href="/vs/shopify-inbox">Welcly vs Shopify Inbox</Link>
             <Link href="/vs/chatbase">Welcly vs Chatbase</Link>
             <Link href="/vs/tidio">Welcly vs Tidio</Link>
             <Link href="/vs/gorgias">Welcly vs Gorgias</Link>
@@ -29,6 +31,14 @@ export function SiteFooter() {
             <Link href="/changelog">Changelog</Link>
             <Link href="/status">Status</Link>
             <Link href="/accuracy">Accuracy</Link>
+          </div>
+          <div>
+            <p className="small muted">For</p>
+            <Link href="/for/salons">Salons and spas</Link>
+            <Link href="/for/cafes">Cafés</Link>
+            <Link href="/for/clinics">Clinics</Link>
+            <Link href="/for/boutiques">Boutiques</Link>
+            <Link href="/for/studios">Studios</Link>
           </div>
           <div>
             <p className="small muted">Company</p>

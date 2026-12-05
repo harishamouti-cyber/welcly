@@ -24,6 +24,7 @@ import { DEMO_NAME, DEMO_SITE_URL, demoPages } from "@/lib/demo";
 import { authClient } from "@/lib/supabase";
 import { appUrl } from "@/lib/config";
 import type { Shop } from "@/lib/types";
+import { PACKS, businessType } from "@/lib/business-types";
 import {
   NDJSON,
   type CreateEvent,
@@ -342,7 +343,8 @@ async function create(
     plan: allowance.plan,
     plan_status: allowance.plan === "pro" ? "active" : "inactive",
     bot_name: "Mae",
-    tone: "friendly",
+    // Starter pack: a clinic sounds professional, everyone else friendly.
+    tone: PACKS[businessType(result.pages)].tone,
     leads_enabled: true,
     booking_enabled: true,
     languages: [],

@@ -77,6 +77,17 @@ export type SetupState = {
   channels?: { whatsapp?: string | null; instagram?: string | null };
   /** Latest automatic Trust check summary after crawl. */
   trust_report?: TrustReportSummary;
+  /** What the most-asked questions were answered with at the last re-read (answer-changes.ts). */
+  answer_snapshot?: Array<{ q: string; text: string; source?: string }>;
+  /** Answers that changed at a re-read and the owner hasn't reviewed yet. */
+  answer_changes?: Array<{
+    q: string;
+    before: string;
+    after: string;
+    source?: string;
+    kind: "changed" | "now-answered" | "no-longer-answered";
+  }>;
+  answer_changes_at?: string;
   /** Calendar month (YYYY-MM) when limit-reached notice was last recorded. */
   limit_notified_period?: string;
   /** Lightweight sales attribution counters (no visitor PII). */

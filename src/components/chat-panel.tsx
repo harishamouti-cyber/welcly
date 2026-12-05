@@ -750,7 +750,7 @@ export function ChatPanel({
           {shop.checked ? (
             <a
               className="checked-badge"
-              href="/accuracy"
+              href={`/a/${shop.slug}/checked`}
               target="_blank"
               rel="noopener"
               title="Welcly tests this chatbot with real questions after every website read"
