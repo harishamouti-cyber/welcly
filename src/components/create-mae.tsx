@@ -63,7 +63,6 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
     setTitles([]);
     setPagesDone(0);
     setPagesTotal(0);
-    const started = Date.now();
     try {
       const response = await fetch("/api/shops", {
         method: "POST",
@@ -103,8 +102,9 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
         /* private mode */
       }
 
-      const wait = Math.max(0, 900 - (Date.now() - started));
-      await new Promise((r) => setTimeout(r, wait));
+      // Hold the "Ready" moment briefly so the owner sees what was read, and warm Studio meanwhile.
+      router.prefetch(`/dashboard/${result.slug}`);
+      await new Promise((r) => setTimeout(r, 1400));
       router.push(`/dashboard/${result.slug}`);
     } catch (err) {
       const message =
