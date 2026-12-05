@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { EmailDraftPanel } from "@/components/email-draft-panel";
 import { ownedShop } from "@/lib/dashboard";
+import { BusyHours } from "@/components/busy-hours";
 import { DashboardShell } from "@/components/dashboard-shell";
 import {
   conversationStats,
@@ -56,6 +57,15 @@ export default async function ConversationsPage({
           Every chat is saved. Missed questions are grouped so you can add one
           answer to this chatbot’s knowledge.
         </p>
+        {conversations.length ? (
+          <a
+            className="text-link"
+            href={`/api/shops/${slug}/conversations/export`}
+            download
+          >
+            Download chats as CSV
+          </a>
+        ) : null}
       </div>
 
       <section className="stats-strip" aria-label="Conversation analytics">
@@ -84,22 +94,6 @@ export default async function ConversationsPage({
         </div>
       </section>
 
-      {stats.top.length > 0 && (
-        <section className="top-questions">
-          <h2>Top questions</h2>
-          <ol>
-            {stats.top.map((item) => (
-              <li key={item.question}>
-                <span>{item.question}</span>
-                <em>{item.count}</em>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
-
-      <PushToggle slug={slug} />
-
       <UnansweredQa
         slug={slug}
         groups={groupQuestions(
@@ -115,6 +109,29 @@ export default async function ConversationsPage({
           latest: group.latest,
         }))}
       />
+
+      <BusyHours timestamps={conversations.map((c) => c.started_at)} />
+
+      <ConversationsInbox
+        slug={slug}
+        botName={botName(shop)}
+        conversations={conversations}
+        savedReplies={shop.setup?.saved_replies}
+      />
+
+      {stats.top.length > 0 && (
+        <section className="top-questions">
+          <h2>Top questions</h2>
+          <ol>
+            {stats.top.map((item) => (
+              <li key={item.question}>
+                <span>{item.question}</span>
+                <em>{item.count}</em>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       {leaving.length ? (
         <section className="leaving-report" aria-labelledby="leaving-title">
@@ -137,18 +154,14 @@ export default async function ConversationsPage({
         </section>
       ) : null}
 
+      <PushToggle slug={slug} />
+
       <FaqSuggestions items={faq} siteUrl={shop.site_url} />
 
       <ProductQaPanel slug={slug} />
 
       <EmailDraftPanel slug={slug} />
 
-      <ConversationsInbox
-        slug={slug}
-        botName={botName(shop)}
-        conversations={conversations}
-        savedReplies={shop.setup?.saved_replies}
-      />
     </DashboardShell>
   );
 }

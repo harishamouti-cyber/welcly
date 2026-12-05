@@ -22,6 +22,7 @@ import { appUrl } from "@/lib/config";
 import { daysAgoIso, groupPages, summarizeLearned } from "@/lib/page-kinds";
 import { formatRevenue, lastMonthSales } from "@/lib/revenue";
 import { PLAN_LIMITS } from "@/lib/plans";
+import { changeLabel, weekCompare } from "@/lib/insights";
 import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
@@ -67,7 +68,6 @@ export default async function StudioHome({
       }, new Map<string, { text: string; count: number }>())
       .values(),
   ).sort((a, b) => b.count - a.count);
-  const weekAgoIso = daysAgoIso(7);
   const recentDays = Array.from({ length: 7 }, (_, i) => daysAgoIso(6 - i));
   const dayMap = new Map(convStats.byDay);
   const sparkCounts = recentDays.map((d) => dayMap.get(d) || 0);
@@ -83,13 +83,25 @@ export default async function StudioHome({
     (sum, count) => sum + count,
     0,
   );
-  const totalAnswered = Math.max(0, convStats.total - missedRows.length);
+  const conversationsLastWeek = Array.from({ length: 7 }, (_, i) => daysAgoIso(13 - i)).reduce(
+    (sum, d) => sum + (dayMap.get(d) || 0),
+    0,
+  );
+  const weekTrend = changeLabel({
+    thisWeek: conversationsThisWeek,
+    lastWeek: conversationsLastWeek,
+    change: conversationsThisWeek - conversationsLastWeek,
+  });
+  const leadsWeek = weekCompare(leads.map((l) => l.created_at));
+  // Share of chats with no unanswered question. Count conversations, not messages: one chat can
+  // hold several missed questions. Unknown questions without a chat id count as one chat each.
+  const missedChats = new Set(
+    missedRows.map((row, i) => String(row.conversation_id || `solo-${i}`)),
+  ).size;
   const resolutionPct = convStats.total
-    ? Math.round((totalAnswered / convStats.total) * 100)
+    ? Math.round((Math.max(0, convStats.total - missedChats) / convStats.total) * 100)
     : null;
-  const leadsThisWeek = leads.filter(
-    (l) => l.created_at.slice(0, 10) >= weekAgoIso,
-  ).length;
+  const leadsThisWeek = leadsWeek.thisWeek;
   const host = new URL(shop.site_url).hostname.replace(/^www\./, "");
   const sitePages = pages.filter((p) => !p.url.startsWith("welcly://"));
   const groups = groupPages(sitePages);
@@ -203,7 +215,10 @@ export default async function StudioHome({
         </div>
         <div>
           <p className="small muted">Leads</p>
-          <p className="studio-stat">{leads.length}</p>
+          <p className="studio-stat">
+            {leads.length}
+            <span> {leadsWeek.thisWeek} this week</span>
+          </p>
         </div>
         <div>
           <p className="small muted">Shopper ratings</p>
@@ -218,8 +233,10 @@ export default async function StudioHome({
             {sitePages.length}
             <span>
               {" "}
-              {learned.productsCount} products, {groups.policies.length}{" "}
-              policies
+              {learned.productsCount}{" "}
+              {learned.productsCount === 1 ? "product" : "products"},{" "}
+              {groups.policies.length}{" "}
+              {groups.policies.length === 1 ? "policy page" : "policy pages"}
             </span>
           </p>
         </div>
@@ -315,6 +332,7 @@ export default async function StudioHome({
           <div className="insights-metric">
             <p className="small muted">7-day conversations</p>
             <p className="insights-number">{conversationsThisWeek}</p>
+            {weekTrend ? <p className="small muted">{weekTrend}</p> : null}
             <svg
               className="sparkline"
               viewBox="0 0 140 34"
@@ -333,13 +351,14 @@ export default async function StudioHome({
             </svg>
           </div>
           <div className="insights-metric">
-            <p className="small muted">Grounded resolution</p>
+            <p className="small muted">Chats fully answered, all time</p>
             <p className="insights-number">
               {resolutionPct !== null ? `${resolutionPct}%` : "—"}
             </p>
             <p className="small muted">
-              {missedRows.length} unanswered, {leadsThisWeek}{" "}
-              {leadsThisWeek === 1 ? "lead" : "leads"}
+              {missedRows.length}{" "}
+              {missedRows.length === 1 ? "question" : "questions"} to answer,{" "}
+              {leadsThisWeek} {leadsThisWeek === 1 ? "lead" : "leads"} this week
             </p>
           </div>
           <div className="insights-metric">

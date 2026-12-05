@@ -702,7 +702,15 @@ export function composeFallback(
   const heading = (l: string) => !/[.!?:£$€\d]/.test(l) && l.split(/\s+/).length <= 4;
   const body = lines.filter((l) => !heading(l));
   if (body.length) lines.splice(0, lines.length, ...body);
-  const sentences = lines.join(" ").match(/[^.!?]+[.!?]+/g) || [lines.join(" ")];
+  // Retrieved passages overlap (sliding windows of sentences), so the same sentence can arrive
+  // twice. Say each sentence once.
+  const said = new Set<string>();
+  const sentences = (lines.join(" ").match(/[^.!?]+[.!?]+/g) || [lines.join(" ")]).filter((sentence) => {
+    const key = sentence.toLowerCase().replace(/\s+/g, " ").trim();
+    if (said.has(key)) return false;
+    said.add(key);
+    return true;
+  });
   let out = "";
   for (const sentence of sentences) {
     if ((out + sentence).length > 360) break;

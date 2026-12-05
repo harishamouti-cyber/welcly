@@ -123,3 +123,13 @@ test("at the monthly limit the chatbot asks for an email instead of erroring", (
   assert.match(off.content, /cal\.test/);
   assert.equal(off.prompt, undefined);
 });
+
+test("composeFallback says each sentence once when retrieved passages overlap", () => {
+  const url = "/shipping";
+  const out = composeFallback([
+    { url, title: "Shipping", content: "We ship to Canada. UK delivery costs £3.95." },
+    { url, title: "Shipping", content: "UK delivery costs £3.95. Delivery to Canada costs £12." },
+  ]);
+  assert.equal(out.match(/UK delivery costs £3\.95\./g)?.length, 1);
+  assert.match(out, /Delivery to Canada costs £12\./);
+});
