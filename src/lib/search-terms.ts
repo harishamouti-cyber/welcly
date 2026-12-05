@@ -9,6 +9,8 @@
  *    only from the shop's own pages.
  */
 
+import { memoByString } from "./memo";
+
 /** Lowercase, accents removed ("Rückgabe" → "ruckgabe", "envío" → "envio"). */
 export function fold(text: string) {
   return text
@@ -46,7 +48,9 @@ const SCRIPTS: Array<[RegExp, string]> = [
  * The language the question is written in. "English" when it clearly is, a language name when it
  * clearly is another one, and null when the words do not say (then the browser's language decides).
  */
-export function questionLanguage(question: string): string | null {
+export const questionLanguage = memoByString(readQuestionLanguage);
+
+function readQuestionLanguage(question: string): string | null {
   for (const [re, name] of SCRIPTS) {
     if (!re.test(question)) continue;
     if (name === "Arabic")
@@ -199,7 +203,9 @@ for (const [english, byLang] of TERMS) {
 }
 
 /** English search words for a question in another language; empty when nothing is recognised. */
-export function englishSearchTerms(question: string): string {
+export const englishSearchTerms = memoByString(readEnglishSearchTerms);
+
+function readEnglishSearchTerms(question: string): string {
   const out = new Set<string>();
   for (const w of fold(question).match(/[a-z]+(?:-[a-z]+)?/g) || []) {
     // Plurals and other endings: "devolucoes" → "devolucao", "envios" → "envio".

@@ -1,3 +1,4 @@
+import { memoByString } from "./memo";
 import { localizeFallback, rerankByIntent, smallTalkReply, stripEmojis, unsureNote, visitorLanguage, withTextFragment } from "./answer-polish";
 import { cacheKey, normalizeQuestion, sharedCacheGet, sharedCacheSet } from "./answer-cache";
 import { createAnswerStreamer, inventedNumber, quoteInChunk } from "./answer-stream";
@@ -264,9 +265,16 @@ export function tokens(text: string) {
   );
 }
 
-function questionTokens(question: string) {
+let SOFT_STEMMED: Set<string> | null = null;
+
+/** Topic words and soft words of a question, worked out once per question text. */
+const questionTokens = memoByString(readQuestionTokens);
+/** Words of a shop's name, worked out once per name. */
+const nameTokens = memoByString((name: string) => new Set(tokens(name)), 500);
+
+function readQuestionTokens(question: string) {
   const all = [...new Set(tokens(question))];
-  const softStemmed = new Set([...softWords].map(stem));
+  const softStemmed = (SOFT_STEMMED ??= new Set([...softWords].map(stem)));
   const specific = all.filter((w) => !softWords.has(w) && !softStemmed.has(w));
   const soft = all.filter((w) => softWords.has(w) || softStemmed.has(w));
   return { words: specific.length ? specific : all, soft };
@@ -379,12 +387,16 @@ type PassageIndex = {
   hay: Set<string>;
   isProduct: boolean;
   productHeaderTokens: Set<string> | null;
+  /** The passage shows a price ("£12", "$ 5"). */
+  hasPrice: boolean;
 };
 type PageIndex = {
   version: number;
   titleTokens: Set<string>;
   vocab: Set<string>;
   passages: PassageIndex[];
+  /** For each word, the passages that use it, in page order. */
+  byWord: Map<string, number[]>;
 };
 const PAGE_INDEX = new Map<string, { title: string; text: string; index: PageIndex }>();
 const PAGE_INDEX_MAX = 4000;
@@ -406,19 +418,24 @@ function buildPageIndex(page: SourcePage): PageIndex {
       productHeaderTokens: isProduct
         ? new Set(tokens(`${segments[0] || ""} ${segments[1] || ""}`))
         : null,
+      hasPrice: /[$£€]\s*\d/.test(text),
     };
   });
-  return { version: ++indexVersion, titleTokens, vocab, passages };
+  const byWord = new Map<string, number[]>();
+  passages.forEach(({ hay }, i) => {
+    for (const w of hay) {
+      const list = byWord.get(w);
+      if (list) list.push(i);
+      else byWord.set(w, [i]);
+    }
+  });
+  return { version: ++indexVersion, titleTokens, vocab, passages, byWord };
 }
 
 function pageIndex(page: SourcePage): PageIndex {
   const hit = PAGE_INDEX.get(page.id);
-  if (hit && hit.text === page.text && hit.title === page.title) {
-    // Most recently used goes to the end, so the oldest is dropped first.
-    PAGE_INDEX.delete(page.id);
-    PAGE_INDEX.set(page.id, hit);
-    return hit.index;
-  }
+  // Oldest built is dropped first; reordering on every read cost more than it saved.
+  if (hit && hit.text === page.text && hit.title === page.title) return hit.index;
   const index = buildPageIndex(page);
   PAGE_INDEX.delete(page.id);
   PAGE_INDEX.set(page.id, { title: page.title, text: page.text, index });
@@ -427,9 +444,11 @@ function pageIndex(page: SourcePage): PageIndex {
 }
 
 /** Every word the site uses, for one list of pages (cached until a page changes). */
-function siteVocab(pages: SourcePage[]): Set<string> {
-  const indexes = pages.map(pageIndex);
-  const key = indexes.map((ix) => ix.version).join(",");
+function siteVocab(
+  pages: SourcePage[],
+  indexes = pages.map(pageIndex),
+  key = indexes.map((ix) => ix.version).join(","),
+): Set<string> {
   const hit = VOCAB.get(key);
   if (hit) return hit;
   const vocab = new Set<string>();
@@ -458,10 +477,48 @@ function cleanPage(page: SourcePage): SourcePage {
   return clean;
 }
 
-export function retrieve(question: string, pages: SourcePage[], shopName = "") {
+type Found = { page: SourcePage; text: string; baseScore: number; score: number; matched: number };
+type FoundAt = Omit<Found, "page"> & { p: number };
+/**
+ * Search results by page list (ids and versions in order), then by shop name and question.
+ * The same question on the same unchanged pages always finds the same passages, and shoppers
+ * (and the trust test) ask the same questions again and again. An edited page gets a new
+ * version, so its list gets a new entry and old results are never reused for it.
+ */
+const RESULTS = new Map<string, Map<string, FoundAt[]>>();
+const RESULTS_LISTS = 16;
+const RESULTS_PER_LIST = 1000;
+
+export function retrieve(question: string, pages: SourcePage[], shopName = ""): Found[] {
+  const indexes = pages.map(pageIndex);
+  const key = indexes.map((ix) => ix.version).join(",");
+  let byQuestion = RESULTS.get(key);
+  const q = `${shopName}\u0000${question}`;
+  const hit = byQuestion?.get(q);
+  // Fresh objects with the caller's own page objects, so nothing shared can be changed.
+  const out = (found: FoundAt[]) => found.map(({ p, ...rest }) => ({ ...rest, page: pages[p] }));
+  if (hit) return out(hit);
+  const found = searchPages(question, pages, shopName, indexes, key);
+  if (!byQuestion) {
+    byQuestion = new Map();
+    RESULTS.set(key, byQuestion);
+    if (RESULTS.size > RESULTS_LISTS) RESULTS.delete(RESULTS.keys().next().value as string);
+  }
+  byQuestion.set(q, found);
+  if (byQuestion.size > RESULTS_PER_LIST) byQuestion.delete(byQuestion.keys().next().value as string);
+  return out(found);
+}
+
+function searchPages(
+  question: string,
+  pages: SourcePage[],
+  shopName: string,
+  indexes: PageIndex[],
+  key: string,
+): FoundAt[] {
   const parsed = questionTokens(question);
   // Words from the shop's own name ("coffee" in Northbank Coffee) say nothing about the topic.
-  const nameWords = new Set(tokens(shopName));
+  const nameWords = nameTokens(shopName);
   let words = parsed.words.filter((w) => !nameWords.has(w));
   const soft = [...parsed.soft, ...parsed.words.filter((w) => nameWords.has(w))];
   if (!words.length) words = parsed.words;
@@ -470,48 +527,55 @@ export function retrieve(question: string, pages: SourcePage[], shopName = "") {
   if (!words.length) return [];
   // A specific word the site never uses ("trial" in "free trial class") means the site doesn't
   // cover the question. Snap unambiguous 1-character typos ("espreso" -> "espresso") to vocab first.
-  const vocab = siteVocab(pages);
+  const vocab = siteVocab(pages, indexes, key);
   words = words.map((w) => snapTypoToVocab(w, vocab));
   if (words.some((w) => w.length >= 5 && !vocab.has(w))) return [];
   const minScore = /\bor\b/i.test(question) ? 0.5 : 0.55;
   const priceQuery = /\b(cheapest|lowest|price|prices|cost|how much|expensive|priciest|from)\b/i.test(
     question,
   );
-  const candidates = pages
-    .flatMap((page) => {
-      const { titleTokens, passages } = pageIndex(page);
-      const titleHits = words.filter((w) => titleTokens.has(w)).length;
-      return passages.map(({ text, hay, isProduct, productHeaderTokens }) => {
-        const matched = words.filter((x) => hay.has(x));
-        const softMatched = soft.filter((x) => hay.has(x)).length;
-        // A word in the page title counts for half: "deposit" on the "Bike hire" page answers both.
-        const titleOnly = words.filter((x) => !hay.has(x) && titleTokens.has(x)).length;
-        const baseScore = (matched.length + 0.5 * titleOnly) / words.length;
-        const productTitleHits = productHeaderTokens
-          ? words.filter((w) => productHeaderTokens.has(w)).length
-          : 0;
-        const effectiveTitleHits = Math.max(titleHits, productTitleHits);
-        const titleBonus =
-          matched.length > 0 && effectiveTitleHits > 0
-            ? 0.08 * (effectiveTitleHits / words.length)
-            : 0;
-        const productBonus =
-          isProduct && productTitleHits > 0 ? 0.12 : 0;
-        const softBonus = matched.length > 0 ? 0.03 * softMatched : 0;
-        const priceBonus =
-          matched.length > 0 && priceQuery && /[$£€]\s*\d/.test(text) ? 0.14 : 0;
-        const score = baseScore + titleBonus + productBonus + softBonus + priceBonus;
-        return { page, text, baseScore, score, matched: matched.length };
-      });
-    })
-    .filter((x) => x.matched > 0 && (x.baseScore >= minScore || x.matched >= 2))
-    .sort((a, b) => b.score - a.score || b.matched - a.matched);
+  const candidates: FoundAt[] = [];
+  const count = (list: string[], set: Set<string>) => {
+    let n = 0;
+    for (const w of list) if (set.has(w)) n++;
+    return n;
+  };
+  pages.forEach((_, p) => {
+    const { titleTokens, passages, byWord } = indexes[p];
+    // Only passages that use at least one topic word can be kept (matched > 0), so score just
+    // those, in page order, instead of every passage on every page.
+    const hits = new Set<number>();
+    for (const w of words) for (const i of byWord.get(w) || []) hits.add(i);
+    if (!hits.size) return;
+    const titleHits = count(words, titleTokens);
+    for (const i of [...hits].sort((x, y) => x - y)) {
+      const { text, hay, isProduct, productHeaderTokens, hasPrice } = passages[i];
+      let matched = 0;
+      let titleOnly = 0;
+      for (const w of words) {
+        if (hay.has(w)) matched++;
+        else if (titleTokens.has(w)) titleOnly++;
+      }
+      // A word in the page title counts for half: "deposit" on the "Bike hire" page answers both.
+      const baseScore = (matched + 0.5 * titleOnly) / words.length;
+      if (!(matched > 0 && (baseScore >= minScore || matched >= 2))) continue;
+      const productTitleHits = productHeaderTokens ? count(words, productHeaderTokens) : 0;
+      const effectiveTitleHits = Math.max(titleHits, productTitleHits);
+      const titleBonus = effectiveTitleHits > 0 ? 0.08 * (effectiveTitleHits / words.length) : 0;
+      const productBonus = isProduct && productTitleHits > 0 ? 0.12 : 0;
+      const softBonus = 0.03 * count(soft, hay);
+      const priceBonus = priceQuery && hasPrice ? 0.14 : 0;
+      const score = baseScore + titleBonus + productBonus + softBonus + priceBonus;
+      candidates.push({ p, text, baseScore, score, matched });
+    }
+  });
+  candidates.sort((a, b) => b.score - a.score || b.matched - a.matched);
 
   const selected: typeof candidates = [];
   for (const item of candidates) {
     const i = selected.findIndex(
       (s) =>
-        s.page.id === item.page.id &&
+        pages[s.p].id === pages[item.p].id &&
         (s.text.includes(item.text) || item.text.includes(s.text)),
     );
     if (i === -1) selected.push(item);
