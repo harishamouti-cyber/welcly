@@ -1254,6 +1254,12 @@
     grid-template-columns: 1fr;
   }
 }
+/* Every block in the Studio page column sits 24px from the next. Zero specificity, so blocks
+   that set their own spacing (headings, the claim banner) keep it; cards that set none
+   (.studio-card, the billing panel, the embed layout) no longer touch the card below. */
+:where(.studio-app .dashboard-main) > :where(*:not(:last-child)) {
+  margin-bottom: 24px;
+}
 .studio-card {
   background: var(--raised);
   border: 1px solid var(--line);
@@ -1486,7 +1492,7 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 20px 24px;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 .knowledge-upload h2 {
   font-family: var(--body);
@@ -1730,4 +1736,60 @@
   border-radius: 8px;
   padding: 12px 16px;
   margin: 0 0 24px;
+}
+
+/* Buttons and pills never break their label over two lines ("Dark / mode", "Ask / Mae"). */
+.cmd-trigger,
+.studio-theme,
+.app-header .text-link,
+.welcly-fab,
+.launcher-pill-preview {
+  white-space: nowrap;
+}
+
+/* Phone Studio: the sidebar becomes one row of page links you can swipe, with their labels.
+   (An older rule hid link labels on phones, which left an empty box with a dot.) */
+@media (max-width: 700px) {
+  .studio-app .dashboard-sidebar {
+    height: auto;
+    min-height: 0;
+    padding: 12px 16px;
+  }
+  .studio-app .shop-identity {
+    padding: 0 0 12px;
+    margin-bottom: 12px;
+  }
+  .studio-app .dashboard-sidebar nav {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    overflow-x: auto;
+    margin: 0 -16px;
+    padding: 0 16px 4px;
+    scrollbar-width: none;
+  }
+  .studio-app .dashboard-sidebar nav::-webkit-scrollbar {
+    display: none;
+  }
+  .studio-app .dashboard-sidebar nav > div {
+    display: contents;
+  }
+  .studio-app .dashboard-sidebar .studio-group {
+    display: none;
+  }
+  .studio-app .dashboard-sidebar nav a {
+    flex: none;
+    white-space: nowrap;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .studio-app .dashboard-sidebar nav a > span {
+    display: inline;
+  }
+}
+/* Very narrow phones: the page links above already jump anywhere, so the ⌘K button goes. */
+@media (max-width: 480px) {
+  .studio-app .cmd-trigger {
+    display: none;
+  }
 }
