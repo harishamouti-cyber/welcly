@@ -102,3 +102,25 @@ test("page language is remembered without changing the answer", () => {
   assert.equal(pageLang("https://x.test/delivery"), null);
   assert.equal(pageLang("welcly://answers/1"), null);
 });
+
+test("remembered search results follow edited pages and hand back the caller's pages", async () => {
+  const { retrieve } = await import("../src/lib/answers");
+  const v1 = [page("r1", "Delivery", "Delivery to Canada takes 5 to 7 days."), page("r2", "About", "We roast coffee in Leeds.")];
+  const first = retrieve("How long is delivery to Canada?", v1);
+  assert.match(first[0].text, /5 to 7 days/);
+  assert.equal(first[0].page, v1[0]);
+  // Asked again: same answer, fresh objects, so changing one result never changes the next.
+  const again = retrieve("How long is delivery to Canada?", v1);
+  assert.deepEqual(again.map((r) => r.text), first.map((r) => r.text));
+  again[0].text = "changed";
+  assert.match(retrieve("How long is delivery to Canada?", v1)[0].text, /5 to 7 days/);
+  // Same pages as new objects with a new address: results point at the new objects.
+  const moved = v1.map((p) => ({ ...p, url: `${p.url}?v=2` }));
+  assert.equal(retrieve("How long is delivery to Canada?", moved)[0].page, moved[0]);
+  // Edited page: the new text, never the remembered result.
+  const v2 = [page("r1", "Delivery", "Delivery to Canada takes 10 to 14 days."), v1[1]];
+  assert.match(retrieve("How long is delivery to Canada?", v2)[0].text, /10 to 14 days/);
+  // Pages in a different order: positions are not mixed up.
+  const swapped = [v2[1], v2[0]];
+  assert.equal(retrieve("How long is delivery to Canada?", swapped)[0].page, v2[0]);
+});
