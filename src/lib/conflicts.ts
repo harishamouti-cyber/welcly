@@ -98,36 +98,75 @@ const EXTRACTORS: Extractor[] = [
   },
 ];
 
+type Found = { topic: string; value: string; quote: string };
+
+/**
+ * The facts one page states, cached per page until its text changes, and per sentence, since
+ * headers and footers repeat the same sentences on every page. Studio home runs this on each
+ * visit, so after the first visit it costs almost nothing.
+ */
+const PAGE_FACTS = new Map<string, { text: string; facts: Found[] }>();
+const SENTENCE_FACTS = new Map<string, Found[]>();
+const CACHE_MAX = 5000;
+const TRIGGER = /return|refund|exchange|send (it|them|items?) back|free/i;
+
+function remember<K, V>(map: Map<K, V>, key: K, value: V) {
+  map.set(key, value);
+  if (map.size > CACHE_MAX) map.delete(map.keys().next().value as K);
+}
+
+function sentenceFacts(sentence: string): Found[] {
+  const hit = SENTENCE_FACTS.get(sentence);
+  if (hit) return hit;
+  const facts: Found[] = [];
+  for (const { topic, match } of EXTRACTORS) {
+    const value = match(sentence);
+    if (value) facts.push({ topic, value, quote: sentence });
+  }
+  remember(SENTENCE_FACTS, sentence, facts);
+  return facts;
+}
+
+function pageFacts(page: SourcePage): Found[] {
+  const hit = PAGE_FACTS.get(page.url);
+  if (hit && hit.text === page.text) return hit.facts;
+  // Most pages never mention returns or free delivery: skip splitting them at all.
+  const facts = TRIGGER.test(page.text)
+    ? sentences(page.text).flatMap((s) =>
+        TRIGGER.test(s) ? sentenceFacts(s) : [],
+      )
+    : [];
+  PAGE_FACTS.delete(page.url);
+  remember(PAGE_FACTS, page.url, { text: page.text, facts });
+  return facts;
+}
+
 /** Facts that two or more pages state with different values. At most one quote per value. */
 export function findConflicts(pages: SourcePage[]): Conflict[] {
   const site = pages.filter((p) => !/products\.json/.test(p.url));
+  const perPage = site.map((page) => ({ page, facts: pageFacts(page) }));
   const out: Conflict[] = [];
-  for (const { topic, match } of EXTRACTORS) {
+  for (const { topic } of EXTRACTORS) {
     const byValue = new Map<string, ConflictValue>();
-    const pagesByValue = new Map<string, Set<string>>();
-    for (const page of site) {
-      for (const sentence of sentences(page.text)) {
-        const value = match(sentence);
-        if (!value) continue;
-        if (!byValue.has(value))
-          byValue.set(value, {
-            value,
+    const pagesWithValues = new Set<string>();
+    for (const { page, facts } of perPage) {
+      for (const fact of facts) {
+        if (fact.topic !== topic) continue;
+        pagesWithValues.add(page.url);
+        if (!byValue.has(fact.value))
+          byValue.set(fact.value, {
+            value: fact.value,
             page: page.url.startsWith("welcly://")
               ? "Your notes in Welcly"
               : page.title,
             url: page.url,
-            quote: sentence,
+            quote: fact.quote,
           });
-        const set = pagesByValue.get(value) || new Set<string>();
-        set.add(page.url);
-        pagesByValue.set(value, set);
       }
     }
-    if (byValue.size < 2) continue;
     // Only a conflict when the different values come from different pages; one page listing
     // several options (standard and express) is a menu, not a mistake.
-    const allPages = new Set([...pagesByValue.values()].flatMap((s) => [...s]));
-    if (allPages.size < 2) continue;
+    if (byValue.size < 2 || pagesWithValues.size < 2) continue;
     out.push({ topic, values: [...byValue.values()].slice(0, 4) });
   }
   return out;
