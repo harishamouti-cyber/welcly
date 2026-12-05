@@ -467,18 +467,29 @@ function imageOf(node: Record<string, unknown>, baseUrl: string): string | null 
   return null;
 }
 
-function samePageUrl(a: string, b: string): boolean {
+const PAGE_KEYS = new Map<string, string | null>();
+
+/** Origin and path of an address, remembered: answers compare every product against every source. */
+function pageKey(url: string): string | null {
+  const hit = PAGE_KEYS.get(url);
+  if (hit !== undefined) return hit;
+  let key: string | null;
   try {
-    const ua = new URL(a);
-    const ub = new URL(b);
-    return (
-      ua.origin === ub.origin &&
-      ua.pathname.replace(/\/+$/, "").toLowerCase() ===
-        ub.pathname.replace(/\/+$/, "").toLowerCase()
-    );
+    const u = new URL(url);
+    key = `${u.origin} ${u.pathname.replace(/\/+$/, "").toLowerCase()}`;
   } catch {
-    return a.replace(/\/+$/, "").toLowerCase() === b.replace(/\/+$/, "").toLowerCase();
+    key = null;
   }
+  PAGE_KEYS.set(url, key);
+  if (PAGE_KEYS.size > 20000) PAGE_KEYS.delete(PAGE_KEYS.keys().next().value as string);
+  return key;
+}
+
+function samePageUrl(a: string, b: string): boolean {
+  const ka = pageKey(a);
+  const kb = pageKey(b);
+  if (ka !== null && kb !== null) return ka === kb;
+  return a.replace(/\/+$/, "").toLowerCase() === b.replace(/\/+$/, "").toLowerCase();
 }
 
 export function extractJsonLdCatalog(
@@ -700,7 +711,19 @@ function hasExactPhrase(haystackNorm: string, needleNorm: string): boolean {
   return ` ${haystackNorm} `.includes(` ${needleNorm} `);
 }
 
+const URL_SLUGS = new Map<string, string>();
+
+/** The last part of a product address, remembered: every answer checks every product. */
 function slugFromUrl(url: string): string {
+  const hit = URL_SLUGS.get(url);
+  if (hit !== undefined) return hit;
+  const slug = readSlug(url);
+  URL_SLUGS.set(url, slug);
+  if (URL_SLUGS.size > 20000) URL_SLUGS.delete(URL_SLUGS.keys().next().value as string);
+  return slug;
+}
+
+function readSlug(url: string): string {
   try {
     const seg = new URL(url).pathname.replace(/\/+$/, "").split("/").pop() || "";
     return normalizePhrase(decodeURIComponent(seg));

@@ -141,8 +141,30 @@ function pageFacts(page: SourcePage): Found[] {
   return facts;
 }
 
+let LAST: { pages: Array<[string, string, string]>; out: Conflict[] } | null =
+  null;
+
+/** True when the pages are the same addresses, titles and text as the last call, in order. */
+function samePages(pages: SourcePage[], last: Array<[string, string, string]>) {
+  if (pages.length !== last.length) return false;
+  for (let i = 0; i < pages.length; i++) {
+    const [url, title, text] = last[i];
+    const p = pages[i];
+    if (p.url !== url || p.title !== title || p.text !== text) return false;
+  }
+  return true;
+}
+
 /** Facts that two or more pages state with different values. At most one quote per value. */
 export function findConflicts(pages: SourcePage[]): Conflict[] {
+  // Studio home asks again on every visit; unchanged pages give the same answer.
+  if (LAST && samePages(pages, LAST.pages)) return LAST.out;
+  const out = readConflicts(pages);
+  LAST = { pages: pages.map((p) => [p.url, p.title, p.text]), out };
+  return out;
+}
+
+function readConflicts(pages: SourcePage[]): Conflict[] {
   const site = pages.filter((p) => !/products\.json/.test(p.url));
   const perPage = site.map((page) => ({ page, facts: pageFacts(page) }));
   const out: Conflict[] = [];

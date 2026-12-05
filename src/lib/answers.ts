@@ -572,7 +572,18 @@ export function validateGrounded(
 }
 
 
+const CARD_URLS = new Map<string, string>();
+
 function normalizeCardUrl(url: string): string {
+  const hit = CARD_URLS.get(url);
+  if (hit !== undefined) return hit;
+  const norm = readCardUrl(url);
+  CARD_URLS.set(url, norm);
+  if (CARD_URLS.size > 20000) CARD_URLS.delete(CARD_URLS.keys().next().value as string);
+  return norm;
+}
+
+function readCardUrl(url: string): string {
   try {
     const u = new URL(url);
     return `${u.origin.toLowerCase()}${u.pathname.replace(/\/+$/, "").toLowerCase()}`;
@@ -1871,7 +1882,19 @@ const LANG_CODES: Record<string, string> = {
 const KNOWN_CODES = new Set(Object.values(LANG_CODES));
 
 /** The language of a page from its address: /fr/…, /de-at/…, /pt_br/…, or fr.shop.com. Null if none. */
+const PAGE_LANG = new Map<string, string | null>();
+
 export function pageLang(url: string): string | null {
+  // Every answer asks this of every page; a shop's addresses rarely change, so remember them.
+  const hit = PAGE_LANG.get(url);
+  if (hit !== undefined) return hit;
+  const lang = readPageLang(url);
+  PAGE_LANG.set(url, lang);
+  if (PAGE_LANG.size > 20000) PAGE_LANG.delete(PAGE_LANG.keys().next().value as string);
+  return lang;
+}
+
+function readPageLang(url: string): string | null {
   try {
     const u = new URL(url);
     const seg = u.pathname.split("/")[1]?.toLowerCase() || "";
