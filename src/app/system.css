@@ -266,11 +266,63 @@ body {
   --px: 0;
   --py: 0;
 }
+/* Entry: five paper columns rise over the homepage, left to right. */
 .wl-curtain {
   position: fixed;
   inset: 0;
   z-index: -2;
+  display: flex;
+}
+.wl-curtain i {
+  flex: 1;
+  margin-right: -1px;
   background: var(--paper);
+}
+/* Exit (lib/curtain.ts): ink columns rise carrying the address, then lift off Studio. */
+.wl-exit {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  pointer-events: none;
+}
+.wl-exit i {
+  flex: 1;
+  margin-right: -1px;
+  background: var(--ink);
+  transform: scaleY(0);
+}
+.wl-exit-label {
+  position: absolute;
+  inset: 50% var(--margin) auto;
+  translate: 0 -50%;
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  text-align: center;
+  color: var(--paper);
+}
+.wl-exit-clip {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  padding-bottom: 0.08em;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: var(--text-xl);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.wl-exit-clip span {
+  display: inline-block;
+  white-space: pre;
+}
+.wl-exit-sub {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  opacity: 0.7;
 }
 /* A giant, faint percentage in the corner: the real progress, set as a backdrop. */
 .wl-giant {
@@ -343,10 +395,6 @@ body {
   font-weight: 400;
   color: var(--accent);
 }
-.wl[data-leaving] .wl-giant,
-.wl[data-leaving] .wl-ticker {
-  opacity: 0;
-}
 /* Text that rises from below a clip line. */
 .wl-rise {
   display: block;
@@ -371,6 +419,7 @@ body {
   }
 }
 .wl-kicker {
+  overflow: hidden;
   margin: 0 0 var(--space-1);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -607,6 +656,20 @@ body {
   font-size: 14px;
   transition: opacity 0.4s ease;
 }
+/* Each new row is lifted like a quote: an accent wash sweeps through it once. */
+.wl-feed li {
+  position: relative;
+  isolation: isolate;
+}
+.wl-feed li::after {
+  content: "";
+  position: absolute;
+  inset: 2px -8px;
+  z-index: -1;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  transform: scaleX(0);
+}
 .wl-feed li:last-child {
   border-bottom: 0;
 }
@@ -647,6 +710,14 @@ body {
 .wl-hello {
   display: grid;
   gap: 14px;
+}
+.wl-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.wl-word > span {
+  display: inline-block;
 }
 .wl-bubble {
   justify-self: start;
@@ -693,29 +764,6 @@ body {
   color: var(--ink);
   font-weight: 600;
 }
-/* The handover: a paper panel starts on the browser card and grows over the screen. */
-.wl-cover {
-  position: fixed;
-  z-index: 3;
-  border-radius: 16px;
-  background: var(--paper);
-  transform-origin: 0 0;
-  pointer-events: none;
-}
-.wl-opening {
-  position: fixed;
-  z-index: 4;
-  inset: auto 0 50%;
-  margin: 0;
-  text-align: center;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--mute);
-  pointer-events: none;
-}
-.wl[data-leaving] .wl-card {
-  opacity: 0;
-}
 @media (prefers-reduced-motion: reduce) {
   .wl-reel,
   .wl-meter span,
@@ -742,11 +790,36 @@ body {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .wl-curtain {
-    animation: wl-curtain 0.7s cubic-bezier(0.65, 0, 0.35, 1) both;
+  .wl-curtain i {
+    animation: wl-up 0.8s cubic-bezier(0.87, 0, 0.13, 1) both;
+  }
+  .wl-curtain i:nth-child(2) {
+    animation-delay: 0.06s;
+  }
+  .wl-curtain i:nth-child(3) {
+    animation-delay: 0.12s;
+  }
+  .wl-curtain i:nth-child(4) {
+    animation-delay: 0.18s;
+  }
+  .wl-curtain i:nth-child(5) {
+    animation-delay: 0.24s;
+  }
+  .wl-feed li::after {
+    animation: wl-sweep 1.1s 0.15s cubic-bezier(0.87, 0, 0.13, 1) both;
+  }
+  .wl-feed li.is-waiting::after {
+    animation: none;
+  }
+  .wl-kicker .wl-rise {
+    animation: wl-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .wl-word > span {
+    animation: wl-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(0.15s + var(--i, 0) * 0.035s);
   }
   .wl-card {
-    animation: wl-in 0.6s 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: wl-in 0.6s 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
   .wl-char {
     animation: wl-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -787,26 +860,29 @@ body {
     animation: wl-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  .wl-cover {
-    animation: wl-cover 0.6s cubic-bezier(0.65, 0, 0.35, 1) both;
-  }
-  .wl-opening {
-    animation: wl-fade 0.3s 0.45s ease both;
-  }
 }
 @keyframes wl-rise {
   from {
     transform: translateY(105%);
   }
 }
-@keyframes wl-cover {
-  to {
-    transform: translate(var(--tx), var(--ty)) scale(var(--sx), var(--sy));
+
+@keyframes wl-sweep {
+  0% {
+    transform: scaleX(0);
+    transform-origin: 0 50%;
   }
-}
-@keyframes wl-curtain {
-  from {
-    transform: translateY(100%);
+  50% {
+    transform: scaleX(1);
+    transform-origin: 0 50%;
+  }
+  50.1% {
+    transform: scaleX(1);
+    transform-origin: 100% 50%;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: 100% 50%;
   }
 }
 @keyframes wl-draw {

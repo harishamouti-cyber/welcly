@@ -1,6 +1,13 @@
 "use client";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { createPortal } from "react-dom";
+import { gsap } from "gsap";
 import {
   EMPTY_PROGRESS,
   progressOf,
@@ -140,15 +147,6 @@ function Odometer({
   );
 }
 
-type Cover = {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-  sx: number;
-  sy: number;
-};
-
 export function OpeningCounter({
   host,
   titles,
@@ -166,8 +164,8 @@ export function OpeningCounter({
 }) {
   const [now, setNow] = useState(() => Date.now());
   const [started] = useState(() => Date.now());
-  const [cover, setCover] = useState<Cover | null>(null);
-  const browserRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const loopRef = useRef<gsap.core.Tween | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const finished = titles.length > 0;
@@ -213,25 +211,31 @@ export function OpeningCounter({
     };
   }, [visible, reduced]);
 
-  // The handover: after the hello has been seen, the browser card grows to fill the screen.
+  // The ticker drifts on its own and surges each time the crawl reports something real.
   useEffect(() => {
-    if (!finished || reduced) return;
-    const id = window.setTimeout(() => {
-      const el = browserRef.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      setCover({
-        left: r.left,
-        top: r.top,
-        width: r.width,
-        height: r.height,
-        sx: window.innerWidth / r.width,
-        sy: window.innerHeight / r.height,
-      });
-    }, 1000);
-    return () => window.clearTimeout(id);
-  }, [finished, reduced]);
+    const track = trackRef.current;
+    if (!visible || reduced || !track) return;
+    const loop = gsap.to(track, {
+      xPercent: -50,
+      ease: "none",
+      duration: 40,
+      repeat: -1,
+    });
+    loopRef.current = loop;
+    return () => {
+      loop.kill();
+      loopRef.current = null;
+    };
+  }, [visible, reduced]);
+  useEffect(() => {
+    const loop = loopRef.current;
+    if (!loop || !live.lastAt) return;
+    gsap.fromTo(
+      loop,
+      { timeScale: 7 },
+      { timeScale: 1, duration: 1.6, ease: "power3.out", overwrite: true },
+    );
+  }, [live.lastAt]);
 
   const seconds = Math.max(0, Math.floor((now - started) / 1000));
   const paths = live.paths;
@@ -302,24 +306,25 @@ export function OpeningCounter({
     : `${STAGES[stage][0]}…`;
 
   return createPortal(
-    <div
-      ref={rootRef}
-      className="wl"
-      data-finished={finished || undefined}
-      data-leaving={cover ? "" : undefined}
-    >
+    <div ref={rootRef} className="wl" data-finished={finished || undefined}>
       {/* Screen readers hear each step once, not the ticking seconds, counters or tips. */}
       <p className="sr-only" role="status" aria-live="polite">
         {status}
       </p>
       {/* A paper curtain rises over the homepage first. */}
-      <span className="wl-curtain" aria-hidden="true" />
+      <span className="wl-curtain" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+        <i />
+      </span>
       <div className="wl-giant" aria-hidden="true">
         <Odometer value={Math.round(progress * 100)} className="is-giant" />
         <span className="wl-giant-unit">%</span>
       </div>
       <div className="wl-ticker" aria-hidden="true">
-        <div className="wl-ticker-track">
+        <div className="wl-ticker-track" ref={trackRef}>
           {[0, 1].map((copy) => (
             <span key={copy} className="wl-ticker-run">
               {tickerItems.map((item, i) => (
@@ -335,7 +340,9 @@ export function OpeningCounter({
       <div className="wl-card">
         <div className="wl-main">
           <p className="wl-kicker">
-            {finished ? "Ready" : "Setting up your chatbot"}
+            <span className="wl-rise" key={finished ? "ready" : stage}>
+              {finished ? "Ready" : `Step ${stage + 1} of ${STAGES.length}`}
+            </span>
           </p>
           <h2 className={`wl-host${big ? "" : " is-long"}`} aria-label={site}>
             <span className="wl-clip" aria-hidden="true">
@@ -389,10 +396,7 @@ export function OpeningCounter({
           </p>
         </div>
 
-        <div
-          ref={browserRef}
-          className={`wl-browser${finished ? " is-finished" : ""}`}
-        >
+        <div className={`wl-browser${finished ? " is-finished" : ""}`}>
           <div className="wl-bar" aria-hidden="true">
             <span className="wl-lights">
               <i />
@@ -408,8 +412,19 @@ export function OpeningCounter({
             {finished ? (
               <div className="wl-hello">
                 <p className="wl-bubble">
-                  Hi! Ask me anything about {site}. I answer only from its
-                  pages.
+                  {`Hi! Ask me anything about ${site}. I answer only from its pages.`
+                    .split(" ")
+                    .map((word, i) => (
+                      // The space sits outside the clipped box, or it collapses.
+                      <Fragment key={i}>
+                        {i > 0 ? " " : null}
+                        <span className="wl-word">
+                          <span style={{ "--i": i } as React.CSSProperties}>
+                            {word}
+                          </span>
+                        </span>
+                      </Fragment>
+                    ))}
                 </p>
                 <ul className="wl-titles" aria-label="Pages read">
                   {shown.map((t, i) => (
@@ -455,30 +470,6 @@ export function OpeningCounter({
           </p>
         ) : null}
       </div>
-
-      {cover ? (
-        <>
-          <span
-            className="wl-cover"
-            aria-hidden="true"
-            style={
-              {
-                left: cover.left,
-                top: cover.top,
-                width: cover.width,
-                height: cover.height,
-                "--tx": `${-cover.left}px`,
-                "--ty": `${-cover.top}px`,
-                "--sx": cover.sx,
-                "--sy": cover.sy,
-              } as React.CSSProperties
-            }
-          />
-          <p className="wl-opening" aria-hidden="true">
-            Opening your Studio
-          </p>
-        </>
-      ) : null}
     </div>,
     document.body,
   );

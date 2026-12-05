@@ -148,11 +148,20 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
         /* private mode */
       }
 
-      // Hold the "Ready" moment so the owner sees what was read, let the card expand over the
-      // screen, and warm Studio meanwhile.
-      router.prefetch(`/dashboard/${result.slug}`);
-      await new Promise((r) => setTimeout(r, 1650));
-      router.push(`/dashboard/${result.slug}`);
+      // Hold the "Ready" moment so the owner sees what was read, warming Studio meanwhile.
+      // Then columns rise carrying the address, Studio opens underneath, and they lift away.
+      const target = `/dashboard/${result.slug}`;
+      router.prefetch(target);
+      const still = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      await new Promise((r) => setTimeout(r, still ? 1400 : 1500));
+      if (!still) {
+        const { closeCurtain, openCurtainOn } = await import("@/lib/curtain");
+        await closeCurtain(hostFrom(site));
+        openCurtainOn(target);
+      }
+      router.push(target);
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "We could not read that website.";
