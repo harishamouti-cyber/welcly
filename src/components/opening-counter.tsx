@@ -106,11 +106,17 @@ function useStagger(count: number, reduced: boolean, every = 220) {
 }
 
 /** Rolling digits: each column slides to its number. Hidden from screen readers. */
-function Odometer({ value }: { value: number }) {
+function Odometer({
+  value,
+  className = "",
+}: {
+  value: number;
+  className?: string;
+}) {
   const text = String(Math.max(0, Math.floor(value))).padStart(2, "0");
   const firstReal = text.search(/[1-9]/);
   return (
-    <span className="wl-odo" aria-hidden="true">
+    <span className={`wl-odo ${className}`} aria-hidden="true">
       {text.split("").map((d, i) => (
         <span
           key={text.length - i}
@@ -118,7 +124,11 @@ function Odometer({ value }: { value: number }) {
         >
           <span
             className="wl-reel"
-            style={{ transform: `translateY(${-Number(d) * 10}%)` }}
+            // Ones roll first, then tens, then hundreds, like a real counter.
+            style={{
+              transform: `translateY(${-Number(d) * 10}%)`,
+              transitionDelay: `${(text.length - 1 - i) * 0.06}s`,
+            }}
           >
             {"0123456789".split("").map((n) => (
               <span key={n}>{n}</span>
@@ -158,6 +168,7 @@ export function OpeningCounter({
   const [started] = useState(() => Date.now());
   const [cover, setCover] = useState<Cover | null>(null);
   const browserRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const finished = titles.length > 0;
 
@@ -176,6 +187,31 @@ export function OpeningCounter({
       document.body.style.overflow = previous;
     };
   }, [visible]);
+
+  // Depth: layers drift a few pixels with a mouse pointer (flat, no tilt). Written straight to
+  // CSS variables in a frame callback, so moving the mouse never re-renders React.
+  useEffect(() => {
+    if (!visible || reduced || !window.matchMedia("(pointer: fine)").matches)
+      return;
+    let frame = 0;
+    let x = 0;
+    let y = 0;
+    const move = (e: PointerEvent) => {
+      x = (e.clientX / window.innerWidth) * 2 - 1;
+      y = (e.clientY / window.innerHeight) * 2 - 1;
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        rootRef.current?.style.setProperty("--px", x.toFixed(3));
+        rootRef.current?.style.setProperty("--py", y.toFixed(3));
+      });
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", move);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [visible, reduced]);
 
   // The handover: after the hello has been seen, the browser card grows to fill the screen.
   useEffect(() => {
@@ -255,12 +291,19 @@ export function OpeningCounter({
     .forEach((p, i) => feed.push({ key: `l${i}`, tag: "Found", text: p }));
   const recent = feed.slice(-6);
 
+  // The ticker carries what was really read and found; before that, the address itself.
+  const ticker = [...live.pages, ...paths].slice(0, 14);
+  const tickerItems = ticker.length
+    ? ticker
+    : [site, "Public pages only", site, "Answers from your own pages"];
+
   const status = finished
     ? `Ready. ${readCount} ${readCount === 1 ? "page" : "pages"} read. Opening your Studio.`
     : `${STAGES[stage][0]}…`;
 
   return createPortal(
     <div
+      ref={rootRef}
       className="wl"
       data-finished={finished || undefined}
       data-leaving={cover ? "" : undefined}
@@ -269,6 +312,26 @@ export function OpeningCounter({
       <p className="sr-only" role="status" aria-live="polite">
         {status}
       </p>
+      {/* A paper curtain rises over the homepage first. */}
+      <span className="wl-curtain" aria-hidden="true" />
+      <div className="wl-giant" aria-hidden="true">
+        <Odometer value={Math.round(progress * 100)} className="is-giant" />
+        <span className="wl-giant-unit">%</span>
+      </div>
+      <div className="wl-ticker" aria-hidden="true">
+        <div className="wl-ticker-track">
+          {[0, 1].map((copy) => (
+            <span key={copy} className="wl-ticker-run">
+              {tickerItems.map((item, i) => (
+                <span key={`${copy}-${i}`}>
+                  {item}
+                  <i>/</i>
+                </span>
+              ))}
+            </span>
+          ))}
+        </div>
+      </div>
       <div className="wl-card">
         <div className="wl-main">
           <p className="wl-kicker">
@@ -280,7 +343,7 @@ export function OpeningCounter({
                 <span
                   key={i}
                   className="wl-char"
-                  style={{ animationDelay: `${0.1 + i * 0.02}s` }}
+                  style={{ "--i": i } as React.CSSProperties}
                 >
                   {ch}
                 </span>
@@ -368,7 +431,9 @@ export function OpeningCounter({
                       className={i < recent.length - 3 ? "is-old" : undefined}
                     >
                       <span className="wl-tag">{row.tag}</span>
-                      <span className="wl-text">{row.text}</span>
+                      <span className="wl-text">
+                        <span className="wl-rise">{row.text}</span>
+                      </span>
                     </li>
                   ))
                 ) : (
@@ -384,7 +449,9 @@ export function OpeningCounter({
 
         {!finished ? (
           <p className="wl-tip" key={tip} aria-hidden="true">
-            <span>While you wait:</span> {tip}
+            <span className="wl-rise">
+              <b>While you wait:</b> {tip}
+            </span>
           </p>
         ) : null}
       </div>
