@@ -1,10 +1,6 @@
 import { getShop, getLeads } from "@/lib/store";
 import { failure, HttpError, requireOwner } from "@/lib/security";
-
-function cell(value: string | null | undefined) {
-  const text = value || "";
-  return `"${text.replace(/"/g, '""')}"`;
-}
+import { toCsv } from "@/lib/csv";
 
 export async function GET(
   _req: Request,
@@ -16,22 +12,18 @@ export async function GET(
     if (!shop) throw new HttpError(404, "This chatbot could not be found.");
     await requireOwner(shop);
     const leads = await getLeads(shop.id);
-    const lines = [
-      ["created_at", "email", "phone", "kind", "note", "notification_status"].join(","),
-      ...leads.map((lead) =>
-        [
-          lead.created_at,
-          lead.email,
-          lead.phone || "",
-          lead.kind,
-          lead.note,
-          lead.notification_status,
-        ]
-          .map(cell)
-          .join(","),
-      ),
-    ];
-    return new Response(lines.join("\n"), {
+    const csv = toCsv([
+      ["created_at", "email", "phone", "kind", "note", "notification_status"],
+      ...leads.map((lead) => [
+        lead.created_at,
+        lead.email,
+        lead.phone || "",
+        lead.kind,
+        lead.note,
+        lead.notification_status,
+      ]),
+    ]);
+    return new Response(csv, {
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
         "Content-Disposition": `attachment; filename="${slug}-leads.csv"`,

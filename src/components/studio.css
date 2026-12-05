@@ -232,3 +232,50 @@
 .studio-app.studio-v8 .shop-monogram {
   border-radius: 10px;
 }
+
+/* Knowledge page: each block is its own card with the same rhythm. */
+.studio-app .dashboard-main .knowledge-panel {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+.studio-app .dashboard-main .knowledge-panel .studio-card > h2 + p {
+  margin-bottom: var(--space-2);
+}
+.studio-app .dashboard-main .knowledge-import-file {
+  justify-self: start;
+  width: auto;
+}
+
+/* Busy hours (busy-hours.tsx): 24 static bars, transform only. */
+.busy-bars {
+  list-style: none;
+  margin: var(--space-2) 0 6px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  gap: 3px;
+  height: 72px;
+  align-items: end;
+}
+.busy-bars li {
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+.busy-bars i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px 3px 1px 1px;
+  background: var(--accent);
+  transform-origin: 50% 100%;
+}
+.busy-axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 var(--space-2);
+}
+.studio-app .dashboard-main .top-questions {
+  margin-top: var(--space-5);
+}

@@ -52,13 +52,17 @@ export function KnowledgeImport({ slug }: { slug: string }) {
       </p>
       <form className="form-stack" onSubmit={submit}>
         <div className="field">
-          <label htmlFor="qa-csv-file">Upload CSV or text file (optional)</label>
-          <input
-            id="qa-csv-file"
-            type="file"
-            accept=".csv,.txt,text/csv,text/plain"
-            onChange={onFile}
-          />
+          <span className="small muted">Have a file? Load it, check it below, then import.</span>
+          <label className="btn secondary knowledge-upload-btn knowledge-import-file">
+            Load a .csv or .txt file
+            <input
+              id="qa-csv-file"
+              className="sr-only"
+              type="file"
+              accept=".csv,.txt,text/csv,text/plain"
+              onChange={onFile}
+            />
+          </label>
         </div>
         <div className="field">
           <label htmlFor="qa-csv-raw">Or paste Q&amp;A pairs</label>

@@ -318,6 +318,27 @@ export async function unansweredQuestions(shopId: string) {
   );
 }
 
+/**
+ * Most asked opening questions. Grouped case- and punctuation-insensitively, shown as the shopper
+ * first wrote them.
+ */
+export function topQuestions(previews: string[], limit = 8) {
+  const map = new Map<string, { question: string; count: number }>();
+  for (const raw of previews) {
+    const text = raw.trim();
+    const key = text
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N} ]/gu, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (key.length < 4) continue;
+    const hit = map.get(key);
+    if (hit) hit.count += 1;
+    else map.set(key, { question: text, count: 1 });
+  }
+  return [...map.values()].sort((a, b) => b.count - a.count).slice(0, limit);
+}
+
 export async function conversationStats(shopId: string) {
   if (hasDatabase) {
     const db = adminDb();
@@ -331,31 +352,26 @@ export async function conversationStats(shopId: string) {
         .select("id", { count: "exact", head: true })
         .eq("shop_id", shopId)
         .eq("needs_reply", true),
+      // Every chat from the last 14 days (capped high), so day counts are exact for small shops.
       db
         .from("shop_conversations")
         .select("started_at,preview")
         .eq("shop_id", shopId)
-        .order("last_at", { ascending: false })
-        .limit(200),
+        .gte("started_at", new Date(Date.now() - 14 * 86_400_000).toISOString())
+        .order("started_at", { ascending: false })
+        .limit(5000),
     ]);
     check(totalRes.error || replyRes.error || recentRes.error);
     const conversations = recentRes.data || [];
     const byDay: Record<string, number> = {};
-    const topMap = new Map<string, number>();
     for (const c of conversations) {
       const day = c.started_at.slice(0, 10);
       byDay[day] = (byDay[day] || 0) + 1;
-      const key = (c.preview || "").trim().toLowerCase();
-      if (key.length < 4) continue;
-      topMap.set(key, (topMap.get(key) || 0) + 1);
     }
     const days = Object.entries(byDay)
       .sort((a, b) => a[0].localeCompare(b[0]))
       .slice(-14);
-    const top = [...topMap.entries()]
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 8)
-      .map(([q, count]) => ({ question: q, count }));
+    const top = topQuestions(conversations.map((c) => c.preview || ""));
     return {
       total: totalRes.count ?? conversations.length,
       needsReply: replyRes.count ?? 0,
@@ -372,17 +388,7 @@ export async function conversationStats(shopId: string) {
   const days = Object.entries(byDay)
     .sort((a, b) => a[0].localeCompare(b[0]))
     .slice(-14);
-  // Top questions from previews / user messages is approximate from conversation preview.
-  const topMap = new Map<string, number>();
-  for (const c of conversations) {
-    const key = c.preview.trim().toLowerCase();
-    if (key.length < 4) continue;
-    topMap.set(key, (topMap.get(key) || 0) + 1);
-  }
-  const top = [...topMap.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 8)
-    .map(([q, count]) => ({ question: q, count }));
+  const top = topQuestions(conversations.map((c) => c.preview || ""));
   return {
     total: conversations.length,
     needsReply: conversations.filter((c) => c.needs_reply).length,

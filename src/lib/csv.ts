@@ -52,3 +52,18 @@ export function qaFromCsv(text: string) {
     .filter((r) => r.question.length >= 3 && r.answer.length >= 2)
     .slice(0, MAX_QA_ROWS);
 }
+
+/**
+ * One quoted CSV cell. Shoppers write much of what gets exported, so a value that a spreadsheet
+ * would run as a formula (=, +, -, @, tab, return) is prefixed with an apostrophe.
+ */
+export function csvCell(value: string | number | boolean | null | undefined) {
+  let text = value === null || value === undefined ? "" : String(value);
+  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+/** Rows to CSV text, with a byte-order mark so Excel reads accents and emoji correctly. */
+export function toCsv(rows: Array<Array<string | number | boolean | null | undefined>>) {
+  return `﻿${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}`;
+}

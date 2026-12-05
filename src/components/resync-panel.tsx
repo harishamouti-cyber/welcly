@@ -66,7 +66,7 @@ export function ResyncPanel({
         <p className="small muted">
           Re-read the public website. Answers only use what was last synced.
           {lastSynced
-            ? ` Last synced ${new Date(lastSynced).toLocaleString("en-CA", {
+            ? ` Last synced ${new Date(lastSynced).toLocaleString("en-GB", {
                 dateStyle: "medium",
                 timeStyle: "short",
               })}.`

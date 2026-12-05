@@ -17,70 +17,83 @@ export function KnowledgePanel({
 
   return (
     <div className="knowledge-panel">
-      <form
-        className="form-stack"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          setBusy(true);
-          setError("");
-          setStatus("");
-          const form = new FormData(e.currentTarget);
-          try {
-            const response = await fetch(`/api/shops/${slug}/knowledge`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                kind: form.get("kind"),
-                title: form.get("title"),
-                content: form.get("content"),
-              }),
-            });
-            const result = await response.json();
-            if (!response.ok) throw new Error(result.error);
-            setStatus("Added to Mae’s knowledge.");
-            e.currentTarget.reset();
-            router.refresh();
-          } catch (err) {
-            setError(err instanceof Error ? err.message : "Could not save.");
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        <div className="field">
-          <label htmlFor="kind">Type</label>
-          <select id="kind" name="kind" defaultValue="text">
-            <option value="text">Text note</option>
-            <option value="qa">Custom Q&A</option>
-            <option value="pdf">PDF text (paste extracted text)</option>
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="title">Title or question</label>
-          <input id="title" name="title" required maxLength={160} />
-        </div>
-        <div className="field">
-          <label htmlFor="content">Content or answer</label>
-          <textarea id="content" name="content" required maxLength={100000} rows={8} />
-          <p className="small muted">
-            Have the file? Use Upload a file above instead. Pasted text is searched the same way as
-            your website pages.
-          </p>
-        </div>
-        <button className="btn" disabled={busy}>
-          {busy ? "Saving…" : "Add knowledge"}
-        </button>
-        {status && (
-          <p className="success" role="status">
-            {status}
-          </p>
-        )}
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-      </form>
+      <section className="studio-card" aria-labelledby="write-knowledge-title">
+        <h2 id="write-knowledge-title">Write it here</h2>
+        <p className="small muted">
+          A note, a price list, or a question and its answer.
+        </p>
+        <form
+          className="form-stack"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setBusy(true);
+            setError("");
+            setStatus("");
+            const formEl = e.currentTarget; // React clears currentTarget after the first await
+            const form = new FormData(formEl);
+            try {
+              const response = await fetch(`/api/shops/${slug}/knowledge`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  kind: form.get("kind"),
+                  title: form.get("title"),
+                  content: form.get("content"),
+                }),
+              });
+              const result = await response.json();
+              if (!response.ok) throw new Error(result.error);
+              setStatus("Added to Mae’s knowledge.");
+              formEl.reset();
+              router.refresh();
+            } catch (err) {
+              setError(err instanceof Error ? err.message : "Could not save.");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <div className="field">
+            <label htmlFor="kind">Type</label>
+            <select id="kind" name="kind" defaultValue="text">
+              <option value="text">Text note</option>
+              <option value="qa">Custom Q&A</option>
+              <option value="pdf">PDF text (paste extracted text)</option>
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="title">Title or question</label>
+            <input id="title" name="title" required maxLength={160} />
+          </div>
+          <div className="field">
+            <label htmlFor="content">Content or answer</label>
+            <textarea
+              id="content"
+              name="content"
+              required
+              maxLength={100000}
+              rows={8}
+            />
+            <p className="small muted">
+              Have the file? Use Upload a file above instead. Pasted text is
+              searched the same way as your website pages.
+            </p>
+          </div>
+          <button className="btn" disabled={busy}>
+            {busy ? "Saving…" : "Add knowledge"}
+          </button>
+          {status && (
+            <p className="success" role="status">
+              {status}
+            </p>
+          )}
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+        </form>
+      </section>
 
       <section className="knowledge-list">
         <h2>Your extras</h2>

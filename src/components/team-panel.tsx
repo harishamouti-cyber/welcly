@@ -22,7 +22,8 @@ export function TeamPanel({
           e.preventDefault();
           setBusy(true);
           setError("");
-          const form = new FormData(e.currentTarget);
+          const formEl = e.currentTarget; // React clears currentTarget after the first await
+          const form = new FormData(formEl);
           try {
             const response = await fetch(`/api/shops/${slug}/members`, {
               method: "POST",
@@ -31,7 +32,7 @@ export function TeamPanel({
             });
             const result = await response.json();
             if (!response.ok) throw new Error(result.error);
-            e.currentTarget.reset();
+            formEl.reset();
             router.refresh();
           } catch (err) {
             setError(err instanceof Error ? err.message : "Invite failed.");

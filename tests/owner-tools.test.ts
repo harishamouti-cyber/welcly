@@ -39,3 +39,10 @@ test("Checked badge only with enough tests and nothing made up", () => {
   assert.equal(checkedBadge({ ...r, total: 3 }), null);
   assert.equal(checkedBadge(undefined), null);
 });
+
+test("topQuestions groups wording and keeps the shopper's own casing", async () => {
+  const { topQuestions } = await import("../src/lib/feature-store");
+  const top = topQuestions(["Do you ship to Canada?", "do you ship to canada", "Hi", "Are dogs welcome?"]);
+  assert.deepEqual(top[0], { question: "Do you ship to Canada?", count: 2 });
+  assert.equal(top.length, 2);
+});
