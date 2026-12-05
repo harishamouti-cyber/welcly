@@ -6,6 +6,45 @@ import { DEMO_SITE_URL } from "@/lib/demo";
 import { useRouter } from "next/navigation";
 import { Arrow } from "./brand";
 import { OpeningCounter } from "./opening-counter";
+import {
+  EMPTY_PROGRESS,
+  NDJSON,
+  applyEvent,
+  readLines,
+  type LiveProgress,
+} from "@/lib/create-progress";
+
+/** Reads the create response: a live NDJSON stream, or plain JSON from an older server. */
+async function readCreate(
+  response: Response,
+  onProgress: (update: (state: LiveProgress) => LiveProgress) => void,
+): Promise<Record<string, unknown>> {
+  const type = response.headers.get("content-type") || "";
+  if (!type.includes(NDJSON) || !response.body) {
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Create failed.");
+    return result;
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    buffer += done ? decoder.decode() : decoder.decode(value, { stream: true });
+    const { events, rest } = readLines(done ? `${buffer}\n` : buffer);
+    buffer = rest;
+    for (const event of events) {
+      if (event.kind === "error") throw new Error(event.error);
+      if (event.kind === "done") return event.result;
+      const at = Date.now();
+      onProgress((state) => applyEvent(state, event, at));
+    }
+    if (done) break;
+  }
+  throw new Error(
+    "The connection dropped before setup finished. Please try again.",
+  );
+}
 
 function hostFrom(value: string) {
   try {
@@ -37,7 +76,8 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
     [canRetry, setCanRetry] = useState(false),
     [titles, setTitles] = useState<string[]>([]),
     [pagesDone, setPagesDone] = useState(0),
-    [pagesTotal, setPagesTotal] = useState(0);
+    [pagesTotal, setPagesTotal] = useState(0),
+    [live, setLive] = useState<LiveProgress>(EMPTY_PROGRESS);
   const router = useRouter();
   const host = useMemo(() => hostFrom(url || "your-shop.com"), [url]);
   const niche = useMemo(() => nicheFrom(host), [host]);
@@ -63,11 +103,13 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
     setTitles([]);
     setPagesDone(0);
     setPagesTotal(0);
+    setLive(EMPTY_PROGRESS);
     try {
       const response = await fetch("/api/shops", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Accept: `${NDJSON}, application/json`,
           "X-Welcly-Client": "create-mae",
         },
         body: JSON.stringify({
@@ -78,13 +120,17 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
             : {}),
         }),
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Create failed.");
+      const result = (await readCreate(response, setLive)) as {
+        slug: string;
+        titles?: unknown;
+        notice?: unknown;
+        crawl?: { done?: number; total?: number };
+      };
 
       const pageTitles: string[] = Array.isArray(result.titles)
         ? result.titles
         : [];
-      setTitles(pageTitles);
+      setTitles(pageTitles.length ? pageTitles : [hostFrom(site)]);
       setPagesDone(result.crawl?.done || pageTitles.length || 1);
       setPagesTotal(result.crawl?.total || 0);
 
@@ -102,10 +148,20 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
         /* private mode */
       }
 
-      // Hold the "Ready" moment briefly so the owner sees what was read, and warm Studio meanwhile.
-      router.prefetch(`/dashboard/${result.slug}`);
-      await new Promise((r) => setTimeout(r, 1400));
-      router.push(`/dashboard/${result.slug}`);
+      // Hold the "Ready" moment so the owner sees what was read, warming Studio meanwhile.
+      // Then columns rise carrying the address, Studio opens underneath, and they lift away.
+      const target = `/dashboard/${result.slug}`;
+      router.prefetch(target);
+      const still = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      await new Promise((r) => setTimeout(r, still ? 1400 : 1500));
+      if (!still) {
+        const { closeCurtain, openCurtainOn } = await import("@/lib/curtain");
+        await closeCurtain(hostFrom(site));
+        openCurtainOn(target);
+      }
+      router.push(target);
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "We could not read that website.";
@@ -226,6 +282,7 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
           visible
           host={host}
           titles={titles}
+          live={live}
           pagesDone={pagesDone}
           pagesTotal={pagesTotal}
         />

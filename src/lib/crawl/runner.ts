@@ -24,6 +24,7 @@ import {
   isPdfUrl,
 } from "./discover";
 import { readViaJina } from "./jina";
+import { displayPath, type CrawlProgress } from "@/lib/create-progress";
 
 export type CrawlBatchResult = {
   name: string;
@@ -277,7 +278,15 @@ export async function seedCrawl(
   input: string,
   shopId: string,
   excluded: string[] = [],
+  onProgress?: (event: CrawlProgress) => void,
 ): Promise<CrawlBatchResult> {
+  const report = (event: CrawlProgress) => {
+    try {
+      onProgress?.(event);
+    } catch {
+      /* progress is best effort; the crawl never fails because of it */
+    }
+  };
   const cap = crawlPageCap();
   const initial = normalizeSite(input);
   let home = initial;
@@ -352,6 +361,7 @@ export async function seedCrawl(
       text: extracted.text,
       fetched_at: fetchedAt,
     });
+    report({ kind: "page", title: extracted.title || host });
   }
 
   if (catalog.some((item) => item.kind === "product")) {
@@ -372,6 +382,9 @@ export async function seedCrawl(
     });
   }
 
+  const productTotal = catalog.filter((item) => item.kind === "product").length;
+  if (productTotal) report({ kind: "products", count: productTotal });
+
   if (!pages.length) {
     throw new Error(
       gated
@@ -385,6 +398,7 @@ export async function seedCrawl(
   }
 
   let discovered: string[] = extracted.links.map((l) => l.href).filter(Boolean);
+  report({ kind: "looking" });
   if (html || !blocked) {
     discovered = await Promise.race([
       discoverSiteUrls(home, html, extracted.links, excluded),
@@ -407,6 +421,15 @@ export async function seedCrawl(
   );
   const rest = remaining.filter((u) => !priority.includes(u));
   const queue = [...priority, ...rest].slice(0, cap);
+  report({
+    kind: "links",
+    // Same cap as the total below, so the number shown never drops when setup finishes.
+    count: Math.max(0, Math.min(cap, pages.length + queue.length) - pages.length),
+    paths: queue
+      .map(displayPath)
+      .filter((p) => p && p !== "/")
+      .slice(0, 12),
+  });
 
   const productCount = catalog.filter((c) => c.kind === "product").length;
   let notice: string | undefined;
