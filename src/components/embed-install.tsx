@@ -269,14 +269,9 @@ export function EmbedInstall({
             className={`welcly-bubble-preview is-${position}`}
             style={{ ["--bubble" as string]: color }}
           >
-            <button
-              type="button"
-              className="welcly-fab"
-              style={{ background: color, color: ink }}
-              aria-hidden="true"
-            >
+            <span className="welcly-fab" style={{ background: color, color: ink }} aria-hidden="true">
               Ask {botName}
-            </button>
+            </span>
             <div className="welcly-panel">
               <header style={{ background: color, color: ink }}>
                 {botName} on {host}

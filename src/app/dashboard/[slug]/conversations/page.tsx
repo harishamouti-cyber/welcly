@@ -75,7 +75,7 @@ export default async function ConversationsPage({
           <span className="studio-empty-icon" aria-hidden="true">
             <ChatsCircle size={22} />
           </span>
-          <h3>No chats yet.</h3>
+          <h2>No chats yet.</h2>
           <p>
             When a visitor asks {botName(shop)} something on your site, the whole conversation lands
             here. Questions it couldn’t answer are grouped, so you answer each one once.

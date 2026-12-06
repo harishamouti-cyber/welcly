@@ -174,7 +174,7 @@ export default function Home() {
                   <span className="ap-cap-n" aria-hidden="true">
                     {i + 1}
                   </span>
-                  <h3>{t}</h3>
+                  <h2>{t}</h2>
                   <p>{b}</p>
                 </li>
               ))}

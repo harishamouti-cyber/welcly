@@ -111,7 +111,7 @@ export function DashboardShell({
       </header>
       <div className={`dashboard-layout${["/settings", "/embed"].includes(active) ? "" : " has-rail"}`}>
         <aside className="dashboard-sidebar">
-          <Link className="shop-switch" href="/dashboard" aria-label={`${shop.name}. All your chatbots`}>
+          <Link className="shop-switch" href="/dashboard" title="All your chatbots">
             <span className="shop-monogram" aria-hidden="true">
               {shop.name[0]}
             </span>
@@ -119,6 +119,7 @@ export function DashboardShell({
               <span className="shop-switch-name">{shop.name}</span>
               <span className="shop-switch-host">{host}</span>
             </span>
+            <span className="sr-only">All your chatbots</span>
             <CaretUpDown className="shop-switch-caret" size={16} aria-hidden="true" />
           </Link>
           <nav aria-label="Studio">

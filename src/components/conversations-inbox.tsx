@@ -141,15 +141,14 @@ export function ConversationsInbox({
 
       {filtered.length ? (
         <div className="inbox-split">
-          <ul className="inbox-list" role="listbox" aria-label="Conversation list">
+          <ul className="inbox-list" aria-label="Conversation list">
             {filtered.map((c) => {
               const isSelected = active?.id === c.id;
               return (
                 <li key={c.id}>
                   <button
                     type="button"
-                    role="option"
-                    aria-selected={isSelected}
+                    aria-current={isSelected ? "true" : undefined}
                     className={`inbox-row${isSelected ? " is-selected" : ""}`}
                     onClick={() => {
                       setSelectedId(c.id);

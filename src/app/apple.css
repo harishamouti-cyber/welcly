@@ -751,7 +751,7 @@
   display: grid;
   gap: 32px;
 }
-.ap-caps h3 {
+.ap-caps :is(h2, h3) {
   font-size: clamp(1.5rem, 2.6vw, 2.25rem);
   line-height: 1.1;
   margin-bottom: 6px;
@@ -875,7 +875,7 @@
   .ap.is-live .ap-caps li {
     grid-area: 1 / 1;
   }
-  .ap-caps h3 {
+  .ap-caps :is(h2, h3) {
     font-size: 1.375rem;
   }
   .ap-caps p {

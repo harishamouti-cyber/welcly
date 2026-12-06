@@ -459,7 +459,7 @@
   color: var(--mute);
   margin-bottom: 4px;
 }
-.studio-app.studio-v9 .studio-empty h3 {
+.studio-app.studio-v9 .studio-empty :is(h2, h3) {
   margin: 0;
   font-family: var(--body);
   font-size: 15px;
@@ -720,4 +720,159 @@ html:has(.studio-app.studio-v9) {
   .studio-app.studio-v9 .insights-metric + .insights-metric {
     border-top: 1px solid var(--line);
   }
+}
+
+/* ---------- Studio pages, second pass (Settings, Answer tests, Knowledge, Embed, Bookings) ---------- */
+/* Buttons: the same compact ink button as everywhere, never a full-width pill. */
+.studio-app.studio-v9 .dashboard-main .btn {
+  border-radius: 10px;
+}
+.studio-app.studio-v9 .dashboard-main form > .btn,
+.studio-app.studio-v9 .dashboard-main form > .field > .btn,
+.studio-app.studio-v9 .dashboard-main .catalog-refresh > .btn {
+  width: auto;
+  min-width: 0;
+  justify-self: start;
+  align-self: flex-start;
+  padding-inline: 20px;
+}
+/* Pages without the preview column (Settings, Embed) use the width they have. */
+.studio-app.studio-v9 .dashboard-layout:not(.has-rail) .dashboard-main {
+  max-width: 1240px;
+}
+/* Settings: grouped cards on the left, the live preview pinned on the right. */
+.studio-app.studio-v9 .settings-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+  gap: 40px;
+}
+.studio-app.studio-v9 .settings-preview {
+  position: sticky;
+  top: calc(var(--studio-head-h) + 24px);
+}
+.studio-app.studio-v9 .settings-form {
+  display: grid;
+  gap: 24px;
+}
+.studio-app.studio-v9 .settings-group {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--studio-radius);
+  background: var(--raised);
+}
+.studio-app.studio-v9 .settings-group-head {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 4px;
+}
+.studio-app.studio-v9 .settings-group-head h2 {
+  margin: 0;
+  font-size: 15.5px;
+  letter-spacing: -0.01em;
+}
+.studio-app.studio-v9 .settings-group-head p {
+  margin: 0;
+}
+.studio-app.studio-v9 .settings-group .field {
+  margin: 0;
+}
+/* A checkbox sits beside its words, not under them. */
+.studio-app.studio-v9 .dashboard-main label.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+  cursor: pointer;
+}
+.studio-app.studio-v9 .dashboard-main label.consent input[type="checkbox"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 1px 0 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+/* Embed: the steps get the room, the preview stays beside them. */
+.studio-app.studio-v9 .embed-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  gap: 40px;
+}
+/* Bookings: labelled fields side by side, the button at the end of the row. */
+.studio-app.studio-v9 .booking-field {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.studio-app.studio-v9 .stack-form:has(.booking-field) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+.studio-app.studio-v9 .stack-form:has(.booking-field) > .btn {
+  justify-self: start;
+  min-height: 44px;
+}
+@media (max-width: 1100px) {
+  .studio-app.studio-v9 .settings-layout,
+  .studio-app.studio-v9 .embed-layout {
+    grid-template-columns: 1fr;
+  }
+  .studio-app.studio-v9 .settings-preview {
+    position: static;
+  }
+}
+@media (max-width: 700px) {
+  .studio-app.studio-v9 .settings-group {
+    padding: 18px;
+  }
+}
+.studio-app.studio-v9 .booking-field input,
+.studio-app.studio-v9 .booking-field select {
+  width: 100%;
+  min-width: 0;
+}
+.studio-app.studio-v9 .stack-form:has(.booking-field) > .btn {
+  white-space: nowrap;
+}
+.studio-app.studio-v9 .dashboard-main .studio-card > .btn {
+  width: auto;
+  justify-self: start;
+  padding-inline: 20px;
+}
+/* Grid children may shrink below their content's width, so nothing spills off a phone screen. */
+.studio-app.studio-v9 .settings-layout > *,
+.studio-app.studio-v9 .settings-form,
+.studio-app.studio-v9 .settings-group,
+.studio-app.studio-v9 .settings-group .field,
+.studio-app.studio-v9 .embed-layout > * {
+  min-width: 0;
+}
+.studio-app.studio-v9 .settings-group :is(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), select, textarea) {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.studio-app.studio-v9 .stack-form:has(.booking-field) > .btn {
+  height: 44px;
+  min-height: 44px;
+}
+.studio-app.studio-v9 .dashboard-main section:has(> .stack-form .booking-field),
+.studio-app.studio-v9 .stack-form:has(.booking-field) > * {
+  min-width: 0;
+}
+@media (max-width: 700px) {
+  .studio-app.studio-v9 .stack-form:has(.booking-field) {
+    grid-template-columns: 1fr;
+  }
+}
+.studio-app.studio-v9 .booking-panels,
+.studio-app.studio-v9 .booking-panels > section {
+  min-width: 0;
 }
