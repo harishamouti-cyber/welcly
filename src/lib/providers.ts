@@ -537,6 +537,12 @@ export async function embedTexts(texts: string[]): Promise<(number[] | null)[]> 
     );
   }
 
+  // Embeddings cost little, but a flood still adds up: they share a daily ceiling too. Over it,
+  // search uses keywords only (the answers still come from the pages).
+  if (attempts.length) {
+    const { allowEmbeddingCall } = await import("./spend");
+    if (!(await allowEmbeddingCall())) return texts.map(() => null);
+  }
   for (const attempt of attempts) {
     try {
       const vectors = await attempt();

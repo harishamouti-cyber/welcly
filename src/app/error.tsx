@@ -1,6 +1,17 @@
 "use client";
 import Link from "next/link";
-export default function ErrorPage({ reset }: { reset: () => void }) {
+import { useEffect } from "react";
+import { reportClientError } from "@/components/error-reporter";
+export default function ErrorPage({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  useEffect(() => {
+    reportClientError(error, error.digest);
+  }, [error]);
   return (
     <main id="main" className="simple-main wrap">
       <h1>A moment, please.</h1>
