@@ -420,7 +420,12 @@
   ) {
   border-radius: var(--studio-radius);
 }
-.studio-app.studio-v9 :is(.studio-card, .setup, .first-answers, .studio-needs, .studio-stats, .knowledge-upload) {
+/* Depth is hierarchy, not decoration: only what should stand out lifts (the claim panel, the
+   shop switcher, the current page, the first answers). Every other card is a plain hairline. */
+.studio-app.studio-v9 :is(.studio-card, .setup, .studio-needs, .studio-stats, .knowledge-upload, .billing-panel, .page-list) {
+  box-shadow: none;
+}
+.studio-app.studio-v9 .first-answers {
   box-shadow: var(--studio-shadow);
 }
 .studio-app.studio-v9 :is(.studio-stat, .tests-score, .nav-badge, .studio-card h2 + p strong) {
@@ -581,7 +586,6 @@
 }
 .studio-app.studio-v9 .billing-panel {
   padding: 28px;
-  box-shadow: var(--studio-shadow);
 }
 .studio-app.studio-v9 .billing-panel h2 {
   margin: 6px 0 0;
@@ -626,5 +630,94 @@
 @media (max-width: 520px) {
   .studio-app.studio-v9 .value-list {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Small facts beside a title or a row ("WhatsApp", "asked 3 times"): quiet tags, not "A · B" strings. */
+.studio-app.studio-v9 .studio-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 0;
+}
+.studio-app.studio-v9 .studio-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  margin-left: 8px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--mute);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  vertical-align: 2px;
+  white-space: nowrap;
+}
+.studio-app.studio-v9 .studio-tags .studio-tag {
+  margin-left: 0;
+}
+.studio-app.studio-v9 .studio-tag.is-accent {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
+  background: color-mix(in srgb, var(--accent) 6%, var(--raised));
+}
+
+/* Arrows belong to buttons that take you somewhere; small links inside cards stay plain words. */
+.studio-app.studio-v9 .dashboard-main :is(.studio-card-head, .studio-empty) .text-link .arrow {
+  display: none;
+}
+
+/* The sticky top bar never covers what keyboard focus or an anchor link scrolls to. */
+html:has(.studio-app.studio-v9) {
+  scroll-padding-top: calc(var(--studio-head-h, 56px) + 16px);
+}
+
+/* Figures inside a card are columns split by hairlines, never cards inside the card. */
+.studio-app.studio-v9 .insights-grid {
+  gap: 0;
+  margin: 8px 0 12px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.studio-app.studio-v9 .insights-metric {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 16px 20px 16px 0;
+}
+.studio-app.studio-v9 .insights-metric + .insights-metric {
+  padding-left: 20px;
+  border-left: 1px solid var(--line);
+}
+.studio-app.studio-v9 .insights-number {
+  font-family: var(--body);
+  font-weight: 600;
+  font-size: 1.6rem;
+  letter-spacing: -0.025em;
+}
+/* A figure's note sits on its own line under the number. */
+.studio-app.studio-v9 .studio-stat {
+  font-family: var(--body);
+  font-weight: 600;
+  font-size: 1.75rem;
+  letter-spacing: -0.025em;
+}
+.studio-app.studio-v9 .studio-stat span {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+@media (max-width: 760px) {
+  .studio-app.studio-v9 .insights-metric,
+  .studio-app.studio-v9 .insights-metric + .insights-metric {
+    padding: 14px 0;
+    border-left: 0;
+  }
+  .studio-app.studio-v9 .insights-metric + .insights-metric {
+    border-top: 1px solid var(--line);
   }
 }

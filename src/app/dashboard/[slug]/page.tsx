@@ -119,9 +119,6 @@ export default async function StudioHome({
   const draftToken = !shop.owner_id
     ? (await cookies()).get(`welcly-draft-${shop.id}`)?.value
     : undefined;
-  const liveHost = shop.setup?.widget_seen_at
-    ? shop.setup.widget_seen_host || host
-    : null;
 
   return (
     <DashboardShell
@@ -130,20 +127,15 @@ export default async function StudioHome({
       badges={{ unanswered: missedRows.length, leads: leads.length }}
     >
       <header className="studio-page-head">
-        <p className="studio-status">
-          <span
-            className={`status-dot${liveHost ? " is-live" : ""}`}
-            aria-hidden="true"
-          />
-          {shop.paused
-            ? `${bot} is paused and only taking emails. Turn it back on in Settings.`
-            : running
-              ? `${bot} is still reading your site`
-              : liveHost
-                ? `Live on ${liveHost}`
-                : `${bot} is ready, not on your site yet`}
-        </p>
         <h1>{shop.name}</h1>
+        {shop.paused || running ? (
+          <p className="studio-status">
+            <span className="status-dot" aria-hidden="true" />
+            {shop.paused
+              ? `${bot} is paused and only taking emails. Turn it back on in Settings.`
+              : `${bot} is still reading your site.`}
+          </p>
+        ) : null}
         <p className="muted">
           {bot} answers only from {host}. Try it in the panel beside this page.
         </p>
@@ -344,6 +336,7 @@ export default async function StudioHome({
             <p className="small muted">7-day conversations</p>
             <p className="insights-number">{conversationsThisWeek}</p>
             {weekTrend ? <p className="small muted">{weekTrend}</p> : null}
+            {conversationsThisWeek > 0 ? (
             <svg
               className="sparkline"
               viewBox="0 0 140 34"
@@ -360,6 +353,7 @@ export default async function StudioHome({
                 points={sparkPoints}
               />
             </svg>
+            ) : null}
           </div>
           <div className="insights-metric">
             <p className="small muted">Chats fully answered, all time</p>

@@ -103,7 +103,7 @@ export function KnowledgePanel({
               <li key={doc.id}>
                 <div>
                   <strong>{doc.title}</strong>
-                  <span className="small muted"> · {doc.kind}</span>
+                  <span className="studio-tag">{doc.kind}</span>
                   <p className="small muted">{doc.content.slice(0, 180)}</p>
                 </div>
                 <button

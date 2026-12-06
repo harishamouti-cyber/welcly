@@ -48,6 +48,7 @@ export function LoginForm({ next = "/dashboard", claimName }: { next?: string; c
           required
           maxLength={254}
           autoComplete="email"
+          spellCheck={false}
         />
       </div>
       <button className="btn" disabled={busy}>

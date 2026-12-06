@@ -103,7 +103,6 @@ export function EmbedInstall({
     <div className="embed-layout">
       <div className="embed-steps">
         <header className="embed-intro">
-          <p className="small muted">One line. Or one link.</p>
           <h1>Put it on your site</h1>
           <p>
             The widget opens on <strong>{host}</strong>. Anywhere else, share

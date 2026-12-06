@@ -213,7 +213,7 @@ export function CatalogCards({
                         onClick={(e) => handleAddToCart(card, e)}
                       >
                         {state === "adding"
-                          ? "Adding..."
+                          ? "Adding…"
                           : state === "added"
                             ? "Added to cart"
                             : "Add to cart"}

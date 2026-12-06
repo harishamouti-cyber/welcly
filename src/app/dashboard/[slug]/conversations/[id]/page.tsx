@@ -43,12 +43,13 @@ export default async function ConversationDetail({
         <Arrow /> All conversations
       </Link>
       <div className="dashboard-heading">
-        <p className="small muted">
-          {conversation.needs_reply ? "Needs reply" : "Conversation"}
-          {conversation.channel === "whatsapp" ? " · WhatsApp" : conversation.channel === "instagram" ? " · Instagram" : ""}
-          {conversation.visitor_lang ? ` · ${conversation.visitor_lang}` : ""}
-        </p>
         <h1>{conversation.preview || "Chat"}</h1>
+        <p className="studio-tags">
+          {conversation.needs_reply ? <span className="studio-tag is-accent">Needs reply</span> : null}
+          {conversation.channel === "whatsapp" ? <span className="studio-tag">WhatsApp</span> : null}
+          {conversation.channel === "instagram" ? <span className="studio-tag">Instagram</span> : null}
+          {conversation.visitor_lang ? <span className="studio-tag">{conversation.visitor_lang}</span> : null}
+        </p>
         {conversation.handoff_email ? (
           <p>
             Handoff:{" "}
