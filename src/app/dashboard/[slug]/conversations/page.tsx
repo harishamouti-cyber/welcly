@@ -18,6 +18,8 @@ import { FaqSuggestions } from "@/components/faq-suggestions";
 import { ProductQaPanel } from "@/components/product-qa-panel";
 import { questionsBeforeLeaving } from "@/lib/leaving";
 import { botName } from "@/lib/types";
+import Link from "next/link";
+import { ChatsCircle } from "@phosphor-icons/react/dist/ssr";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -68,31 +70,47 @@ export default async function ConversationsPage({
         ) : null}
       </div>
 
-      <section className="stats-strip" aria-label="Conversation analytics">
-        <div>
-          <p className="small muted">Chats</p>
-          <p className="stat-num">{stats.total}</p>
+      {stats.total === 0 ? (
+        <div className="studio-empty">
+          <span className="studio-empty-icon" aria-hidden="true">
+            <ChatsCircle size={22} />
+          </span>
+          <h3>No chats yet.</h3>
+          <p>
+            When a visitor asks {botName(shop)} something on your site, the whole conversation lands
+            here. Questions it couldn’t answer are grouped, so you answer each one once.
+          </p>
+          <Link className="text-link" href={`/dashboard/${slug}/embed`}>
+            Put it on your site
+          </Link>
         </div>
-        <div>
-          <p className="small muted">Needs reply</p>
-          <p className="stat-num">{stats.needsReply}</p>
-        </div>
-        <div>
-          <p className="small muted">Last 14 days</p>
-          <ul className="day-bars">
-            {stats.byDay.length ? (
-              stats.byDay.map(([day, count]) => (
-                <li key={day}>
-                  <span>{day.slice(5)}</span>
-                  <strong>{count}</strong>
-                </li>
-              ))
-            ) : (
-              <li className="small muted">No chats yet</li>
-            )}
-          </ul>
-        </div>
-      </section>
+      ) : (
+        <section className="stats-strip" aria-label="Conversation analytics">
+          <div>
+            <p className="small muted">Chats</p>
+            <p className="stat-num">{stats.total}</p>
+          </div>
+          <div>
+            <p className="small muted">Needs reply</p>
+            <p className="stat-num">{stats.needsReply}</p>
+          </div>
+          <div>
+            <p className="small muted">Last 14 days</p>
+            <ul className="day-bars">
+              {stats.byDay.length ? (
+                stats.byDay.map(([day, count]) => (
+                  <li key={day}>
+                    <span>{day.slice(5)}</span>
+                    <strong>{count}</strong>
+                  </li>
+                ))
+              ) : (
+                <li className="small muted">No chats yet</li>
+              )}
+            </ul>
+          </div>
+        </section>
+      )}
 
       <UnansweredQa
         slug={slug}
@@ -112,12 +130,14 @@ export default async function ConversationsPage({
 
       <BusyHours timestamps={conversations.map((c) => c.started_at)} />
 
-      <ConversationsInbox
-        slug={slug}
-        botName={botName(shop)}
-        conversations={conversations}
-        savedReplies={shop.setup?.saved_replies}
-      />
+      {conversations.length ? (
+        <ConversationsInbox
+          slug={slug}
+          botName={botName(shop)}
+          conversations={conversations}
+          savedReplies={shop.setup?.saved_replies}
+        />
+      ) : null}
 
       {stats.top.length > 0 && (
         <section className="top-questions">

@@ -4,6 +4,16 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## v19 Studio, finished (2026-12-06, owner: "improve the studio, award level")
+Same tokens, fonts and calm Linear-like tool; refinement, not a new look. Styles in `src/components/studio-v9.css` (scoped `.studio-app.studio-v9`, loaded by the shell).
+- Icons: Phosphor (`@phosphor-icons/react`, MIT), regular weight at 16-18px in mute; the current page's icon is the fill weight in accent. Server components import from `@phosphor-icons/react/dist/ssr`. No emoji or Unicode glyphs as icons.
+- Top bar 56px, sticky, translucent raised: wordmark left; right a status pill (Draft in accent tint, Live on host with the green dot, Paused, Not on your site yet), "Jump to" with a search icon and ⌘K, an icon-only light/dark switch, "Open Mae ↗" as an outlined button. The stray bot-name label is gone; Sign out and Delete account moved to the menu foot.
+- Menu 240px, sticky with its own scroll: a shop switcher (monogram, name, host, up-down caret, links to all chatbots), groups Build / Listen / Ship with an icon per page, accent count badges with tabular numerals, "Create another chatbot" with a plus at the foot. Its edge and the preview column's surface run the full page height.
+- Claim: a full tinted panel (accent 5% on raised, accent-tinted hairline, radius 16) with a key icon, "This chatbot is a draft.", one line of why, and the ink "Claim Mae →" button. The one-sided accent bar is gone. Sign in, when it comes from Claim, says "Keep Mae for <shop>." with the shop's chip and a "Claim Mae" button.
+- Cards radius 16 with one soft two-layer shadow; section headings Geist 600 1.2rem, card headings 15.5px; Billing's "What Welcly did for you" is a 2x2 grid of figures; Leads automation guides are bordered rows.
+- Empty states (Conversations, Leads): a drawn icon in a small tile, a one-line heading, what will appear and why, and the next step. Never "0".
+- Focus: 2px accent outline, 2px offset, on every control. Motion: none added; only 150ms colour, background and border changes on hover and focus.
+
 ## v18 The first minute, Studio, widget, speed (2026-12-03, owner asked for recommendations 2 to 6)
 - First minute: the wait after pasting a site is a calm full-screen moment (`opening-counter.tsx`, `.wl` in system.css): the real address in blue, a progress bar (transform), three steps that tick from waiting to working to done, seconds so far, then the page titles. On arrival, Studio home runs the answer tests once (`first-answers.tsx`; no visitor chats, no messages used) and shows one real answer and one honest "I don't know", then "Put it on my site".
 - Studio: no eyebrow labels above titles and no "counter" copy; Billing speaks to owners ("Paid plans are coming soon") instead of developers; the install page leads with the steps, then the install check, then "Someone else edits your website?" with the email-to-developer button; one heading rhythm, radius 16 cards, 10px fields, forms max 640px. New chatbots default to Welcly blue `#2D5BFF` instead of navy.
