@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { completeChat, setProviderFetch } from "../src/lib/providers";
 
-const KEYS = ["TOKENROUTER_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY", "LLM_API_KEY", "AZURE_OPENAI_ENDPOINT", "ORCAROUTER_API_KEY", "AGENTROUTER_API_KEY", "GEMINI_API_KEY", "GROQ_MODEL", "WELCLY_PRIMARY_FIRST_WORDS_MS"];
+const KEYS = ["WELCLY_PRIMARY_PROVIDER", "GROQ_REASONING_EFFORT", "TOKENROUTER_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY", "LLM_API_KEY", "AZURE_OPENAI_ENDPOINT", "ORCAROUTER_API_KEY", "AGENTROUTER_API_KEY", "GEMINI_API_KEY", "GROQ_MODEL", "WELCLY_PRIMARY_FIRST_WORDS_MS"];
 function withEnv(env: Record<string, string>, run: () => Promise<void>) {
   const keep = Object.fromEntries(KEYS.map((k) => [k, process.env[k]]));
   for (const k of KEYS) delete process.env[k];
@@ -63,4 +63,27 @@ test("an owner's GROQ_MODEL setting wins over the built-in default", () =>
     }) as never);
     await completeChat({ tier: "strong", messages: [{ role: "user", content: "hi" }] });
     assert.equal(model, "qwen/qwen3.8-27b");
+  }));
+
+test("WELCLY_PRIMARY_PROVIDER=groq puts Groq first, with low reasoning, and keeps the rest as backups", () =>
+  withEnv({ TOKENROUTER_API_KEY: "t", GROQ_API_KEY: "g", OPENROUTER_API_KEY: "o" }, async () => {
+    const { configuredProviders } = await import("../src/lib/providers");
+    assert.deepEqual(configuredProviders(), ["tokenrouter", "groq", "openrouter"]);
+    process.env.WELCLY_PRIMARY_PROVIDER = "groq";
+    try {
+      assert.deepEqual(configuredProviders(), ["groq", "tokenrouter", "openrouter"]);
+      const sent: Array<{ url: string; effort?: string }> = [];
+      setProviderFetch((async (url: string, init?: RequestInit) => {
+        const body = JSON.parse(String(init?.body));
+        sent.push({ url: String(url), effort: body.reasoning_effort });
+        // Groq over its free daily limit: the free Token Router model answers instead.
+        if (String(url).includes("groq")) return new Response("limit", { status: 429 });
+        return json("from tokenrouter");
+      }) as never);
+      assert.equal(await completeChat({ tier: "strong", messages: [{ role: "user", content: "hi" }] }), "from tokenrouter");
+      assert.ok(sent[0].url.includes("groq") && sent[0].effort === "low");
+      assert.ok(sent[1].url.includes("tokenrouter") && sent[1].effort === undefined);
+    } finally {
+      delete process.env.WELCLY_PRIMARY_PROVIDER;
+    }
   }));
