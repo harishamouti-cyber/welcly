@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Arrow } from "./brand";
+import { track } from "./analytics";
 export function LoginForm({ next = "/dashboard", claimName }: { next?: string; claimName?: string }) {
   const [busy, setBusy] = useState(false),
     [sent, setSent] = useState(false),
@@ -19,6 +20,7 @@ export function LoginForm({ next = "/dashboard", claimName }: { next?: string; c
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
       setSent(true);
+      track(claimName ? "claim-link-sent" : "sign-in-link-sent");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Please try again.");
     } finally {

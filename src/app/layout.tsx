@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import { SiteChrome } from "@/components/site-chrome";
 import { appUrl } from "@/lib/config";
 import { FaviconMotion } from "@/components/favicon-motion";
+import { ErrorReporter } from "@/components/error-reporter";
+import { Analytics } from "@/components/analytics";
 import "./globals.css";
 import "./edition.css";
 import "./home.css";
@@ -77,6 +79,8 @@ export default function RootLayout({
         </a>
         {children}
         <FaviconMotion />
+        <ErrorReporter />
+        <Analytics />
         <SiteChrome />
         <div id="page-curtain" aria-hidden="true">
           <span>Welcly</span>

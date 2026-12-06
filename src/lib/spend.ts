@@ -14,6 +14,10 @@ import type { Shop } from "./types";
  * WELCLY_DAILY_MODEL_CALLS_GROWTH    … Growth (default 1,500)
  * WELCLY_DAILY_MODEL_CALLS_SCALE     … Scale (default 5,000)
  * WELCLY_DAILY_MODEL_CALLS_TOTAL     all chatbots together (default 20,000)
+ * WELCLY_DAILY_EMBEDDING_CALLS       search embedding calls, all chatbots together (default 50,000)
+ *
+ * These count calls, not dollars. For a hard limit in money, also set a credit limit on the
+ * OpenRouter key itself (openrouter.ai, Keys, edit key, credit limit).
  */
 export function modelKilled() {
   return process.env.WELCLY_MODEL_OFF === "true";
@@ -33,6 +37,23 @@ export function dailyTotalCap() {
 }
 
 const day = () => new Date().toISOString().slice(0, 10);
+
+export function dailyEmbeddingCap() {
+  const raw = Number(process.env.WELCLY_DAILY_EMBEDDING_CALLS);
+  return Number.isFinite(raw) && raw > 0 ? raw : 50000;
+}
+
+/** True when one more embedding call fits today's ceiling for all chatbots. Counts the call. */
+export async function allowEmbeddingCall() {
+  if (modelKilled()) return false;
+  try {
+    if (await consumeLimit("embed-day:all", dailyEmbeddingCap(), 86400)) return true;
+    void sendOpsAlert(`cap-embed:${day()}`, `All chatbots reached the daily search-embedding limit (${dailyEmbeddingCap()} calls). Search uses keywords only until tomorrow.`);
+    return false;
+  } catch {
+    return false;
+  }
+}
 
 /** True when this chatbot may make one more model call today. Counts the call. */
 export async function allowModelCall(shop: Pick<Shop, "id" | "plan"> & { slug?: string }) {

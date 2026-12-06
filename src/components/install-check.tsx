@@ -1,4 +1,5 @@
 "use client";
+import { track } from "./analytics";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -18,7 +19,10 @@ export function InstallCheck({ slug, seenHost }: { slug: string; seenHost?: stri
       if (!response.ok) throw new Error(result.error);
       setFound(Boolean(result.found));
       setMessage(result.message);
-      if (result.found) router.refresh();
+      if (result.found) {
+        track("widget-live");
+        router.refresh();
+      }
     } catch (err) {
       setMessage(err instanceof Error ? err.message : "Could not check your site.");
     } finally {

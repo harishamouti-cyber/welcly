@@ -1,4 +1,5 @@
 "use client";
+import { track } from "./analytics";
 import { useEffect, useMemo, useState } from "react";
 
 const DEV_ONLY = process.env.NODE_ENV === "development";
@@ -127,6 +128,7 @@ export function CreateMae({ compact = false }: { compact?: boolean }) {
         crawl?: { done?: number; total?: number };
       };
 
+      track("chatbot-created", { pages: result.crawl?.done || 0 });
       const pageTitles: string[] = Array.isArray(result.titles)
         ? result.titles
         : [];
