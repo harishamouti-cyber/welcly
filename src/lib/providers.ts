@@ -166,6 +166,9 @@ async function openAiCompatibleCall(
       stream: opts.onText ? true : undefined,
       // Only Token Router's DeepSeek understands this; other providers would reject it.
       ...(opts.noThinking && id === "tokenrouter" ? { thinking: { type: "disabled" } } : {}),
+      // Groq's gpt-oss models think before answering; short shop answers need little of it, and
+      // "low" cuts the wait. GROQ_REASONING_EFFORT overrides (low, medium, high).
+      ...(id === "groq" && /gpt-oss/i.test(model) ? { reasoning_effort: groqReasoningEffort() } : {}),
     }),
   });
   if (!response.ok) {
@@ -454,7 +457,17 @@ function buildProviders(): Provider[] {
     });
   }
 
+  // WELCLY_PRIMARY_PROVIDER=groq puts that provider first (Groq answers in about a second; the
+  // free Token Router model can take ten). The others stay behind it, in order, as backups.
+  const primary = env("WELCLY_PRIMARY_PROVIDER").toLowerCase();
+  const at = primary ? list.findIndex((p) => p.id === primary) : -1;
+  if (at > 0) list.unshift(...list.splice(at, 1));
   return list;
+}
+
+function groqReasoningEffort() {
+  const v = env("GROQ_REASONING_EFFORT").toLowerCase();
+  return v === "medium" || v === "high" ? v : "low";
 }
 
 export async function completeChat(opts: CompleteOpts): Promise<string | null> {
