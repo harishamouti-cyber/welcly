@@ -37,7 +37,7 @@ const ignore = new Set(
 );
 
 const softWords = new Set(
-  "product products item items policy policies rule rules info information detail details sell sells selling carry carries carrying offer offers offering buy buying purchase purchasing looking want need recommend recommendation recommendations suggestion suggestions option options kind kinds type types list shop store website site brand company available availability stock give gives giving get gets getting show shows showing find finds finding bring bringing should see seen time times pay paying morning afternoon evening night tonight".split(
+  "product products item items policy policies rule rules info information detail details sell sells selling carry carries carrying offer offers offering buy buying purchase purchasing looking want need recommend recommendation recommendations suggestion suggestions option options kind kinds type types list shop store website site brand company available availability stock give gives giving get gets getting show shows showing find finds finding bring bringing should see seen time times pay paying morning afternoon evening night tonight happen happens happened happening affect affects affected cheap cheaper cheapest lowest priciest dearest birthday birthdays anniversary christmas valentine valentines easter".split(
     " ",
   ),
 );

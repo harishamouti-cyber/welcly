@@ -1881,3 +1881,126 @@ body {
   font-size: 12.5px;
   font-weight: 500;
 }
+
+/* Chat widget v2 (2026-12-06): what shoppers see on every shop's site.
+   Suggested questions sit right under the greeting (no empty gap, the box stays in view on a
+   phone), the header reads in one glance, and "Checked" is a quiet badge, not a long link. */
+.chat-panel .chat-header {
+  align-items: center;
+}
+.chat-panel .chat-header > div:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+}
+.chat-panel .chat-header p {
+  gap: 6px;
+  margin-top: 1px;
+}
+.chat-panel .chat-header .status-dot {
+  width: 7px;
+  height: 7px;
+  background: #86efac;
+  box-shadow: 0 0 0 2px color-mix(in srgb, #86efac 28%, transparent);
+}
+.chat-panel .chat-header .checked-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  padding: 3px 9px 3px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  opacity: 1;
+  text-decoration: none;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 0.15s ease-out;
+}
+.chat-panel .chat-header .checked-badge:hover {
+  background: color-mix(in srgb, currentColor 24%, transparent);
+}
+.chat-panel .chat-header .checked-badge svg {
+  flex: none;
+}
+.chat-panel .chat-log .suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 0;
+  padding: 0;
+  border: 0;
+}
+.chat-panel .chat-log .suggestions button {
+  width: auto;
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease-out, background-color 0.15s ease-out;
+}
+.chat-panel .chat-log .suggestions button:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--shop-color, var(--accent)) 55%, var(--line));
+  background: color-mix(in srgb, var(--shop-color, var(--accent)) 6%, var(--raised));
+}
+.chat-panel .citation-detail a svg {
+  vertical-align: -2px;
+  margin-left: 2px;
+}
+
+/* Options inside a product card (size, colour): pick one, and Add to cart adds exactly that. */
+.catalog-card .catalog-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 4px;
+  max-height: 104px;
+  overflow-y: auto;
+}
+.catalog-card .catalog-option {
+  min-width: 36px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color 0.15s ease-out, background-color 0.15s ease-out, color 0.15s ease-out;
+}
+.catalog-card .catalog-option:hover {
+  border-color: color-mix(in srgb, var(--ink) 40%, var(--line));
+}
+.catalog-card .catalog-option.is-on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--raised);
+}
+.catalog-card .catalog-option.is-out {
+  color: var(--mute);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--mute) 70%, transparent);
+}
+.catalog-card .catalog-option.is-out.is-on {
+  background: var(--mute);
+  border-color: var(--mute);
+  color: var(--raised);
+}
+.catalog-card .catalog-option:focus-visible {
+  outline: 2px solid var(--shop-color, var(--accent));
+  outline-offset: 2px;
+}

@@ -27,6 +27,16 @@ export type CatalogItem = {
   variant_id?: string | null;
   /** Other stores: a public add-to-cart link on the shop's own site (WooCommerce simple products). */
   cart_url?: string | null;
+  /** Every option a shopper can pick (Shopify variants), so the card can add the right one. */
+  variants?: CatalogVariant[] | null;
+};
+
+export type CatalogVariant = {
+  id: string;
+  /** "M", "Red / M": the option names, as the store writes them. */
+  title: string;
+  available: boolean | null;
+  price: string | null;
 };
 export type ShopBrand = {
   logo_url: string | null;

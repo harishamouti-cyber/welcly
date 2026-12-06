@@ -15,6 +15,19 @@ function crawlLabel(iso: string) {
   }
 }
 
+/** The card as the shopper has set it: the option they picked, with its own price and stock. */
+export function withChosenVariant(card: CatalogItem, chosenId?: string): CatalogItem {
+  const list = card.variants || [];
+  const pick = list.find((v) => v.id === chosenId) || list.find((v) => v.id === card.variant_id);
+  if (!pick) return card;
+  return {
+    ...card,
+    variant_id: pick.id,
+    price: pick.price || card.price,
+    available: pick.available ?? card.available,
+  };
+}
+
 function shopifyCartUrl(card: CatalogItem): string | null {
   if (card.kind !== "product" || card.available === false || !card.variant_id) return null;
   if (!/^\d+$/.test(card.variant_id)) return null;
@@ -87,6 +100,7 @@ export function CatalogCards({
     Record<string, "adding" | "added" | "fallback">
   >({});
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
+  const [chosen, setChosen] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -98,8 +112,8 @@ export function CatalogCards({
         setCartState((prev) => ({ ...prev, [vid]: "added" }));
       } else {
         setCartState((prev) => ({ ...prev, [vid]: "fallback" }));
-        const match = cards.find((c) => c.variant_id === vid);
-        const fallback = match ? shopifyCartUrl(match) : null;
+        const match = cards.find((c) => c.variant_id === vid || c.variants?.some((v) => v.id === vid));
+        const fallback = match ? shopifyCartUrl({ ...match, variant_id: vid, available: true }) : null;
         if (fallback) window.open(fallback, "_blank", "noopener,noreferrer");
       }
     };
@@ -135,8 +149,11 @@ export function CatalogCards({
   return (
     <div className="catalog-block">
       <div className="catalog-row" role="list">
-        {cards.map((card) => {
-          const cardKey = `${card.kind}-${card.id}`;
+        {cards.map((base) => {
+          const cardKey = `${base.kind}-${base.id}`;
+          const card = withChosenVariant(base, chosen[cardKey]);
+          const options = base.kind === "product" ? base.variants || [] : [];
+          const pickedSoldOut = options.length > 0 && card.available === false && base.available !== false;
           const cartUrl = shopifyCartUrl(card) || otherCartUrl(card);
           const state = card.variant_id ? cartState[card.variant_id] : undefined;
           const hasValidImage = Boolean(card.image && !brokenImages[cardKey]);
@@ -182,7 +199,28 @@ export function CatalogCards({
               <div className="catalog-card-body">
                 {!hasValidImage ? stockBadge : null}
                 <h3>{card.title}</h3>
-                {card.variant ? <p className="catalog-variant">{card.variant}</p> : null}
+                {options.length ? (
+                  <div className="catalog-options" role="radiogroup" aria-label={`Options for ${card.title}`}>
+                    {options.map((v) => {
+                      const on = v.id === card.variant_id;
+                      return (
+                        <button
+                          key={v.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={on}
+                          className={`catalog-option${on ? " is-on" : ""}${v.available === false ? " is-out" : ""}`}
+                          title={v.available === false ? `${v.title}: sold out` : v.title}
+                          onClick={() => setChosen((prev) => ({ ...prev, [cardKey]: v.id }))}
+                        >
+                          {v.title}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : card.variant ? (
+                  <p className="catalog-variant">{card.variant}</p>
+                ) : null}
                 {card.price ? (
                   <p
                     className="catalog-price"
@@ -204,6 +242,11 @@ export function CatalogCards({
                   </button>
                 ) : (
                   <div className="catalog-card-actions">
+                    {pickedSoldOut ? (
+                      <button type="button" className="btn catalog-card-btn" disabled>
+                        Sold out in this option
+                      </button>
+                    ) : null}
                     {cartUrl ? (
                       <a
                         className={`btn catalog-card-btn${state === "added" ? " added" : ""}`}

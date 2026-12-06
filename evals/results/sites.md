@@ -1,6 +1,6 @@
 # Answer accuracy
 
-Set: sites. Ran 2026-12-01T08:20:05.587Z using model (tokenrouter). 60 questions across 4 sample businesses.
+Set: sites. Ran 2026-12-06T15:09:48.546Z using model (tokenrouter). 60 questions across 4 sample businesses.
 
 | Result | Count |
 | --- | --- |
