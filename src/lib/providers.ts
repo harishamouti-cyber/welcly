@@ -102,6 +102,15 @@ function modelFor(tier: ModelTier, strongName: string, lightName: string, strong
 const DEFAULT_TIMEOUT_MS = 20000;
 /** Reasoning models on Token Router need more time and token headroom than standard chat models. */
 const TOKENROUTER_TIMEOUT_MS = 45000;
+/**
+ * The free Token Router model is sometimes slow to start. If its first words have not arrived
+ * by then, the next provider (Groq, fast) answers instead; once words are flowing, it may take
+ * up to TOKENROUTER_TIMEOUT_MS in total. WELCLY_PRIMARY_FIRST_WORDS_MS overrides.
+ */
+function primaryFirstWordsMs() {
+  const raw = Number(process.env.WELCLY_PRIMARY_FIRST_WORDS_MS);
+  return Number.isFinite(raw) && raw >= 2000 ? raw : 12000;
+}
 const TOKENROUTER_MAX_TOKENS = 1200;
 
 async function openAiCompatible(
@@ -112,10 +121,37 @@ async function openAiCompatible(
   opts: CompleteOpts,
   extraHeaders: Record<string, string> = {},
   timeoutMs = DEFAULT_TIMEOUT_MS,
+  firstWordsMs = timeoutMs,
+) {
+  // Two deadlines: the whole reply (timeoutMs), and its first words (firstWordsMs). A provider
+  // that has not started answering by the second one is given up, so the next one can answer.
+  const slow = new AbortController();
+  const first =
+    firstWordsMs < timeoutMs
+      ? setTimeout(() => slow.abort(new Error(`${id} slow to start`)), firstWordsMs)
+      : undefined;
+  const started = () => clearTimeout(first);
+  const signal = AbortSignal.any([AbortSignal.timeout(timeoutMs), slow.signal]);
+  try {
+    return await openAiCompatibleCall(id, base, key, model, opts, extraHeaders, signal, started);
+  } finally {
+    clearTimeout(first);
+  }
+}
+
+async function openAiCompatibleCall(
+  id: ProviderId,
+  base: string,
+  key: string,
+  model: string,
+  opts: CompleteOpts,
+  extraHeaders: Record<string, string>,
+  signal: AbortSignal,
+  started: () => void,
 ) {
   const response = await fetchImpl(`${base.replace(/\/$/, "")}/chat/completions`, {
     method: "POST",
-    signal: AbortSignal.timeout(timeoutMs),
+    signal,
     headers: {
       Authorization: `Bearer ${key}`,
       "Content-Type": "application/json",
@@ -138,8 +174,13 @@ async function openAiCompatible(
     throw error;
   }
   if (opts.onText && response.body && /event-stream/i.test(response.headers.get("content-type") || "")) {
-    return readSse(id, response.body, opts.onText);
+    return readSse(id, response.body, (piece) => {
+      started();
+      opts.onText!(piece);
+    });
   }
+  // A whole (non-streamed) reply has arrived once its headers do.
+  started();
   const json = (await response.json()) as {
     choices?: { message?: { content?: string } }[];
   };
@@ -220,6 +261,7 @@ function buildProviders(): Provider[] {
           { ...opts, maxTokens: opts.maxTokens ?? TOKENROUTER_MAX_TOKENS },
           {},
           TOKENROUTER_TIMEOUT_MS,
+          primaryFirstWordsMs(),
         ),
     });
   }
@@ -241,6 +283,7 @@ function buildProviders(): Provider[] {
           isTokenRouter ? { ...opts, maxTokens: opts.maxTokens ?? TOKENROUTER_MAX_TOKENS } : opts,
           {},
           isTokenRouter ? TOKENROUTER_TIMEOUT_MS : DEFAULT_TIMEOUT_MS,
+          isTokenRouter ? primaryFirstWordsMs() : DEFAULT_TIMEOUT_MS,
         ),
     });
   }
@@ -380,8 +423,9 @@ function buildProviders(): Provider[] {
             opts.tier,
             "GROQ_MODEL",
             "GROQ_LIGHT_MODEL",
-            "llama-3.3-70b-versatile",
-            "llama-3.1-8b-instant",
+            // Current Groq models (checked 2026-12-06; Llama 3.x were retired). ~1s, JSON mode works.
+            "openai/gpt-oss-120b",
+            "openai/gpt-oss-20b",
           ),
           opts,
         ),
