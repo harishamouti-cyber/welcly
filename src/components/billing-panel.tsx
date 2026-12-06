@@ -20,7 +20,7 @@ export function BillingPanel({ shop }: { shop: Shop }) {
           <li>Hide the Powered by Welcly link on the paid plan</li>
         </ul>
         <p className="small muted">
-          Status: {active ? "Pro active" : `Free plan · ${shop.plan_status || "inactive"}`}
+          {active ? "Pro is active on this chatbot." : "You’re on the Free plan."}
         </p>
       </div>
       <button

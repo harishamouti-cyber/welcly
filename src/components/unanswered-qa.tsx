@@ -33,7 +33,7 @@ export function UnansweredQa({
             <p>
               {item.question}
               {item.count > 1 ? (
-                <span className="small muted"> · asked {item.count} times</span>
+                <span className="studio-tag">asked {item.count} times</span>
               ) : null}
             </p>
             <form
