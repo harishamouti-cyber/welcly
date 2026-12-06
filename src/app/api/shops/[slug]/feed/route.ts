@@ -8,6 +8,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   if (!shop || !shop.owner_id || shop.paused) return Response.json({ error: "Not found" }, { status: 404 });
   return Response.json(
     { seller: shop.name, site: shop.site_url, products: productFeed(shop, shop.catalog || []) },
-    { headers: { "Cache-Control": "public, max-age=3600", "Access-Control-Allow-Origin": "*" } },
+    { headers: { "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=86400", "Access-Control-Allow-Origin": "*" } },
   );
 }
