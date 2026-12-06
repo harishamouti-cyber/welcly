@@ -679,6 +679,8 @@ function normalizeHex(input: string | null): string | null {
 function softStem(word: string) {
   let w = word.toLowerCase();
   if (w.length > 4 && w.endsWith("ies")) w = `${w.slice(0, -3)}y`;
+  // "dresses" → "dress", "boxes" → "box", "watches" → "watch" (not "dresse").
+  else if (w.length > 4 && /(ss|x|z|ch|sh)es$/.test(w)) w = w.slice(0, -2);
   else if (w.length > 3 && w.endsWith("s") && !/(ss|us|is)$/.test(w))
     w = w.slice(0, -1);
   return w;
@@ -733,6 +735,124 @@ function readSlug(url: string): string {
 }
 
 /**
+ * What the matcher needs from one product, worked out once and kept until the product changes.
+ * Every answer checks the question against every product, so on a shop with hundreds of
+ * products, splitting and stemming each title again was most of the time a product answer took.
+ */
+type ItemIndex = {
+  /** The text this was built from, to tell when a product changed. */
+  title: string;
+  description?: string | null;
+  /** Lowercase title without a " | Shop" suffix, punctuation as spaces: for exact mentions. */
+  norm: string;
+  titleTokens: Set<string>;
+  /** Title words in order, base title only ("Anytime No Show Sock" from "… - Deep Navy"). */
+  baseList: string[];
+  detailTokens: Set<string>;
+};
+type Seen = { title: string; variant?: string | null; description?: string | null; index: ItemIndex };
+const ITEM_INDEX = new WeakMap<CatalogItem, Seen>();
+/** By id, title and variant; the description is compared as is (hashing it on every request cost more). */
+const ITEM_INDEX_BY_KEY = new Map<string, { description: string; index: ItemIndex }>();
+
+function itemKey(item: CatalogItem) {
+  return `${item.id}\u0000${item.title}\u0000${item.variant || ""}`;
+}
+
+function itemIndex(item: CatalogItem): ItemIndex {
+  const hit = ITEM_INDEX.get(item);
+  if (hit && hit.title === item.title && hit.variant === item.variant && hit.description === item.description)
+    return hit.index;
+  const key = itemKey(item);
+  const description = item.description || "";
+  const known = ITEM_INDEX_BY_KEY.get(key);
+  let index = known && known.description === description ? known.index : undefined;
+  if (!index) {
+    const title = stripSiteSuffix(item.title);
+    index = {
+      title: item.title,
+      description: item.description,
+      norm: normalizePhrase(title),
+      titleTokens: new Set(wordTokenList(title)),
+      baseList: wordTokenList(title.split(/\s+[-–|]\s+/)[0] || title),
+      detailTokens: new Set(wordTokenList(`${item.variant || ""} ${item.description || ""}`)),
+    };
+    ITEM_INDEX_BY_KEY.set(key, { description, index });
+    if (ITEM_INDEX_BY_KEY.size > 50000) ITEM_INDEX_BY_KEY.delete(ITEM_INDEX_BY_KEY.keys().next().value as string);
+  }
+  ITEM_INDEX.set(item, { title: item.title, variant: item.variant, description: item.description, index });
+  return index;
+}
+
+/**
+ * One catalog's lookups: products sorted longest title first (exact mentions), and which
+ * products use each word (scoring only looks at products that share a word with the question).
+ * Kept per catalog list, and reused for a new list with the same products (each request loads
+ * the shop again, so the list is a new object with the same items).
+ */
+type CatalogIndex = {
+  items: CatalogItem[];
+  indexes: ItemIndex[];
+  ranked: Array<{ item: CatalogItem; norm: string }>;
+  byWord: Map<string, number[]>;
+};
+const CATALOG_INDEX = new WeakMap<CatalogItem[], CatalogIndex>();
+const RECENT_CATALOGS: CatalogIndex[] = [];
+
+function sameItems(catalog: CatalogItem[], ix: CatalogIndex) {
+  if (catalog.length !== ix.items.length) return false;
+  for (let i = 0; i < catalog.length; i++) {
+    const c = catalog[i];
+    if (c !== ix.items[i] || c.title !== ix.indexes[i].title || c.description !== ix.indexes[i].description) return false;
+  }
+  return true;
+}
+
+function catalogIndex(catalog: CatalogItem[]): CatalogIndex {
+  const hit = CATALOG_INDEX.get(catalog);
+  if (hit && sameItems(catalog, hit)) return hit;
+  // Same products as a recent list, field by field: reuse it without indexing each product.
+  const sameFields = (ix: CatalogIndex) => {
+    if (catalog.length !== ix.items.length) return false;
+    for (let i = 0; i < catalog.length; i++) {
+      const c = catalog[i];
+      const o = ix.items[i];
+      if (c.id !== o.id || c.title !== o.title || c.kind !== o.kind || c.url !== o.url || c.price !== o.price ||
+        c.price_raw !== o.price_raw || c.image !== o.image || c.available !== o.available ||
+        c.variant !== o.variant || c.description !== o.description)
+        return false;
+    }
+    return true;
+  };
+  const again = RECENT_CATALOGS.find(sameFields);
+  if (again) {
+    // Same products in a new list: reuse the lookups, pointing at the caller's own items.
+    const at = new Map(again.items.map((item, i) => [item, i]));
+    const reused = { ...again, items: catalog, ranked: again.ranked.map((r) => ({ item: catalog[at.get(r.item)!], norm: r.norm })) };
+    CATALOG_INDEX.set(catalog, reused);
+    return reused;
+  }
+  const indexes = catalog.map(itemIndex);
+  const ranked = catalog
+    .map((item, i) => ({ item, norm: indexes[i].norm }))
+    .filter((x) => x.norm.length >= 3)
+    .sort((a, b) => b.norm.length - a.norm.length);
+  const byWord = new Map<string, number[]>();
+  indexes.forEach((ix, i) => {
+    for (const w of new Set([...ix.titleTokens, ...ix.detailTokens])) {
+      const list = byWord.get(w);
+      if (list) list.push(i);
+      else byWord.set(w, [i]);
+    }
+  });
+  const built = { items: catalog, indexes, ranked, byWord };
+  CATALOG_INDEX.set(catalog, built);
+  RECENT_CATALOGS.unshift(built);
+  if (RECENT_CATALOGS.length > 8) RECENT_CATALOGS.pop();
+  return built;
+}
+
+/**
  * Finds exact catalog products explicitly named in an assistant reply or query,
  * ordered by first mention in the text (longest titles win over shorter prefixes).
  */
@@ -746,11 +866,8 @@ export function findMentionedCatalogItems(
   if (!normText) return [];
   const padded = ` ${normText} `;
 
-  // Sort longest titles first so "Classic Leather Boot - Black" matches before "Classic Leather Boot".
-  const ranked = [...catalog]
-    .map((item) => ({ item, norm: normalizePhrase(stripSiteSuffix(item.title)) }))
-    .filter((x) => x.norm.length >= 3)
-    .sort((a, b) => b.norm.length - a.norm.length);
+  // Longest titles first so "Classic Leather Boot - Black" matches before "Classic Leather Boot".
+  const ranked = catalogIndex(catalog).ranked;
 
   const hits: Array<{ item: CatalogItem; pos: number; len: number }> = [];
   const claimedSpans: Array<[number, number]> = [];
@@ -775,90 +892,169 @@ export function findMentionedCatalogItems(
     .map((h) => h.item);
 }
 
+/**
+ * Other words shoppers use for the same thing. A question word also matches its group, at a
+ * slightly lower weight than the shop's own word, so "jumpers" finds the Cotton Knit Sweater
+ * and "t-shirts" finds the tees. Only everyday product words, never brand or policy words.
+ */
+const SYNONYM_GROUPS = [
+  ["tee", "tshirt"],
+  ["sweater", "jumper", "pullover", "knit", "knitwear"],
+  ["hoodie", "hoody", "sweatshirt"],
+  ["pant", "trouser", "chino", "slack"],
+  ["jean", "denim"],
+  ["coat", "jacket", "parka", "outerwear"],
+  ["shoe", "sneaker", "trainer", "runner", "footwear"],
+  ["sandal", "slide", "flip flop"],
+  ["boot", "bootie"],
+  ["dress", "gown", "frock"],
+  ["bag", "handbag", "purse", "tote"],
+  ["hat", "cap", "beanie"],
+  ["mug", "cup"],
+  ["necklace", "pendant"],
+  ["earring", "earing"],
+  ["perfume", "fragrance", "scent", "cologne"],
+  ["moisturiser", "moisturizer", "lotion"],
+  ["sofa", "couch"],
+  ["kid", "child", "children", "toddler", "baby"],
+].map((g) => g.map(softStem));
+const SYNONYMS = new Map<string, string[]>();
+for (const group of SYNONYM_GROUPS)
+  for (const w of group) SYNONYMS.set(w, [...(SYNONYMS.get(w) || []), ...group.filter((x) => x !== w)]);
+
+/** "t shirt", "t-shirts", "tshirts" → "tee"; done before splitting the question into words. */
+function shopperWords(question: string) {
+  return question
+    .toLowerCase()
+    .replace(/\bt[\s-]?shirts?\b/g, "tee")
+    .replace(/\bflip[\s-]?flops?\b/g, "sandal")
+    .replace(/\bkid['’]s\b/g, "kid");
+}
+
+/** Longest run of title words that appear next to each other, in order, in the question. */
+function longestRun(title: string[], question: string[]) {
+  let best = 0;
+  for (let i = 0; i < question.length; i++) {
+    for (let j = 0; j < title.length; j++) {
+      let k = 0;
+      while (i + k < question.length && j + k < title.length && question[i + k] === title[j + k]) k++;
+      if (k > best) best = k;
+    }
+  }
+  return best;
+}
+
+export type ProductMatch = {
+  items: CatalogItem[];
+  /** "exact": named in full or every title word asked for; "strong": clear best match; "weak": a guess. */
+  strength: "exact" | "strong" | "weak" | "none";
+};
+
 export function matchCatalogItems(
   question: string,
   catalog: CatalogItem[],
   limit = 3,
 ): CatalogItem[] {
-  if (!catalog.length) return [];
+  return findProducts(question, catalog, limit).items;
+}
+
+/** Products a question asks for, best first, with how sure the match is. */
+export function findProducts(question: string, catalog: CatalogItem[], limit = 3): ProductMatch {
+  const none: ProductMatch = { items: [], strength: "none" };
+  if (!catalog.length) return none;
   const normQ = normalizePhrase(question);
 
   // 1. Exact full product title or URL handle match wins cleanly — never drags in wrong products.
   const exactTitleHits = findMentionedCatalogItems(question, catalog, limit);
-  if (exactTitleHits.length) return exactTitleHits;
+  if (exactTitleHits.length) return { items: exactTitleHits, strength: "exact" };
 
   const slugHits = catalog.filter((item) => {
     const slug = slugFromUrl(item.url);
     return slug.length >= 4 && hasExactPhrase(normQ, slug);
   });
-  if (slugHits.length) return slugHits.slice(0, limit);
+  if (slugHits.length) return { items: slugHits.slice(0, limit), strength: "exact" };
 
   // 2. Whole-word stemmed scoring (no substring collisions like "tea" inside "steam").
+  const shopper = shopperWords(question);
+  const allWords = (shopper.match(/[\p{L}\p{N}]+/gu) || []).map(softStem);
   const words = [
     ...new Set(
-      (
-        question
-          .toLowerCase()
-          .match(/[\p{L}\p{N}]+/gu)
-          ?.filter((w) => w.length > 2 && !MATCH_STOPWORDS.has(w)) || []
-      ).map(softStem),
+      (shopper.match(/[\p{L}\p{N}]+/gu)?.filter((w) => w.length > 2 && !MATCH_STOPWORDS.has(w)) || []).map(softStem),
     ),
   ];
-  if (!words.length) return [];
+  if (!words.length) return none;
+  // Other words for the same thing, used only when the shop's own word is not in the question.
+  const alt = [...new Set(words.flatMap((w) => SYNONYMS.get(w) || []))].filter((w) => !words.includes(w));
+  const cheaperAsked = /\b(cheap|cheaper|affordable|budget|under|less)\b/i.test(question);
 
-  const scored = catalog
-    .map((item) => {
-      const titleTokens = new Set(wordTokenList(stripSiteSuffix(item.title)));
-      const detailTokens = new Set(
-        wordTokenList(`${item.variant || ""} ${item.description || ""}`),
-      );
-      const titleHits = words.filter((w) => titleTokens.has(w)).length;
-      const detailOnlyHits = words.filter(
-        (w) => !titleTokens.has(w) && detailTokens.has(w),
-      ).length;
-      const totalHits = titleHits + detailOnlyHits;
-      if (totalHits === 0) return { item, score: 0, titleHits, exactAllTitle: false };
+  const scored: Array<{ item: CatalogItem; score: number; titleHits: number; exactAllTitle: boolean }> = [];
+  // Only products that use a question word (or another word for it) can score at all.
+  const cix = catalogIndex(catalog);
+  const candidates = new Set<number>();
+  for (const w of [...words, ...alt]) for (const i of cix.byWord.get(w) || []) candidates.add(i);
+  for (const i of [...candidates].sort((x, y) => x - y)) {
+    const item = catalog[i];
+    const { titleTokens, detailTokens, baseList } = cix.indexes[i];
+    let titleHits = 0;
+    let detailOnlyHits = 0;
+    for (const w of words) {
+      if (titleTokens.has(w)) titleHits++;
+      else if (detailTokens.has(w)) detailOnlyHits++;
+    }
+    let altTitleHits = 0;
+    for (const w of alt) if (titleTokens.has(w)) altTitleHits++;
+    if (titleHits + detailOnlyHits + altTitleHits === 0) continue;
 
-      const allTitleWordsMatched =
-        titleTokens.size > 0 &&
-        [...titleTokens].every(
-          (t) => t.length <= 2 || MATCH_STOPWORDS.has(t) || words.includes(t),
-        );
-      const titleCoverage = titleTokens.size ? titleHits / titleTokens.size : 0;
-      const cheaper =
-        /\b(cheap|cheaper|affordable|budget|under|less)\b/i.test(question) &&
-        item.price_raw
-          ? 1 / (Number(item.price_raw) + 1)
-          : 0;
-      // Tiny tie-breaker when relevance is identical: prefer items with a verified image.
-      const imageTieBreak = item.image ? 0.02 : 0;
-      const score =
-        titleHits * 2.2 +
-        detailOnlyHits * 0.9 +
-        titleCoverage * 1.2 +
-        (allTitleWordsMatched ? 3.0 : 0) +
-        cheaper +
-        imageTieBreak;
-      return { item, score, titleHits, exactAllTitle: allTitleWordsMatched };
-    })
-    .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score);
-
-  if (!scored.length) return [];
+    let covered = 0;
+    let allTitleWordsMatched = titleTokens.size > 0;
+    for (const t of titleTokens) {
+      if (words.includes(t) || alt.includes(t)) covered++;
+      else if (!(t.length <= 2 || MATCH_STOPWORDS.has(t))) allTitleWordsMatched = false;
+    }
+    const titleCoverage = titleTokens.size ? (titleHits + 0.8 * altTitleHits) / titleTokens.size : 0;
+    const cheaper = cheaperAsked && item.price_raw ? 1 / (Number(item.price_raw) + 1) : 0;
+    // Title words side by side in the question ("no show socks") beat one shared word ("socks").
+    const run = longestRun(baseList, allWords);
+    const runBonus = run >= 2 ? 1.5 * run : 0;
+    // Tiny tie-breaker when relevance is identical: prefer items with a verified image.
+    const imageTieBreak = item.image ? 0.02 : 0;
+    const score =
+      titleHits * 2.2 +
+      altTitleHits * 1.8 +
+      detailOnlyHits * 0.9 +
+      titleCoverage * 1.2 +
+      (allTitleWordsMatched && covered > 0 ? 3.0 : 0) +
+      runBonus +
+      cheaper +
+      imageTieBreak;
+    scored.push({ item, score, titleHits: titleHits + altTitleHits, exactAllTitle: allTitleWordsMatched && covered > 0 });
+  }
+  if (!scored.length) return none;
+  scored.sort((a, b) => b.score - a.score);
 
   // If one or more items matched every word of their title, keep only those exact matches.
   const exactAll = scored.filter((x) => x.exactAllTitle);
-  if (exactAll.length) {
-    return exactAll.slice(0, limit).map((x) => x.item);
-  }
+  if (exactAll.length) return { items: exactAll.slice(0, limit).map((x) => x.item), strength: "exact" };
 
   // Keep only items close to the best match so a named product doesn't drag in unrelated ones.
   const best = scored[0].score;
   const threshold = scored[0].titleHits >= 2 ? 0.72 : 0.6;
-  return scored
-    .filter((x) => x.score >= best * threshold)
+  const close = scored.filter((x) => x.score >= best * threshold);
+  // Different products before more colours of the same one: "socks" shows the Ankle, Crew and
+  // No Show socks, not three colours of the Ankle Sock.
+  const baseOf = (c: CatalogItem) => itemIndex(c).baseList.join(" ");
+  const seenBase = new Set<string>();
+  const distinct = close.filter((x) => {
+    const b = baseOf(x.item);
+    if (seenBase.has(b)) return false;
+    seenBase.add(b);
+    return true;
+  });
+  const items = [...distinct, ...close.filter((x) => !distinct.includes(x))]
     .slice(0, limit)
     .map((x) => x.item);
+  // A title word matched (the shop's own word or another word for it): a clear match.
+  return { items, strength: scored[0].titleHits > 0 ? "strong" : "weak" };
 }
 
 function canonicalCatalogKey(item: CatalogItem): string {
@@ -924,6 +1120,9 @@ export function answerCatalogQuery(
   catalog: CatalogItem[],
 ): { content: string; items: CatalogItem[] } | null {
   const q = question.toLowerCase();
+  // Only questions about the cheapest, priciest, a price limit or a count: decide that first.
+  if (!/\b(cheapest|lowest|least expensive|most affordable|most expensive|priciest|highest|dearest|under|below|less than|cheaper than|up to|max|over|above|more than|how many)\b/.test(q))
+    return null;
   const products = catalog.filter((c) => c.kind === "product");
   if (!products.length) return null;
   // "2,629.95" → 2629.95. Zero prices are placeholders, not real offers.
@@ -1167,9 +1366,10 @@ export function guidedSellingReply(
   question: string,
   catalog: CatalogItem[],
 ): { content: string; items: CatalogItem[]; chips: string[] } | null {
-  const q = question.trim();
+  // Trailing "?" or "!" dropped, so "what do you recommend?" counts as a whole question.
+  const q = question.trim().replace(/[\s?!.]+$/, "");
   if (
-    !/\b(help me (?:choose|pick|decide|shop)|gift ideas?|looking for a gift|what should i (?:buy|get|order)|recommend something|not sure what to (?:buy|pick|get)|browse|best ?sellers?)\b/i.test(
+    !/\b(help me (?:choose|pick|decide|shop)|gift ideas?|looking for a gift|what should i (?:buy|get|order)|recommend something|not sure what to (?:buy|pick|get)|browse|best ?sellers?|show me (?:something|anything|what you have|your (?:products|stuff|range))|something nice|what do you (?:have|recommend)$|what(?:'|’)?s popular|any recommendations?|surprise me|new arrivals|what(?:'|’)?s new|what do you (?:sell|offer|stock|carry)|what (?:products|items|things) do you)\b/i.test(
       q,
     )
   ) {
@@ -1194,11 +1394,119 @@ export function guidedSellingReply(
     if (highTier > lowTier) chips.push(`Under ${symbol}${highTier}`);
   }
   chips.push("Cheaper options", "Show more");
-  const picks = products.slice(0, 3);
+  // Real offers first: priced, not a gift card, with a photo when there is one.
+  const real = products.filter((c) => priceOf(c) > 0 && !/\bgift ?cards?\b/i.test(c.title));
+  const picks = [...(real.length >= 2 ? real : products)]
+    .sort((a, b) => Number(Boolean(b.image)) - Number(Boolean(a.image)))
+    .slice(0, 3);
   const list = picks.map((c) => (c.price ? `${c.title} (${c.price})` : c.title)).join(", ");
   return {
     content: `Happy to help you pick something out. A few popular options from our catalog are ${list}. Do you have a budget in mind, or is this for a specific occasion?`,
     items: picks,
     chips: chips.slice(0, 4),
+  };
+}
+
+const FINDER_INTENT =
+  /\b(do you (?:have|sell|carry|stock|make|offer|do)|have you got|got any|(?:i(?:'|’)?m|i am) looking for|looking for|searching for|i (?:want|need|would like)|i(?:'|’)d like|show me|can i (?:buy|get|order)|where can i (?:buy|find|get)|price of|how much (?:is|are|for|does|do)|what(?:'|’)?s the price|what is the price|buy|shop for|any)\b/i;
+/** Questions about details, policies or comparisons: these need the pages (or the model). */
+const FINDER_DETAIL =
+  /\b(sizes?|sizing|fits?|fitting|material|made (?:of|from|in)|fabric|wash|washing|care|clean|ingredients?|difference|compare|vs\.?|versus|better|return|refund|exchange|ship|shipping|deliver|delivery|warranty|discount|coupon|code|when|why|how (?:do|does|long|to|many)|in stock|stock|available|availability|restock|back in|weight|dimensions?|length|width|height|review|reviews|rating|order|track|tracking)\b/i;
+/** Seasons and occasions: fine to leave out of a match, product titles rarely name them. */
+const OCCASION_WORDS = new Set(
+  "winter summer spring autumn fall holiday holidays party wedding work office everyday daily weekend travel christmas birthday".split(" ").map(softStem),
+);
+/** Asking words, not product words ("do you have", "looking for", "please"). */
+const FINDER_FILLER = new Set(
+  "have sell carry stock make offer got any looking look searching search want need would like show buy order shop find where much price cost please one ones something thing things kind type sort good nice".split(" "),
+);
+const COLOURS =
+  /\b(black|white|red|blue|navy|green|grey|gray|pink|purple|yellow|orange|brown|beige|cream|tan|olive|sage|ivory|gold|silver|burgundy|khaki|teal)\b/gi;
+
+/**
+ * "Do you have a denim jacket?", "hoodie", "how much is the Oxford Shirt?", "jumpers":
+ * answered straight from the product list with the product cards, no model call, so the
+ * shopper sees the right product at once. Null when the question asks about details (size,
+ * material, delivery), names a colour no matching product has, or no product clearly matches.
+ */
+export function productFinderAnswer(
+  question: string,
+  catalog: CatalogItem[],
+): { content: string; items: CatalogItem[]; chips: string[] } | null {
+  const q = question.trim();
+  if (!q || q.length > 140 || FINDER_DETAIL.test(q)) return null;
+  // The shop buying, fixing or renting ("do you buy used bikes?") is not a shopper buying.
+  if (/\b(?:do|can|will) you (?:buy|accept|take|repair|fix|service|rent|hire|lease|trade|swap|recycle|collect|install|deliver)\b|\b(?:used|second[- ]hand|trade[- ]in|rental|repair)\b/i.test(q)) return null;
+  const words = q.match(/[\p{L}\p{N}']+/gu) || [];
+  // A short phrase on its own ("red top", "hoodies") is a product search; longer questions
+  // need one of the asking phrases.
+  if (!(words.length <= 4 || FINDER_INTENT.test(q))) return null;
+  const wantsGiftCard = /\bgift ?cards?\b/i.test(q);
+  // The whole catalog is searched (its lookups are cached); gift cards and other kinds are
+  // dropped from the results afterwards.
+  const match = findProducts(q, catalog, 8);
+  if (match.strength !== "exact" && match.strength !== "strong") return null;
+  let items = match.items
+    .filter((c) => (c.kind === "product" || c.kind === "service") && (wantsGiftCard || !/\bgift ?cards?\b/i.test(c.title)))
+    .slice(0, 3);
+  // A colour the shopper asked for must be on the product, or we would be guessing.
+  const colours = [...new Set((q.match(COLOURS) || []).map((c) => c.toLowerCase()))];
+  if (colours.length) {
+    items = items.filter((c) => {
+      const hay = `${c.title} ${c.variant || ""}`.toLowerCase();
+      return colours.every((col) => hay.includes(col));
+    });
+  }
+  if (!items.length) return null;
+  // The products must cover every word asked: "electric bikes" is not "bikes", and "wholesale
+  // espresso machine servicing" is not an espresso. Only season and occasion words ("a coat for
+  // winter") may be missing, since product titles rarely say them.
+  const have = new Set<string>();
+  for (const c of items) {
+    const ix = itemIndex(c);
+    for (const w of [...ix.titleTokens, ...ix.detailTokens]) {
+      have.add(w);
+      for (const syn of SYNONYMS.get(w) || []) have.add(syn);
+    }
+  }
+  const asked = [
+    ...new Set(
+      (shopperWords(q).match(/[\p{L}\p{N}]+/gu) || [])
+        .filter((w) => w.length > 2 && !MATCH_STOPWORDS.has(w) && !FINDER_FILLER.has(w) && !/^\d+$/.test(w))
+        .map(softStem),
+    ),
+  ];
+  const missing = asked.filter((w) => !have.has(w) && !colours.includes(w) && !OCCASION_WORDS.has(w));
+  if (missing.length) return null;
+
+  const fmt = (c: CatalogItem) => (c.price ? `${c.title} (${c.price})` : c.title);
+  const service = items.every((c) => c.kind === "service");
+  const askedPrice = /\b(how much|price|cost)\b/i.test(q);
+  if (items.length === 1) {
+    const item = items[0];
+    const first = (item.description || "").split(/(?<=[.!?])\s/)[0]?.trim() || "";
+    // Skip descriptions that only repeat the title or are longer than a glance.
+    const about =
+      first && first.length <= 160 && !first.toLowerCase().includes(item.title.toLowerCase()) ? first : "";
+    const lead = askedPrice && item.price
+      ? `${item.title} is ${item.price}.`
+      : service
+        ? `Yes, we offer ${item.title}${item.price ? ` (${item.price})` : ""}.`
+        : `Yes, we have the ${item.title}${item.price ? ` for ${item.price}` : ""}.`;
+    const stock = item.available === false ? " It’s sold out right now." : "";
+    return {
+      content: [lead, about].filter(Boolean).join(" ") + stock,
+      items,
+      chips: ["Similar", "Cheaper options", service ? "Request a visit" : "Show more"],
+    };
+  }
+  const list = items.map(fmt);
+  const joined = `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`;
+  return {
+    content: service
+      ? `We offer ${joined}. Which one would you like?`
+      : `Yes, here are ${items.length} we have: ${joined}. Want me to narrow it down by size, colour or budget?`,
+    items,
+    chips: ["Show more", "Cheaper options", service ? "Request a visit" : "Similar"],
   };
 }

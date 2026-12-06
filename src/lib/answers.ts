@@ -23,6 +23,7 @@ import {
   findMentionedCatalogItems,
   guidedSellingReply,
   matchCatalogItems,
+  productFinderAnswer,
   stockAnswer,
 } from "./catalog";
 import { completeChat, hasChatModel } from "./models";
@@ -669,6 +670,28 @@ function dedupeCards(items: CatalogItem[], limit = 3): CatalogItem[] {
   return out;
 }
 
+/** Questions about the shop's policies and details, not about a product. */
+const POLICY_QUESTION =
+  /\b(ship|shipping|delivery|return|returns|refund|exchange|opening hours|hours|open|closed|contact|email|phone|address|location|parking|privacy|warranty|discount|coupon|wholesale)\b/i;
+
+const RETURN_QUESTION = /\b(return|returns|returning|refunds?|exchanges?)\b/i;
+const RETURN_SENSE =
+  /\b(refunds?|exchanges?|days|policy|within|send (?:it|them|items?|back)|returns? (?:are|is|can|must|will|may|window|period|label|policy|portal|address|form|request)|return (?:your|an?|the|it|them|items?|unworn|unused|within|for|any))\b/i;
+
+/** A raw catalog line ("Product: X, options …, price $9") never reaches the visitor as is. */
+function readableProductLine(answer: Answer, catalog: CatalogItem[], matches: { content: string }[]): Answer {
+  if (!/^Product:/i.test(answer.content)) return answer;
+  const title = answer.content.replace(/^Product:\s*/i, "").split(",")[0]?.trim() || "";
+  const item = catalog.find((c) => c.title.toLowerCase() === title.toLowerCase());
+  const price = answer.content.match(/\bprice\s+([^,]+)/i)?.[1]?.trim();
+  const content = item
+    ? productSentence(item, matches)
+    : price
+      ? `${title} is ${price}.`
+      : `${title} is on the shop’s pages.`;
+  return { ...answer, content };
+}
+
 function withCards(
   answer: Answer,
   shop: Shop,
@@ -681,7 +704,7 @@ function withCards(
   },
 ): Answer {
   const catalog = Array.isArray(shop.catalog) ? shop.catalog : [];
-  if (!catalog.length) return answer;
+  if (!catalog.length) return readableProductLine(answer, catalog, matches);
 
   // 1. Products explicitly named/recommended in a composed/LLM reply always come first,
   //    so recommended cards match the exact products mentioned in the message.
@@ -717,9 +740,7 @@ function withCards(
   });
 
   const policyOnlyQuestion =
-    /\b(ship|shipping|delivery|return|returns|refund|exchange|opening hours|hours|open|closed|contact|email|phone|address|location|parking|privacy|warranty|discount|coupon|wholesale)\b/i.test(
-      question,
-    ) &&
+    POLICY_QUESTION.test(question) &&
     !mentionedInReply.length &&
     !exactInQuestion.length &&
     !activeHit.length;
@@ -736,7 +757,7 @@ function withCards(
       question,
     );
 
-  if (!productIntent || policyOnlyQuestion) return answer;
+  if (!productIntent || policyOnlyQuestion) return readableProductLine(answer, catalog, matches);
 
   let chosen: CatalogItem[] = [];
   if (mentionedInReply.length) {
@@ -754,7 +775,7 @@ function withCards(
   }
 
   const cards = dedupeCards(chosen, 3);
-  if (!cards.length) return answer;
+  if (!cards.length) return readableProductLine(answer, catalog, matches);
 
   const hasService = cards.some((c) => c.kind === "service");
   const chips = [
@@ -1607,6 +1628,25 @@ async function answerFromSite(
     });
   }
 
+  // A shopper asking for a product ("do you have a denim jacket?", "hoodies", "jumpers") gets
+  // that product's card straight from the product list, with no model call. In English only;
+  // other languages go to the model, which replies in the visitor's language.
+  const finder = foreign ? null : productFinderAnswer(question, shop.catalog || []);
+  if (finder) {
+    return finish({
+      content: finder.content,
+      sources: finder.items.map((c) => ({
+        title: c.title,
+        url: c.url,
+        quote: [c.title, c.price, c.variant].filter(Boolean).join(" · "),
+      })),
+      unknown: false,
+      cards: finder.items,
+      chips: finder.chips,
+      confidence: 0.9,
+    });
+  }
+
   const directKeyword = retrieve(question, pages, shop.name);
   // A question in another language: search with its English shop words on their own, since the
   // visitor's own words would only dilute the match against English pages.
@@ -1627,7 +1667,8 @@ async function answerFromSite(
     score: m.score,
   }));
   const bestKeyword = keyword[0]?.score ?? 0;
-  const localChunks = hasDatabase ? undefined : await getChunks(shop.id);
+  // Stored chunks are only used for the vector search, which strong page matches skip.
+  const localChunks = hasDatabase || bestKeyword >= 0.72 ? undefined : await getChunks(shop.id);
   const matches = rerankByIntent(
     retrievalQuery,
     await hybridRetrieve({
@@ -1651,6 +1692,14 @@ async function answerFromSite(
     });
   };
   if (owner) putOwnerFirst(owner);
+  // "What is your return policy?" must be answered by text about returning things, never by a
+  // product line that only shares the word ("responsive energy return"). Owner answers stay.
+  if (RETURN_QUESTION.test(question)) {
+    const sensible = matches.filter(
+      (m) => m.title === OWNER_TITLE || (!/^Product:/i.test(m.content) && RETURN_SENSE.test(m.content)),
+    );
+    matches.splice(0, matches.length, ...sensible);
+  }
   // Nothing found for a question in another language: translate it once for searching, and
   // look for an owner fix again with the English wording.
   if (!matches.length && foreign && pages.length > 6) {
@@ -1779,7 +1828,9 @@ async function answerFromSite(
       ),
     );
     const qWords = questionTokens(question).words;
+    // A policy question (returns, delivery, hours) is never answered by a product's name.
     const catalogCovers =
+      !POLICY_QUESTION.test(question) &&
       catalogHits.length > 0 &&
       qWords.length > 0 &&
       !qWords.some((w) => !catalogVocab.has(w));
@@ -1824,13 +1875,20 @@ async function answerFromSite(
     }
   }
 
+  // A policy question ("what is your return policy?") is answered from the policy text, not
+  // from a product that happens to share a word ("Free Returns Coverage").
+  const pageMatches = matches.filter((m) => !/^Product:/i.test(m.content));
+  const textMatches =
+    /^Product:/i.test(matches[0].content) && POLICY_QUESTION.test(question) && pageMatches.length
+      ? pageMatches
+      : matches;
   const passages = (): Answer => ({
-    content: /^Product:/i.test(matches[0].content)
-      ? matches[0].content
+    content: /^Product:/i.test(textMatches[0].content)
+      ? textMatches[0].content
       : composeFallback(
-          matches,
+          textMatches,
           shop.catalog || [],
-          pages.find((p) => p.url === matches[0].url)?.text || "",
+          pages.find((p) => p.url === textMatches[0].url)?.text || "",
         ),
     sources: matches.slice(0, 2).map((m) => ({
       title: m.title,

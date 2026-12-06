@@ -8,8 +8,19 @@ import type { CatalogItem } from "./types";
 const STOP = new Set(
   "the and for with from this that your our new set pack size mini large small one two by of in on to a an".split(" "),
 );
-const words = (s: string) =>
+const readWords = (s: string) =>
   s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w) && !/^\d+$/.test(w));
+/** Words of a title or description, remembered: every answer compares one product with all. */
+const WORDS = new Map<string, string[]>();
+const words = (s: string) => {
+  let hit = WORDS.get(s);
+  if (!hit) {
+    hit = readWords(s);
+    WORDS.set(s, hit);
+    if (WORDS.size > 50000) WORDS.delete(WORDS.keys().next().value as string);
+  }
+  return hit;
+};
 
 export const priceOf = (c: CatalogItem) => Number(String(c.price_raw ?? c.price ?? "").replace(/[^0-9.]/g, "")) || 0;
 
