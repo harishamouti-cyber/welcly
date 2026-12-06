@@ -8,6 +8,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   if (!shop || !shop.owner_id || shop.paused) return new Response("Not found", { status: 404 });
   const body = llmsTxt(shop, await getPages(shop.id), shop.catalog || []);
   return new Response(body, {
-    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" },
+    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=86400" },
   });
 }

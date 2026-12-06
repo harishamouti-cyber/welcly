@@ -876,3 +876,10 @@ html:has(.studio-app.studio-v9) {
 .studio-app.studio-v9 .booking-panels > section {
   min-width: 0;
 }
+.studio-app.studio-v9 .studio-steps {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding-left: 18px;
+  color: var(--ink);
+}

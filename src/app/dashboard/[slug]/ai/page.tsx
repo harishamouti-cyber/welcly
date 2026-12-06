@@ -79,6 +79,32 @@ export default async function AiVisibilityPage({ params }: { params: Promise<{ s
           llms.txt. The product feed link can be given to shopping programmes that ask for one.
         </p>
       </section>
+      <section className="studio-card" aria-labelledby="mcp-title">
+        <h2 id="mcp-title">Let ChatGPT and Claude ask your shop</h2>
+        <p className="small muted">
+          AI assistants can connect to this address and ask your shop questions, or search your
+          products, for the people using them. Answers come only from your pages, with the page
+          they came from, and say so when your site doesn’t answer. Nothing is written or bought.
+        </p>
+        <CopyBox text={`${base}/mcp`} />
+        <ul className="small studio-steps">
+          <li>
+            <strong>Claude:</strong> Settings, Connectors, Add custom connector, then paste the
+            address.
+          </li>
+          <li>
+            <strong>ChatGPT:</strong> Settings, Apps and connectors, Create (developer mode), then
+            paste the address.
+          </li>
+          <li>
+            <strong>Anything else that speaks MCP:</strong> use the address as a Streamable HTTP
+            server with no sign-in.
+          </li>
+        </ul>
+        {!shop.owner_id ? (
+          <p className="small muted">It switches on once you claim this chatbot.</p>
+        ) : null}
+      </section>
     </DashboardShell>
   );
 }
