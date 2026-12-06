@@ -54,12 +54,21 @@ export const MCP_TOOLS = [
 
 const priceNumber = (c: CatalogItem) => Number(String(c.price_raw ?? c.price ?? "").replace(/[^0-9.]/g, "")) || 0;
 
-function productOut(c: CatalogItem) {
+/** A full address an AI tool can open (the sample shop's pages are relative to Welcly). */
+function absolute(url: string, shop: Pick<Shop, "site_url">) {
+  try {
+    return new URL(url, url.startsWith("/") ? appUrl : shop.site_url).href;
+  } catch {
+    return url;
+  }
+}
+
+function productOut(c: CatalogItem, shop: Pick<Shop, "site_url">) {
   return {
     title: c.title,
     price: c.price,
     in_stock: c.available ?? null,
-    url: c.url,
+    url: absolute(c.url, shop),
     image: c.image,
     options: (c.variants || []).map((v) => ({ name: v.title, in_stock: v.available, price: v.price })),
   };
@@ -86,11 +95,7 @@ export async function callTool(
       .filter((src) => !src.url.startsWith("welcly://"))
       .map((src) => {
         let url = src.url.split("#")[0];
-        try {
-          url = new URL(url, url.startsWith("/") ? appUrl : shop.site_url).href;
-        } catch {
-          /* keep as given */
-        }
+        url = absolute(url, shop);
         return { title: src.title, url, quote: src.quote };
       })
       .filter((src) => (seen.has(src.url) ? false : (seen.add(src.url), true)))
@@ -103,7 +108,7 @@ export async function callTool(
       answer: unknown ? null : a.content,
       unknown,
       sources,
-      products: (a.cards || []).slice(0, 3).map(productOut),
+      products: (a.cards || []).slice(0, 3).map((c) => productOut(c, shop)),
     });
   }
   if (name === "search_products") {
@@ -113,7 +118,7 @@ export async function callTool(
     let items = query ? findProducts(query, catalog, 30).items : catalog.slice(0, 30);
     if (Number.isFinite(max) && max > 0) items = items.filter((c) => priceNumber(c) > 0 && priceNumber(c) <= max);
     items = items.slice(0, limit);
-    const out = items.map(productOut);
+    const out = items.map((c) => productOut(c, shop));
     const body = out.length
       ? out.map((p) => `- ${p.title}${p.price ? `, ${p.price}` : ""}${p.in_stock === false ? " (sold out)" : ""}: ${p.url}`).join("\n")
       : `No product on ${shop.name}'s website matches that.`;
