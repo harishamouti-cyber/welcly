@@ -1,4 +1,5 @@
 "use client";
+import { ArrowUpRight, SealCheck, X } from "@phosphor-icons/react";
 import { useEffect, useId, useRef, useState } from "react";
 import type {
   Answer,
@@ -755,8 +756,8 @@ export function ChatPanel({
               rel="noopener"
               title="Welcly tests this chatbot with real questions after every website read"
             >
-              <span aria-hidden="true">✓</span> Checked: {shop.checked.passed} of {shop.checked.total} test
-              questions right, nothing made up
+              <SealCheck size={14} weight="fill" aria-hidden="true" />
+              Checked: {shop.checked.passed}/{shop.checked.total} right, 0 made up
             </a>
           ) : null}
         </div>
@@ -956,7 +957,7 @@ export function ChatPanel({
             ) : null}
             {message.sources?.length ? (
               <div className="citations">
-                {message.sources.map((source, i) =>
+                {uniqueSources(message.sources).map((source, i) =>
                   source.url.startsWith("welcly://") ? (
                     // Added by the shop in the Studio (a PDF, a note, a Q&A): there is no page to open.
                     <span key={i} className="citation-internal">
@@ -992,7 +993,7 @@ export function ChatPanel({
                         onClick={() => onSources?.([source])}
                       >
                         Open page
-                        <span aria-hidden="true">↗</span>
+                        <ArrowUpRight size={14} aria-hidden="true" />
                       </a>
                     </details>
                   ) : (
@@ -1012,6 +1013,30 @@ export function ChatPanel({
             ) : null}
           </div>
         ))}
+        {messages.filter((item) => item.role === "user").length < 1 &&
+          !leadMode && (
+            <div className="suggestions">
+              {(
+                (shop.starter_questions?.length
+                  ? shop.starter_questions
+                  : prompts?.length
+                    ? prompts
+                    : [
+                        "Do you ship to Canada?",
+                        "What are your opening hours?",
+                      ]) as string[]
+              ).map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  onClick={() => void ask(q)}
+                  disabled={busy}
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          )}
         {busy && !streaming && (
           <div
             className="chat-thinking"
@@ -1209,30 +1234,6 @@ export function ChatPanel({
           </p>
         )}
       </div>
-      {messages.filter((item) => item.role === "user").length < 1 &&
-        !leadMode && (
-          <div className="suggestions">
-            {(
-              (shop.starter_questions?.length
-                ? shop.starter_questions
-                : prompts?.length
-                  ? prompts
-                  : [
-                      "Do you ship to Canada?",
-                      "What are your opening hours?",
-                    ]) as string[]
-            ).map((q) => (
-              <button
-                key={q}
-                type="button"
-                onClick={() => void ask(q)}
-                disabled={busy}
-              >
-                {q}
-              </button>
-            ))}
-          </div>
-        )}
       {error && (
         <p className="error chat-error" role="alert">
           {error}
@@ -1261,7 +1262,7 @@ export function ChatPanel({
                 : attached.error}
           </span>
           <button type="button" aria-label="Remove photo" onClick={() => setAttached(null)}>
-            ×
+            <X size={14} weight="bold" aria-hidden="true" />
           </button>
         </div>
       ) : null}
@@ -1364,6 +1365,17 @@ export function ChatPanel({
       </div>
     </section>
   );
+}
+
+/** One source per page: two quotes from the same page would show "Source: Shipping" twice. */
+function uniqueSources<T extends { title: string; url: string }>(sources: T[]) {
+  const seen = new Set<string>();
+  return sources.filter((s) => {
+    const key = `${s.title}\u0000${s.url.split("#")[0]}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 /** Thumbs for the "was this helpful" row (no emoji in product UI). */

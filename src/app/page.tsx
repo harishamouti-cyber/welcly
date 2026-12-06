@@ -47,23 +47,19 @@ const STORY = [
   ],
 ] as const;
 
-// Real results from evals/results (sites + holdout), run 1 Dec 2026. Update after each eval run.
+// Real results from evals/results (sites + holdout), run 6 Dec 2026. Update after each eval run.
 const TEST = {
   total: 90,
   shops: 7,
-  date: "1 December 2026",
+  date: "6 December 2026",
   rows: [
-    ["Right answer, with the page", 58, ""],
+    ["Right answer, with the page", 62, ""],
     [
       "Honest “I don’t know”",
       28,
       "The page didn’t have the answer, so it said so.",
     ],
-    [
-      "Missed",
-      4,
-      "It said “I don’t know” when the page did have the answer. We’d rather miss than invent.",
-    ],
+    ["Missed", 0, ""],
     ["Wrong", 0, ""],
     ["Made up", 0, ""],
   ] as Array<[string, number, string]>,

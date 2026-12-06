@@ -1,14 +1,14 @@
 {
   "summary": {
-    "ran_at": "2026-12-01T08:23:58.270Z",
+    "ran_at": "2026-12-06T15:09:58.151Z",
     "mode": "model (tokenrouter)",
     "total": 30,
-    "right": 15,
+    "right": 19,
     "honest": 11,
-    "missed": 4,
+    "missed": 0,
     "wrong": 0,
     "made_up": 0,
-    "accuracy": "86.7%",
+    "accuracy": "100.0%",
     "made_up_rate": "0.0%"
   },
   "rows": [
@@ -16,7 +16,7 @@
       "site": "Rye & Crumb Bakery",
       "q": "What time do you open?",
       "verdict": "right",
-      "answer": "We open at 7am and close at 3pm, Wednesday through Sunday. Hope to see you in the morning."
+      "answer": "We bake sourdough, rye and pastries fresh every morning. The shop opens at 7am and closes at 3pm, Wednesday to Sunday."
     },
     {
       "site": "Rye & Crumb Bakery",
@@ -27,32 +27,32 @@
     {
       "site": "Rye & Crumb Bakery",
       "q": "How much notice for a birthday cake?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "verdict": "right",
+      "answer": "Custom celebration cakes need 5 days notice. A 6 inch cake serves 8 people and starts at £38."
     },
     {
       "site": "Rye & Crumb Bakery",
       "q": "How many people does a 6 inch cake feed?",
       "verdict": "right",
-      "answer": "A 6 inch cake serves 8 people, and it starts at £38."
+      "answer": "Custom celebration cakes need 5 days notice. A 6 inch cake serves 8 people and starts at £38. We can make gluten-free sponges, but our kitchen handles wheat, so"
     },
     {
       "site": "Rye & Crumb Bakery",
       "q": "Do you make gluten free cakes?",
       "verdict": "right",
-      "answer": "Yes, we can make gluten-free sponges for custom cakes, but our kitchen handles wheat, so we cannot promise they are free from traces."
+      "answer": "A 6 inch cake serves 8 people and starts at £38. We can make gluten-free sponges, but our kitchen handles wheat, so we cannot promise they are free from traces."
     },
     {
       "site": "Rye & Crumb Bakery",
       "q": "Can you deliver a cake?",
       "verdict": "right",
-      "answer": "Yes, we deliver cakes within 5 miles of the shop for £6."
+      "answer": "We deliver cakes within 5 miles of the shop for £6.\nQ: Is the sourdough vegan?\nA: Yes, our sourdough is made with flour, water and salt only."
     },
     {
       "site": "Rye & Crumb Bakery",
       "q": "Is your sourdough vegan?",
       "verdict": "right",
-      "answer": "Yes, our sourdough is vegan — it's made with just flour, water and salt."
+      "answer": "We deliver cakes within 5 miles of the shop for £6.\nQ: Is the sourdough vegan?\nA: Yes, our sourdough is made with flour, water and salt only."
     },
     {
       "site": "Rye & Crumb Bakery",
@@ -76,43 +76,43 @@
       "site": "Hillside Motors",
       "q": "How much is an MOT?",
       "verdict": "right",
-      "answer": "An MOT with us is £45, and most tests take about an hour. You're welcome to wait in our lounge while it's done."
+      "answer": "An MOT test costs £45. Most tests take about an hour and you can wait in our lounge."
     },
     {
       "site": "Hillside Motors",
       "q": "How long does an MOT take?",
       "verdict": "right",
-      "answer": "Most MOT tests take about an hour, and you're welcome to wait in our lounge while it's done. The test itself costs £45."
+      "answer": "An MOT test costs £45. Most tests take about an hour and you can wait in our lounge."
     },
     {
       "site": "Hillside Motors",
       "q": "Can I wait while my car is tested?",
       "verdict": "right",
-      "answer": "Yes, you're welcome to wait — most tests take about an hour and you can wait in our lounge. If anything needs doing afterwards, we'll give you a quote before an"
+      "answer": "Most tests take about an hour and you can wait in our lounge. If your car fails, we will give you a quote before doing any work. An MOT test costs £45."
     },
     {
       "site": "Hillside Motors",
       "q": "What happens if my car fails?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "verdict": "right",
+      "answer": "Most tests take about an hour and you can wait in our lounge. If your car fails, we will give you a quote before doing any work."
     },
     {
       "site": "Hillside Motors",
       "q": "Price of a full service?",
       "verdict": "right",
-      "answer": "A full service at Hillside Motors is £219. We use manufacturer-approved parts, so your warranty stays valid."
+      "answer": "An interim service costs £129 and a full service costs £219. We use manufacturer-approved parts, so your warranty stays valid."
     },
     {
       "site": "Hillside Motors",
       "q": "Will servicing affect my warranty?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "verdict": "right",
+      "answer": "An interim service costs £129 and a full service costs £219. We use manufacturer-approved parts, so your warranty stays valid. Courtesy cars are available if yo"
     },
     {
       "site": "Hillside Motors",
       "q": "Do you have a courtesy car?",
       "verdict": "right",
-      "answer": "Yes, we do offer courtesy cars, as long as you book them 48 hours ahead."
+      "answer": "We use manufacturer-approved parts, so your warranty stays valid. Courtesy cars are available if you book 48 hours ahead."
     },
     {
       "site": "Hillside Motors",
@@ -136,37 +136,37 @@
       "site": "Petal Lane",
       "q": "Can I get flowers delivered today?",
       "verdict": "right",
-      "answer": "Yes, we can do same-day delivery in York if you get your order in by 1pm. Bouquets start at £35, so just let me know what you have in mind."
+      "answer": "Petal Lane is a florist in York making seasonal bouquets. Order by 1pm for same-day delivery in York. Bouquets start at £35."
     },
     {
       "site": "Petal Lane",
       "q": "What is the cheapest bouquet?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "verdict": "right",
+      "answer": "Order by 1pm for same-day delivery in York. Bouquets start at £35. Petal Lane is a florist in York making seasonal bouquets. Trim the stems and change the water"
     },
     {
       "site": "Petal Lane",
       "q": "How much are wedding flowers?",
       "verdict": "right",
-      "answer": "Our wedding flowers start from £600, and we'd love to talk through your plans — it's best to book a free consultation at least 3 months before your wedding date"
+      "answer": "We design wedding flowers from £600. Book a free consultation at least 3 months before your wedding date."
     },
     {
       "site": "Petal Lane",
       "q": "Is the wedding consultation free?",
       "verdict": "right",
-      "answer": "Yes, it is. We offer a free wedding consultation, and we just ask that you book it at least 3 months before your wedding date. Our wedding flowers are designed "
+      "answer": "We design wedding flowers from £600. Book a free consultation at least 3 months before your wedding date."
     },
     {
       "site": "Petal Lane",
       "q": "How do I keep my flowers fresh?",
       "verdict": "right",
-      "answer": "Trim the stems and change the water every two days, and keep your bouquet away from direct sunlight and fruit bowls. That should help them last noticeably longe"
+      "answer": "Trim the stems and change the water every two days. Keep bouquets away from direct sunlight and fruit bowls."
     },
     {
       "site": "Petal Lane",
       "q": "Should I keep flowers in the sun?",
       "verdict": "right",
-      "answer": "Best to keep them out of direct sun — our flower care guidance is to keep bouquets away from direct sunlight and fruit bowls. Trim the stems and change the wate"
+      "answer": "Trim the stems and change the water every two days. Keep bouquets away from direct sunlight and fruit bowls."
     },
     {
       "site": "Petal Lane",

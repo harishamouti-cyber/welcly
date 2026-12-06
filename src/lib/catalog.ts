@@ -232,7 +232,22 @@ export function shopifyProductToItem(
     available,
     sold_out_options: available && soldOut.length ? soldOut.join(", ") : null,
     variant_id: firstAvailableVariant?.id != null ? String(firstAvailableVariant.id) : null,
+    variants: pickableVariants(variants, currency),
   };
+}
+
+/** The options a shopper can choose in the card (only when there is a real choice). */
+function pickableVariants(variants: NonNullable<ShopifyProduct["variants"]>, currency?: string | null) {
+  const real = variants.filter(
+    (v) => v.id != null && /^\d+$/.test(String(v.id)) && v.title && v.title !== "Default Title",
+  );
+  if (real.length < 2) return null;
+  return real.slice(0, 24).map((v) => ({
+    id: String(v.id),
+    title: String(v.title).slice(0, 40),
+    available: typeof v.available === "boolean" ? v.available : null,
+    price: formatPrice(v.price || null, currency),
+  }));
 }
 
 export function catalogTextFromItems(items: CatalogItem[], maxChars = 48000) {
