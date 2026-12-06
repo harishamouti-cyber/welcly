@@ -19,7 +19,7 @@ export default async function PosterPage({ params }: { params: Promise<{ slug: s
   const svg = await QRCode.toString(link, { type: "svg", errorCorrectionLevel: "M", margin: 1, color: { dark: "#1d1d1fff", light: "#ffffffff" } });
   const shortLink = link.replace(/^https?:\/\//, "").replace(/\?from=qr$/, "");
   return (
-    <main className="poster-page">
+    <main id="main" className="poster-page">
       <div className="poster-actions">
         <a href={`/dashboard/${shop.slug}/embed`}>← Back to Studio</a>
         <PrintButton />

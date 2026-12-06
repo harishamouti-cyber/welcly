@@ -76,7 +76,7 @@ export default async function Leads({
           <span className="studio-empty-icon" aria-hidden="true">
             <EnvelopeSimpleOpen size={22} />
           </span>
-          <h3>A quiet inbox, for now.</h3>
+          <h2>A quiet inbox, for now.</h2>
           <p>
             When a visitor leaves their email, after a missed answer, a booking or while the shop is
             closed, you’ll find them here with their question.

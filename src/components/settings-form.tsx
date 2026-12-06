@@ -181,515 +181,545 @@ export function SettingsForm({ shop }: { shop: Settings }) {
           }
         }}
       >
-        <div className="field">
-          <label htmlFor="shop-name">Shop name</label>
-          <input
-            id="shop-name"
-            name="name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            maxLength={80}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="bot-name">Chatbot name</label>
-          <input
-            id="bot-name"
-            name="bot_name"
-            value={botNameVal}
-            onChange={(e) => setBotNameVal(e.target.value)}
-            required
-            maxLength={40}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="tone">Tone</label>
-          <select id="tone" name="tone" defaultValue={shop.tone || "friendly"}>
-            {CHATBOT_TONES.map((tone) => (
-              <option key={tone} value={tone}>
-                {tone[0].toUpperCase() + tone.slice(1)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="field">
-          <label className="consent" htmlFor="paused">
-            <input
-              id="paused"
-              name="paused"
-              type="checkbox"
-              value="true"
-              defaultChecked={shop.paused === true}
-            />
-            <span>Pause the chatbot: it stops answering and only takes visitors’ emails</span>
-          </label>
-        </div>
-        <div className="field">
-          <label className="consent" htmlFor="leads-enabled">
-            <input
-              id="leads-enabled"
-              name="leads_enabled"
-              type="checkbox"
-              value="true"
-              defaultChecked={shop.leads_enabled !== false}
-            />
-            <span>Lead capture: let the chatbot ask for an email</span>
-          </label>
-        </div>
-        <div className="field">
-          <label className="consent" htmlFor="booking-enabled">
-            <input
-              id="booking-enabled"
-              name="booking_enabled"
-              type="checkbox"
-              value="true"
-              defaultChecked={shop.booking_enabled !== false}
-            />
-            <span>Booking: let the chatbot offer open times and visits</span>
-          </label>
-        </div>
-        <div className="field">
-          <label htmlFor="languages">Languages</label>
-          <input
-            id="languages"
-            name="languages"
-            defaultValue={shop.languages?.join(", ") || ""}
-            placeholder="Leave empty to follow the visitor. Or: English, French"
-            maxLength={200}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="greeting">Welcome message</label>
-          <textarea
-            id="greeting"
-            name="greeting"
-            value={greeting}
-            onChange={(e) => setGreeting(e.target.value)}
-            required
-            maxLength={300}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="unknown">When the answer is not on your website</label>
-          <textarea
-            id="unknown"
-            name="unknown_reply"
-            defaultValue={shop.unknown_reply}
-            required
-            maxLength={300}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="brand-color">Chatbot color</label>
-          <div className="color-picker-row">
-            <input
-              className="color-input"
-              id="brand-color"
-              name="brand_color"
-              type="color"
-              value={color}
-              onChange={(e) => setColor(e.target.value)}
-            />
-            <span className="small muted">
-              {color.toUpperCase()} · {brandContrast.toFixed(1)}:1 WCAG contrast (auto{" "}
-              {brandInk === "#FFFFFF" ? "white" : "ink"} text)
-            </span>
+        <section className="settings-group" aria-labelledby="settings-group-1">
+          <div className="settings-group-head">
+            <h2 id="settings-group-1">Name and voice</h2>
+            <p className="small muted">How the chatbot introduces itself and talks.</p>
           </div>
-        </div>
-        <div className="field">
-          <label htmlFor="widget-theme">Widget appearance</label>
-          <select
-            id="widget-theme"
-            name="widget_theme"
-            value={widgetTheme}
-            onChange={(e) =>
-              setWidgetTheme(e.target.value as "light" | "dark" | "auto")
-            }
-          >
-            <option value="light">Light (porcelain and white)</option>
-            <option value="dark">Dark (deep navy ink)</option>
-            <option value="auto">Auto (follows visitor device)</option>
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="brand-font">Display font</label>
-          <input
-            id="brand-font"
-            name="brand_font"
-            value={font}
-            onChange={(e) => setFont(e.target.value)}
-            placeholder="Optional. Taken from your site when available"
-            maxLength={80}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="logo-url">Logo URL</label>
-          <input
-            id="logo-url"
-            name="logo_url"
-            value={logo}
-            onChange={(e) => setLogo(e.target.value)}
-            placeholder="https://…"
-            maxLength={2000}
-          />
-        </div>
-        <div className="field">
-          <label className="consent" htmlFor="brand-locked">
+          <div className="field">
+            <label htmlFor="shop-name">Shop name</label>
             <input
-              id="brand-locked"
-              type="checkbox"
-              checked={locked}
-              onChange={(e) => setLocked(e.target.checked)}
+              id="shop-name"
+              name="name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              maxLength={80}
             />
-            <span>Keep my color, logo, and font (don’t overwrite on crawl)</span>
-          </label>
-        </div>
-        <div className="field">
-          <input type="hidden" name="visits_enabled" value="false" />
-          <label className="consent" htmlFor="visits-enabled">
+          </div>
+          <div className="field">
+            <label htmlFor="bot-name">Chatbot name</label>
             <input
-              id="visits-enabled"
-              name="visits_enabled"
-              type="checkbox"
-              value="true"
-              checked={visits}
-              onChange={(e) => setVisits(e.target.checked)}
+              id="bot-name"
+              name="bot_name"
+              value={botNameVal}
+              onChange={(e) => setBotNameVal(e.target.value)}
+              required
+              maxLength={40}
             />
-            <span>Let visitors request a visit</span>
-          </label>
-          <p className="small muted">
-            Welcly saves their email and a preferred time. It does not hold a
-            calendar or confirm the booking.
-          </p>
-        </div>
-        <div className="field">
-          <label htmlFor="notify-email">Send visitor emails to</label>
-          <input
-            id="notify-email"
-            name="notify_email"
-            type="email"
-            defaultValue={shop.notify_email || ""}
-            placeholder="you@your-shop.com"
-            maxLength={254}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="instructions">Extra voice notes</label>
-          <textarea
-            id="instructions"
-            name="instructions"
-            defaultValue={shop.instructions || ""}
-            placeholder="Short and warm. Offer a visit when the site does not say."
-            maxLength={800}
-            rows={3}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="excluded-paths">Pages the chatbot should skip</label>
-          <textarea
-            id="excluded-paths"
-            name="excluded_paths"
-            defaultValue={shop.excluded_paths?.join("\n") || ""}
-            placeholder={"/blogs\n/account"}
-            maxLength={1000}
-            rows={3}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="webhook-url">Webhook URL</label>
-          <input
-            id="webhook-url"
-            name="webhook_url"
-            type="url"
-            defaultValue={shop.webhook_url || ""}
-            placeholder="https://example.com/welcly"
-            maxLength={500}
-          />
-          {shop.api_key_prefix ? (
-            <p className="small muted">API key starts with {shop.api_key_prefix}</p>
-          ) : null}
-        </div>
-        <div className="field">
-          <label htmlFor="alert-url">Slack or Discord alerts (optional)</label>
-          <input
-            id="alert-url"
-            name="alert_url"
-            type="url"
-            defaultValue={shop.setup?.alert_url || ""}
-            placeholder="https://hooks.slack.com/services/…"
-            maxLength={300}
-            aria-describedby="alert-url-help"
-          />
-          <p id="alert-url-help" className="small muted">
-            Paste an incoming-webhook link from Slack or Discord. You get a message for each new
-            lead, booking and question the chatbot couldn’t answer.
-          </p>
-        </div>
-        <div className="field">
-          <label htmlFor="saved-replies">Saved replies (optional)</label>
-          <textarea
-            id="saved-replies"
-            name="saved_replies"
-            rows={4}
-            defaultValue={(shop.setup?.saved_replies || []).join("\n")}
-            placeholder={"Thanks for your message! We’ll get back to you within a day.\nYour order is on its way. You’ll get a tracking email shortly."}
-            aria-describedby="saved-replies-help"
-          />
-          <p id="saved-replies-help" className="small muted">
-            One per line, up to 20. They appear as buttons above the reply box in your inbox.
-          </p>
-        </div>
-        <div className="field">
-          <label htmlFor="leave-offer-code">Discount for shoppers about to leave (optional)</label>
-          <input
-            id="leave-offer-code"
-            name="leave_offer_code"
-            type="text"
-            defaultValue={shop.setup?.leave_offer_code || ""}
-            placeholder="STAY10"
-            pattern="[A-Za-z0-9_\-]{2,30}"
-            maxLength={30}
-            aria-describedby="leave-offer-help"
-          />
-          <label htmlFor="leave-offer-text" className="small">What it gives</label>
-          <input
-            id="leave-offer-text"
-            name="leave_offer_text"
-            type="text"
-            defaultValue={shop.setup?.leave_offer_text || ""}
-            placeholder="10% off your first order"
-            maxLength={80}
-          />
-          <p id="leave-offer-help" className="small muted">
-            Use a code you created in your shop. It shows once per visit, in a small message, when
-            a shopper looks about to leave. Leave the code empty to turn it off.
-          </p>
-        </div>
-        <div className="field">
-          <label htmlFor="shop-notice">Shop notice (optional)</label>
-          <input
-            id="shop-notice"
-            name="notice"
-            type="text"
-            defaultValue={shop.setup?.notice || ""}
-            placeholder="Closed 24 to 26 December. Orders placed then ship on 27 December."
-            maxLength={200}
-            aria-describedby="shop-notice-help"
-          />
-          <label htmlFor="shop-notice-until" className="small">Show until (optional)</label>
-          <input
-            id="shop-notice-until"
-            name="notice_until"
-            type="date"
-            defaultValue={shop.setup?.notice_until || ""}
-          />
-          <p id="shop-notice-help" className="small muted">
-            Shown at the top of the chat and added to answers about delivery, orders and opening
-            times. It disappears by itself after the date. Leave it empty to remove it.
-          </p>
-        </div>
-        <div className="field">
-          <label htmlFor="handoff-email">Human handoff email (optional)</label>
-          <input
-            id="handoff-email"
-            name="handoff_email"
-            type="email"
-            defaultValue={shop.setup?.handoff_email || ""}
-            placeholder="support@your-shop.com"
-            maxLength={254}
-          />
-          <p className="small muted">
-            Shared when a shopper asks to speak with a real person.
-          </p>
-        </div>
-        <div className="field">
-          <label htmlFor="handoff-phone">Human handoff phone (optional)</label>
-          <input
-            id="handoff-phone"
-            name="handoff_phone"
-            type="tel"
-            defaultValue={shop.setup?.handoff_phone || ""}
-            placeholder="+44 20 7946 0958"
-            maxLength={40}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="handoff-whatsapp">Human handoff WhatsApp link (optional)</label>
-          <input
-            id="handoff-whatsapp"
-            name="handoff_whatsapp"
-            type="url"
-            defaultValue={shop.setup?.handoff_whatsapp || ""}
-            placeholder="https://wa.me/442079460958"
-            maxLength={200}
-          />
-        </div>
-        <div className="field">
-          <label className="consent" htmlFor="proactive-enabled">
+          </div>
+          <div className="field">
+            <label htmlFor="tone">Tone</label>
+            <select id="tone" name="tone" defaultValue={shop.tone || "friendly"}>
+              {CHATBOT_TONES.map((tone) => (
+                <option key={tone} value={tone}>
+                  {tone[0].toUpperCase() + tone.slice(1)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="greeting">Welcome message</label>
+            <textarea
+              id="greeting"
+              name="greeting"
+              value={greeting}
+              onChange={(e) => setGreeting(e.target.value)}
+              required
+              maxLength={300}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="unknown">When the answer is not on your website</label>
+            <textarea
+              id="unknown"
+              name="unknown_reply"
+              defaultValue={shop.unknown_reply}
+              required
+              maxLength={300}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="instructions">Extra voice notes</label>
+            <textarea
+              id="instructions"
+              name="instructions"
+              defaultValue={shop.instructions || ""}
+              placeholder="Short and warm. Offer a visit when the site does not say."
+              maxLength={800}
+              rows={3}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="languages">Languages</label>
             <input
-              id="proactive-enabled"
-              name="proactive_enabled"
-              type="checkbox"
-              value="true"
-              checked={proactiveOn}
-              onChange={(e) => setProactiveOn(e.target.checked)}
+              id="languages"
+              name="languages"
+              defaultValue={shop.languages?.join(", ") || ""}
+              placeholder="Leave empty to follow the visitor. Or: English, French"
+              maxLength={200}
             />
-            <span>Offer help to visitors who may leave: one small, dismissible message per visit. It shows on product, cart, checkout and pricing pages; on a computer when the mouse heads for the tab bar; on a phone when the visitor swipes quickly back up the page; and when someone returns from another app or tab. Off by default.</span>
-          </label>
-          <input
-            id="proactive-message"
-            name="proactive_message"
-            type="text"
-            value={proactiveMsg}
-            onChange={(e) => setProactiveMsg(e.target.value)}
-            maxLength={160}
-            aria-label="Message on product pages"
-          />
-        </div>
-        <div className="field">
-          <label className="consent" htmlFor="cart-followup">
-            <input
-              id="cart-followup"
-              type="checkbox"
-              checked={cartOn}
-              onChange={(e) => setCartOn(e.target.checked)}
+          </div>
+          <div className="field">
+            <label className="consent" htmlFor="auto-language">
+              <input
+                id="auto-language"
+                name="auto_language"
+                type="checkbox"
+                value="true"
+                defaultChecked={shop.auto_language !== false}
+              />
+              <span>Reply in the visitor’s language (still grounded in your pages)</span>
+            </label>
+          </div>
+          <div className="field">
+            <label htmlFor="starter-questions">Starter questions</label>
+            <textarea
+              id="starter-questions"
+              name="starter_questions"
+              value={starters}
+              onChange={(e) => setStarters(e.target.value)}
+              placeholder={"Do you ship to Canada?\nWhat are your opening hours?"}
+              maxLength={800}
+              rows={4}
             />
-            <span>
-              Abandoned-cart email (Shopify and WooCommerce): when a shopper who chatted and agreed to be contacted
-              leaves items in their cart, send them one helpful email 3 hours later, with their items and a link back.
-              Never after an order, never twice. Off by default.
-            </span>
-          </label>
-        </div>
-        <div className="field">
-          <label className="consent" htmlFor="remember-visitors">
-            <input
-              id="remember-visitors"
-              type="checkbox"
-              checked={rememberOn}
-              onChange={(e) => setRememberOn(e.target.checked)}
+            <p className="small muted">One question per line. Shown under the chat.</p>
+          </div>
+          <div className="field">
+            <label htmlFor="saved-replies">Saved replies (optional)</label>
+            <textarea
+              id="saved-replies"
+              name="saved_replies"
+              rows={4}
+              defaultValue={(shop.setup?.saved_replies || []).join("\n")}
+              placeholder={"Thanks for your message! We’ll get back to you within a day.\nYour order is on its way. You’ll get a tracking email shortly."}
+              aria-describedby="saved-replies-help"
             />
-            <span>
-              Remember returning visitors who say yes: after they look at products, the chat asks whether to remember
-              them on that device, and next time greets them with what they looked at. Stored only on their device.
-            </span>
-          </label>
-        </div>
-        <div className="field">
-          <label htmlFor="retention-days">Conversation retention (GDPR)</label>
-          <select
-            id="retention-days"
-            name="retention_days"
-            defaultValue={String(shop.setup?.retention_days ?? 0)}
-          >
-            <option value="0">Keep until deleted manually</option>
-            <option value="30">Auto-delete conversations older than 30 days</option>
-            <option value="90">Auto-delete conversations older than 90 days</option>
-            <option value="365">Auto-delete conversations older than 365 days</option>
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="allowed-domains">Allowed domains for the embed</label>
-          <textarea
-            id="allowed-domains"
-            name="allowed_domains"
-            defaultValue={shop.allowed_domains?.join("\n") || ""}
-            placeholder={"shop.example\nwww.shop.example"}
-            maxLength={1000}
-            rows={3}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="starter-questions">Starter questions</label>
-          <textarea
-            id="starter-questions"
-            name="starter_questions"
-            value={starters}
-            onChange={(e) => setStarters(e.target.value)}
-            placeholder={"Do you ship to Canada?\nWhat are your opening hours?"}
-            maxLength={800}
-            rows={4}
-          />
-          <p className="small muted">One question per line. Shown under the chat.</p>
-        </div>
-        <div className="field">
-          <label htmlFor="launcher-position">Launcher position</label>
-          <select
-            id="launcher-position"
-            name="launcher_position"
-            defaultValue={shop.launcher_position || "right"}
-          >
-            <option value="right">Bottom right</option>
-            <option value="left">Bottom left</option>
-          </select>
-        </div>
-        <div className="field">
-          <label className="consent" htmlFor="auto-language">
-            <input
-              id="auto-language"
-              name="auto_language"
-              type="checkbox"
-              value="true"
-              defaultChecked={shop.auto_language !== false}
-            />
-            <span>Reply in the visitor’s language (still grounded in your pages)</span>
-          </label>
-        </div>
-        <div className="field">
-          <label className="consent" htmlFor="show-powered">
-            <input
-              id="show-powered"
-              name="show_powered_by"
-              type="checkbox"
-              value="true"
-              defaultChecked={shop.show_powered_by !== false}
-            />
-            <span>Show the Powered by Welcly link (you can hide it on the paid plan)</span>
-          </label>
-        </div>
-        <div className="field catalog-refresh">
-          <p className="small muted">
-            Product prices come from the last crawl
-            {shop.catalog_fetched_at
-              ? ` (${new Date(shop.catalog_fetched_at).toLocaleDateString("en-GB", { timeZone: "UTC" })})`
-              : ""}
-            . They are never invented.
-          </p>
-          <button
-            className="btn secondary"
-            type="button"
-            disabled={refreshing}
-            onClick={async () => {
-              setRefreshing(true);
-              setError("");
-              try {
-                const response = await fetch(
-                  `/api/shops/${shop.slug}/catalog`,
-                  {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: "{}",
-                  },
-                );
-                const result = await response.json();
-                if (!response.ok) throw new Error(result.error);
-                setStatus(
-                  `Catalog refreshed · ${result.count} items from the site.`,
-                );
-                router.refresh();
-              } catch (e) {
-                setError(
-                  e instanceof Error ? e.message : "Catalog refresh failed.",
-                );
-              } finally {
-                setRefreshing(false);
+            <p id="saved-replies-help" className="small muted">
+              One per line, up to 20. They appear as buttons above the reply box in your inbox.
+            </p>
+          </div>
+        </section>
+        <section className="settings-group" aria-labelledby="settings-group-2">
+          <div className="settings-group-head">
+            <h2 id="settings-group-2">Look</h2>
+            <p className="small muted">Colour, font and logo, as visitors see them.</p>
+          </div>
+          <div className="field">
+            <label htmlFor="brand-color">Chatbot color</label>
+            <div className="color-picker-row">
+              <input
+                className="color-input"
+                id="brand-color"
+                name="brand_color"
+                type="color"
+                value={color}
+                onChange={(e) => setColor(e.target.value)}
+              />
+              <span className="small muted">
+                {color.toUpperCase()}, contrast {brandContrast.toFixed(1)}:1 (auto{" "}
+                {brandInk === "#FFFFFF" ? "white" : "ink"} text)
+              </span>
+            </div>
+          </div>
+          <div className="field">
+            <label htmlFor="widget-theme">Widget appearance</label>
+            <select
+              id="widget-theme"
+              name="widget_theme"
+              value={widgetTheme}
+              onChange={(e) =>
+                setWidgetTheme(e.target.value as "light" | "dark" | "auto")
               }
-            }}
-          >
-            {refreshing ? "Refreshing products…" : "Refresh products now"}
-          </button>
-        </div>
+            >
+              <option value="light">Light (porcelain and white)</option>
+              <option value="dark">Dark (deep navy ink)</option>
+              <option value="auto">Auto (follows visitor device)</option>
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="brand-font">Display font</label>
+            <input
+              id="brand-font"
+              name="brand_font"
+              value={font}
+              onChange={(e) => setFont(e.target.value)}
+              placeholder="Optional. Taken from your site when available"
+              maxLength={80}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="logo-url">Logo URL</label>
+            <input
+              id="logo-url"
+              name="logo_url"
+              value={logo}
+              onChange={(e) => setLogo(e.target.value)}
+              placeholder="https://…"
+              maxLength={2000}
+            />
+          </div>
+          <div className="field">
+            <label className="consent" htmlFor="brand-locked">
+              <input
+                id="brand-locked"
+                type="checkbox"
+                checked={locked}
+                onChange={(e) => setLocked(e.target.checked)}
+              />
+              <span>Keep my color, logo, and font (don’t overwrite on crawl)</span>
+            </label>
+          </div>
+          <div className="field">
+            <label htmlFor="launcher-position">Launcher position</label>
+            <select
+              id="launcher-position"
+              name="launcher_position"
+              defaultValue={shop.launcher_position || "right"}
+            >
+              <option value="right">Bottom right</option>
+              <option value="left">Bottom left</option>
+            </select>
+          </div>
+          <div className="field">
+            <label className="consent" htmlFor="show-powered">
+              <input
+                id="show-powered"
+                name="show_powered_by"
+                type="checkbox"
+                value="true"
+                defaultChecked={shop.show_powered_by !== false}
+              />
+              <span>Show the Powered by Welcly link (you can hide it on the paid plan)</span>
+            </label>
+          </div>
+        </section>
+        <section className="settings-group" aria-labelledby="settings-group-3">
+          <div className="settings-group-head">
+            <h2 id="settings-group-3">What it does for shoppers</h2>
+            <p className="small muted">Switch features on or off. Nothing here is turned on behind your back.</p>
+          </div>
+          <div className="field">
+            <label className="consent" htmlFor="paused">
+              <input
+                id="paused"
+                name="paused"
+                type="checkbox"
+                value="true"
+                defaultChecked={shop.paused === true}
+              />
+              <span>Pause the chatbot: it stops answering and only takes visitors’ emails</span>
+            </label>
+          </div>
+          <div className="field">
+            <label className="consent" htmlFor="leads-enabled">
+              <input
+                id="leads-enabled"
+                name="leads_enabled"
+                type="checkbox"
+                value="true"
+                defaultChecked={shop.leads_enabled !== false}
+              />
+              <span>Lead capture: let the chatbot ask for an email</span>
+            </label>
+          </div>
+          <div className="field">
+            <label className="consent" htmlFor="booking-enabled">
+              <input
+                id="booking-enabled"
+                name="booking_enabled"
+                type="checkbox"
+                value="true"
+                defaultChecked={shop.booking_enabled !== false}
+              />
+              <span>Booking: let the chatbot offer open times and visits</span>
+            </label>
+          </div>
+          <div className="field">
+            <input type="hidden" name="visits_enabled" value="false" />
+            <label className="consent" htmlFor="visits-enabled">
+              <input
+                id="visits-enabled"
+                name="visits_enabled"
+                type="checkbox"
+                value="true"
+                checked={visits}
+                onChange={(e) => setVisits(e.target.checked)}
+              />
+              <span>Let visitors request a visit</span>
+            </label>
+            <p className="small muted">
+              Welcly saves their email and a preferred time. It does not hold a
+              calendar or confirm the booking.
+            </p>
+          </div>
+          <div className="field">
+            <label className="consent" htmlFor="proactive-enabled">
+              <input
+                id="proactive-enabled"
+                name="proactive_enabled"
+                type="checkbox"
+                value="true"
+                checked={proactiveOn}
+                onChange={(e) => setProactiveOn(e.target.checked)}
+              />
+              <span>Offer help to visitors who may leave: one small, dismissible message per visit. It shows on product, cart, checkout and pricing pages; on a computer when the mouse heads for the tab bar; on a phone when the visitor swipes quickly back up the page; and when someone returns from another app or tab. Off by default.</span>
+            </label>
+            <input
+              id="proactive-message"
+              name="proactive_message"
+              type="text"
+              value={proactiveMsg}
+              onChange={(e) => setProactiveMsg(e.target.value)}
+              maxLength={160}
+              aria-label="Message on product pages"
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="leave-offer-code">Discount for shoppers about to leave (optional)</label>
+            <input
+              id="leave-offer-code"
+              name="leave_offer_code"
+              type="text"
+              defaultValue={shop.setup?.leave_offer_code || ""}
+              placeholder="STAY10"
+              pattern="[A-Za-z0-9_\-]{2,30}"
+              maxLength={30}
+              aria-describedby="leave-offer-help"
+            />
+            <label htmlFor="leave-offer-text" className="small">What it gives</label>
+            <input
+              id="leave-offer-text"
+              name="leave_offer_text"
+              type="text"
+              defaultValue={shop.setup?.leave_offer_text || ""}
+              placeholder="10% off your first order"
+              maxLength={80}
+            />
+            <p id="leave-offer-help" className="small muted">
+              Use a code you created in your shop. It shows once per visit, in a small message, when
+              a shopper looks about to leave. Leave the code empty to turn it off.
+            </p>
+          </div>
+          <div className="field">
+            <label className="consent" htmlFor="cart-followup">
+              <input
+                id="cart-followup"
+                type="checkbox"
+                checked={cartOn}
+                onChange={(e) => setCartOn(e.target.checked)}
+              />
+              <span>
+                Abandoned-cart email (Shopify and WooCommerce): when a shopper who chatted and agreed to be contacted
+                leaves items in their cart, send them one helpful email 3 hours later, with their items and a link back.
+                Never after an order, never twice. Off by default.
+              </span>
+            </label>
+          </div>
+          <div className="field">
+            <label htmlFor="shop-notice">Shop notice (optional)</label>
+            <input
+              id="shop-notice"
+              name="notice"
+              type="text"
+              defaultValue={shop.setup?.notice || ""}
+              placeholder="Closed 24 to 26 December. Orders placed then ship on 27 December."
+              maxLength={200}
+              aria-describedby="shop-notice-help"
+            />
+            <label htmlFor="shop-notice-until" className="small">Show until (optional)</label>
+            <input
+              id="shop-notice-until"
+              name="notice_until"
+              type="date"
+              defaultValue={shop.setup?.notice_until || ""}
+            />
+            <p id="shop-notice-help" className="small muted">
+              Shown at the top of the chat and added to answers about delivery, orders and opening
+              times. It disappears by itself after the date. Leave it empty to remove it.
+            </p>
+          </div>
+          <div className="field">
+            <label className="consent" htmlFor="remember-visitors">
+              <input
+                id="remember-visitors"
+                type="checkbox"
+                checked={rememberOn}
+                onChange={(e) => setRememberOn(e.target.checked)}
+              />
+              <span>
+                Remember returning visitors who say yes: after they look at products, the chat asks whether to remember
+                them on that device, and next time greets them with what they looked at. Stored only on their device.
+              </span>
+            </label>
+          </div>
+        </section>
+        <section className="settings-group" aria-labelledby="settings-group-4">
+          <div className="settings-group-head">
+            <h2 id="settings-group-4">Where messages go</h2>
+            <p className="small muted">Who hears about new emails, handoffs and problems.</p>
+          </div>
+          <div className="field">
+            <label htmlFor="notify-email">Send visitor emails to</label>
+            <input
+              id="notify-email"
+              name="notify_email"
+              type="email"
+              defaultValue={shop.notify_email || ""}
+              placeholder="you@your-shop.com"
+              maxLength={254}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="handoff-email">Human handoff email (optional)</label>
+            <input
+              id="handoff-email"
+              name="handoff_email"
+              type="email"
+              defaultValue={shop.setup?.handoff_email || ""}
+              placeholder="support@your-shop.com"
+              maxLength={254}
+            />
+            <p className="small muted">
+              Shared when a shopper asks to speak with a real person.
+            </p>
+          </div>
+          <div className="field">
+            <label htmlFor="handoff-phone">Human handoff phone (optional)</label>
+            <input
+              id="handoff-phone"
+              name="handoff_phone"
+              type="tel"
+              defaultValue={shop.setup?.handoff_phone || ""}
+              placeholder="+44 20 7946 0958"
+              maxLength={40}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="handoff-whatsapp">Human handoff WhatsApp link (optional)</label>
+            <input
+              id="handoff-whatsapp"
+              name="handoff_whatsapp"
+              type="url"
+              defaultValue={shop.setup?.handoff_whatsapp || ""}
+              placeholder="https://wa.me/442079460958"
+              maxLength={200}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="alert-url">Slack or Discord alerts (optional)</label>
+            <input
+              id="alert-url"
+              name="alert_url"
+              type="url"
+              defaultValue={shop.setup?.alert_url || ""}
+              placeholder="https://hooks.slack.com/services/…"
+              maxLength={300}
+              aria-describedby="alert-url-help"
+            />
+            <p id="alert-url-help" className="small muted">
+              Paste an incoming-webhook link from Slack or Discord. You get a message for each new
+              lead, booking and question the chatbot couldn’t answer.
+            </p>
+          </div>
+          <div className="field">
+            <label htmlFor="webhook-url">Webhook URL</label>
+            <input
+              id="webhook-url"
+              name="webhook_url"
+              type="url"
+              defaultValue={shop.webhook_url || ""}
+              placeholder="https://example.com/welcly"
+              maxLength={500}
+            />
+            {shop.api_key_prefix ? (
+              <p className="small muted">API key starts with {shop.api_key_prefix}</p>
+            ) : null}
+          </div>
+        </section>
+        <section className="settings-group" aria-labelledby="settings-group-5">
+          <div className="settings-group-head">
+            <h2 id="settings-group-5">Site and privacy</h2>
+            <p className="small muted">Which pages and websites the chatbot uses, and how long chats are kept.</p>
+          </div>
+          <div className="field">
+            <label htmlFor="excluded-paths">Pages the chatbot should skip</label>
+            <textarea
+              id="excluded-paths"
+              name="excluded_paths"
+              defaultValue={shop.excluded_paths?.join("\n") || ""}
+              placeholder={"/blogs\n/account"}
+              maxLength={1000}
+              rows={3}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="allowed-domains">Allowed domains for the embed</label>
+            <textarea
+              id="allowed-domains"
+              name="allowed_domains"
+              defaultValue={shop.allowed_domains?.join("\n") || ""}
+              placeholder={"shop.example\nwww.shop.example"}
+              maxLength={1000}
+              rows={3}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="retention-days">Conversation retention (GDPR)</label>
+            <select
+              id="retention-days"
+              name="retention_days"
+              defaultValue={String(shop.setup?.retention_days ?? 0)}
+            >
+              <option value="0">Keep until deleted manually</option>
+              <option value="30">Auto-delete conversations older than 30 days</option>
+              <option value="90">Auto-delete conversations older than 90 days</option>
+              <option value="365">Auto-delete conversations older than 365 days</option>
+            </select>
+          </div>
+          <div className="field catalog-refresh">
+            <p className="small muted">
+              Product prices come from the last crawl
+              {shop.catalog_fetched_at
+                ? ` (${new Date(shop.catalog_fetched_at).toLocaleDateString("en-GB", { timeZone: "UTC" })})`
+                : ""}
+              . They are never invented.
+            </p>
+            <button
+              className="btn secondary"
+              type="button"
+              disabled={refreshing}
+              onClick={async () => {
+                setRefreshing(true);
+                setError("");
+                try {
+                  const response = await fetch(
+                    `/api/shops/${shop.slug}/catalog`,
+                    {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: "{}",
+                    },
+                  );
+                  const result = await response.json();
+                  if (!response.ok) throw new Error(result.error);
+                  setStatus(
+                    `Products refreshed: ${result.count} from the site.`,
+                  );
+                  router.refresh();
+                } catch (e) {
+                  setError(
+                    e instanceof Error ? e.message : "Catalog refresh failed.",
+                  );
+                } finally {
+                  setRefreshing(false);
+                }
+              }}
+            >
+              {refreshing ? "Refreshing products…" : "Refresh products now"}
+            </button>
+          </div>
+        </section>
         <button className="btn" disabled={busy}>
           {busy ? "Saving…" : "Save changes"}
         </button>

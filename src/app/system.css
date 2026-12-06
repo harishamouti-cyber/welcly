@@ -2004,3 +2004,40 @@ body {
   outline: 2px solid var(--shop-color, var(--accent));
   outline-offset: 2px;
 }
+
+/* Contrast fixes from the axe scan (2026-12-06), tokens only. */
+/* Grey text on the warm stone sections needs a touch more ink to reach 4.5:1. */
+.ap-studio .ap-lede,
+html body .ap-window-bar span,
+html body .ap-plans > li .pf-avail:not(.is-now),
+html body .pf-avail:not(.is-now) {
+  color: color-mix(in srgb, var(--mute) 82%, var(--ink));
+}
+/* The blue "Create your chatbot" button carries light text, like every filled blue control. */
+.btn-h.is-brass {
+  color: var(--raised);
+}
+.btn-h.is-brass:hover {
+  color: var(--ink);
+}
+/* Chat header text sits on the shop's own colour at full strength, never faded. */
+.chat-panel .chat-header p {
+  opacity: 1;
+}
+.chat-panel .chat-header .checked-badge,
+.chat-panel .chat-header .checked-badge:hover {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent);
+}
+.chat-panel .chat-header .checked-badge:hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+/* The widget preview keeps light tokens; its caption sits on the dark Studio page. */
+.studio-app[data-theme="dark"] .embed-preview > .small.muted {
+  color: #9a9fa8;
+}
+/* The scroll-story captions became h2 (no level skipped after the page title); same look as before. */
+#main:not(.dashboard-main) .ap-caps h2 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}

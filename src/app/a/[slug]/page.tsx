@@ -59,9 +59,11 @@ export default async function PublicChatbot({
         />
       </main>
       {!embedded && (
-        <p className="public-disclaimer">
-          Answers from the shop’s website. A person is only an email away.
-        </p>
+        <footer>
+          <p className="public-disclaimer">
+            Answers from the shop’s website. A person is only an email away.
+          </p>
+        </footer>
       )}
     </div>
   );

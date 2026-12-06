@@ -60,17 +60,18 @@ export function BookingPanel({
             e.currentTarget.reset();
           }}
         >
-          <input name="name" required maxLength={80} placeholder="Service name" />
-          <input
-            name="duration_min"
-            type="number"
-            min={10}
-            max={480}
-            defaultValue={30}
-            required
-            aria-label="Duration in minutes"
-          />
-          <input name="price" maxLength={40} placeholder="Price (optional)" />
+          <label className="booking-field">
+            <span>Service</span>
+            <input name="name" required maxLength={80} placeholder="e.g. Haircut" />
+          </label>
+          <label className="booking-field">
+            <span>Minutes</span>
+            <input name="duration_min" type="number" min={10} max={480} defaultValue={30} required />
+          </label>
+          <label className="booking-field">
+            <span>Price (optional)</span>
+            <input name="price" maxLength={40} placeholder="e.g. £25" />
+          </label>
           <button className="btn secondary" type="submit">
             Add service
           </button>
@@ -78,8 +79,8 @@ export function BookingPanel({
         <ul className="plain-list">
           {services.map((service) => (
             <li key={service.id}>
-              {service.name} · {service.duration_min} min
-              {service.price ? ` · ${service.price}` : ""}
+              {service.name}, {service.duration_min} min
+              {service.price ? `, ${service.price}` : ""}
             </li>
           ))}
         </ul>
@@ -103,7 +104,9 @@ export function BookingPanel({
             );
           }}
         >
-          <select name="service_id" required defaultValue="" aria-label="Service">
+          <label className="booking-field">
+            <span>Service</span>
+          <select name="service_id" required defaultValue="">
             <option value="" disabled>
               Choose a service
             </option>
@@ -113,7 +116,11 @@ export function BookingPanel({
               </option>
             ))}
           </select>
-          <input name="starts_at" type="datetime-local" required />
+          </label>
+          <label className="booking-field">
+            <span>Date and time</span>
+            <input name="starts_at" type="datetime-local" required />
+          </label>
           <button className="btn secondary" type="submit" disabled={!services.length}>
             Add time
           </button>
@@ -154,15 +161,22 @@ export function BookingPanel({
             );
           }}
         >
-          <input
-            name="booking_link"
-            type="url"
-            defaultValue={bookingLink}
-            placeholder="https://cal.com/your-shop"
-          />
-          <input name="hours_open" defaultValue={hoursOpen} placeholder="09:00" pattern="\d{2}:\d{2}" />
-          <input name="hours_close" defaultValue={hoursClose} placeholder="18:00" pattern="\d{2}:\d{2}" />
-          <input name="hours_tz" defaultValue={hoursTz} placeholder="America/Toronto" />
+          <label className="booking-field">
+            <span>Calendar link (optional)</span>
+            <input name="booking_link" type="url" defaultValue={bookingLink} placeholder="https://cal.com/your-shop" />
+          </label>
+          <label className="booking-field">
+            <span>Opens</span>
+            <input name="hours_open" defaultValue={hoursOpen} placeholder="09:00" pattern="\d{2}:\d{2}" />
+          </label>
+          <label className="booking-field">
+            <span>Closes</span>
+            <input name="hours_close" defaultValue={hoursClose} placeholder="18:00" pattern="\d{2}:\d{2}" />
+          </label>
+          <label className="booking-field">
+            <span>Time zone</span>
+            <input name="hours_tz" defaultValue={hoursTz} placeholder="America/Toronto" />
+          </label>
           <button className="btn secondary" type="submit">
             Save booking settings
           </button>
