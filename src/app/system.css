@@ -1813,3 +1813,71 @@ body {
 .for-points li {
   line-height: 1.55;
 }
+
+/* Sign in / claim (v9): the same ink button as everywhere, a lighter card, and, when claiming,
+   the chatbot being kept shown by name. Tokens only. */
+.login-page .login-card {
+  border-radius: 16px;
+  background: var(--raised);
+  box-shadow: 0 1px 2px rgb(16 17 20 / 0.04), 0 12px 32px -18px rgb(16 17 20 / 0.18);
+}
+.login-page .login-card .btn {
+  border-radius: 10px;
+  width: 100%;
+  justify-content: center;
+}
+.login-page .claim-shop {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 10px 12px 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--raised);
+  box-shadow: 0 1px 2px rgb(16 17 20 / 0.04);
+  max-width: 100%;
+}
+.login-page .claim-shop-mark {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--paper);
+  font-weight: 600;
+}
+.login-page .claim-shop-text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+.login-page .claim-shop-text strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.login-page .claim-shop-text span {
+  font-size: 13px;
+  color: var(--mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.login-page .claim-shop-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--raised));
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line));
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 500;
+}

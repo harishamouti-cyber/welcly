@@ -1,0 +1,630 @@
+/* Studio v9 (2026-12-06): the same calm tool, finished to the last pixel.
+   Tokens only (WELCLY-DESIGN.md v17). Light and dark come from the tokens (data-theme).
+   Motion: colour, background and border changes only, 150ms, for hover and focus feedback. */
+
+.studio-app.studio-v9 {
+  --studio-radius: 16px;
+  --studio-shadow: 0 1px 2px rgb(16 17 20 / 0.04), 0 4px 12px -6px rgb(16 17 20 / 0.06);
+  --studio-hover: color-mix(in srgb, var(--ink) 5%, transparent);
+  --studio-rail-w: 400px;
+  --studio-head-h: 56px;
+}
+.studio-app.studio-v9 :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Top bar ---------- */
+.studio-app.studio-v9 .app-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  min-height: var(--studio-head-h);
+  height: var(--studio-head-h);
+  padding: 0 20px 0 24px;
+  background: color-mix(in srgb, var(--raised) 92%, transparent);
+  backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+}
+.studio-app.studio-v9 .app-header .ed-wordmark {
+  font-size: 1.2rem;
+  gap: 10px;
+}
+.studio-app.studio-v9 .app-header .ed-mark {
+  width: 28px;
+  height: 28px;
+}
+.studio-app.studio-v9 .app-header-right {
+  gap: 8px;
+}
+.studio-app.studio-v9 .studio-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--mute);
+  white-space: nowrap;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.studio-app.studio-v9 .studio-state-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--mute);
+}
+.studio-app.studio-v9 .studio-state.is-draft {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
+  background: color-mix(in srgb, var(--accent) 6%, var(--raised));
+}
+.studio-app.studio-v9 .studio-state.is-draft .studio-state-dot {
+  background: var(--accent);
+}
+.studio-app.studio-v9 .studio-state.is-live {
+  color: var(--ink);
+}
+.studio-app.studio-v9 .studio-state.is-live .studio-state-dot {
+  background: #1f8a4c;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #1f8a4c 20%, transparent);
+}
+.studio-app.studio-v9 .cmd-trigger {
+  height: 32px;
+  gap: 8px;
+  padding: 0 6px 0 10px;
+  background: var(--raised);
+  transition: border-color 0.15s ease-out, color 0.15s ease-out;
+}
+.studio-app.studio-v9 .cmd-trigger:hover {
+  color: var(--ink);
+}
+.studio-app.studio-v9 .studio-theme,
+.studio-app.studio-v9 .studio-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  color: var(--ink);
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
+}
+.studio-app.studio-v9 .studio-theme {
+  width: 32px;
+  padding: 0;
+}
+.studio-app.studio-v9 .studio-open {
+  gap: 6px;
+  padding: 0 10px 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.studio-app.studio-v9 :is(.studio-theme, .studio-open):hover {
+  background: var(--studio-hover);
+  border-color: color-mix(in srgb, var(--ink) 18%, var(--line));
+}
+
+/* ---------- Layout: menu, the work, and the live chatbot ---------- */
+.studio-app.studio-v9 .dashboard-layout {
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: calc(100dvh - var(--studio-head-h));
+}
+@media (min-width: 1241px) {
+  .studio-app.studio-v9 .dashboard-layout.has-rail {
+    position: relative;
+    grid-template-columns: 240px minmax(0, 1fr) var(--studio-rail-w);
+  }
+  /* The preview column keeps its surface all the way down, however long the page is. */
+  .studio-app.studio-v9 .dashboard-layout.has-rail::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: var(--studio-rail-w);
+    background: var(--raised);
+    border-left: 1px solid var(--line);
+    pointer-events: none;
+  }
+  .studio-app.studio-v9 .studio-rail {
+    position: sticky;
+    top: var(--studio-head-h);
+    z-index: 1;
+    height: calc(100dvh - var(--studio-head-h));
+    background: transparent;
+    border-left: 0;
+    padding: 20px 24px 24px;
+  }
+}
+.studio-app.studio-v9 .studio-rail-label {
+  font-size: 12.5px;
+}
+
+/* ---------- Side menu ---------- */
+@media (min-width: 901px) {
+  /* The menu's edge runs the full length of the page; the menu itself stays in view. */
+  .studio-app.studio-v9 .dashboard-layout {
+    position: relative;
+  }
+  .studio-app.studio-v9 .dashboard-layout::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 239px;
+    width: 1px;
+    background: var(--line);
+    pointer-events: none;
+  }
+  .studio-app.studio-v9 .dashboard-sidebar {
+    border-right: 0;
+  }
+}
+.studio-app.studio-v9 .dashboard-sidebar {
+  position: sticky;
+  top: var(--studio-head-h);
+  align-self: start;
+  height: calc(100dvh - var(--studio-head-h));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 16px 12px 16px;
+}
+.studio-app.studio-v9 .shop-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 8px;
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: var(--studio-shadow);
+  transition: border-color 0.15s ease-out;
+}
+.studio-app.studio-v9 .shop-switch:hover {
+  border-color: color-mix(in srgb, var(--ink) 20%, var(--line));
+}
+.studio-app.studio-v9 .shop-switch .shop-monogram {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.studio-app.studio-v9 .shop-switch-text {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.25;
+}
+.studio-app.studio-v9 .shop-switch-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.studio-app.studio-v9 .shop-switch-host {
+  font-size: 12px;
+  color: var(--mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.studio-app.studio-v9 .shop-switch-caret {
+  flex: none;
+  color: var(--mute);
+}
+.studio-app.studio-v9 .studio-group {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--mute);
+  padding: 0 10px;
+  margin: 20px 0 6px;
+}
+.studio-app.studio-v9 .dashboard-sidebar nav > div:first-child .studio-group {
+  margin-top: 16px;
+}
+.studio-app.studio-v9 .dashboard-sidebar nav a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 450;
+  color: var(--ink);
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+.studio-app.studio-v9 .dashboard-sidebar nav a::before {
+  content: none;
+}
+.studio-app.studio-v9 .dashboard-sidebar nav a .nav-icon {
+  flex: none;
+  color: var(--mute);
+  transition: color 0.15s ease-out;
+}
+.studio-app.studio-v9 .dashboard-sidebar nav a:hover {
+  background: var(--studio-hover);
+}
+.studio-app.studio-v9 .dashboard-sidebar nav a:hover .nav-icon {
+  color: var(--ink);
+}
+.studio-app.studio-v9 .dashboard-sidebar nav a[aria-current] {
+  background: var(--raised);
+  box-shadow: 0 0 0 1px var(--line), var(--studio-shadow);
+  font-weight: 550;
+}
+.studio-app.studio-v9 .dashboard-sidebar nav a[aria-current] .nav-icon {
+  color: var(--accent);
+}
+.studio-app.studio-v9 .nav-badge {
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.studio-app.studio-v9 .sidebar-foot {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 2px;
+}
+.studio-app.studio-v9 .sidebar-new {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 0.15s ease-out;
+}
+.studio-app.studio-v9 .sidebar-new svg {
+  color: var(--mute);
+}
+.studio-app.studio-v9 .sidebar-new:hover {
+  background: var(--studio-hover);
+}
+.studio-app.studio-v9 .sidebar-account {
+  display: flex;
+  gap: 4px;
+  padding: 4px 0 0;
+}
+.studio-app.studio-v9 .sidebar-account .sign-out {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mute);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+.studio-app.studio-v9 .sidebar-account .sign-out:hover {
+  background: var(--studio-hover);
+  color: var(--ink);
+}
+
+/* ---------- The work ---------- */
+.studio-app.studio-v9 .dashboard-main {
+  padding: 32px clamp(24px, 3.4vw, 56px) 96px;
+}
+.studio-app.studio-v9 .dashboard-main h1 {
+  font-size: clamp(2rem, 2.6vw, 2.4rem);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.studio-app.studio-v9 .studio-page-head,
+.studio-app.studio-v9 .dashboard-heading {
+  margin-bottom: 28px;
+}
+.studio-app.studio-v9 .studio-page-head p.muted,
+.studio-app.studio-v9 .dashboard-heading p {
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+
+/* Claim: the one thing a draft needs, said plainly, with the action beside it. */
+.studio-app.studio-v9 .claim-banner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+  padding: 16px 16px 16px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line));
+  border-left-width: 1px;
+  border-radius: var(--studio-radius);
+  background: color-mix(in srgb, var(--accent) 5%, var(--raised));
+  box-shadow: var(--studio-shadow);
+}
+.studio-app.studio-v9 .claim-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--raised));
+  color: var(--accent);
+}
+.studio-app.studio-v9 .claim-text p {
+  margin: 0;
+}
+.studio-app.studio-v9 .claim-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.studio-app.studio-v9 .claim-sub {
+  font-size: 13.5px;
+  color: var(--mute);
+}
+.studio-app.studio-v9 .claim-banner a.claim-cta {
+  text-decoration: none;
+  color: var(--raised);
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.studio-app.studio-v9[data-theme="dark"] .claim-banner a.claim-cta {
+  color: #0b0c0e;
+}
+
+/* Cards: one radius, one hairline, one soft lift. */
+.studio-app.studio-v9 :is(
+    .studio-card,
+    .setup,
+    .first-answers,
+    .studio-needs,
+    .studio-stats,
+    .knowledge-upload,
+    .page-list,
+    .resync-panel,
+    .billing-panel,
+    .install-check,
+    .knowledge-panel,
+    .tests-panel
+  ) {
+  border-radius: var(--studio-radius);
+}
+.studio-app.studio-v9 :is(.studio-card, .setup, .first-answers, .studio-needs, .studio-stats, .knowledge-upload) {
+  box-shadow: var(--studio-shadow);
+}
+.studio-app.studio-v9 :is(.studio-stat, .tests-score, .nav-badge, .studio-card h2 + p strong) {
+  font-variant-numeric: tabular-nums;
+}
+.studio-app.studio-v9 .studio-card-head h2,
+.studio-app.studio-v9 .studio-card h2 {
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Empty states teach what will appear, with a drawn icon, never "0". */
+.studio-app.studio-v9 .studio-empty {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 28px 24px;
+  border: 1px dashed color-mix(in srgb, var(--ink) 16%, var(--line));
+  border-radius: var(--studio-radius);
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+}
+.studio-app.studio-v9 .studio-empty-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  color: var(--mute);
+  margin-bottom: 4px;
+}
+.studio-app.studio-v9 .studio-empty h3 {
+  margin: 0;
+  font-family: var(--body);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.studio-app.studio-v9 .studio-empty p {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 14px;
+  color: var(--mute);
+}
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 1240px) {
+  .studio-app.studio-v9 .dashboard-layout.has-rail {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .studio-app.studio-v9 .dashboard-layout,
+  .studio-app.studio-v9 .dashboard-layout.has-rail {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 700px) {
+  .studio-app.studio-v9 .app-header {
+    padding: 0 12px 0 16px;
+  }
+  .studio-app.studio-v9 .studio-state {
+    max-width: 120px;
+    padding: 0 10px;
+  }
+  .studio-app.studio-v9 .dashboard-sidebar {
+    position: static;
+    height: auto;
+    overflow: visible;
+    padding: 12px 16px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .studio-app.studio-v9 .shop-switch {
+    margin-bottom: 10px;
+  }
+  .studio-app.studio-v9 .dashboard-sidebar nav a {
+    min-height: 36px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .studio-app.studio-v9 .dashboard-sidebar nav a[aria-current] {
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .studio-app.studio-v9 .sidebar-foot {
+    display: none;
+  }
+  .studio-app.studio-v9 .dashboard-main {
+    padding: 24px 16px 64px;
+  }
+  .studio-app.studio-v9 .claim-banner {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 14px;
+  }
+  .studio-app.studio-v9 .claim-banner a.claim-cta {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}
+@media (max-width: 420px) {
+  .studio-app.studio-v9 .studio-open {
+    width: 32px;
+    padding: 0;
+    font-size: 0;
+    gap: 0;
+  }
+}
+
+/* ---------- One heading rhythm and the data pages ---------- */
+.studio-app.studio-v9 .dashboard-main h2 {
+  font-family: var(--body);
+  font-weight: 600;
+  font-size: 1.2rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.studio-app.studio-v9 .dashboard-main :is(.studio-card, .knowledge-upload, .studio-needs, .setup) h2 {
+  font-size: 15.5px;
+  letter-spacing: -0.01em;
+}
+.studio-app.studio-v9 .dashboard-main section + section {
+  margin-top: 0;
+}
+
+/* "What Welcly did for you": four figures you can read at a glance. */
+.studio-app.studio-v9 .value-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 4px 0 8px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--line);
+}
+.studio-app.studio-v9 .value-list li {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 14px 16px;
+  background: var(--raised);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--mute);
+}
+.studio-app.studio-v9 .value-list li strong {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.studio-app.studio-v9 .billing-panel {
+  padding: 28px;
+  box-shadow: var(--studio-shadow);
+}
+.studio-app.studio-v9 .billing-panel h2 {
+  margin: 6px 0 0;
+  font-size: 1.75rem;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.studio-app.studio-v9 .billing-panel ul {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Leads: the automation guides read as quiet rows you open, not headlines. */
+.studio-app.studio-v9 .leads-export {
+  margin-top: 40px;
+}
+.studio-app.studio-v9 .leads-export details {
+  margin: 8px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+}
+.studio-app.studio-v9 .leads-export summary {
+  padding: 12px 16px;
+  font-size: 14.5px;
+  font-weight: 500;
+  border-radius: 12px;
+  transition: background-color 0.15s ease-out;
+}
+.studio-app.studio-v9 .leads-export summary:hover {
+  background: var(--studio-hover);
+}
+.studio-app.studio-v9 .leads-export summary::marker {
+  color: var(--mute);
+}
+.studio-app.studio-v9 .leads-export details[open] > :not(summary) {
+  margin-inline: 16px;
+}
+.studio-app.studio-v9 .leads-export details[open] {
+  padding-bottom: 12px;
+}
+@media (max-width: 520px) {
+  .studio-app.studio-v9 .value-list {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Moon, Sun } from "@phosphor-icons/react";
 
 type Theme = "light" | "dark";
 const KEY = "welcly-studio-theme";
@@ -31,6 +32,8 @@ export function StudioTheme() {
       type="button"
       className="studio-theme"
       aria-pressed={theme === "dark"}
+      aria-label="Dark mode"
+      title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       onClick={() => {
         setTheme(next);
         try {
@@ -40,7 +43,11 @@ export function StudioTheme() {
         }
       }}
     >
-      {theme === "dark" ? "Light mode" : "Dark mode"}
+      {theme === "dark" ? (
+        <Sun size={18} aria-hidden="true" />
+      ) : (
+        <Moon size={18} aria-hidden="true" />
+      )}
     </button>
   );
 }

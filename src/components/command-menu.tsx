@@ -1,4 +1,5 @@
 "use client";
+import { MagnifyingGlass } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -61,6 +62,7 @@ export function CommandMenu({ slug, botName }: { slug: string; botName: string }
   return (
     <>
       <button type="button" className="cmd-trigger" onClick={open} aria-keyshortcuts="Meta+K Control+K">
+        <MagnifyingGlass size={16} aria-hidden="true" />
         Jump to
         <kbd>⌘K</kbd>
       </button>

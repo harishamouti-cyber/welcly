@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Arrow } from "./brand";
-export function LoginForm({ next = "/dashboard" }: { next?: string }) {
+export function LoginForm({ next = "/dashboard", claimName }: { next?: string; claimName?: string }) {
   const [busy, setBusy] = useState(false),
     [sent, setSent] = useState(false),
     [error, setError] = useState("");
@@ -51,7 +51,7 @@ export function LoginForm({ next = "/dashboard" }: { next?: string }) {
         />
       </div>
       <button className="btn" disabled={busy}>
-        {busy ? "Sending your link…" : "Send me a sign-in link"}
+        {busy ? "Sending your link…" : claimName ? `Claim ${claimName}` : "Send me a sign-in link"}
         {!busy && <Arrow />}
       </button>
       {error && (

@@ -3,6 +3,7 @@ import { ownedShop } from "@/lib/dashboard";
 import { getLeads } from "@/lib/store";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { CopyBox } from "@/components/copy-box";
+import { EnvelopeSimpleOpen } from "@phosphor-icons/react/dist/ssr";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Leads",
@@ -24,11 +25,13 @@ export default async function Leads({
           Visitors who left an email or phone: after a missed answer, a
           booking, or when the shop was closed.
         </p>
-        <p>
-          <a className="btn secondary" href={`/api/shops/${slug}/leads/export`}>
-            Download CSV
-          </a>
-        </p>
+        {leads.length ? (
+          <p>
+            <a className="btn secondary" href={`/api/shops/${slug}/leads/export`}>
+              Download CSV
+            </a>
+          </p>
+        ) : null}
       </div>
       {leads.length ? (
         <div className="leads-list">
@@ -69,27 +72,14 @@ export default async function Leads({
           ))}
         </div>
       ) : (
-        <div className="empty-state">
-          <svg
-            width="48"
-            height="48"
-            viewBox="0 0 24 24"
-            fill="none"
-            aria-hidden="true"
-          >
-            <rect
-              x="3"
-              y="5"
-              width="18"
-              height="14"
-              rx="2"
-              stroke="currentColor"
-            />
-            <path d="m3 6 9 7 9-7" stroke="currentColor" />
-          </svg>
-          <h2>A quiet inbox, for now.</h2>
+        <div className="studio-empty">
+          <span className="studio-empty-icon" aria-hidden="true">
+            <EnvelopeSimpleOpen size={22} />
+          </span>
+          <h3>A quiet inbox, for now.</h3>
           <p>
-            When a visitor leaves their email, you’ll find their question here.
+            When a visitor leaves their email, after a missed answer, a booking or while the shop is
+            closed, you’ll find them here with their question.
           </p>
         </div>
       )}
