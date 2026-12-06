@@ -74,3 +74,24 @@ test("alert keys group the same error on the same page", () => {
     errorKey({ source: "browser", message: "x is undefined", path: "/a" }),
   );
 });
+
+test("an ntfy topic gets the alert as plain text with a title", async () => {
+  const { sendOpsAlert } = await import("../src/lib/log");
+  const keep = process.env.OPS_ALERT_WEBHOOK_URL;
+  let got: { body: string; headers: Record<string, string> } | null = null;
+  const fake = (async (_url: string, init?: RequestInit) => {
+    got = { body: String(init?.body), headers: init?.headers as Record<string, string> };
+    return new Response(null, { status: 200 });
+  }) as typeof fetch;
+  try {
+    process.env.OPS_ALERT_WEBHOOK_URL = "https://ntfy.sh/welcly-test-topic";
+    resetOpsAlertThrottle();
+    assert.equal(await sendOpsAlert("ntfy-test", "Database unreachable", undefined, fake), true);
+    assert.equal(got!.body, "[Welcly Alert] Database unreachable");
+    assert.equal(got!.headers.Title, "Welcly alert");
+  } finally {
+    if (keep === undefined) delete process.env.OPS_ALERT_WEBHOOK_URL;
+    else process.env.OPS_ALERT_WEBHOOK_URL = keep;
+    resetOpsAlertThrottle();
+  }
+});

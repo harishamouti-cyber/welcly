@@ -18,7 +18,7 @@ const alertTimes = (g.__welclyAlertTimes ||= new Map<string, number>());
 
 /**
  * Throttled operational alert (at most once per 10 min per key), sent to every configured place:
- * OPS_ALERT_WEBHOOK_URL (Slack or Discord webhook) and OPS_ALERT_EMAIL (by Resend).
+ * OPS_ALERT_WEBHOOK_URL (Slack or Discord webhook, or an ntfy.sh topic) and OPS_ALERT_EMAIL (by Resend).
  * Never sends secrets or visitor PII. Always logged, so it is visible in Vercel logs too.
  */
 export async function sendOpsAlert(
@@ -45,13 +45,18 @@ export async function sendOpsAlert(
     : "";
   const message = meta ? `[Welcly Alert] ${summary} (${meta})` : `[Welcly Alert] ${summary}`;
   const sends: Promise<boolean>[] = [];
+  // ntfy (ntfy.sh/<topic>, free, no account, push to a phone) takes plain text; Slack and
+  // Discord take JSON.
+  const ntfy = canHook && /^https:\/\/(?:[^/]*\.)?ntfy\.sh\//i.test(url!);
   if (canHook)
     sends.push(
       fetchImpl(url!, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: ntfy
+          ? { "Content-Type": "text/plain; charset=utf-8", Title: "Welcly alert", Tags: "warning", Priority: "high" }
+          : { "Content-Type": "application/json" },
         // Send both `text` (Slack) and `content` (Discord) so either webhook accepts it.
-        body: JSON.stringify({ text: message, content: message }),
+        body: ntfy ? message : JSON.stringify({ text: message, content: message }),
         signal: AbortSignal.timeout(5000),
       }).then((r) => r.ok, () => false),
     );
