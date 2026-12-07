@@ -21,10 +21,10 @@ test("one-click Shopify discount apply: builds valid /discount/<CODE>?redirect=/
   assert.equal(shopifyDiscountUrl("bad code!", "ceramic-mugs.example"), null);
   assert.equal(shopifyDiscountUrl("STAY10", "javascript:alert(1)"), null);
   assert.equal(shopifyDiscountUrl("STAY10", ""), null);
-  // Existing leaveOffer copy stays truthful and unchanged.
+  // Existing leaveOffer copy stays truthful and clear.
   assert.equal(
     leaveOffer({ leave_offer_code: "STAY10", leave_offer_text: "10% off" }),
-    "Before you go: 10% off with code STAY10 at checkout.",
+    "Before you go: 10% off. Code from the shop: STAY10",
   );
 });
 

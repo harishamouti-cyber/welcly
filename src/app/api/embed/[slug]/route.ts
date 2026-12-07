@@ -1,4 +1,4 @@
-import { leaveOffer, leaveOfferCode, shopifyDiscountUrl } from "@/lib/offer";
+import { leaveOfferConfig, shopifyDiscountUrl } from "@/lib/offer";
 import { getShop } from "@/lib/store";
 import { appUrl } from "@/lib/config";
 import { shopOrigins } from "@/lib/security";
@@ -20,10 +20,14 @@ type CachedEmbedShop = {
   launcher_position: string;
   show_powered_by: boolean;
   greeting: string | null;
+  paused: boolean;
   proactive_enabled: boolean;
   proactive_message: string;
   leave_offer: string | null;
   leave_offer_code: string | null;
+  leave_offer_trigger: "leaving" | "idle" | "cart";
+  leave_offer_pages: "all" | "products";
+  leave_offer_allow_checkout: boolean;
   is_shopify: boolean;
   shopify_domain: string | null;
   site_url: string;
@@ -42,7 +46,7 @@ export async function GET(
     async () => {
       const shop = await getShop(slug);
       if (!shop) return null;
-      const offerCode = leaveOfferCode(shop.setup);
+      const offer = shop.paused ? null : leaveOfferConfig(shop.setup);
       const isShopify = Boolean(
         shop.shopify_domain ||
           shop.catalog?.some(
@@ -61,12 +65,16 @@ export async function GET(
         launcher_position: shop.launcher_position || "right",
         show_powered_by: isPro(shop) ? shop.show_powered_by !== false : true,
         greeting: shop.greeting || null,
-        proactive_enabled: shop.setup?.proactive_enabled === true,
+        paused: shop.paused === true,
+        proactive_enabled: !shop.paused && shop.setup?.proactive_enabled === true,
         proactive_message:
           shop.setup?.proactive_message ||
           "Questions about sizing or shipping for this item?",
-        leave_offer: leaveOffer(shop.setup),
-        leave_offer_code: offerCode,
+        leave_offer: offer?.text || null,
+        leave_offer_code: offer?.code || null,
+        leave_offer_trigger: offer?.trigger || "leaving",
+        leave_offer_pages: offer?.pages || "all",
+        leave_offer_allow_checkout: offer?.allowCheckout === true,
         is_shopify: isShopify,
         shopify_domain: shop.shopify_domain || null,
         site_url: shop.site_url,
@@ -113,10 +121,14 @@ export async function GET(
     launcher_position: cached.launcher_position,
     show_powered_by: cached.show_powered_by,
     greeting: cached.greeting,
+    paused: cached.paused,
     proactive_enabled: cached.proactive_enabled,
     leave_offer: cached.leave_offer,
     leave_offer_code: cached.leave_offer_code,
     leave_offer_apply_url: applyUrl,
+    leave_offer_trigger: cached.leave_offer_trigger,
+    leave_offer_pages: cached.leave_offer_pages,
+    leave_offer_allow_checkout: cached.leave_offer_allow_checkout,
     proactive_message: cached.proactive_message,
   });
 

@@ -24,6 +24,7 @@ import { appUrl } from "@/lib/config";
 import { daysAgoIso, groupPages, summarizeLearned } from "@/lib/page-kinds";
 import { formatRevenue, lastMonthSales } from "@/lib/revenue";
 import { getShopMetrics } from "@/lib/metrics";
+import { offerStatsSummary } from "@/lib/offer";
 import { PLAN_LIMITS } from "@/lib/plans";
 import { changeLabel, weekCompare } from "@/lib/insights";
 import { cookies } from "next/headers";
@@ -407,6 +408,23 @@ export default async function StudioHome({
             })()}
           </div>
         </div>
+        {(() => {
+          const combinedOffer = offerStatsSummary({
+            ...shop.setup,
+            offer_shown:
+              (shop.setup?.offer_shown || 0) +
+              (shopMetrics.offer_shown?.count || 0),
+            offer_clicked:
+              (shop.setup?.offer_clicked || 0) +
+              (shopMetrics.offer_clicked?.count || 0),
+            offer_copied:
+              (shop.setup?.offer_copied || 0) +
+              (shopMetrics.offer_copied?.count || 0),
+          });
+          return combinedOffer ? (
+            <p className="small muted">Leaving offer: {combinedOffer}</p>
+          ) : null;
+        })()}
         {convStats.top.length ? (
           <ul className="studio-leads">
             {convStats.top.slice(0, 4).map((item) => (

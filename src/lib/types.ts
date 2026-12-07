@@ -135,6 +135,16 @@ export type SetupState = {
   leave_offer_code?: string;
   /** What the code gives, e.g. "10% off your first order". */
   leave_offer_text?: string;
+  /** When to show the offer: when leaving (default), after 30s idle, or on the cart page. */
+  leave_offer_trigger?: "leaving" | "idle" | "cart";
+  /** Which pages can show the offer: all pages (default) or product pages only. */
+  leave_offer_pages?: "all" | "products";
+  /** Allow showing the offer on checkout or thank-you pages (off by default). */
+  leave_offer_allow_checkout?: boolean;
+  /** Lightweight PII-free offer nudge counters. */
+  offer_shown?: number;
+  offer_clicked?: number;
+  offer_copied?: number;
   /** Short owner notice (holiday closure, shipping delay) shown in the chat and added to delivery answers. */
   notice?: string;
   /** Last day the notice shows (YYYY-MM-DD). No date: until the owner clears it. */

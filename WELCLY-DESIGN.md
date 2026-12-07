@@ -4,6 +4,10 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## v19.5 About-to-leave offer settings and nudge copy button (2026-12-07)
+- Settings ("What it does for shoppers"): added "When to show it" (leaving / idle 30 s / on cart page), "Which pages" (all / product pages only), an opt-in checkbox for checkout and thank-you pages, and a plain-English offer stats line ("Shown N times, code copied M times."). Same summary also appears on Studio Home once views are recorded.
+- Widget nudge (`embed.js` via `src/lib/nudge.ts`): added a compact ink "Copy code" button (radius 8, "Copied" feedback) beside the honest "Code from the shop: X" message, with Escape dismiss and reduced-motion support.
+
 ## v19.4 Found by AI MCP usage count (2026-12-07)
 - Added a plain-English weekly MCP request line ("AI assistants asked your shop N times this week.") inside the MCP card on Studio Found by AI (`/dashboard/[slug]/ai`), showing a calm empty line instead of a bare "0" when no requests have arrived yet.
 
