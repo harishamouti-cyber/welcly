@@ -1,40 +1,28 @@
 import type { Metadata } from "next";
+import { CheckCircle, Circle } from "@phosphor-icons/react/dist/ssr";
 import { ownedShop } from "@/lib/dashboard";
 import { getPages } from "@/lib/store";
 import { appUrl } from "@/lib/config";
-import { fetchShopApi } from "@/lib/crawler";
 import { visibilityChecks } from "@/lib/ai-visibility";
+import { probeAiSignals } from "@/lib/ai-visibility-probe";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { CopyBox } from "@/components/copy-box";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Found by AI", robots: { index: false, follow: false } };
 
-async function readText(url: URL) {
-  try {
-    const res = await fetchShopApi(url, { timeoutMs: 4000, headers: { accept: "text/plain" } });
-    if (!res.ok) return null;
-    return (await res.text()).slice(0, 50_000);
-  } catch {
-    return null;
-  }
-}
-
-/** "Can ChatGPT find your shop?": readiness score and the hosted llms.txt and product feed. */
+/** "Can ChatGPT find your shop?": verifiable readiness checks, hosted feeds and MCP server. */
 export default async function AiVisibilityPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const shop = await ownedShop(slug, "/ai");
   const origin = new URL(shop.site_url).origin.replace(/^http:/, "https:");
-  const [pages, robots, llms] = await Promise.all([
-    getPages(shop.id),
-    readText(new URL("/robots.txt", origin)),
-    readText(new URL("/llms.txt", origin)),
-  ]);
-  const { score, checks } = visibilityChecks({
-    catalog: shop.catalog || [],
+  const pages = await getPages(shop.id);
+  const catalog = shop.catalog || [];
+  const signals = await probeAiSignals(origin, catalog, pages);
+  const { passed, total, checks } = visibilityChecks({
+    catalog,
     pages,
-    robots,
-    hasLlmsTxt: Boolean(llms && /^#\s/m.test(llms)),
+    ...signals,
   });
   const base = `${appUrl.replace(/\/$/, "")}/api/shops/${shop.slug}`;
   return (
@@ -43,18 +31,24 @@ export default async function AiVisibilityPage({ params }: { params: Promise<{ s
         <h1>Can ChatGPT find your shop?</h1>
         <p>
           More shoppers now ask ChatGPT, Google and other assistants what to buy. This checks
-          whether they can read your shop, and gives you two files that describe it for them.
+          whether they can read your shop, and keeps your product feeds and summary up to date.
         </p>
       </div>
       <section className="studio-card" aria-labelledby="score-title">
         <h2 id="score-title">
-          Readiness: <span className="studio-stat">{score}</span>
-          <span className="small muted"> / 100</span>
+          Readiness: <span className="studio-stat">{passed}</span>
+          <span className="small muted"> of {total} checks passed</span>
         </h2>
         <ul className="ai-checks">
           {checks.map((c) => (
             <li key={c.id} className={c.ok ? "is-ok" : "is-todo"}>
-              <span aria-hidden="true">{c.ok ? "✓" : "○"}</span>{" "}
+              <span aria-hidden="true">
+                {c.ok ? (
+                  <CheckCircle size={18} weight="fill" />
+                ) : (
+                  <Circle size={18} weight="regular" />
+                )}
+              </span>{" "}
               <span>
                 <strong>{c.label}</strong>
                 <span className="sr-only">{c.ok ? " (done)" : " (to do)"}</span>
@@ -72,11 +66,14 @@ export default async function AiVisibilityPage({ params }: { params: Promise<{ s
         </p>
         <p className="small">llms.txt: a short summary of your shop, policies and products</p>
         <CopyBox text={`${base}/llms`} openHref={`${base}/llms`} />
-        <p className="small">Product feed: each product’s title, price, photo, link and stock</p>
+        <p className="small">Product feed (JSON): for ChatGPT and AI shopping tools</p>
         <CopyBox text={`${base}/feed`} openHref={`${base}/feed`} />
+        <p className="small">Product feed (XML): Google Merchant Center RSS format</p>
+        <CopyBox text={`${base}/feed.xml`} openHref={`${base}/feed.xml`} />
         <p className="small muted">
-          To use the llms.txt, open it, save it, and upload it to your website’s main folder as
-          llms.txt. The product feed link can be given to shopping programmes that ask for one.
+          To use llms.txt, open it, save it, and upload it to your website’s main folder as
+          /llms.txt. Products missing a price, currency, photo or stock status are left out of the
+          feeds rather than guessed.
         </p>
       </section>
       <section className="studio-card" aria-labelledby="mcp-title">

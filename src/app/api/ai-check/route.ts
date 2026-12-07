@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { body, failure, HttpError, limited, sameOrigin } from "@/lib/security";
-import { fetchShopApi, normalizeSite } from "@/lib/crawler";
+import { normalizeSite } from "@/lib/crawler";
 import { visibilityChecks } from "@/lib/ai-visibility";
+import { probeAiSignals } from "@/lib/ai-visibility-probe";
 import { recentResults } from "@/lib/recent";
 import type { SourcePage } from "@/lib/types";
 
@@ -12,25 +13,18 @@ type Report = {
   site_url: string;
   name: string;
   score: number;
+  passed: number;
+  total: number;
   checks: ReturnType<typeof visibilityChecks>["checks"];
 };
 
 /** The same site checked again within 10 minutes answers at once. */
 const recent = recentResults<Report>(10 * 60_000);
 
-async function readText(url: URL) {
-  try {
-    const res = await fetchShopApi(url, { timeoutMs: 4000, headers: { accept: "text/plain" } });
-    if (!res.ok) return null;
-    return (await res.text()).slice(0, 50_000);
-  } catch {
-    return null;
-  }
-}
-
 /**
  * The free public "Can ChatGPT find your shop?" check. Reads the home page, the product feed and
- * the links it finds in one quick pass (nothing stored), plus robots.txt and llms.txt, all at once.
+ * the links it finds in one quick pass (nothing stored), plus robots.txt, sitemap.xml, llms.txt
+ * and Product JSON-LD.
  */
 export async function POST(req: Request) {
   try {
@@ -52,16 +46,12 @@ export async function POST(req: Request) {
 
 async function check(site: URL, origin: string): Promise<Report> {
   const { seedCrawl } = await import("@/lib/crawl/runner");
-  const [seeded, robots, llms] = await Promise.all([
-    seedCrawl(site.href, "ai-check", []).catch((error: unknown) => {
-      throw new HttpError(
-        422,
-        error instanceof Error ? error.message : "We could not read that website.",
-      );
-    }),
-    readText(new URL("/robots.txt", origin)),
-    readText(new URL("/llms.txt", origin)),
-  ]);
+  const seeded = await seedCrawl(site.href, "ai-check", []).catch((error: unknown) => {
+    throw new HttpError(
+      422,
+      error instanceof Error ? error.message : "We could not read that website.",
+    );
+  });
   // Links found but not read yet still show which policy pages exist (by address).
   const linked: SourcePage[] = seeded.queue.map((u) => ({
     id: u,
@@ -71,11 +61,13 @@ async function check(site: URL, origin: string): Promise<Report> {
     text: "",
     fetched_at: "",
   }));
-  const { score, checks } = visibilityChecks({
-    catalog: seeded.catalog || [],
-    pages: [...seeded.pages, ...linked],
-    robots,
-    hasLlmsTxt: Boolean(llms && /^#\s/m.test(llms)),
+  const allPages = [...seeded.pages, ...linked];
+  const catalog = seeded.catalog || [];
+  const signals = await probeAiSignals(origin, catalog, allPages);
+  const { score, passed, total, checks } = visibilityChecks({
+    catalog,
+    pages: allPages,
+    ...signals,
   });
-  return { site_url: seeded.url, name: seeded.name, score, checks };
+  return { site_url: seeded.url, name: seeded.name, score, passed, total, checks };
 }

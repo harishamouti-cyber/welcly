@@ -29,6 +29,12 @@ export type CatalogItem = {
   cart_url?: string | null;
   /** Every option a shopper can pick (Shopify variants), so the card can add the right one. */
   variants?: CatalogVariant[] | null;
+  /** Brand/vendor name when explicitly published by the store (Shopify vendor, JSON-LD brand). */
+  brand?: string | null;
+  /** ISO 4217 currency code (e.g. "USD", "GBP") when explicitly detected from store data. */
+  currency?: string | null;
+  /** True when extracted from Schema.org Product / ProductGroup JSON-LD on the product page. */
+  structured?: boolean;
 };
 
 export type CatalogVariant = {

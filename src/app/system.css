@@ -1510,7 +1510,17 @@ body {
 }
 .ai-checks li {
   display: flex;
+  align-items: flex-start;
   gap: 8px;
+}
+.ai-checks li > span:first-child {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 2px;
+}
+.ai-checks .is-ok > span:first-child {
+  color: var(--accent);
 }
 .ai-checks .is-todo > span:first-child {
   color: var(--mute);
