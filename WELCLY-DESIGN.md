@@ -4,6 +4,9 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## v19.4 Found by AI MCP usage count (2026-12-07)
+- Added a plain-English weekly MCP request line ("AI assistants asked your shop N times this week.") inside the MCP card on Studio Found by AI (`/dashboard/[slug]/ai`), showing a calm empty line instead of a bare "0" when no requests have arrived yet.
+
 ## v19.3 Found by AI readiness and feeds (2026-12-07)
 - Studio Found by AI (`/dashboard/[slug]/ai`) and the public check tool now show real check counts (`N of 9 checks passed`, no arbitrary point weights), using Phosphor `CheckCircle` (fill, accent) and `Circle` (regular, mute) icons in Studio.
 - Added the Google Merchant Center RSS XML feed link (`/api/shops/<slug>/feed.xml`) under "Files Welcly keeps up to date for you" using the existing `CopyBox` pattern.

@@ -5,6 +5,8 @@ import { getPages } from "@/lib/store";
 import { appUrl } from "@/lib/config";
 import { visibilityChecks } from "@/lib/ai-visibility";
 import { probeAiSignals } from "@/lib/ai-visibility-probe";
+import { mcpCallsThisWeek } from "@/lib/mcp";
+import { getShopMetrics } from "@/lib/metrics";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { CopyBox } from "@/components/copy-box";
 
@@ -16,7 +18,10 @@ export default async function AiVisibilityPage({ params }: { params: Promise<{ s
   const { slug } = await params;
   const shop = await ownedShop(slug, "/ai");
   const origin = new URL(shop.site_url).origin.replace(/^http:/, "https:");
-  const pages = await getPages(shop.id);
+  const [pages, weekMetrics] = await Promise.all([
+    getPages(shop.id),
+    getShopMetrics(shop.id, { days: 7 }),
+  ]);
   const catalog = shop.catalog || [];
   const signals = await probeAiSignals(origin, catalog, pages);
   const { passed, total, checks } = visibilityChecks({
@@ -25,6 +30,7 @@ export default async function AiVisibilityPage({ params }: { params: Promise<{ s
     ...signals,
   });
   const base = `${appUrl.replace(/\/$/, "")}/api/shops/${shop.slug}`;
+  const mcpWeek = mcpCallsThisWeek(shop.setup) + (weekMetrics.mcp_call?.count || 0);
   return (
     <DashboardShell shop={shop} active="/ai">
       <div className="dashboard-heading">
@@ -78,6 +84,11 @@ export default async function AiVisibilityPage({ params }: { params: Promise<{ s
       </section>
       <section className="studio-card" aria-labelledby="mcp-title">
         <h2 id="mcp-title">Let ChatGPT and Claude ask your shop</h2>
+        <p className="small">
+          {mcpWeek > 0
+            ? `AI assistants asked your shop ${mcpWeek.toLocaleString("en-GB")} ${mcpWeek === 1 ? "time" : "times"} this week.`
+            : "No AI assistant requests recorded this week yet."}
+        </p>
         <p className="small muted">
           AI assistants can connect to this address and ask your shop questions, or search your
           products, for the people using them. Answers come only from your pages, with the page

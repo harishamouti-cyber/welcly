@@ -141,6 +141,10 @@ export type SetupState = {
   notice_until?: string;
   /** Per-URL HTTP cache / sitemap validators for incremental crawls (capped at 500 entries). */
   page_meta?: Record<string, PageCrawlMeta>;
+  /** MCP tool call counts (no visitor PII): total, per tool, and per UTC day (last 14 days). */
+  mcp_calls_total?: number;
+  mcp_calls_by_tool?: Record<string, number>;
+  mcp_calls_by_day?: Record<string, number>;
 };
 export type PageCrawlMeta = {
   etag?: string;
