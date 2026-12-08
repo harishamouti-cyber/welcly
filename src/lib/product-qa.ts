@@ -142,6 +142,44 @@ export async function listProductQa(shopId: string): Promise<ProductQa[]> {
   return memory.filter((r) => r.shop_id === shopId);
 }
 
+/** Builds valid Schema.org FAQPage JSON-LD for approved product Q&A items, or null when empty. */
+export function buildFaqJsonLd(
+  items: Array<Pick<ProductQa, "question" | "answer">>,
+): {
+  "@context": "https://schema.org";
+  "@type": "FAQPage";
+  mainEntity: Array<{
+    "@type": "Question";
+    name: string;
+    acceptedAnswer: { "@type": "Answer"; text: string };
+  }>;
+} | null {
+  const clean = items
+    .map((i) => ({
+      question: redact(i.question).trim(),
+      answer: redact(i.answer).trim(),
+    }))
+    .filter((i) => i.question.length > 0 && i.answer.length > 0);
+  if (!clean.length) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: clean.map((i) => ({
+      "@type": "Question",
+      name: i.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: i.answer,
+      },
+    })),
+  };
+}
+
+/** Safe JSON-LD serialization that prevents </script> breakout inside HTML script tags. */
+export function serializeJsonLdSafe(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
 /** Approve, hide or edit the answer (owner only; checked by the route). */
 export async function updateProductQa(shopId: string, id: string, patch: { status?: ProductQa["status"]; answer?: string }) {
   const clean = { ...patch, ...(patch.answer !== undefined ? { answer: redact(patch.answer).slice(0, 600) } : {}) };
