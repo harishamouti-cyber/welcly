@@ -8,6 +8,7 @@ import { deliveryWindow, findSize } from "./fit-and-delivery";
 import { liveStockAnswer } from "./stock";
 import { activeNotice, withNotice } from "./notice";
 import { giftFinder, relatedItems } from "./selling";
+import { cartRescueChatAnswer, type LiveCartInput } from "./cart-rescue";
 import { fetchShopApi } from "./crawler";
 import { allowModelCall, modelKilled } from "./spend";
 import { detectMisuse, stripInstructions } from "./untrusted";
@@ -1103,6 +1104,8 @@ export type AnswerOpts = {
   onDelta?: (text: string) => void;
   /** The catalog product a shopper's photo matched (see photo.ts). */
   photoProduct?: CatalogItem | null;
+  /** Optional live cart summary from Shopify / WooCommerce for deterministic Cart Rescue upsells. */
+  cart?: LiveCartInput | null;
 };
 
 /** "Do you have this?", "how much is it?": a photo question the product list answers by itself. */
@@ -1585,6 +1588,20 @@ async function answerFromSite(
       ...(stock.outOfStock && leadsOn
         ? { prompt: "email" as const, ask_contact: true, restock: { url: stock.item.url, title: stock.item.title } }
         : {}),
+    });
+
+  // Free-shipping Cart Rescue: deterministic gap math + real in-stock add-on cards from live cart.
+  const rescue = cartRescueChatAnswer(question, pages, shop.catalog || [], opts?.cart);
+  if (rescue)
+    return finish({
+      content: rescue.content,
+      sources: [
+        rescue.source,
+        ...rescue.items.map((c) => ({ title: c.title, url: c.url, quote: [c.title, c.price].filter(Boolean).join(" · ") })),
+      ],
+      unknown: false,
+      ...(rescue.items.length ? { cards: rescue.items } : {}),
+      confidence: 0.94,
     });
 
   // Gift finder: who is it for, then budget, then three real products.

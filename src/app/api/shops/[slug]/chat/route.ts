@@ -96,6 +96,13 @@ async function handleMessage(
         lang: z.string().trim().max(16).optional(),
         page_url: z.string().trim().max(2000).optional(),
         photo_id: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+        cart: z
+          .object({
+            total: z.number().finite().min(0).max(100_000_000),
+            currency: z.string().trim().regex(/^[A-Za-z]{3}$/).optional().nullable(),
+            items: z.array(z.string().trim().max(160)).max(50).optional(),
+          })
+          .optional(),
       }),
     ),
   ]);
@@ -230,6 +237,7 @@ async function handleMessage(
         pageUrl: data.page_url,
         onDelta: hooks.onDelta,
         photoProduct: photoMatch?.product ?? null,
+        cart: data.cart ?? null,
       }),
     ),
     conversationPromise,

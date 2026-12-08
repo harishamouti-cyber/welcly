@@ -35,6 +35,8 @@ type Message = {
   photo?: string;
   /** "Welcome back" greeting from this device's memory (with a Forget me link). */
   welcome_back?: boolean;
+  /** Deterministic free-shipping Cart Rescue upsell card. */
+  cart_rescue?: boolean;
 };
 
 /** Returning visitors: kept only in this browser, only after the visitor said yes. */
@@ -137,6 +139,11 @@ export function ChatPanel({
     // Ask once per visit whether to remember what they looked at (returning visitors).
     [rememberAsk, setRememberAsk] = useState(false),
     [pageUrl, setPageUrl] = useState<string | undefined>(undefined),
+    [liveCart, setLiveCart] = useState<{
+      total: number;
+      currency?: string | null;
+      items?: string[];
+    } | null>(null),
     [orderOpen, setOrderOpen] = useState(false),
     [orderBusy, setOrderBusy] = useState(false),
     [feedbackGiven, setFeedbackGiven] = useState<Record<string, "up" | "down">>(
@@ -145,8 +152,26 @@ export function ChatPanel({
   useEffect(() => {
     if (typeof window === "undefined") return;
     const onMsg = (ev: MessageEvent) => {
-      if (ev.data && typeof ev.data === "object" && ev.data.welclyPageUrl) {
+      if (!ev.data || typeof ev.data !== "object") return;
+      if (ev.data.welclyPageUrl) {
         setPageUrl(String(ev.data.welclyPageUrl));
+      }
+      if (
+        ev.data.welclyCart &&
+        typeof ev.data.welclyCart === "object" &&
+        typeof ev.data.welclyCart.total === "number" &&
+        Number.isFinite(ev.data.welclyCart.total)
+      ) {
+        setLiveCart({
+          total: ev.data.welclyCart.total,
+          currency:
+            typeof ev.data.welclyCart.currency === "string"
+              ? ev.data.welclyCart.currency
+              : null,
+          items: Array.isArray(ev.data.welclyCart.items)
+            ? ev.data.welclyCart.items.map((x: unknown) => String(x)).slice(0, 50)
+            : [],
+        });
       }
     };
     const onKey = (ev: KeyboardEvent) => {
@@ -162,6 +187,53 @@ export function ChatPanel({
     };
   }, []);
   const storageKey = `welcly-chat-${shop.slug}`;
+  const rescueKeyRef = useRef<string | null>(null);
+  // Deterministic Free-Shipping Cart Rescue: checks live cart against crawled shipping threshold.
+  useEffect(() => {
+    if (example || !liveCart || liveCart.total <= 0) return;
+    const key = `${liveCart.total}|${liveCart.currency || ""}|${(liveCart.items || []).join(",")}`;
+    if (rescueKeyRef.current === key) return;
+    rescueKeyRef.current = key;
+    let cancelled = false;
+    void fetch(`/api/shops/${shop.slug}/cart-rescue`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(liveCart),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then(
+        (
+          data: {
+            upsell?: {
+              message: string;
+              items: CatalogItem[];
+              source: Citation;
+            } | null;
+          } | null,
+        ) => {
+          if (cancelled || !data) return;
+          const upsell = data.upsell;
+          setMessages((prev) => {
+            const withoutOld = prev.filter((m) => !m.cart_rescue);
+            if (!upsell || !upsell.items?.length) return withoutOld;
+            return [
+              ...withoutOld,
+              {
+                role: "assistant",
+                content: upsell.message,
+                cards: upsell.items,
+                sources: [upsell.source],
+                cart_rescue: true,
+              },
+            ];
+          });
+        },
+      )
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [example, liveCart, shop.slug]);
   // Wake the chat server as soon as the panel is on screen, so the first question is not slowed
   // by a cold start. Uses no message and saves nothing.
   useEffect(() => {
@@ -458,6 +530,7 @@ export function ChatPanel({
         body: JSON.stringify({
           message: text,
           ...(photoId ? { photo_id: photoId } : {}),
+          ...(liveCart && liveCart.total > 0 ? { cart: liveCart } : {}),
           conversation_id: conversationId || undefined,
           page_url:
             pageUrl ||
