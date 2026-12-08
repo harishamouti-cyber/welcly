@@ -91,8 +91,10 @@ test("Auto-SEO FAQPage JSON-LD: builds valid Schema.org FAQPage, redacts PII, an
   assert.deepEqual(JSON.parse(serialized), ld);
 });
 
-test("embed.js includes Copy code + Shopify Apply to cart + FAQPage JSON-LD injection and stays compact", async () => {
+test("embed.js includes Copy code + Shopify Apply to cart + parallel FAQPage JSON-LD + ETag 304 and stays compact", async () => {
   const res = await embedJs();
+  const etag = res.headers.get("etag");
+  assert.ok(etag && etag.startsWith('W/"'));
   const js = await res.text();
   const bytes = Buffer.byteLength(js, "utf8");
   assert.ok(bytes < 9728, `embed.js too large: ${bytes} bytes`);
@@ -104,4 +106,19 @@ test("embed.js includes Copy code + Shopify Apply to cart + FAQPage JSON-LD inje
   assert.match(js, /data-welcly-faq-ld/);
   assert.match(js, /faq_json_ld/);
   assert.doesNotMatch(js, /innerHTML=i\./);
+
+  // [data-welcly-qa] starts in parallel BEFORE /api/embed/ resolves (zero waterfall).
+  assert.ok(
+    js.indexOf("[data-welcly-qa]") < js.indexOf("/api/embed/"),
+    "product-qa fetch must run in parallel with /api/embed/",
+  );
+
+  // Matching If-None-Match returns 0-byte 304 Not Modified.
+  const cached = await embedJs(
+    new Request("https://welcly.vercel.app/embed.js", {
+      headers: { "if-none-match": etag! },
+    }),
+  );
+  assert.equal(cached.status, 304);
+  assert.equal(await cached.text(), "");
 });
