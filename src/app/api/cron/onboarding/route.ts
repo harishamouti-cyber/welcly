@@ -5,6 +5,7 @@ import { getPages, getShop } from "@/lib/store";
 import { listTests } from "@/lib/answer-tests";
 import { markSetup, setupSteps } from "@/lib/setup";
 import { dueDay, onboardingEmail } from "@/lib/onboarding";
+import { emailConfigured, sendEmail } from "@/lib/email";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -24,7 +25,7 @@ export async function GET(req: Request) {
     const secret = process.env.CRON_SECRET;
     if (!secret || (req.headers.get("authorization") || "") !== `Bearer ${secret}`)
       throw new HttpError(401, "Unauthorized");
-    if (!hasDatabase || !process.env.RESEND_API_KEY || !process.env.EMAIL_FROM)
+    if (!hasDatabase || !emailConfigured())
       return Response.json({ ok: true, sent: 0, note: "email not configured" });
 
     const since = new Date(Date.now() - 9 * 86400000).toISOString();
@@ -56,16 +57,15 @@ export async function GET(req: Request) {
       const mail = onboardingEmail(day, shop, setupSteps(shop, pages, tests), stats, appUrl);
       const record = [shop.setup?.onboarding_sent, String(day)].filter(Boolean).join(",");
       if (mail) {
-        const res = await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          signal: AbortSignal.timeout(8000),
-          headers: {
-            Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-            "Content-Type": "application/json",
-            "Idempotency-Key": `${shop.id}-onboarding-${day}`,
+        const res = await sendEmail(
+          {
+            to: shop.notify_email,
+            subject: mail.subject,
+            text: mail.text,
+            idempotencyKey: `${shop.id}-onboarding-${day}`,
           },
-          body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [shop.notify_email], subject: mail.subject, text: mail.text }),
-        });
+          { kind: "transactional" },
+        );
         if (!res.ok) continue;
         sent++;
       }

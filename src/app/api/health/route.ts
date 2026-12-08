@@ -2,6 +2,7 @@ import { configuredProviders } from "@/lib/providers";
 import { hasAuth, hasDatabase } from "@/lib/config";
 import { shopifyOAuthConfigured } from "@/lib/shopify-oauth";
 import { runHealthChecks } from "@/lib/health";
+import { configuredEmailProviders, emailConfigured } from "@/lib/email";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,7 +28,8 @@ export async function GET() {
       shopify_gdpr_webhooks: true,
       billing: process.env.BILLING_PROVIDER || "lemon",
       plans: ["draft", "pro", "growth", "scale"],
-      email: Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM),
+      email: emailConfigured(),
+      email_providers: configuredEmailProviders(),
       keepalive: Boolean(process.env.CRON_SECRET),
       alerts: Boolean(process.env.OPS_ALERT_WEBHOOK_URL || process.env.OPS_ALERT_EMAIL),
     },

@@ -1,4 +1,5 @@
 import { recordAudit } from "@/lib/audit";
+import { emailConfigured, sendEmail } from "@/lib/email";
 import { randomUUID } from "node:crypto";
 import { getShopSecrets } from "@/lib/secrets";
 import { sendChannelText } from "@/lib/channels";
@@ -123,28 +124,18 @@ export async function POST(
     let emailSent = false;
     let emailStatus: "sent" | "unconfigured" | "skipped" | "failed" = "skipped";
     if (shouldSendEmail && conversation.handoff_email) {
-      if (process.env.RESEND_API_KEY && process.env.EMAIL_FROM) {
-        try {
-          const response = await fetch("https://api.resend.com/emails", {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              from: process.env.EMAIL_FROM,
-              to: [conversation.handoff_email],
-              ...(shop.notify_email ? { reply_to: shop.notify_email } : {}),
-              subject: `Re: ${conversation.preview.slice(0, 80) || shop.name}`,
-              text: [sentText, "", `— ${shop.name}`, shop.site_url].join("\n"),
-            }),
-            signal: AbortSignal.timeout(8000),
-          });
-          emailSent = response.ok;
-          emailStatus = response.ok ? "sent" : "failed";
-        } catch {
-          emailStatus = "failed";
-        }
+      if (emailConfigured()) {
+        const res = await sendEmail(
+          {
+            to: conversation.handoff_email,
+            replyTo: shop.notify_email,
+            subject: `Re: ${conversation.preview.slice(0, 80) || shop.name}`,
+            text: [sentText, "", `— ${shop.name}`, shop.site_url].join("\n"),
+          },
+          { kind: "transactional" },
+        );
+        emailSent = res.ok;
+        emailStatus = res.ok ? "sent" : "failed";
       } else {
         emailStatus = "unconfigured";
       }
