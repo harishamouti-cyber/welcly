@@ -1177,7 +1177,7 @@ export async function answerQuestion(
             question,
             shop.catalog,
             activePageProduct(opts?.pageUrl, shop.catalog, clean).item,
-            (url) => fetchShopApi(url, { timeoutMs: 2500 }) as never,
+            (url) => fetchShopApi(url, { timeoutMs: 1500 }) as never,
           )
         : null));
   const answered = applyChatbotSwitches(

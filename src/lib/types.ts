@@ -133,6 +133,14 @@ export type SetupState = {
   notice?: string;
   /** Last day the notice shows (YYYY-MM-DD). No date: until the owner clears it. */
   notice_until?: string;
+  /** Per-URL HTTP cache / sitemap validators for incremental crawls (capped at 500 entries). */
+  page_meta?: Record<string, PageCrawlMeta>;
+};
+export type PageCrawlMeta = {
+  etag?: string;
+  last_modified?: string;
+  lastmod?: string;
+  hash?: string;
 };
 export type RestockWatch = { lead: string; url: string; title: string; option?: string; at: string };
 export type ResyncInterval = "off" | "daily" | "weekly";

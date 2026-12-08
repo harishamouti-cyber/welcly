@@ -64,27 +64,53 @@ export function scoreUrl(href: string) {
   }
 }
 
-/** Parses <loc> entries from an XML sitemap or sitemap index. */
+/** Parses <loc> and optional <lastmod> entries from an XML sitemap or sitemap index. */
 export function parseSitemapXml(xml: string): {
   kind: "index" | "urlset";
   locs: string[];
+  lastmodByUrl: Record<string, string>;
 } {
   const isIndex = /<sitemapindex[\s>]/i.test(xml);
   const locs: string[] = [];
+  const lastmodByUrl: Record<string, string> = {};
   const seen = new Set<string>();
-  const re = /<loc>\s*(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?\s*<\/loc>/gi;
-  for (const match of xml.matchAll(re)) {
-    const raw = match[1]
+  const decode = (raw: string) =>
+    raw
       .replace(/&amp;/g, "&")
       .replace(/&lt;/g, "<")
       .replace(/&gt;/g, ">")
       .trim();
-    if (!raw || seen.has(raw)) continue;
-    seen.add(raw);
-    locs.push(raw);
+
+  // First extract paired <url>/<sitemap> blocks so <lastmod> stays bound to its exact <loc>.
+  const blockRe = /<(?:url|sitemap)\b[^>]*>([\s\S]*?)<\/(?:url|sitemap)>/gi;
+  for (const block of xml.matchAll(blockRe)) {
+    const inner = block[1];
+    const locM = inner.match(/<loc>\s*(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?\s*<\/loc>/i);
+    if (!locM) continue;
+    const loc = decode(locM[1]);
+    if (!loc || seen.has(loc)) continue;
+    seen.add(loc);
+    locs.push(loc);
+    const modM = inner.match(/<lastmod>\s*(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?\s*<\/lastmod>/i);
+    if (modM) {
+      const lm = decode(modM[1]);
+      if (lm) lastmodByUrl[loc] = lm;
+    }
     if (locs.length >= 1200) break;
   }
-  return { kind: isIndex ? "index" : "urlset", locs };
+
+  // Fallback for malformed or flat XML containing bare <loc> tags.
+  if (!locs.length) {
+    const re = /<loc>\s*(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?\s*<\/loc>/gi;
+    for (const match of xml.matchAll(re)) {
+      const raw = decode(match[1]);
+      if (!raw || seen.has(raw)) continue;
+      seen.add(raw);
+      locs.push(raw);
+      if (locs.length >= 1200) break;
+    }
+  }
+  return { kind: isIndex ? "index" : "urlset", locs, lastmodByUrl };
 }
 
 /** SSRF-safe XML sitemap reader with 1-level nested sitemapindex support. */
@@ -93,6 +119,7 @@ async function readSitemapSafe(
   host: string,
   depth = 0,
   visited = new Set<string>(),
+  lastmodOut?: Record<string, string>,
 ): Promise<string[]> {
   if (!sameSiteHost(url.hostname, host) || visited.has(url.href)) return [];
   visited.add(url.href);
@@ -100,6 +127,16 @@ async function readSitemapSafe(
     const res = await fetchPublicWithUrl(url, host, 0, "application/xml");
     const parsed = parseSitemapXml(res.body);
     if (parsed.kind === "urlset") {
+      if (lastmodOut) {
+        for (const [u, lm] of Object.entries(parsed.lastmodByUrl)) {
+          try {
+            const norm = normalizeSite(u).href;
+            if (sameSiteHost(new URL(norm).hostname, host)) lastmodOut[norm] = lm;
+          } catch {
+            /* ignore malformed */
+          }
+        }
+      }
       return parsed.locs.filter((u) => {
         try {
           return sameSiteHost(new URL(u).hostname, host);
@@ -133,7 +170,9 @@ async function readSitemapSafe(
       })
       .slice(0, 8);
     const nested = await Promise.all(
-      children.map((loc) => readSitemapSafe(new URL(loc), host, depth + 1, visited)),
+      children.map((loc) =>
+        readSitemapSafe(new URL(loc), host, depth + 1, visited, lastmodOut),
+      ),
     );
     return nested.flat();
   } catch {
@@ -175,6 +214,7 @@ export async function discoverSiteUrls(
   _html: string,
   links: { href: string; text: string }[],
   excluded: string[] = [],
+  lastmodOut?: Record<string, string>,
 ) {
   const cap = crawlPageCap();
   const host = home.hostname;
@@ -207,7 +247,7 @@ export async function discoverSiteUrls(
       const mapResults = await Promise.all(
         maps.slice(0, 6).map(async (map) => {
           try {
-            return await readSitemapSafe(new URL(map), host, 0, visitedMaps);
+            return await readSitemapSafe(new URL(map), host, 0, visitedMaps, lastmodOut);
           } catch {
             return [];
           }
@@ -228,7 +268,9 @@ export async function discoverSiteUrls(
       "/sitemap_blogs_1.xml",
     ];
     const results = await Promise.all(
-      paths.map((p) => readSitemapSafe(new URL(p, home.origin), host, 0, visitedMaps)),
+      paths.map((p) =>
+        readSitemapSafe(new URL(p, home.origin), host, 0, visitedMaps, lastmodOut),
+      ),
     );
     return results.flat();
   })();
@@ -244,13 +286,18 @@ export async function discoverSiteUrls(
           "application/json",
         );
         const payload = JSON.parse(res.body) as {
-          collections?: { handle?: string }[];
+          collections?: { handle?: string; updated_at?: string }[];
         };
         const list = payload.collections || [];
         if (!list.length) break;
         for (const c of list) {
-          if (c.handle)
-            out.push(new URL(`/collections/${c.handle}`, home.origin).href);
+          if (c.handle) {
+            const href = new URL(`/collections/${c.handle}`, home.origin).href;
+            out.push(href);
+            if (lastmodOut && c.updated_at && !lastmodOut[href]) {
+              lastmodOut[href] = c.updated_at;
+            }
+          }
         }
         if (list.length < 250) break;
       } catch {
@@ -271,13 +318,18 @@ export async function discoverSiteUrls(
           "application/json",
         );
         const payload = JSON.parse(res.body) as {
-          products?: { handle?: string }[];
+          products?: { handle?: string; updated_at?: string }[];
         };
         const products = payload.products || [];
         if (!products.length) break;
         for (const p of products) {
-          if (p.handle)
-            out.push(new URL(`/products/${p.handle}`, home.origin).href);
+          if (p.handle) {
+            const href = new URL(`/products/${p.handle}`, home.origin).href;
+            out.push(href);
+            if (lastmodOut && p.updated_at && !lastmodOut[href]) {
+              lastmodOut[href] = p.updated_at;
+            }
+          }
         }
         if (products.length < 250) break;
       } catch {

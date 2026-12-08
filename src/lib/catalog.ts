@@ -764,26 +764,86 @@ type ItemIndex = {
   /** Title words in order, base title only ("Anytime No Show Sock" from "… - Deep Navy"). */
   baseList: string[];
   detailTokens: Set<string>;
+  /** Pre-parsed numeric price (0 when unknown/free) for sub-millisecond filtering. */
+  priceNum: number;
+  /** Pre-parsed per-option stock map (lowercase option token -> true if any matching variant is in stock). */
+  optionStock: Map<string, boolean>;
 };
-type Seen = { title: string; variant?: string | null; description?: string | null; index: ItemIndex };
+type Seen = {
+  title: string;
+  variant?: string | null;
+  description?: string | null;
+  available?: boolean | null;
+  sold_out_options?: string | null;
+  variantsLen: number;
+  index: ItemIndex;
+};
 const ITEM_INDEX = new WeakMap<CatalogItem, Seen>();
 /** By id, title and variant; the description is compared as is (hashing it on every request cost more). */
-const ITEM_INDEX_BY_KEY = new Map<string, { description: string; index: ItemIndex }>();
+const ITEM_INDEX_BY_KEY = new Map<string, { sig: string; index: ItemIndex }>();
 
 function itemKey(item: CatalogItem) {
   return `${item.id}\u0000${item.title}\u0000${item.variant || ""}`;
 }
 
+function buildOptionStock(item: CatalogItem): Map<string, boolean> {
+  const map = new Map<string, boolean>();
+  const record = (raw: string, avail: boolean) => {
+    const clean = raw.toLowerCase().replace(/\s+/g, " ").trim();
+    if (!clean || clean === "default title") return;
+    if (avail || !map.has(clean)) map.set(clean, avail);
+    for (const part of clean.split(/\s*\/\s*/)) {
+      const p = part.trim();
+      if (!p) continue;
+      if (avail || !map.has(p)) map.set(p, avail);
+    }
+  };
+  if (Array.isArray(item.variants) && item.variants.length) {
+    for (const v of item.variants) {
+      if (v.available === null) continue;
+      record(v.title, v.available);
+    }
+    return map;
+  }
+  const soldOutSet = new Set(
+    (item.sold_out_options || "")
+      .split(/\s*,\s*/)
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean),
+  );
+  for (const s of soldOutSet) map.set(s, false);
+  if (item.variant) {
+    for (const opt of item.variant.split(/\s*[·,|/]\s*/)) {
+      const k = opt.trim().toLowerCase();
+      if (!k || k === "default title") continue;
+      if (soldOutSet.has(k) || item.available === false) map.set(k, false);
+      else map.set(k, true);
+    }
+  }
+  return map;
+}
+
 function itemIndex(item: CatalogItem): ItemIndex {
+  const vLen = item.variants?.length || 0;
   const hit = ITEM_INDEX.get(item);
-  if (hit && hit.title === item.title && hit.variant === item.variant && hit.description === item.description)
+  if (
+    hit &&
+    hit.title === item.title &&
+    hit.variant === item.variant &&
+    hit.description === item.description &&
+    hit.available === item.available &&
+    hit.sold_out_options === item.sold_out_options &&
+    hit.variantsLen === vLen
+  )
     return hit.index;
   const key = itemKey(item);
-  const description = item.description || "";
+  const sig = `${item.description || ""}\u0000${item.price_raw || item.price || ""}\u0000${item.available ?? ""}\u0000${item.sold_out_options || ""}\u0000${vLen}`;
   const known = ITEM_INDEX_BY_KEY.get(key);
-  let index = known && known.description === description ? known.index : undefined;
+  let index = known && known.sig === sig ? known.index : undefined;
   if (!index) {
     const title = stripSiteSuffix(item.title);
+    const priceNum = Number(String(item.price_raw ?? item.price ?? "").replace(/[^0-9.]/g, "")) || 0;
+    const optionStock = buildOptionStock(item);
     index = {
       title: item.title,
       description: item.description,
@@ -791,11 +851,21 @@ function itemIndex(item: CatalogItem): ItemIndex {
       titleTokens: new Set(wordTokenList(title)),
       baseList: wordTokenList(title.split(/\s+[-–|]\s+/)[0] || title),
       detailTokens: new Set(wordTokenList(`${item.variant || ""} ${item.description || ""}`)),
+      priceNum: Number.isFinite(priceNum) ? priceNum : 0,
+      optionStock,
     };
-    ITEM_INDEX_BY_KEY.set(key, { description, index });
+    ITEM_INDEX_BY_KEY.set(key, { sig, index });
     if (ITEM_INDEX_BY_KEY.size > 50000) ITEM_INDEX_BY_KEY.delete(ITEM_INDEX_BY_KEY.keys().next().value as string);
   }
-  ITEM_INDEX.set(item, { title: item.title, variant: item.variant, description: item.description, index });
+  ITEM_INDEX.set(item, {
+    title: item.title,
+    variant: item.variant,
+    description: item.description,
+    available: item.available,
+    sold_out_options: item.sold_out_options,
+    variantsLen: vLen,
+    index,
+  });
   return index;
 }
 
@@ -959,6 +1029,123 @@ function longestRun(title: string[], question: string[]) {
   return best;
 }
 
+export type ProductFilterOptions = {
+  maxPrice?: number | null;
+  minPrice?: number | null;
+  option?: string | null;
+  colour?: string | null;
+  inStockOnly?: boolean;
+  ignoreStockFilter?: boolean;
+};
+
+const SIZE_ALIASES: Record<string, string[]> = {
+  xxs: ["xxs", "xx-small", "extra extra small"],
+  xs: ["xs", "x-small", "extra small", "extra-small"],
+  s: ["s", "small"],
+  small: ["small", "s"],
+  m: ["m", "medium", "med"],
+  medium: ["medium", "m", "med"],
+  l: ["l", "large"],
+  large: ["large", "l"],
+  xl: ["xl", "x-large", "extra large", "extra-large"],
+  xxl: ["xxl", "2xl", "xx-large"],
+  "2xl": ["2xl", "xxl", "xx-large"],
+  "3xl": ["3xl", "xxxl"],
+};
+
+const SIZE_NON_VALUES = new Set([
+  "guide", "chart", "charts", "fit", "fits", "fitting", "run", "runs", "running",
+  "up", "down", "range", "info", "information", "table", "do", "does", "is", "are",
+  "should", "would", "help", "me", "my", "the", "a", "an", "for", "of", "and", "or",
+  "available", "stock", "left", "option", "options",
+]);
+
+function optionAliases(raw: string): string[] {
+  const clean = raw.toLowerCase().replace(/\s+/g, " ").trim();
+  if (!clean) return [];
+  const base = clean.replace(/^size\s+/, "");
+  const list = SIZE_ALIASES[base] || [base];
+  return [...new Set([clean, base, ...list])];
+}
+
+/** Extracts simultaneous price ceiling/floor, size/colour option, and stock constraints from a shopper query. */
+export function extractQueryConstraints(question: string): ProductFilterOptions {
+  const q = question.toLowerCase();
+  const maxM = q.match(/\b(?:under|below|less than|cheaper than|up to|max(?:imum)?)\s*[$£€]?\s*(\d+(?:[.,]\d+)?)\b/);
+  const minM = q.match(/\b(?:over|above|more than|at least|min(?:imum)?)\s*[$£€]?\s*(\d+(?:[.,]\d+)?)\b/);
+  const maxPrice = maxM ? Number(maxM[1].replace(",", ".")) : null;
+  const minPrice = minM ? Number(minM[1].replace(",", ".")) : null;
+
+  let option: string | null = null;
+  const sizeM = q.match(/\bsize\s+([a-z0-9]+(?:\.[0-9]+)?)\b/);
+  if (sizeM && !SIZE_NON_VALUES.has(sizeM[1])) {
+    option = sizeM[1];
+  } else {
+    const inSizeM = q.match(
+      /\bin\s+(xxs|xs|s|m|l|xl|xxl|2xl|3xl|small|medium|large|extra[- ]?small|extra[- ]?large)\b/,
+    );
+    if (inSizeM) option = inSizeM[1].replace(/\s+/g, " ");
+  }
+
+  const colourM = q.match(
+    /\bin\s+(black|white|red|blue|navy|green|grey|gray|pink|purple|yellow|orange|brown|beige|cream|tan|olive|sage|ivory|gold|silver|burgundy|khaki|teal)\b/,
+  );
+  const colour = colourM ? colourM[1] : null;
+  const inStockOnly =
+    Boolean(option) || /\b(in stock|available now|ready to ship)\b/.test(q);
+
+  return {
+    maxPrice: maxPrice && Number.isFinite(maxPrice) && maxPrice > 0 ? maxPrice : null,
+    minPrice: minPrice && Number.isFinite(minPrice) && minPrice > 0 ? minPrice : null,
+    option,
+    colour,
+    inStockOnly,
+  };
+}
+
+/** True only when the product is available AND carries the requested size/option in stock. */
+export function matchesVariantConstraint(item: CatalogItem, option: string): boolean {
+  if (item.available === false) return false;
+  const aliases = optionAliases(option);
+  if (!aliases.length) return true;
+  const stock = itemIndex(item).optionStock;
+  if (stock.size > 0) {
+    for (const a of aliases) {
+      if (stock.get(a) === true) return true;
+    }
+    for (const [k, avail] of stock.entries()) {
+      if (!avail) continue;
+      for (const a of aliases) {
+        const esc = a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        if (new RegExp(`^(?:size\\s+|us\\s+|uk\\s+|eu\\s+|m|w)?${esc}(?:\\.0)?$`).test(k)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+  const hay = `${item.title} ${item.variant || ""} ${item.description || ""}`.toLowerCase();
+  return aliases.some((a) => {
+    const esc = a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(?<![a-z0-9.])${esc}(?![a-z0-9.])`).test(hay);
+  });
+}
+
+function stripConstraintPhrases(question: string): string {
+  return question
+    .replace(/\b(?:under|below|less than|cheaper than|up to|max(?:imum)?|over|above|more than|at least|min(?:imum)?)\s*[$£€]?\s*\d+(?:[.,]\d+)?\b/gi, " ")
+    .replace(/\bsize\s+[a-z0-9]+(?:\.[0-9]+)?\b/gi, " ")
+    .replace(/\bin\s+(?:xxs|xs|s|m|l|xl|xxl|2xl|3xl|small|medium|large|extra[- ]?small|extra[- ]?large)\b/gi, " ")
+    .replace(/\b(?:in stock|available now|ready to ship)\b/gi, " ");
+}
+
+function isStockCheckQuery(question: string): boolean {
+  return (
+    /\b(out of stock|sold out|restock|back in stock)\b/i.test(question) ||
+    /^\s*(?:is|are)\b.*\b(?:in stock|availab(?:le|ility))\b/i.test(question)
+  );
+}
+
 export type ProductMatch = {
   items: CatalogItem[];
   /** "exact": named in full or every title word asked for; "strong": clear best match; "weak": a guess. */
@@ -969,47 +1156,100 @@ export function matchCatalogItems(
   question: string,
   catalog: CatalogItem[],
   limit = 3,
+  opts?: ProductFilterOptions,
 ): CatalogItem[] {
-  return findProducts(question, catalog, limit).items;
+  return findProducts(question, catalog, limit, opts).items;
 }
 
-/** Products a question asks for, best first, with how sure the match is. */
-export function findProducts(question: string, catalog: CatalogItem[], limit = 3): ProductMatch {
+/** Products a question asks for, best first, with simultaneous variant/stock + price + category filtering. */
+export function findProducts(
+  question: string,
+  catalog: CatalogItem[],
+  limit = 3,
+  opts?: ProductFilterOptions,
+): ProductMatch {
   const none: ProductMatch = { items: [], strength: "none" };
   if (!catalog.length) return none;
   const normQ = normalizePhrase(question);
 
+  const ignoreAutoStock = Boolean(opts?.ignoreStockFilter) || isStockCheckQuery(question);
+  const auto = extractQueryConstraints(question);
+  const maxPrice = opts?.maxPrice !== undefined ? opts.maxPrice : auto.maxPrice;
+  const minPrice = opts?.minPrice !== undefined ? opts.minPrice : auto.minPrice;
+  const option = opts?.option !== undefined ? opts.option : ignoreAutoStock ? null : auto.option;
+  const colour = opts?.colour !== undefined ? opts.colour : ignoreAutoStock ? null : auto.colour;
+  const inStockOnly =
+    opts?.inStockOnly !== undefined ? opts.inStockOnly : ignoreAutoStock ? false : Boolean(auto.inStockOnly);
+  const hasConstraints = Boolean(
+    (maxPrice && maxPrice > 0) || (minPrice && minPrice > 0) || option || colour || inStockOnly,
+  );
+
+  const passesConstraints = (item: CatalogItem, ix?: ItemIndex): boolean => {
+    if (!hasConstraints) return true;
+    const idx = ix || itemIndex(item);
+    if (inStockOnly && item.available === false) return false;
+    if (maxPrice && maxPrice > 0 && !(idx.priceNum > 0 && idx.priceNum <= maxPrice)) return false;
+    if (minPrice && minPrice > 0 && !(idx.priceNum >= minPrice)) return false;
+    if (option && !matchesVariantConstraint(item, option)) return false;
+    if (colour) {
+      if (idx.optionStock.size > 0 && idx.optionStock.get(colour) === false) return false;
+      const hay = `${item.title} ${item.variant || ""} ${item.description || ""}`.toLowerCase();
+      if (!hay.includes(colour)) return false;
+    }
+    return true;
+  };
+
   // 1. Exact full product title or URL handle match wins cleanly — never drags in wrong products.
-  const exactTitleHits = findMentionedCatalogItems(question, catalog, limit);
-  if (exactTitleHits.length) return { items: exactTitleHits, strength: "exact" };
+  const exactTitleHits = findMentionedCatalogItems(question, catalog, hasConstraints ? Math.max(limit * 4, 12) : limit)
+    .filter((item) => passesConstraints(item));
+  if (exactTitleHits.length) return { items: exactTitleHits.slice(0, limit), strength: "exact" };
 
   const slugHits = catalog.filter((item) => {
     const slug = slugFromUrl(item.url);
-    return slug.length >= 4 && hasExactPhrase(normQ, slug);
+    return slug.length >= 4 && hasExactPhrase(normQ, slug) && passesConstraints(item);
   });
   if (slugHits.length) return { items: slugHits.slice(0, limit), strength: "exact" };
 
   // 2. Whole-word stemmed scoring (no substring collisions like "tea" inside "steam").
-  const shopper = shopperWords(question);
+  const cleanedQ = hasConstraints ? stripConstraintPhrases(question) : question;
+  const shopper = shopperWords(cleanedQ);
   const allWords = (shopper.match(/[\p{L}\p{N}]+/gu) || []).map(softStem);
   const words = [
     ...new Set(
       (shopper.match(/[\p{L}\p{N}]+/gu)?.filter((w) => w.length > 2 && !MATCH_STOPWORDS.has(w)) || []).map(softStem),
     ),
   ];
-  if (!words.length) return none;
+
+  const cix = catalogIndex(catalog);
+  // Pure constraint query (e.g. "under $120 in size 10") with no remaining category words:
+  if (!words.length) {
+    if (!hasConstraints) return none;
+    const filtered: Array<{ item: CatalogItem; priceNum: number }> = [];
+    for (let i = 0; i < catalog.length; i++) {
+      const item = catalog[i];
+      if (item.kind !== "product") continue;
+      const ix = cix.indexes[i];
+      if (!passesConstraints(item, ix)) continue;
+      filtered.push({ item, priceNum: ix.priceNum });
+    }
+    if (!filtered.length) return none;
+    filtered.sort((a, b) => (minPrice && !maxPrice ? b.priceNum - a.priceNum : a.priceNum - b.priceNum));
+    return { items: filtered.slice(0, limit).map((x) => x.item), strength: "strong" };
+  }
+
   // Other words for the same thing, used only when the shop's own word is not in the question.
   const alt = [...new Set(words.flatMap((w) => SYNONYMS.get(w) || []))].filter((w) => !words.includes(w));
   const cheaperAsked = /\b(cheap|cheaper|affordable|budget|under|less)\b/i.test(question);
 
   const scored: Array<{ item: CatalogItem; score: number; titleHits: number; exactAllTitle: boolean }> = [];
   // Only products that use a question word (or another word for it) can score at all.
-  const cix = catalogIndex(catalog);
   const candidates = new Set<number>();
   for (const w of [...words, ...alt]) for (const i of cix.byWord.get(w) || []) candidates.add(i);
   for (const i of [...candidates].sort((x, y) => x - y)) {
     const item = catalog[i];
-    const { titleTokens, detailTokens, baseList } = cix.indexes[i];
+    const ix = cix.indexes[i];
+    if (!passesConstraints(item, ix)) continue;
+    const { titleTokens, detailTokens, baseList } = ix;
     let titleHits = 0;
     let detailOnlyHits = 0;
     for (const w of words) {
@@ -1027,7 +1267,7 @@ export function findProducts(question: string, catalog: CatalogItem[], limit = 3
       else if (!(t.length <= 2 || MATCH_STOPWORDS.has(t))) allTitleWordsMatched = false;
     }
     const titleCoverage = titleTokens.size ? (titleHits + 0.8 * altTitleHits) / titleTokens.size : 0;
-    const cheaper = cheaperAsked && item.price_raw ? 1 / (Number(item.price_raw) + 1) : 0;
+    const cheaper = cheaperAsked && ix.priceNum > 0 ? 1 / (ix.priceNum + 1) : 0;
     // Title words side by side in the question ("no show socks") beat one shared word ("socks").
     const run = longestRun(baseList, allWords);
     const runBonus = run >= 2 ? 1.5 * run : 0;
@@ -1123,12 +1363,13 @@ export function mergeCatalog(existing: CatalogItem[], next: CatalogItem[]) {
 }
 
 const PRICE_WORDS = new Set(
-  "cheapest cheaper cheap lowest least lower expensive priciest highest most dearest under below less than over above more max maximum budget item items product products thing things one ones do you have sell what which how many much price prices cost costs your the a an is are of in for".split(" "),
+  "cheapest cheaper cheap lowest least lower expensive priciest highest most dearest under below less than over above more max maximum budget item items product products thing things one ones do you have sell what which how many much price prices cost costs your the a an is are of in for size sizes stock available".split(" "),
 );
 
 /**
  * Questions about the whole catalogue: cheapest, most expensive, under / over a price, how many.
- * Answered straight from the product list so the numbers are exact. Returns null when it is not such a question.
+ * Answered straight from the product list so the numbers are exact, respecting requested
+ * variant options (size/colour) and in-stock status. Returns null when it is not such a question.
  */
 export function answerCatalogQuery(
   question: string,
@@ -1140,9 +1381,8 @@ export function answerCatalogQuery(
     return null;
   const products = catalog.filter((c) => c.kind === "product");
   if (!products.length) return null;
-  // "2,629.95" → 2629.95. Zero prices are placeholders, not real offers.
-  const priceOf = (c: CatalogItem) =>
-    Number(String(c.price_raw ?? c.price ?? "").replace(/[^0-9.]/g, ""));
+  // Pre-parsed numeric price via itemIndex (zero prices are placeholders, not real offers).
+  const priceOf = (c: CatalogItem) => itemIndex(c).priceNum;
   const priced = products.filter((c) => priceOf(c) > 0);
   const giftCard = (c: CatalogItem) => /\bgift ?card\b/i.test(c.title);
   const wantsGift = /\bgift\b/.test(q);
@@ -1153,30 +1393,61 @@ export function answerCatalogQuery(
   const count = /\bhow many (products|items|things)\b/.test(q);
   if (!cheapest && !priciest && !limit && !above && !count) return null;
 
-  // Narrow to a kind of product when the question names one ("cheapest snowboard").
-  const terms = (q.match(/[\p{L}\p{N}]+/gu) || [])
+  const constraints = extractQueryConstraints(question);
+  const { option, colour, inStockOnly } = constraints;
+
+  // Narrow to a kind of product when the question names one ("cheapest snowboard", "running shoes").
+  const stripped = stripConstraintPhrases(question).toLowerCase();
+  const terms = (stripped.match(/[\p{L}\p{N}]+/gu) || [])
     .filter((w) => w.length > 2 && !PRICE_WORDS.has(w) && !/^\d/.test(w))
     .map(softStem);
+  const termWithAlts = terms.map((t) => [t, ...(SYNONYMS.get(t) || [])]);
+
   const narrow = (list: CatalogItem[]) => {
-    if (!terms.length) return list;
-    const hit = list.filter((c) => (wantsGift || !giftCard(c))).filter((c) => {
-      const hay = softStem(`${c.title} ${c.description || ""}`.toLowerCase());
-      return terms.some((t) => hay.includes(t));
-    });
-    return hit.length ? hit : list;
+    let out = list;
+    if (terms.length) {
+      const hit = out
+        .filter((c) => wantsGift || !giftCard(c))
+        .filter((c) => {
+          const ix = itemIndex(c);
+          return termWithAlts.some((group) =>
+            group.some((t) => ix.titleTokens.has(t) || ix.detailTokens.has(t)),
+          );
+        });
+      if (hit.length) out = hit;
+    }
+    if (colour) {
+      out = out.filter((c) => {
+        const ix = itemIndex(c);
+        if (ix.optionStock.size > 0 && ix.optionStock.get(colour) === false) return false;
+        return `${c.title} ${c.variant || ""} ${c.description || ""}`.toLowerCase().includes(colour);
+      });
+    }
+    if (inStockOnly) out = out.filter((c) => c.available !== false);
+    if (option) out = out.filter((c) => matchesVariantConstraint(c, option));
+    return out;
   };
   const fmt = (c: CatalogItem) => (c.price ? `${c.title} (${c.price})` : c.title);
   const kind = terms.length && narrow(products).length !== products.length ? terms.join(" ") : "";
+  const optLabel = option ? ` in size ${option.toUpperCase()}` : colour ? ` in ${colour}` : "";
 
   if (count) {
     const pool = narrow(products);
     return {
-      content: `The shop lists ${pool.length} ${kind ? `${kind} ` : ""}${pool.length === 1 ? "product" : "products"}${pool.length ? `, for example ${pool.slice(0, 3).map(fmt).join(", ")}` : ""}.`,
+      content: `The shop lists ${pool.length} ${kind ? `${kind} ` : ""}${pool.length === 1 ? "product" : "products"}${optLabel}${pool.length ? `, for example ${pool.slice(0, 3).map(fmt).join(", ")}` : ""}.`,
       items: pool.slice(0, 3),
     };
   }
   const pool = narrow(priced);
-  if (!pool.length) return null;
+  if (!pool.length) {
+    if (option || colour) {
+      return {
+        content: `I couldn’t find ${kind ? `any in-stock ${kind}` : "anything in stock"}${optLabel} matching that right now.`,
+        items: [],
+      };
+    }
+    return null;
+  }
   const asc = [...pool]
     .filter((c) => wantsGift || !giftCard(c) || pool.every(giftCard))
     .sort((a, b) => priceOf(a) - priceOf(b));
@@ -1189,17 +1460,17 @@ export function answerCatalogQuery(
     const word = limit ? "under" : "over";
     if (!hits.length)
       return {
-        content: `I couldn’t find ${kind ? `a ${kind}` : "anything"} ${word} ${symbol}${n} on the shop’s pages. The ${limit ? "lowest" : "highest"} price there is ${fmt(limit ? asc[0] : asc[asc.length - 1])}.`,
+        content: `I couldn’t find ${kind ? `a ${kind}` : "anything"} ${word} ${symbol}${n}${optLabel} on the shop’s pages. The ${limit ? "lowest" : "highest"} price there${optLabel} is ${fmt(limit ? asc[0] : asc[asc.length - 1])}.`,
         items: [limit ? asc[0] : asc[asc.length - 1]],
       };
     return {
-      content: `${hits.length} ${hits.length === 1 ? "item is" : "items are"} ${word} ${symbol}${n}: ${hits.slice(0, 5).map(fmt).join(", ")}${hits.length > 5 ? ", and more" : ""}.`,
+      content: `${hits.length} ${hits.length === 1 ? "item is" : "items are"} ${word} ${symbol}${n}${optLabel}: ${hits.slice(0, 5).map(fmt).join(", ")}${hits.length > 5 ? ", and more" : ""}.`,
       items: hits.slice(0, 3),
     };
   }
   const list = priciest ? [...asc].reverse() : asc;
   return {
-    content: `The ${priciest ? "most expensive" : "cheapest"}${kind ? ` ${kind}` : ""} is ${fmt(list[0])}${list.length > 1 ? `. Next: ${list.slice(1, 3).map(fmt).join(", ")}` : ""}.`,
+    content: `The ${priciest ? "most expensive" : "cheapest"}${kind ? ` ${kind}` : ""}${optLabel} is ${fmt(list[0])}${list.length > 1 ? `. Next: ${list.slice(1, 3).map(fmt).join(", ")}` : ""}.`,
     items: list.slice(0, 3),
   };
 }
@@ -1250,7 +1521,7 @@ export function stockAnswer(
   if (!/\b(in stock|out of stock|sold out|back in stock|availab(le|ility))\b/i.test(question))
     return null;
   const products = catalog.filter((c) => c.kind === "product" && typeof c.available === "boolean");
-  const [item] = matchCatalogItems(question, products, 1);
+  const [item] = matchCatalogItems(question, products, 1, { ignoreStockFilter: true });
   if (!item) return null;
   const when = checkedAt
     ? ` (checked ${new Date(checkedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" })})`

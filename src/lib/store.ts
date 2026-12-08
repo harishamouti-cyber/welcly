@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { adminDb } from "./supabase";
 import { hasDatabase, requireStorage } from "./config";
+import { consumeDistributedLimit } from "./rate-limit";
 import { effectivePlan, messageLimit } from "./plans";
 import { demoShop, demoPages } from "./demo";
 import type { Shop, SourcePage, Lead, ChatMessage } from "./types";
@@ -516,27 +517,7 @@ export async function consumeLimit(
   limit: number,
   windowSeconds: number,
 ) {
-  if (hasDatabase) {
-    const { data, error } = await adminDb().rpc("consume_rate_limit", {
-      bucket_key: key,
-      max_hits: limit,
-      window_seconds: windowSeconds,
-    });
-    check(error);
-    return Boolean(data);
-  }
-  return local((s) => {
-    const now = Date.now();
-    for (const [k, v] of Object.entries(s.limits))
-      if (v.until < now) delete s.limits[k];
-    const bucket = s.limits[key] || {
-      count: 0,
-      until: now + windowSeconds * 1000,
-    };
-    bucket.count++;
-    s.limits[key] = bucket;
-    return bucket.count <= limit;
-  }, true);
+  return consumeDistributedLimit(key, limit, windowSeconds);
 }
 export function messageCapForPlan(plan?: string | null, status?: string | null) {
   return messageLimit(effectivePlan(plan, status));

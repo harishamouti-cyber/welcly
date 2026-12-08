@@ -4,7 +4,7 @@ import {
   normalizeSite,
   shopNameFrom,
 } from "@/lib/crawler";
-import type { CatalogItem, ShopBrand, SourcePage } from "@/lib/types";
+import type { CatalogItem, PageCrawlMeta, ShopBrand, SourcePage } from "@/lib/types";
 import {
   catalogPageTextsFromItems,
   detectCurrency,
@@ -23,6 +23,12 @@ import {
   crawlPageCap,
   isPdfUrl,
 } from "./discover";
+import {
+  canonicalPageUrl,
+  mergePageMeta,
+  planIncrementalCrawl,
+  textHash,
+} from "./incremental";
 import { readViaJina } from "./jina";
 import { displayPath, type CrawlProgress } from "@/lib/create-progress";
 
@@ -40,6 +46,12 @@ export type CrawlBatchResult = {
   jsHeavy?: boolean;
   /** Soft notice when the site blocked some reads or rendered mostly via JS. */
   notice?: string;
+  /** Updated per-URL HTTP validators & content hashes for incremental crawls. */
+  pageMeta?: Record<string, PageCrawlMeta>;
+  /** Pages preserved unchanged via sitemap <lastmod>, HTTP 304, or matching content hash. */
+  unchangedCount?: number;
+  /** Subset of pages whose content actually changed (only these need re-indexing). */
+  changedPages?: SourcePage[];
 };
 
 const CRAWL_PRODUCT_CAP = Math.max(
@@ -214,13 +226,51 @@ async function fetchPage(
   href: string,
   host: string,
   shopId: string,
-): Promise<{ page: SourcePage; catalog: CatalogItem[]; pdfLinks?: string[] } | null> {
+  prevMeta?: PageCrawlMeta,
+  existingPage?: SourcePage,
+): Promise<{
+  page: SourcePage;
+  catalog: CatalogItem[];
+  pdfLinks?: string[];
+  meta?: PageCrawlMeta;
+  unchanged?: boolean;
+} | null> {
   if (isPdfUrl(href)) {
     const page = await fetchPdfPage(href, host, shopId);
-    return page ? { page, catalog: [] } : null;
+    if (!page) return null;
+    const hash = textHash(page.text);
+    const unchanged = Boolean(existingPage && prevMeta?.hash && prevMeta.hash === hash);
+    return {
+      page: unchanged ? existingPage! : page,
+      catalog: [],
+      unchanged,
+      meta: { ...prevMeta, hash },
+    };
   }
   try {
-    const fetched = await fetchPublicWithUrl(new URL(href), host);
+    const fetched = await fetchPublicWithUrl(
+      new URL(href),
+      host,
+      0,
+      "text/html",
+      false,
+      existingPage && (prevMeta?.etag || prevMeta?.last_modified)
+        ? { etag: prevMeta.etag, lastModified: prevMeta.last_modified }
+        : undefined,
+    );
+    if (fetched.notModified && existingPage) {
+      return {
+        page: existingPage,
+        catalog: [],
+        unchanged: true,
+        meta: {
+          ...prevMeta,
+          ...(fetched.etag ? { etag: fetched.etag } : {}),
+          ...(fetched.lastModified ? { last_modified: fetched.lastModified } : {}),
+          hash: prevMeta?.hash || textHash(existingPage.text),
+        },
+      };
+    }
     let page = extractReadable(fetched.body, fetched.finalUrl.href);
     if (page.text.length < 120) {
       const jina = await readViaJina(fetched.finalUrl.href);
@@ -230,6 +280,13 @@ async function fetchPage(
     if (page.text.length < 40) return null;
     if (isPasswordGate(page.text, fetched.finalUrl.href)) return null;
     const fetchedAt = new Date().toISOString();
+    const hash = textHash(page.text);
+    const meta: PageCrawlMeta = {
+      ...prevMeta,
+      ...(fetched.etag ? { etag: fetched.etag } : {}),
+      ...(fetched.lastModified ? { last_modified: fetched.lastModified } : {}),
+      hash,
+    };
     const catalog = mergeCatalog(
       extractJsonLdCatalog(fetched.body, fetched.finalUrl.href, fetchedAt),
       (() => {
@@ -241,6 +298,9 @@ async function fetchPage(
         return og ? [og] : [];
       })(),
     );
+    if (existingPage && prevMeta?.hash && prevMeta.hash === hash) {
+      return { page: existingPage, catalog, unchanged: true, meta };
+    }
     // PDFs this page links to on the same site (a size guide on a product page, a menu).
     const pdfLinks = page.links
       .map((l) => {
@@ -263,6 +323,8 @@ async function fetchPage(
       },
       catalog,
       pdfLinks,
+      meta,
+      unchanged: false,
     };
   } catch {
     return null;
@@ -279,6 +341,10 @@ export async function seedCrawl(
   shopId: string,
   excluded: string[] = [],
   onProgress?: (event: CrawlProgress) => void,
+  incremental?: {
+    existingPages?: SourcePage[];
+    prevPageMeta?: Record<string, PageCrawlMeta>;
+  },
 ): Promise<CrawlBatchResult> {
   const report = (event: CrawlProgress) => {
     try {
@@ -292,6 +358,8 @@ export async function seedCrawl(
   let home = initial;
   let host = initial.hostname;
   let html = "";
+  let homeEtag: string | null = null;
+  let homeLastMod: string | null = null;
   let brand: ShopBrand = {
     logo_url: null,
     brand_color: null,
@@ -310,6 +378,8 @@ export async function seedCrawl(
     home = first.finalUrl;
     host = home.hostname;
     html = first.body;
+    homeEtag = first.etag || null;
+    homeLastMod = first.lastModified || null;
     brand = extractBrandTheme(first.body, home.href);
     extracted = extractReadable(first.body, home.href);
   } catch {
@@ -398,10 +468,11 @@ export async function seedCrawl(
   }
 
   let discovered: string[] = extracted.links.map((l) => l.href).filter(Boolean);
+  const sitemapLastmod: Record<string, string> = {};
   report({ kind: "looking" });
   if (html || !blocked) {
     discovered = await Promise.race([
-      discoverSiteUrls(home, html, extracted.links, excluded),
+      discoverSiteUrls(home, html, extracted.links, excluded, sitemapLastmod),
       new Promise<string[]>((resolve) =>
         setTimeout(() => resolve(discovered.slice(0, 80)), 9000),
       ),
@@ -420,7 +491,49 @@ export async function seedCrawl(
     ),
   );
   const rest = remaining.filter((u) => !priority.includes(u));
-  const queue = [...priority, ...rest].slice(0, cap);
+  let queue = [...priority, ...rest].slice(0, cap);
+
+  // Incremental diffing: preserve stored pages whose sitemap <lastmod> / content hash did not change.
+  const existingPages = incremental?.existingPages || [];
+  const prevMeta = incremental?.prevPageMeta || {};
+  const existingByKey = new Map(existingPages.map((p) => [canonicalPageUrl(p.url), p]));
+  const metaUpdates: Record<string, PageCrawlMeta> = {};
+  const changedPages: SourcePage[] = [];
+  let unchangedCount = 0;
+
+  for (const p of pages) {
+    const key = canonicalPageUrl(p.url);
+    const hash = textHash(p.text);
+    const prev = existingByKey.get(key);
+    const prevHash = prevMeta[key]?.hash || (prev ? textHash(prev.text) : undefined);
+    metaUpdates[key] = {
+      ...prevMeta[key],
+      ...(p.url === home.href && homeEtag ? { etag: homeEtag } : {}),
+      ...(p.url === home.href && homeLastMod ? { last_modified: homeLastMod } : {}),
+      hash,
+    };
+    if (prev && prevHash === hash) {
+      unchangedCount++;
+    } else {
+      changedPages.push(p);
+    }
+  }
+
+  if (existingPages.length) {
+    const plan = planIncrementalCrawl(queue, existingPages, prevMeta, sitemapLastmod);
+    if (plan.unchangedPages.length) {
+      pages.push(...plan.unchangedPages);
+      unchangedCount += plan.unchangedPages.length;
+    }
+    queue = plan.toFetch;
+    Object.assign(metaUpdates, plan.metaByUrl);
+  } else {
+    for (const [u, lm] of Object.entries(sitemapLastmod)) {
+      if (lm) metaUpdates[canonicalPageUrl(u)] = { lastmod: lm };
+    }
+  }
+  const pageMeta = mergePageMeta(prevMeta, metaUpdates);
+
   report({
     kind: "links",
     // Same cap as the total below, so the number shown never drops when setup finishes.
@@ -462,10 +575,13 @@ export async function seedCrawl(
     brand,
     jsHeavy,
     notice,
+    pageMeta,
+    unchangedCount,
+    changedPages,
   };
 }
 
-/** Background tick: crawl the next batch from the queue. */
+/** Background tick: crawl the next batch from the queue with conditional HTTP caching & 8x concurrency. */
 export async function continueCrawl(opts: {
   shopId: string;
   siteUrl: string;
@@ -473,26 +589,44 @@ export async function continueCrawl(opts: {
   existingUrls: string[];
   existingFingerprints: string[];
   excluded?: string[];
+  existingPages?: SourcePage[];
+  prevPageMeta?: Record<string, PageCrawlMeta>;
 }): Promise<CrawlBatchResult & { newCatalog: CatalogItem[] }> {
   const cap = crawlPageCap();
   const home = normalizeSite(opts.siteUrl);
   const host = home.hostname;
   const fps = new Set(opts.existingFingerprints);
   const have = new Set(opts.existingUrls);
+  const existingByKey = new Map(
+    (opts.existingPages || []).map((p) => [canonicalPageUrl(p.url), p]),
+  );
+  const prevMeta = opts.prevPageMeta || {};
   const queue = opts.queue.filter((u) => !urlExcluded(u, opts.excluded));
   const pages: SourcePage[] = [];
   const newCatalog: CatalogItem[] = [];
+  const metaUpdates: Record<string, PageCrawlMeta> = {};
   let skipped = 0;
+  let unchangedCount = 0;
   const batch = queue.splice(0, CRAWL_BATCH_SIZE);
 
-  for (let i = 0; i < batch.length; i += 4) {
-    const slice = batch.slice(i, i + 4);
+  for (let i = 0; i < batch.length; i += 8) {
+    const slice = batch.slice(i, i + 8);
     const results = await Promise.all(
-      slice.map((u) => fetchPage(u, host, opts.shopId)),
+      slice.map((u) => {
+        const key = canonicalPageUrl(u);
+        return fetchPage(u, host, opts.shopId, prevMeta[key], existingByKey.get(key));
+      }),
     );
     for (const result of results) {
       if (!result) {
         skipped++;
+        continue;
+      }
+      const key = canonicalPageUrl(result.page.url);
+      if (result.meta) metaUpdates[key] = result.meta;
+      if (result.unchanged) {
+        unchangedCount++;
+        newCatalog.push(...result.catalog);
         continue;
       }
       const fp = fingerprint(result.page.text);
@@ -527,6 +661,11 @@ export async function continueCrawl(opts: {
     skipped,
     finished: queue.length === 0,
     newCatalog,
+    pageMeta: Object.keys(metaUpdates).length
+      ? mergePageMeta(prevMeta, metaUpdates)
+      : undefined,
+    unchangedCount,
+    changedPages: pages,
   };
 }
 

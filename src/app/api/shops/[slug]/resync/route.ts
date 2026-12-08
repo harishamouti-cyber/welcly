@@ -30,7 +30,11 @@ export async function POST(
     const shop = await getShop(slug);
     if (!shop) throw new HttpError(404, "This chatbot could not be found.");
     await requireOwner(shop);
-    await body(req, z.object({}).optional().default({}));
+    const payload = await body(
+      req,
+      z.object({ force: z.boolean().optional() }).optional().default({}),
+    );
+    const force = Boolean(payload.force);
 
     if (shop.site_url === DEMO_SITE_URL) {
       await updateShop(shop.id, {
@@ -46,20 +50,43 @@ export async function POST(
     const crawlToken = randomBytes(24).toString("hex");
     const { seedCrawl } = await import("@/lib/crawl/runner");
     const before = { pages: await getPages(shop.id), catalog: shop.catalog || [] };
-    const result = await seedCrawl(shop.site_url, shop.id, shop.excluded_paths || []);
-    const summary = changeSummary(
-      diffSite(before, {
-        pages: result.pages,
-        catalog: result.catalog || shop.catalog || [],
-        finished: result.finished,
-      }),
+    const result = await seedCrawl(
+      shop.site_url,
+      shop.id,
+      shop.excluded_paths || [],
+      undefined,
+      force
+        ? undefined
+        : {
+            existingPages: before.pages,
+            prevPageMeta: shop.setup?.page_meta,
+          },
     );
-    await replacePages(shop.id, result.url, result.pages);
-    try {
-      const { indexPages } = await import("@/lib/crawl/index-pages");
-      await indexPages(shop.id, result.pages, "replace");
-    } catch (error) {
-      console.error("Welcly reindex skipped:", error);
+    const diff = diffSite(before, {
+      pages: result.pages,
+      catalog: result.catalog || shop.catalog || [],
+      finished: result.finished,
+    });
+    const summary = changeSummary(diff);
+    const changedPages = result.changedPages ?? result.pages;
+    const pagesMutated =
+      force ||
+      changedPages.length > 0 ||
+      diff.removed.length > 0 ||
+      result.pages.length !== before.pages.length;
+
+    if (pagesMutated) {
+      await replacePages(shop.id, result.url, result.pages);
+      try {
+        const { indexPages } = await import("@/lib/crawl/index-pages");
+        const mode =
+          force || diff.removed.length > 0 || changedPages.length === result.pages.length
+            ? "replace"
+            : "append";
+        await indexPages(shop.id, mode === "replace" ? result.pages : changedPages, mode);
+      } catch (error) {
+        console.error("Welcly reindex skipped:", error);
+      }
     }
     const brandPatch =
       result.brand && !shop.brand_locked
@@ -86,6 +113,7 @@ export async function POST(
     await markSetup(shop, {
       last_changes: summary || "Nothing changed since the last read.",
       last_changes_at: new Date().toISOString(),
+      ...(result.pageMeta ? { page_meta: result.pageMeta } : {}),
     });
 
     if (result.finished) {

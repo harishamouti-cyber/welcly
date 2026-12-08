@@ -1,26 +1,18 @@
+import { after } from "next/server";
 import { getPages, getShop } from "@/lib/store";
 import { DEMO_SLUG } from "@/lib/demo";
 import { handleRpc } from "@/lib/mcp";
+import { incrementShopMetric } from "@/lib/metrics";
+import { sharedCache } from "@/lib/rate-limit";
 import { HttpError, limited } from "@/lib/security";
 
 /**
  * The shop's MCP server for AI tools (ChatGPT, Claude and others): POST JSON-RPC, stateless.
  * Public and read-only, like the product feed: only claimed (or the sample) chatbots that
- * aren't paused, and rate limited per caller. See src/lib/mcp.ts.
+ * aren't paused, and rate limited per caller via distributed Redis/Postgres rate limits.
+ * See src/lib/mcp.ts.
  */
 export const maxDuration = 30;
-
-/** A 30-second memory per server instance; a failed lookup is not remembered. */
-const MEMORY = new Map<string, { at: number; value: Promise<unknown> }>();
-function remembered<T>(key: string, load: () => Promise<T>): Promise<T> {
-  const hit = MEMORY.get(key);
-  if (hit && Date.now() - hit.at < 30_000) return hit.value as Promise<T>;
-  const value = load();
-  MEMORY.set(key, { at: Date.now(), value });
-  value.catch(() => MEMORY.delete(key));
-  if (MEMORY.size > 500) MEMORY.delete(MEMORY.keys().next().value as string);
-  return value;
-}
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -42,10 +34,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
   const rpcError = (status: number, code: number, message: string) =>
     Response.json({ jsonrpc: "2.0", id: null, error: { code, message } }, { status, headers: CORS });
   const { slug } = await params;
-  // The shop and the rate limit are looked up side by side; the shop is kept for 30 seconds, so
-  // the calls an AI tool makes in one conversation don't each go back to the database.
+  // The shop and the rate limit are looked up side by side; the shop is kept in L1 + shared
+  // Upstash cache for 30 seconds so calls across serverless instances avoid repeat DB hits.
   const [shop, allowed] = await Promise.all([
-    remembered(`shop:${slug}`, () => getShop(slug)),
+    sharedCache(`shop:${slug}`, 30, () => getShop(slug)),
     limited(req, `mcp:${slug}`, 60, 60).then(
       () => true,
       (e) => {
@@ -66,9 +58,36 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     return rpcError(400, -32700, "Parse error");
   }
   // Pages are read only when a tool needs them, once per request.
-  const loadPages = () => remembered(`pages:${shop.id}`, () => getPages(shop.id));
+  const loadPages = () => sharedCache(`pages:${shop.id}`, 30, () => getPages(shop.id));
   const messages = Array.isArray(body) ? body.slice(0, 20) : [body];
   const replies = (await Promise.all(messages.map((m) => handleRpc(shop, loadPages, (m || {}) as never)))).filter(Boolean);
+
+  // Record atomic MCP tool-call counts in background (zero added latency, no setup JSON race).
+  const toolCalls = messages
+    .map((m) => {
+      const msg = m as { method?: string; params?: { name?: string } } | null;
+      return msg?.method === "tools/call" && typeof msg.params?.name === "string"
+        ? msg.params.name
+        : null;
+    })
+    .filter((name): name is string => Boolean(name));
+  if (toolCalls.length && shop.slug !== DEMO_SLUG) {
+    try {
+      after(async () => {
+        await incrementShopMetric(shop.id, "mcp_call", { delta: toolCalls.length });
+        const byTool = new Map<string, number>();
+        for (const t of toolCalls) byTool.set(t, (byTool.get(t) || 0) + 1);
+        await Promise.all(
+          [...byTool.entries()].map(([name, delta]) =>
+            incrementShopMetric(shop.id, `mcp:${name}`, { delta }),
+          ),
+        );
+      });
+    } catch {
+      /* after() is unavailable in direct unit-test invocation outside Next.js request scope */
+    }
+  }
+
   if (!replies.length) return new Response(null, { status: 202, headers: CORS });
   return Response.json(Array.isArray(body) ? replies : replies[0], { headers: CORS });
 }
