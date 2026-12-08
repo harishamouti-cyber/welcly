@@ -1,4 +1,5 @@
 import { recordAudit } from "@/lib/audit";
+import { invalidateSharedCache } from "@/lib/rate-limit";
 import { z } from "zod";
 import { randomBytes } from "node:crypto";
 import { getShop, updateShop } from "@/lib/store";
@@ -306,6 +307,8 @@ export async function PATCH(
     }
 
     await updateShop(shop.id, patch);
+    invalidateSharedCache(`embed:${shop.slug}`);
+    invalidateSharedCache(`pqa-shop:${shop.slug}`);
     await recordAudit(shop, "settings.updated", { fields: Object.keys(data) });
     return Response.json({ ok: true, webhook_secret: webhookSecret });
   } catch (error) {

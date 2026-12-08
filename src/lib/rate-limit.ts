@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { hasDatabase } from "./config";
 import { adminDb } from "./supabase";
 
@@ -232,6 +233,18 @@ export async function sharedCache<T>(
     return await task;
   } finally {
     L1_INFLIGHT.delete(key);
+  }
+}
+
+/** Computes a fast weak ETag for JSON/JS HTTP responses (enables 0-byte 304 Not Modified). */
+export function weakEtag(body: string): string {
+  return `W/"${createHash("sha256").update(body).digest("base64url").slice(0, 16)}"`;
+}
+
+/** Evicts L1 sharedCache entries whose key starts with `prefix` (e.g. after an owner edits Q&A or settings). */
+export function invalidateSharedCache(prefix: string) {
+  for (const key of L1_CACHE.keys()) {
+    if (key.startsWith(prefix)) L1_CACHE.delete(key);
   }
 }
 
