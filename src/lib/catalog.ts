@@ -165,6 +165,37 @@ export function currencyPrefix(currency?: string | null): string {
   return CURRENCY_SYMBOLS[code] ?? `${code} `;
 }
 
+const SYMBOL_TO_CURRENCY: Array<[RegExp, string]> = [
+  [/^CA\$/i, "CAD"],
+  [/^US\$/i, "USD"],
+  [/^A\$/i, "AUD"],
+  [/^NZ\$/i, "NZD"],
+  [/^MX\$/i, "MXN"],
+  [/^HK\$/i, "HKD"],
+  [/^S\$/i, "SGD"],
+  [/^R\$/i, "BRL"],
+  [/^Rs\.?\s/i, "PKR"],
+  [/^£/, "GBP"],
+  [/^€/, "EUR"],
+  [/^\$/, "USD"],
+  [/^¥/, "JPY"],
+  [/^₹/, "INR"],
+];
+
+/** Infers an ISO 4217 currency code from a formatted price string when unambiguous, or null. */
+export function inferCurrencyFromPrice(price?: string | null): string | null {
+  if (!price) return null;
+  const trimmed = price.trim();
+  const isoPrefix = trimmed.match(/^([A-Z]{3})\s+[\d.,]/);
+  if (isoPrefix?.[1]) return isoPrefix[1].toUpperCase();
+  const isoSuffix = trimmed.match(/[\d.,]\s+([A-Z]{3})$/);
+  if (isoSuffix?.[1]) return isoSuffix[1].toUpperCase();
+  for (const [pattern, code] of SYMBOL_TO_CURRENCY) {
+    if (pattern.test(trimmed)) return code;
+  }
+  return null;
+}
+
 export function formatPrice(
   price?: string | null,
   currency?: string | null,
@@ -233,6 +264,8 @@ export function shopifyProductToItem(
     sold_out_options: available && soldOut.length ? soldOut.join(", ") : null,
     variant_id: firstAvailableVariant?.id != null ? String(firstAvailableVariant.id) : null,
     variants: pickableVariants(variants, currency),
+    brand: product.vendor?.trim() ? product.vendor.trim().slice(0, 80) : null,
+    currency: currency ? currency.toUpperCase() : null,
   };
 }
 
@@ -365,22 +398,52 @@ function typeOf(node: Record<string, unknown>) {
 function offerPrice(node: Record<string, unknown>): {
   price: string | null;
   currency: string | null;
+  available: boolean | null;
 } {
   const offers = node.offers;
   const list = Array.isArray(offers) ? offers : offers ? [offers] : [];
+  let price: string | null = null;
+  let currency: string | null = null;
+  let sawInStock = false;
+  let sawOutOfStock = false;
   for (const offer of list) {
     if (!offer || typeof offer !== "object") continue;
-    const rec = offer as { price?: string | number; lowPrice?: string | number; priceCurrency?: string };
-    const price = rec.price ?? rec.lowPrice;
-    if (price != null && String(price) !== "") {
-      const currency =
-        typeof rec.priceCurrency === "string" && /^[A-Z]{3}$/i.test(rec.priceCurrency.trim())
-          ? rec.priceCurrency.trim().toUpperCase()
-          : null;
-      return { price: String(price), currency };
+    const rec = offer as {
+      price?: string | number;
+      lowPrice?: string | number;
+      priceCurrency?: string;
+      availability?: string;
+    };
+    if (typeof rec.availability === "string") {
+      if (/(?:InStock|OnlineOnly|InStoreOnly|LimitedAvailability)/i.test(rec.availability)) {
+        sawInStock = true;
+      } else if (/(?:OutOfStock|SoldOut|Discontinued)/i.test(rec.availability)) {
+        sawOutOfStock = true;
+      }
+    }
+    if (price === null) {
+      const p = rec.price ?? rec.lowPrice;
+      if (p != null && String(p) !== "") {
+        currency =
+          typeof rec.priceCurrency === "string" && /^[A-Z]{3}$/i.test(rec.priceCurrency.trim())
+            ? rec.priceCurrency.trim().toUpperCase()
+            : null;
+        price = String(p);
+      }
     }
   }
-  return { price: null, currency: null };
+  const available = sawInStock ? true : sawOutOfStock ? false : null;
+  return { price, currency, available };
+}
+
+function brandOf(node: Record<string, unknown>): string | null {
+  const b = node.brand;
+  if (typeof b === "string" && b.trim()) return b.trim().slice(0, 80);
+  if (b && typeof b === "object") {
+    const name = (b as { name?: unknown }).name;
+    if (typeof name === "string" && name.trim()) return name.trim().slice(0, 80);
+  }
+  return null;
 }
 
 function firstSrcFromSrcset(srcset?: string | null): string | null {
@@ -547,6 +610,10 @@ export function extractJsonLdCatalog(
         variant: null,
         description: String(node.description || "").slice(0, 520) || null,
         fetched_at: fetchedAt,
+        ...(offer.available !== null ? { available: offer.available } : {}),
+        ...(brandOf(node) ? { brand: brandOf(node) } : {}),
+        ...(currency ? { currency: currency.toUpperCase() } : {}),
+        structured: true,
       });
     }
     if (
@@ -598,6 +665,14 @@ export function extractOpenGraphProduct(
   if (!type.includes("product") && !amount && !/\/products?\//i.test(pageUrl))
     return null;
   const price = formatPrice(amount || null, currency);
+  const ogBrand = prop("product:brand") || prop("og:brand") || null;
+  const ogAvailRaw = (prop("product:availability") || prop("og:availability")).toLowerCase();
+  const ogAvail =
+    /\b(in ?stock|available)\b/.test(ogAvailRaw)
+      ? true
+      : /\b(out of stock|oos|sold out)\b/.test(ogAvailRaw)
+        ? false
+        : null;
   return {
     id: pageUrl,
     kind: "product",
@@ -609,6 +684,9 @@ export function extractOpenGraphProduct(
     variant: null,
     description: prop("og:description").slice(0, 220) || null,
     fetched_at: fetchedAt,
+    ...(ogAvail !== null ? { available: ogAvail } : {}),
+    ...(ogBrand ? { brand: ogBrand.slice(0, 80) } : {}),
+    ...(currency ? { currency: currency.toUpperCase() } : {}),
   };
 }
 

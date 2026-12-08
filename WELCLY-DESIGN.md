@@ -4,6 +4,10 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## v19.3 Found by AI readiness and feeds (2026-12-07)
+- Studio Found by AI (`/dashboard/[slug]/ai`) and the public check tool now show real check counts (`N of 9 checks passed`, no arbitrary point weights), using Phosphor `CheckCircle` (fill, accent) and `Circle` (regular, mute) icons in Studio.
+- Added the Google Merchant Center RSS XML feed link (`/api/shops/<slug>/feed.xml`) under "Files Welcly keeps up to date for you" using the existing `CopyBox` pattern.
+
 ## v19 Studio, finished (2026-12-06, owner: "improve the studio, award level")
 Same tokens, fonts and calm Linear-like tool; refinement, not a new look. Styles in `src/components/studio-v9.css` (scoped `.studio-app.studio-v9`, loaded by the shell).
 - Icons: Phosphor (`@phosphor-icons/react`, MIT), regular weight at 16-18px in mute; the current page's icon is the fill weight in accent. Server components import from `@phosphor-icons/react/dist/ssr`. No emoji or Unicode glyphs as icons.

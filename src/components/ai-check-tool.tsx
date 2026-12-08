@@ -7,11 +7,12 @@ type Result = {
   site_url: string;
   name: string;
   score: number;
+  passed?: number;
+  total?: number;
   checks: Array<{
     id: string;
     label: string;
     ok: boolean;
-    points: number;
     fix: string;
   }>;
 };
@@ -98,10 +99,10 @@ export function AiCheckTool() {
               </div>
               <div
                 className="grader-badge"
-                aria-label={`Readiness ${result.score} out of 100`}
+                aria-label={`${result.passed ?? result.checks.filter((c) => c.ok).length} of ${result.total ?? result.checks.length} checks passed`}
               >
-                <strong>{result.score}</strong>
-                <span>of 100</span>
+                <strong>{result.passed ?? result.checks.filter((c) => c.ok).length}</strong>
+                <span>of {result.total ?? result.checks.length} checks</span>
               </div>
             </div>
             <ul className="ai-checks">
