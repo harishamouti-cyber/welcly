@@ -46,3 +46,6 @@ begin
   returning public.shop_daily_metrics.count, public.shop_daily_metrics.amount_cents;
 end;
 $$;
+
+revoke all on function public.increment_shop_metric(uuid, text, bigint, bigint) from public, anon, authenticated;
+grant execute on function public.increment_shop_metric(uuid, text, bigint, bigint) to service_role;
