@@ -2,7 +2,7 @@ import { z } from "zod";
 import { getShop } from "@/lib/store";
 import { appUrl } from "@/lib/config";
 import { body, failure, HttpError, requireOwner, sameOrigin, shopOrigins } from "@/lib/security";
-import { approvedFor, listProductQa, updateProductQa } from "@/lib/product-qa";
+import { approvedFor, buildFaqJsonLd, listProductQa, updateProductQa } from "@/lib/product-qa";
 
 export const runtime = "nodejs";
 type Ctx = { params: Promise<{ slug: string }> };
@@ -31,8 +31,9 @@ export async function GET(req: Request, ctx: Ctx) {
     }
     const allowed = shopOrigins(shop, [appUrl]);
     if (!allowed.has(pageOrigin) || (origin && !allowed.has(origin))) throw new HttpError(403, "Not enabled for this site.");
+    const items = await approvedFor(shop.id, page);
     return Response.json(
-      { items: await approvedFor(shop.id, page) },
+      { items, faq_json_ld: buildFaqJsonLd(items) },
       {
         headers: {
           "Access-Control-Allow-Origin": origin || pageOrigin,

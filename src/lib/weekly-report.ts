@@ -51,6 +51,12 @@ export function weeklyReport(s: WeeklyStats): { subject: string; text: string; h
   ];
   const missedLink = `${s.dashboardUrl}/conversations`;
   const open = Math.max(0, s.openMissed ?? s.missed);
+  const topGap = s.topMissed[0] || null;
+  const gapDetectiveLine = topGap
+    ? `${plural(topGap.count, "shopper")} asked "${topGap.question}" — your site doesn't say. Reply to this email or click here to add the answer in 10 seconds.`
+    : "";
+  const answerLinkFor = (q: string) =>
+    `${missedLink}?q=${encodeURIComponent(q)}`;
   const text = [
     headline,
     "",
@@ -58,9 +64,15 @@ export function weeklyReport(s: WeeklyStats): { subject: string; text: string; h
     "",
     ...(s.topMissed.length
       ? [
-          `Not on your website yet (${plural(open, "question")} the chatbot could not answer):`,
-          ...s.topMissed.slice(0, 5).map((q) => `- ${q.question}${q.count > 1 ? ` (asked ${q.count} times)` : ""}`),
-          `Answer them once here and the chatbot uses your answer from now on: ${missedLink}`,
+          `Website Gap Detective — Not on your website yet (${plural(open, "question")} the chatbot could not answer):`,
+          gapDetectiveLine,
+          ...s.topMissed
+            .slice(0, 5)
+            .map(
+              (q) =>
+                `- ${q.question}${q.count > 1 ? ` (asked ${q.count} times)` : ""} -> ${answerLinkFor(q.question)}`,
+            ),
+          `Answering once fixes the chatbot, helps shoppers on the page, and publishes FAQPage JSON-LD for Google & ChatGPT: ${missedLink}`,
           "",
         ]
       : []),
@@ -79,12 +91,20 @@ export function weeklyReport(s: WeeklyStats): { subject: string; text: string; h
 <ul style="margin:0 0 20px;padding-left:18px;font-size:15px;line-height:1.5">${li(facts.map(esc))}</ul>
 ${
   s.topMissed.length
-    ? `<h2 style="margin:24px 0 8px;font-size:16px">Not on your website yet</h2>
-<p style="margin:0 0 8px;font-size:14px;color:#6e6e73">${esc(plural(open, "question"))} the chatbot could not answer. Answer each once and it uses your answer from now on.</p>
+    ? `<div style="margin:24px 0 8px;padding:16px;background:#f8f7f4;border:1px solid #e8e6e1;border-radius:12px">
+<p style="margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#6e6e73">Website Gap Detective</p>
+<h2 style="margin:0 0 8px;font-size:16px;line-height:1.35">${esc(gapDetectiveLine)}</h2>
+<p style="margin:0 0 10px;font-size:13px;color:#6e6e73">${esc(plural(open, "question"))} the chatbot could not answer. Answering once fixes the chatbot, helps shoppers on the page, and publishes FAQPage JSON-LD for Google &amp; ChatGPT.</p>
 <ul style="margin:0 0 14px;padding-left:18px;font-size:15px;line-height:1.5">${li(
-        s.topMissed.slice(0, 5).map((q) => `${esc(q.question)}${q.count > 1 ? ` <span style="color:#6e6e73">(asked ${q.count} times)</span>` : ""}`),
+        s.topMissed
+          .slice(0, 5)
+          .map(
+            (q) =>
+              `<a href="${esc(answerLinkFor(q.question))}" style="color:#1d1d1f;text-decoration:none">${esc(q.question)}</a>${q.count > 1 ? ` <span style="color:#6e6e73">(asked ${q.count} times)</span>` : ""}`,
+          ),
       )}</ul>
-<p style="margin:0 0 8px"><a href="${esc(missedLink)}" style="display:inline-block;background:#1d1d1f;color:#fff;text-decoration:none;padding:10px 16px;border-radius:999px;font-size:14px">Answer them</a></p>`
+<p style="margin:0"><a href="${esc(missedLink)}" style="display:inline-block;background:#1d1d1f;color:#fff;text-decoration:none;padding:10px 16px;border-radius:999px;font-size:14px">Add the answer in 10 seconds</a></p>
+</div>`
     : ""
 }
 ${

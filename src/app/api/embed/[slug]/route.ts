@@ -1,4 +1,4 @@
-import { leaveOffer } from "@/lib/offer";
+import { leaveOffer, leaveOfferCode, shopifyDiscountUrl } from "@/lib/offer";
 import { getShop } from "@/lib/store";
 import { appUrl } from "@/lib/config";
 import { shopOrigins } from "@/lib/security";
@@ -26,6 +26,15 @@ export async function GET(
       }).catch(() => undefined),
     );
   }
+  const offerCode = leaveOfferCode(shop.setup);
+  const isShopifyShop = Boolean(
+    shop.shopify_domain ||
+      shop.catalog?.some((c) => /\/products\//.test(c.url) && Boolean(c.variant_id)),
+  );
+  const applyUrl =
+    offerCode && isShopifyShop
+      ? shopifyDiscountUrl(offerCode, origin || shop.shopify_domain || shop.site_url)
+      : null;
   return Response.json(
     {
       name: shop.name,
@@ -39,6 +48,8 @@ export async function GET(
       greeting: shop.greeting,
       proactive_enabled: shop.setup?.proactive_enabled === true,
       leave_offer: leaveOffer(shop.setup),
+      leave_offer_code: offerCode,
+      leave_offer_apply_url: applyUrl,
       proactive_message:
         shop.setup?.proactive_message ||
         "Questions about sizing or shipping for this item?",

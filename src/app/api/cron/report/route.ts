@@ -136,6 +136,7 @@ export async function GET(req: Request) {
           await releaseCron(job, bucket);
           continue;
         }
+        const replyTo = (process.env.SUPPORT_EMAIL || process.env.EMAIL_FROM || "").trim();
         const response = await fetch("https://api.resend.com/emails", {
           method: "POST",
           headers: {
@@ -144,6 +145,7 @@ export async function GET(req: Request) {
           },
           body: JSON.stringify({
             from: process.env.EMAIL_FROM,
+            ...(replyTo ? { reply_to: replyTo } : {}),
             to: [shop.notify_email],
             subject: report.subject,
             text: report.text,
