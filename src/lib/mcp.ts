@@ -115,8 +115,12 @@ export async function callTool(
     const query = String(args.query || "").trim().slice(0, 200);
     const limit = Math.min(10, Math.max(1, Math.round(Number(args.limit) || 5)));
     const max = Number(args.max_price);
-    let items = query ? findProducts(query, catalog, 30).items : catalog.slice(0, 30);
-    if (Number.isFinite(max) && max > 0) items = items.filter((c) => priceNumber(c) > 0 && priceNumber(c) <= max);
+    const maxPrice = Number.isFinite(max) && max > 0 ? max : undefined;
+    let items = query
+      ? findProducts(query, catalog, limit, maxPrice ? { maxPrice } : undefined).items
+      : catalog
+          .filter((c) => !maxPrice || (priceNumber(c) > 0 && priceNumber(c) <= maxPrice))
+          .slice(0, limit);
     items = items.slice(0, limit);
     const out = items.map((c) => productOut(c, shop));
     const body = out.length

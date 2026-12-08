@@ -592,7 +592,15 @@ export async function fetchPublicWithUrl(
   redirects = 0,
   accept: "text/html" | "application/json" | "application/xml" | "text/plain" | "application/pdf" = "text/html",
   browserUa = false,
-): Promise<{ body: string; finalUrl: URL; bytes?: Uint8Array }> {
+  conditional?: { etag?: string | null; lastModified?: string | null },
+): Promise<{
+  body: string;
+  finalUrl: URL;
+  bytes?: Uint8Array;
+  notModified?: boolean;
+  etag?: string | null;
+  lastModified?: string | null;
+}> {
   if (!sameSiteHost(url.hostname, host) || redirects > 5)
     throw new Error("A page redirected away from the shop website.");
   normalizeSite(url.href);
@@ -612,6 +620,10 @@ export async function fetchPublicWithUrl(
         "user-agent": ua,
         accept,
         "accept-language": "en-US,en;q=0.9",
+        ...(conditional?.etag ? { "if-none-match": conditional.etag } : {}),
+        ...(conditional?.lastModified
+          ? { "if-modified-since": conditional.lastModified }
+          : {}),
         ...(devOnly && storefrontCookies.has(hostname)
           ? { cookie: storefrontCookies.get(hostname)! }
           : {}),
@@ -619,8 +631,19 @@ export async function fetchPublicWithUrl(
     });
   } catch (error) {
     if (!browserUa && accept === "text/html")
-      return fetchPublicWithUrl(url, host, redirects, accept, true);
+      return fetchPublicWithUrl(url, host, redirects, accept, true, conditional);
     throw error;
+  }
+  if (response.status === 304) {
+    await response.body?.cancel();
+    return {
+      body: "",
+      finalUrl: url,
+      notModified: true,
+      etag: response.headers.get("etag") || conditional?.etag || null,
+      lastModified:
+        response.headers.get("last-modified") || conditional?.lastModified || null,
+    };
   }
   if (response.status >= 300 && response.status < 400) {
     await response.body?.cancel();
@@ -632,6 +655,7 @@ export async function fetchPublicWithUrl(
       redirects + 1,
       accept,
       browserUa,
+      conditional,
     );
   }
   if (
@@ -641,12 +665,12 @@ export async function fetchPublicWithUrl(
     (response.status === 403 || response.status === 406)
   ) {
     await response.body?.cancel();
-    return fetchPublicWithUrl(url, host, redirects, accept, true);
+    return fetchPublicWithUrl(url, host, redirects, accept, true, conditional);
   }
   if (response.status === 429 && redirects === 0 && !browserUa) {
     await response.body?.cancel();
     await new Promise((r) => setTimeout(r, 1200));
-    return fetchPublicWithUrl(url, host, redirects + 1, accept, browserUa);
+    return fetchPublicWithUrl(url, host, redirects + 1, accept, browserUa, conditional);
   }
   if (!response.ok) {
     await response.body?.cancel();
@@ -704,11 +728,15 @@ export async function fetchPublicWithUrl(
     chunks.push(value);
   }
   const all = Buffer.concat(chunks);
+  const etag = response.headers.get("etag");
+  const lastModified = response.headers.get("last-modified");
   if (accept === "application/pdf")
-    return { body: "", finalUrl: url, bytes: new Uint8Array(all) };
+    return { body: "", finalUrl: url, bytes: new Uint8Array(all), etag, lastModified };
   return {
     body: all.toString("utf8"),
     finalUrl: url,
+    etag,
+    lastModified,
   };
 }
 

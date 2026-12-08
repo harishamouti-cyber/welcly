@@ -23,6 +23,7 @@ import { Arrow } from "@/components/brand";
 import { appUrl } from "@/lib/config";
 import { daysAgoIso, groupPages, summarizeLearned } from "@/lib/page-kinds";
 import { formatRevenue, lastMonthSales } from "@/lib/revenue";
+import { getShopMetrics } from "@/lib/metrics";
 import { PLAN_LIMITS } from "@/lib/plans";
 import { changeLabel, weekCompare } from "@/lib/insights";
 import { cookies } from "next/headers";
@@ -40,7 +41,7 @@ export default async function StudioHome({
 }) {
   const { slug } = await params;
   const shop = await ownedShop(slug);
-  const [pages, leads, tests, used, convStats, allMissed, ratings, unhelpful] = await Promise.all([
+  const [pages, leads, tests, used, convStats, allMissed, ratings, unhelpful, shopMetrics] = await Promise.all([
     getPages(shop.id),
     getLeads(shop.id),
     listTests(shop.id),
@@ -49,7 +50,12 @@ export default async function StudioHome({
     unansweredQuestions(shop.id),
     feedbackStats(shop.id),
     unhelpfulAnswers(shop.id),
+    getShopMetrics(shop.id),
   ]);
+  const totalSalesClicks =
+    (shop.setup?.sales_clicks || 0) + (shopMetrics.product_click?.count || 0);
+  const totalSalesCarts =
+    (shop.setup?.sales_carts || 0) + (shopMetrics.add_to_cart?.count || 0);
   const rated = ratings.helpful + ratings.unhelpful;
   // Questions you have since answered are done: they leave the to-do list.
   const missedRows = allMissed.filter((row) => !answeredByOwner(String(row.content || ""), pages));
@@ -373,13 +379,13 @@ export default async function StudioHome({
             <p className="insights-number">
               {(shop.setup?.chat_orders || 0) > 0
                 ? formatRevenue(shop.setup?.chat_revenue_cents || 0, shop.setup?.sales_currency || "$")
-                : `${shop.setup?.sales_carts || 0}`}
+                : `${totalSalesCarts}`}
             </p>
             <p className="small muted">
               {(shop.setup?.chat_orders || 0) > 0
                 ? `${shop.setup?.chat_orders} ${shop.setup?.chat_orders === 1 ? "order" : "orders"} from shoppers who chatted, `
                 : ""}
-              {shop.setup?.sales_clicks || 0} product clicks
+              {totalSalesClicks} product clicks
             </p>
             {(() => {
               // "Pays for itself": sales after chatting in the last 30 days against the plan price.

@@ -1,15 +1,15 @@
 import { z } from "zod";
 import { getShop, updateShop } from "@/lib/store";
 import { body, failure, HttpError, limited, sameOrigin } from "@/lib/security";
-import {
-  extractCurrencySymbol,
-  parsePriceCents,
-  recordSalesEvent,
-} from "@/lib/revenue";
+import { extractCurrencySymbol, parsePriceCents } from "@/lib/revenue";
+import { getShopMetrics, incrementShopMetric } from "@/lib/metrics";
 
 export const runtime = "nodejs";
 
-/** Lightweight, PII-free sales attribution counter for product clicks and add-to-carts. */
+/**
+ * Lightweight, PII-free atomic event counter for product clicks, add-to-carts, and leave offers.
+ * Uses public.shop_daily_metrics (ON CONFLICT DO UPDATE) so concurrent traffic never drops counts.
+ */
 export async function POST(
   req: Request,
   { params }: { params: Promise<{ slug: string }> },
@@ -23,26 +23,63 @@ export async function POST(
     const data = await body(
       req,
       z.object({
-        kind: z.enum(["product_click", "add_to_cart"]),
+        kind: z.enum([
+          "product_click",
+          "add_to_cart",
+          "offer_shown",
+          "offer_clicked",
+          "offer_copied",
+        ]),
         product_id: z.string().trim().max(120).optional(),
         price_raw: z.string().trim().max(40).optional(),
         price_label: z.string().trim().max(40).optional(),
       }),
     );
-    const setup = recordSalesEvent(shop.setup, {
-      kind: data.kind,
-      productId: data.product_id,
-      priceCents: parsePriceCents(data.price_raw, data.price_label),
-      currency: data.price_label ? extractCurrencySymbol(data.price_label) : undefined,
+
+    const priceCents = parsePriceCents(data.price_raw, data.price_label);
+    const currency = data.price_label
+      ? extractCurrencySymbol(data.price_label)
+      : undefined;
+
+    await incrementShopMetric(shop.id, data.kind, {
+      delta: 1,
+      cents: data.kind === "add_to_cart" ? priceCents : 0,
     });
-    await updateShop(shop.id, { setup });
+
+    // Only touch shop.setup when add_to_cart carries a product_id for Shopify order attribution
+    // or a new currency symbol — never for high-frequency click/offer counters.
+    if (
+      data.kind === "add_to_cart" &&
+      (data.product_id || (currency && !shop.setup?.sales_currency))
+    ) {
+      const setup = { ...(shop.setup || {}) };
+      if (currency && !setup.sales_currency) setup.sales_currency = currency;
+      if (data.product_id) {
+        const recent = Array.isArray(setup.recent_carted_ids)
+          ? [...setup.recent_carted_ids]
+          : [];
+        recent.push({
+          id: data.product_id,
+          price_cents: priceCents,
+          at: new Date().toISOString(),
+        });
+        setup.recent_carted_ids = recent.slice(-80);
+      }
+      await updateShop(shop.id, { setup });
+    }
+
+    const metrics = await getShopMetrics(shop.id);
     return Response.json({
       ok: true,
-      sales_clicks: setup.sales_clicks || 0,
-      sales_carts: setup.sales_carts || 0,
-      sales_cart_value_cents: setup.sales_cart_value_cents || 0,
-      sales_orders: setup.sales_orders || 0,
-      sales_revenue_cents: setup.sales_revenue_cents || 0,
+      sales_clicks:
+        (shop.setup?.sales_clicks || 0) + (metrics.product_click?.count || 0),
+      sales_carts:
+        (shop.setup?.sales_carts || 0) + (metrics.add_to_cart?.count || 0),
+      sales_cart_value_cents:
+        (shop.setup?.sales_cart_value_cents || 0) +
+        (metrics.add_to_cart?.amount_cents || 0),
+      sales_orders: shop.setup?.sales_orders || 0,
+      sales_revenue_cents: shop.setup?.sales_revenue_cents || 0,
     });
   } catch (error) {
     return failure(error);

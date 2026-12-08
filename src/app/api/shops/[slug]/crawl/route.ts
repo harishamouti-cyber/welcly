@@ -18,7 +18,7 @@ import { mergeCatalog } from "@/lib/catalog";
 import { indexPages } from "@/lib/crawl/index-pages";
 import { appUrl } from "@/lib/config";
 import { pageKind } from "@/lib/page-kinds";
-import { prepareFirstRun } from "@/lib/setup";
+import { markSetup, prepareFirstRun } from "@/lib/setup";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -50,6 +50,8 @@ async function runTick(slug: string, token?: string | null) {
     existingUrls: existing.map((p) => p.url),
     existingFingerprints: existing.map((p) => fingerprint(p.text)),
     excluded: shop.excluded_paths || [],
+    existingPages: existing,
+    prevPageMeta: shop.setup?.page_meta,
   });
   if (batch.pages.length) {
     await appendPages(shop.id, batch.pages);
@@ -66,6 +68,9 @@ async function runTick(slug: string, token?: string | null) {
       ? { catalog, catalog_fetched_at: new Date().toISOString() }
       : {}),
   });
+  if (batch.pageMeta) {
+    await markSetup(shop, { page_meta: batch.pageMeta });
+  }
 
   // Fresh pages: re-run the owner's answer tests so a changed page can't quietly break an answer.
   if (batch.finished) {

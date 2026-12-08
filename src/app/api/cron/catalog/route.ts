@@ -92,11 +92,20 @@ export async function GET(req: Request) {
           body: "{}",
         }).catch(() => undefined);
 
-        // Owner-auth resync may 403 from cron; run seed directly.
+        // Owner-auth resync may 403 from cron; run incremental seed directly.
         const { seedCrawl } = await import("@/lib/crawl/runner");
         const { replacePages } = await import("@/lib/store");
         const oldPages = await getPages(shop.id);
-        const result = await seedCrawl(shop.site_url, shop.id, shop.excluded_paths || []);
+        const prevPageMeta = (
+          shop.setup as { page_meta?: Record<string, { etag?: string; last_modified?: string; lastmod?: string; hash?: string }> } | null
+        )?.page_meta;
+        const result = await seedCrawl(
+          shop.site_url,
+          shop.id,
+          shop.excluded_paths || [],
+          undefined,
+          { existingPages: oldPages, prevPageMeta },
+        );
         const pageChanges = diffSite(
           { pages: oldPages, catalog: [] },
           { pages: result.pages, catalog: [], finished: result.finished },
@@ -104,7 +113,24 @@ export async function GET(req: Request) {
         changes.updated = pageChanges.updated;
         changes.added = pageChanges.added;
         changes.removed = pageChanges.removed;
-        await replacePages(shop.id, result.url, result.pages);
+        const changedPages = result.changedPages ?? result.pages;
+        const mutated =
+          changedPages.length > 0 ||
+          pageChanges.removed.length > 0 ||
+          result.pages.length !== oldPages.length;
+        if (mutated) {
+          await replacePages(shop.id, result.url, result.pages);
+          try {
+            const { indexPages } = await import("@/lib/crawl/index-pages");
+            const mode =
+              pageChanges.removed.length > 0 || changedPages.length === result.pages.length
+                ? "replace"
+                : "append";
+            await indexPages(shop.id, mode === "replace" ? result.pages : changedPages, mode);
+          } catch (error) {
+            console.error("Welcly cron reindex skipped:", error);
+          }
+        }
         await updateShop(shop.id, {
           crawl_status: result.finished ? "ready" : "running",
           crawl_pages_done: result.done,
@@ -113,6 +139,14 @@ export async function GET(req: Request) {
           crawl_token: crawlToken,
           crawl_error: null,
           last_synced_at: new Date().toISOString(),
+          ...(result.pageMeta
+            ? {
+                setup: {
+                  ...((shop.setup as Record<string, unknown> | null) || {}),
+                  page_meta: result.pageMeta,
+                },
+              }
+            : {}),
         });
         if (!result.finished) {
           await fetch(`${appUrl}/api/shops/${shop.slug}/crawl`, {
