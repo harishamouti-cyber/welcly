@@ -232,7 +232,12 @@ export async function replacePages(
     shop.site_url = siteUrl;
     const kept = (url: string) => url.startsWith("welcly://");
     s.pages = [...s.pages.filter((x) => x.shop_id !== shopId || kept(x.url)), ...pages];
-    s.chunks = s.chunks.filter((x) => x.shop_id !== shopId || kept(x.url));
+    // Like the database: a page still on the site keeps its search chunks (pointed at its new
+    // page id); chunks of pages that are gone are dropped. Changed pages are re-indexed after.
+    const idByUrl = new Map(pages.map((p) => [p.url, p.id]));
+    s.chunks = s.chunks
+      .filter((x) => x.shop_id !== shopId || kept(x.url) || idByUrl.has(x.url))
+      .map((x) => (x.shop_id === shopId && idByUrl.has(x.url) ? { ...x, page_id: idByUrl.get(x.url)! } : x));
   }, true);
   invalidateSharedCache("llms:");
 }
@@ -296,9 +301,19 @@ export async function replaceChunks(shopId: string, chunks: TextChunk[]) {
     ];
   }, true);
 }
+/**
+ * Adds the search chunks of re-read pages. The old chunks of those same pages are removed first,
+ * so a changed page ("free over $50" became "free over $75") is never searched in both versions.
+ */
 export async function appendChunks(shopId: string, chunks: TextChunk[]) {
   if (!chunks.length || shopId === demoShop.id) return;
+  const pageIds = [...new Set(chunks.map((c) => c.page_id))];
   if (hasDatabase) {
+    for (let i = 0; i < pageIds.length; i += 100)
+      check(
+        (await adminDb().from("page_chunks").delete().eq("shop_id", shopId).in("page_id", pageIds.slice(i, i + 100)))
+          .error,
+      );
     const rows = chunks.map((c) => ({
       id: c.id,
       shop_id: c.shop_id,
@@ -318,7 +333,8 @@ export async function appendChunks(shopId: string, chunks: TextChunk[]) {
     return;
   }
   await local((s) => {
-    if (!s.chunks) s.chunks = [];
+    const ids = new Set(pageIds);
+    s.chunks = (s.chunks || []).filter((x) => !(x.shop_id === shopId && ids.has(x.page_id)));
     s.chunks.push(...chunks);
   }, true);
 }

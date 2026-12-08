@@ -158,6 +158,7 @@ export async function consumeDistributedLimit(
  */
 const L1_CACHE = new Map<string, { expiresAt: number; value: unknown }>();
 const L1_INFLIGHT = new Map<string, Promise<unknown>>();
+const PRIVATE_KEYS = /^(chat-shop|shop|pqa-shop):/;
 
 export async function sharedCache<T>(
   key: string,
@@ -173,7 +174,9 @@ export async function sharedCache<T>(
   const inflight = L1_INFLIGHT.get(key);
   if (inflight) return inflight as Promise<T>;
 
-  const cfg = opts?.upstash !== undefined ? opts.upstash : upstashConfig();
+  // Whole shop rows carry secrets (webhook secret, crawl token): they stay in this server's
+  // memory and are never copied to Redis.
+  const cfg = PRIVATE_KEYS.test(key) ? null : opts?.upstash !== undefined ? opts.upstash : upstashConfig();
   const fetcher = opts?.fetcher || (fetch as unknown as RateLimitFetch);
   const redisKey = `welcly:cache:${key}`;
 
@@ -241,10 +244,25 @@ export function weakEtag(body: string): string {
   return `W/"${createHash("sha256").update(body).digest("base64url").slice(0, 16)}"`;
 }
 
-/** Evicts L1 sharedCache entries whose key starts with `prefix` (e.g. after an owner edits Q&A or settings). */
-export function invalidateSharedCache(prefix: string) {
+/**
+ * Evicts sharedCache entries whose key starts with `prefix` (e.g. after an owner edits Q&A or
+ * settings). In this server's memory by prefix; in Redis the exact key too, so the next request
+ * doesn't load the old copy back from there.
+ */
+export function invalidateSharedCache(prefix: string, opts?: { fetcher?: RateLimitFetch; upstash?: UpstashConfig | null }) {
   for (const key of L1_CACHE.keys()) {
     if (key.startsWith(prefix)) L1_CACHE.delete(key);
+  }
+  const cfg = opts?.upstash !== undefined ? opts.upstash : upstashConfig();
+  // Only exact per-shop keys ("embed:<slug>") are deleted in Redis; a bare prefix would need a scan.
+  if (cfg && /:[^:]+$/.test(prefix) && !PRIVATE_KEYS.test(prefix)) {
+    const fetcher = opts?.fetcher || (fetch as unknown as RateLimitFetch);
+    void fetcher(`${cfg.url}/pipeline`, {
+      method: "POST",
+      signal: AbortSignal.timeout(1000),
+      headers: { Authorization: `Bearer ${cfg.token}`, "Content-Type": "application/json" },
+      body: JSON.stringify([["DEL", `welcly:cache:${prefix}`]]),
+    }).catch(() => undefined);
   }
 }
 

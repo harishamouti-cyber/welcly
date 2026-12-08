@@ -1,12 +1,15 @@
 import type { SetupState, Shop, SourcePage } from "./types";
 import type { AnswerTest } from "./answer-tests";
-import { getPages, updateShop } from "./store";
+import { getPages, getShop, updateShop } from "./store";
 import { starterQuestions } from "./page-kinds";
 import { fetchPublicWithUrl } from "./crawler";
 
 /** Merges new setup facts into the shop. Writes only when something is new. */
 export async function markSetup(shop: Shop, patch: SetupState) {
-  const current = shop.setup || {};
+  // Merge into the settings as they are now, not as the caller loaded them: a cached or
+  // long-running caller (chat, the daily re-read) must never write back an older copy.
+  const fresh = await getShop(shop.slug).catch(() => null);
+  const current = (fresh && fresh.id === shop.id ? fresh.setup : shop.setup) || {};
   const next: SetupState = { ...current };
   let changed = false;
   for (const [key, value] of Object.entries(patch) as [keyof SetupState, unknown][]) {

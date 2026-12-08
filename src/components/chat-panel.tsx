@@ -169,7 +169,7 @@ export function ChatPanel({
               ? ev.data.welclyCart.currency
               : null,
           items: Array.isArray(ev.data.welclyCart.items)
-            ? ev.data.welclyCart.items.map((x: unknown) => String(x)).slice(0, 50)
+            ? ev.data.welclyCart.items.slice(0, 50).map((x: unknown) => String(x).slice(0, 160))
             : [],
         });
       }
