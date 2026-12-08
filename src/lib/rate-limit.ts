@@ -248,6 +248,14 @@ export function invalidateSharedCache(prefix: string) {
   }
 }
 
+/** Evicts all per-shop L1 caches (chat, embed, feed, llms, MCP, product-qa) on any shop write. */
+export function invalidateShopCaches(slug?: string) {
+  const prefixes = ["chat-shop:", "embed:", "feed:", "llms:", "pqa-shop:", "shop:"];
+  for (const p of prefixes) {
+    invalidateSharedCache(slug ? `${p}${slug}` : p);
+  }
+}
+
 /** Clears local rate-limit and cache maps (for deterministic unit tests). */
 export function resetRateLimitStateForTest() {
   DENIED_UNTIL.clear();

@@ -1,13 +1,24 @@
 import { getPages, getShop } from "@/lib/store";
 import { llmsTxt } from "@/lib/ai-visibility";
+import { sharedCache, weakEtag } from "@/lib/rate-limit";
 
-/** Public llms.txt for a shop, built from the pages Welcly read on its public website. */
-export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
+/** Public llms.txt for a shop, cached in L1/L2 + CDN with ETag 304. */
+export async function GET(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const shop = await getShop(slug);
-  if (!shop || !shop.owner_id || shop.paused) return new Response("Not found", { status: 404 });
-  const body = llmsTxt(shop, await getPages(shop.id), shop.catalog || []);
-  return new Response(body, {
-    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=86400" },
+  const cached = await sharedCache(`llms:${slug}`, 300, async () => {
+    const shop = await getShop(slug);
+    if (!shop || !shop.owner_id || shop.paused) return null;
+    const body = llmsTxt(shop, await getPages(shop.id), shop.catalog || []);
+    return { body, etag: weakEtag(body) };
   });
+  if (!cached) return new Response("Not found", { status: 404 });
+  const headers = {
+    "Content-Type": "text/plain; charset=utf-8",
+    "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=86400",
+    ETag: cached.etag,
+  };
+  if (req.headers.get("if-none-match") === cached.etag) {
+    return new Response(null, { status: 304, headers });
+  }
+  return new Response(cached.body, { status: 200, headers });
 }

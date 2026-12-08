@@ -17,8 +17,12 @@ const SHARED_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 /** A slow database never slows an answer down: give up and ask the model instead. */
 const SHARED_TIMEOUT_MS = 800;
 
-const g = globalThis as typeof globalThis & { __welclyAnswerCache?: Map<string, Entry> };
+const g = globalThis as typeof globalThis & {
+  __welclyAnswerCache?: Map<string, Entry>;
+  __welclyAnswerCacheInFlight?: Map<string, Promise<string | null>>;
+};
 const store = (g.__welclyAnswerCache ||= new Map<string, Entry>());
+const inFlightGet = (g.__welclyAnswerCacheInFlight ||= new Map<string, Promise<string | null>>());
 
 export function cacheKey(parts: unknown) {
   return createHash("sha256").update(JSON.stringify(parts)).digest("hex");
@@ -67,32 +71,42 @@ async function db() {
   return adminDb();
 }
 
-/** Memory first, then the shared table. Never throws: a miss just means one model call. */
+/** Memory first, then the shared table (with in-flight dedupe). Never throws: a miss just means one model call. */
 export async function sharedCacheGet(key: string): Promise<string | null> {
   const local = cacheGet(key);
   if (local) return local;
   if (!hasDatabase) return null;
+  const pending = inFlightGet.get(key);
+  if (pending) return pending;
+  const task = (async () => {
+    try {
+      const client = await db();
+      const res = await withTimeout(
+        client
+          .from("answer_cache")
+          .select("value, expires_at")
+          .eq("key", key)
+          .gt("expires_at", new Date().toISOString())
+          .maybeSingle(),
+        SHARED_TIMEOUT_MS,
+      );
+      const row = res?.data as { value?: string; expires_at?: string } | null | undefined;
+      if (!row?.value) return null;
+      cacheSet(key, row.value, new Date(row.expires_at || 0).getTime() - Date.now());
+      return row.value;
+    } catch {
+      return null;
+    }
+  })();
+  inFlightGet.set(key, task);
   try {
-    const client = await db();
-    const res = await withTimeout(
-      client
-        .from("answer_cache")
-        .select("value, expires_at")
-        .eq("key", key)
-        .gt("expires_at", new Date().toISOString())
-        .maybeSingle(),
-      SHARED_TIMEOUT_MS,
-    );
-    const row = res?.data as { value?: string; expires_at?: string } | null | undefined;
-    if (!row?.value) return null;
-    cacheSet(key, row.value, new Date(row.expires_at || 0).getTime() - Date.now());
-    return row.value;
-  } catch {
-    return null;
+    return await task;
+  } finally {
+    inFlightGet.delete(key);
   }
 }
 
-/** Saves to memory and the shared table. Never throws. */
+/** Saves to memory immediately (<0.01ms) and persists to Supabase in the background (never blocks shopper reply). */
 export async function sharedCacheSet(
   key: string,
   value: string,
@@ -100,27 +114,29 @@ export async function sharedCacheSet(
 ) {
   cacheSet(key, value);
   if (!hasDatabase) return;
-  try {
-    const client = await db();
-    await withTimeout(
-      client.from("answer_cache").upsert({
-        key,
-        shop_id: meta.shopId,
-        question: meta.question?.slice(0, 300) ?? null,
-        value,
-        expires_at: new Date(Date.now() + SHARED_TTL_MS).toISOString(),
-      }),
-      SHARED_TIMEOUT_MS * 2,
-    );
-    // Now and then, sweep rows past their date so the table stays small.
-    if (Math.random() < 0.02) {
-      void client
-        .from("answer_cache")
-        .delete()
-        .lt("expires_at", new Date().toISOString())
-        .then(() => undefined, () => undefined);
+  void (async () => {
+    try {
+      const client = await db();
+      await withTimeout(
+        client.from("answer_cache").upsert({
+          key,
+          shop_id: meta.shopId,
+          question: meta.question?.slice(0, 300) ?? null,
+          value,
+          expires_at: new Date(Date.now() + SHARED_TTL_MS).toISOString(),
+        }),
+        SHARED_TIMEOUT_MS * 2,
+      );
+      // Now and then, sweep rows past their date so the table stays small.
+      if (Math.random() < 0.02) {
+        void client
+          .from("answer_cache")
+          .delete()
+          .lt("expires_at", new Date().toISOString())
+          .then(() => undefined, () => undefined);
+      }
+    } catch {
+      /* memory still has it */
     }
-  } catch {
-    /* memory still has it */
-  }
+  })();
 }

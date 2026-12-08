@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { after } from "next/server";
 import { z } from "zod";
 import { getShop, consumeMessage } from "@/lib/store";
+import { sharedCache } from "@/lib/rate-limit";
 import { pagesFor } from "@/lib/warm";
 import { ownerIsLive } from "@/lib/live";
 import { VISITOR_LIMITS, hasNoWords, isRepeat, shopFlooded } from "@/lib/abuse";
@@ -53,7 +54,7 @@ export async function GET(
   woke.set(slug, Date.now());
   if (woke.size > 1000) woke.delete(woke.keys().next().value as string);
   try {
-    const shop = await getShop(slug);
+    const shop = await sharedCache(`chat-shop:${slug}`, 30, () => getShop(slug));
     if (shop && !shop.paused) await pagesFor(shop);
   } catch {
     /* a failed warm-up only means the first question does the work */
@@ -78,7 +79,7 @@ async function handleMessage(
     onDelta?: (text: string) => void;
   } = {},
 ): Promise<Payload> {
-  const shop = await getShop(slug);
+  const shop = await sharedCache(`chat-shop:${slug}`, 30, () => getShop(slug));
   if (!shop) throw new HttpError(404, "This chatbot could not be found.");
   // Abuse limits (see abuse.ts): per visitor a minute, an hour and a day, and per shop.
   const [flooded, , , , data] = await Promise.all([
@@ -115,9 +116,13 @@ async function handleMessage(
       unknown: false,
       conversation_id: data.conversation_id,
     } as Payload;
-  // Start the pages read, and load the earlier conversation, side by side.
+  // Start the pages read, earlier conversation lookup, and (for brand-new conversations)
+  // the monthly allowance check side by side so we never stack serial DB round-trips.
   const pagesPromise = pagesFor(shop);
   void pagesPromise.catch(() => {}); // an early return below must not leave it unhandled
+  const isNewConversation = !data.conversation_id;
+  const earlyConsumePromise = isNewConversation ? consumeMessage(shop) : null;
+  if (earlyConsumePromise) void earlyConsumePromise.catch(() => {});
   const [existingConv, priorMsgs] = await Promise.all([
     data.conversation_id
       ? getConversation(shop.id, data.conversation_id)
@@ -172,7 +177,7 @@ async function handleMessage(
     }
   }
   // Only a message the chatbot will answer counts toward the monthly allowance.
-  const withinLimit = await consumeMessage(shop);
+  const withinLimit = await (earlyConsumePromise ?? consumeMessage(shop));
   const searchOnly = !withinLimit;
   if (searchOnly) {
     const period = new Date().toISOString().slice(0, 7);
