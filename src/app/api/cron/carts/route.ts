@@ -5,6 +5,7 @@ import { dueForFollowup, followupEmail, GIVE_UP_MS, WAIT_MS } from "@/lib/cart-f
 import { botName, type CartSummary } from "@/lib/types";
 import { logEvent } from "@/lib/log";
 import { runRestock } from "@/lib/restock-run";
+import { emailConfigured, sendEmail } from "@/lib/email";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -21,7 +22,7 @@ export async function GET(req: Request) {
     const secret = process.env.CRON_SECRET;
     if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`)
       throw new HttpError(401, "Unauthorized");
-    if (!hasDatabase || !process.env.RESEND_API_KEY || !process.env.EMAIL_FROM)
+    if (!hasDatabase || !emailConfigured())
       return Response.json({ ok: true, sent: 0, note: "email not configured" });
     const now = Date.now();
     const db = adminDb();
@@ -83,25 +84,19 @@ export async function GET(req: Request) {
         siteUrl: shop.site_url,
         cart: row.cart as CartSummary,
       });
-      const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-          "Content-Type": "application/json",
-          "Idempotency-Key": `cart-${row.id}`,
-        },
-        body: JSON.stringify({
-          from: process.env.EMAIL_FROM,
-          to: [row.handoff_email],
-          ...(shop.notify_email ? { reply_to: shop.notify_email } : {}),
+      const res = await sendEmail(
+        {
+          to: String(row.handoff_email),
+          replyTo: shop.notify_email,
           subject: email.subject,
           text: email.text,
           html: email.html,
-        }),
-        signal: AbortSignal.timeout(10000),
-      }).catch(() => null);
-      logEvent("cart_followup", { shop: row.shop_id, ok: Boolean(res?.ok) });
-      return Boolean(res?.ok);
+          idempotencyKey: `cart-${row.id}`,
+        },
+        { kind: "transactional" },
+      );
+      logEvent("cart_followup", { shop: row.shop_id, ok: res.ok, provider: res.provider });
+      return res.ok;
     };
 
     for (let i = 0; i < dueRows.length; i += CART_CONCURRENCY) {

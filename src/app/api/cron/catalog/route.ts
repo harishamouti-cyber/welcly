@@ -6,6 +6,7 @@ import { getPages, getShop, updateShop } from "@/lib/store";
 import { changeSummary, diffSite, type SiteChanges } from "@/lib/changes";
 import { markSetup } from "@/lib/setup";
 import { purgeOlderThan } from "@/lib/privacy";
+import { emailConfigured, sendEmail } from "@/lib/email";
 import type { CatalogItem } from "@/lib/types";
 import { randomBytes } from "node:crypto";
 
@@ -189,23 +190,17 @@ async function reportChanges(slug: string, changes: SiteChanges) {
     const shop = await getShop(slug);
     if (!shop) return;
     await markSetup(shop, { last_changes: summary, last_changes_at: new Date().toISOString() });
-    if (!shop.owner_id || !shop.notify_email || !process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) return;
+    if (!shop.owner_id || !shop.notify_email || !emailConfigured()) return;
     const day = new Date().toISOString().slice(0, 10);
-    await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      signal: AbortSignal.timeout(8000),
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-        "Idempotency-Key": `${shop.id}-changes-${day}`,
-      },
-      body: JSON.stringify({
-        from: process.env.EMAIL_FROM,
-        to: [shop.notify_email],
+    await sendEmail(
+      {
+        to: shop.notify_email,
         subject: `${shop.name}: your website changed, your chatbot is updated`,
         text: `${summary}\n\nSee what your chatbot read: ${appUrl}/dashboard/${shop.slug}/knowledge\n\nWelcly`,
-      }),
-    });
+        idempotencyKey: `${shop.id}-changes-${day}`,
+      },
+      { kind: "transactional" },
+    );
   } catch (error) {
     console.error("Welcly change report failed for", slug, error);
   }

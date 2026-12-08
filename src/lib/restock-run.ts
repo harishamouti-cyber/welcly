@@ -1,6 +1,7 @@
 import { adminDb } from "./supabase";
 import { fetchShopApi } from "./crawler";
 import { logEvent } from "./log";
+import { sendEmail } from "./email";
 import { backInStock, fresh, liveVariants, restockEmail, watchedProduct } from "./restock";
 import { botName, type CatalogItem, type RestockWatch, type SetupState } from "./types";
 
@@ -42,21 +43,18 @@ export async function runRestock(limitShops = 30) {
       const to = emails.get(watch.lead);
       if (!to) continue; // The shopper's data was erased.
       const mail = restockEmail({ shopName: shop.name, botName: botName({ bot_name: shop.bot_name } as never), watch });
-      const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from: process.env.EMAIL_FROM,
-          to: [to],
-          ...(shop.notify_email ? { reply_to: shop.notify_email } : {}),
+      const res = await sendEmail(
+        {
+          to,
+          replyTo: shop.notify_email,
           subject: mail.subject,
           text: mail.text,
           html: mail.html,
-        }),
-        signal: AbortSignal.timeout(10000),
-      }).catch(() => null);
-      if (res?.ok) sent++;
-      logEvent("restock_email", { shop: shop.id, ok: Boolean(res?.ok) });
+        },
+        { kind: "transactional" },
+      );
+      if (res.ok) sent++;
+      logEvent("restock_email", { shop: shop.id, ok: res.ok, provider: res.provider });
     }
   }
   return sent;

@@ -7,6 +7,7 @@ import { attributedSince, formatRevenue } from "@/lib/revenue";
 import { weeklyReport } from "@/lib/weekly-report";
 import { groupQuestions } from "@/lib/group-questions";
 import { ownerQas, questionSimilarity } from "@/lib/owner-answers";
+import { emailConfigured, sendEmail } from "@/lib/email";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -175,24 +176,18 @@ async function processShopReport(
     process.env.EMAIL_FROM ||
     ""
   ).trim();
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-      "Content-Type": "application/json",
-      "Idempotency-Key": `report-${shop.id}-${bucket}`,
-    },
-    body: JSON.stringify({
-      from: process.env.EMAIL_FROM,
-      ...(replyTo ? { reply_to: replyTo } : {}),
-      to: [shop.notify_email],
+  const res = await sendEmail(
+    {
+      to: shop.notify_email,
+      replyTo: replyTo || null,
       subject: report.subject,
       text: report.text,
       html: report.html,
-    }),
-    signal: AbortSignal.timeout(10000),
-  });
-  if (!response.ok) {
+      idempotencyKey: `report-${shop.id}-${bucket}`,
+    },
+    { kind: "monday_report" },
+  );
+  if (!res.ok) {
     await releaseCron(job, bucket);
     return false;
   }
@@ -201,7 +196,7 @@ async function processShopReport(
 
 /**
  * Monday "Website Gap Detective" email: questions answered, time saved, leads, top site gaps,
- * and sales from chat — processed with 8-way bounded concurrency and lightweight QA lookups.
+ * and sales from chat — routed to MailerSend first (zero daily cap) with Brevo failover.
  */
 export async function GET(req: Request) {
   try {
@@ -209,7 +204,7 @@ export async function GET(req: Request) {
     const auth = req.headers.get("authorization") || "";
     if (!secret || auth !== `Bearer ${secret}`)
       throw new HttpError(401, "Unauthorized");
-    if (!hasDatabase || !process.env.RESEND_API_KEY || !process.env.EMAIL_FROM)
+    if (!hasDatabase || !emailConfigured())
       return Response.json({ ok: true, sent: 0, note: "email not configured" });
     const sinceMs = Date.now() - 7 * 86400000;
     const since = new Date(sinceMs).toISOString();

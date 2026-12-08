@@ -1,3 +1,5 @@
+import { emailConfigured, sendEmail } from "./email";
+
 /** One JSON line per event. Never pass secrets or raw prompts. */
 export function logEvent(
   event: string,
@@ -29,7 +31,7 @@ export async function sendOpsAlert(
 ): Promise<boolean> {
   const url = process.env.OPS_ALERT_WEBHOOK_URL?.trim();
   const email = process.env.OPS_ALERT_EMAIL?.trim();
-  const canEmail = Boolean(email && process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+  const canEmail = Boolean(email && emailConfigured());
   const canHook = Boolean(url && /^https:\/\//i.test(url));
   logEvent("alert", { key, summary: summary.slice(0, 200) });
   if (!canHook && !canEmail) return false;
@@ -62,17 +64,14 @@ export async function sendOpsAlert(
     );
   if (canEmail)
     sends.push(
-      fetchImpl("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from: process.env.EMAIL_FROM,
-          to: [email],
+      sendEmail(
+        {
+          to: email!,
           subject: `[Welcly alert] ${summary.slice(0, 90)}`,
           text: `${message}\n\nTime: ${new Date(now).toISOString()}`,
-        }),
-        signal: AbortSignal.timeout(5000),
-      }).then((r) => r.ok, () => false),
+        },
+        { kind: "transactional", fetchImpl },
+      ).then((r) => r.ok, () => false),
     );
   const results = await Promise.all(sends);
   return results.some(Boolean);
