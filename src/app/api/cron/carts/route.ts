@@ -9,16 +9,18 @@ import { runRestock } from "@/lib/restock-run";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
+const CART_CONCURRENCY = 8;
+
 /**
- * Sends the one abandoned-cart email for each shop that turned it on. Runs on a schedule
- * (Vercel cron, and the hourly GitHub monitor when CRON_SECRET is set there). The email is
- * marked as sent before it goes out, so two runs at once can never send it twice. Also sends
- * back-in-stock emails (see restock-run.ts).
+ * Sends the one abandoned-cart email for each shop that turned it on.
+ * Batch-fetches all referenced shops in 1 query (eliminating N+1) and dispatches emails
+ * with 8-way bounded concurrency + Resend Idempotency-Key. Also sends back-in-stock emails.
  */
 export async function GET(req: Request) {
   try {
     const secret = process.env.CRON_SECRET;
-    if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) throw new HttpError(401, "Unauthorized");
+    if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`)
+      throw new HttpError(401, "Unauthorized");
     if (!hasDatabase || !process.env.RESEND_API_KEY || !process.env.EMAIL_FROM)
       return Response.json({ ok: true, sent: 0, note: "email not configured" });
     const now = Date.now();
@@ -34,22 +36,39 @@ export async function GET(req: Request) {
       .gte("cart_at", new Date(now - GIVE_UP_MS).toISOString())
       .limit(200);
     if (error) throw new Error(error.message);
-    let sent = 0;
-    const shops = new Map<string, { name: string; bot_name: string | null; site_url: string; notify_email: string | null; on: boolean }>();
-    for (const row of rows || []) {
-      if (!dueForFollowup(row, now)) continue;
-      if (!shops.has(row.shop_id)) {
-        const { data: shop } = await db.from("shops").select("name,bot_name,site_url,notify_email,setup,paused").eq("id", row.shop_id).maybeSingle();
-        shops.set(row.shop_id, {
-          name: shop?.name || "",
-          bot_name: shop?.bot_name || null,
-          site_url: shop?.site_url || "",
-          notify_email: shop?.notify_email || null,
-          on: Boolean(shop && !shop.paused && (shop.setup as { cart_followup_enabled?: boolean } | null)?.cart_followup_enabled),
+
+    const dueRows = (rows || []).filter((row) => dueForFollowup(row, now));
+    const shopIds = [...new Set(dueRows.map((r) => String(r.shop_id)))];
+    const shops = new Map<
+      string,
+      { name: string; bot_name: string | null; site_url: string; notify_email: string | null; on: boolean }
+    >();
+
+    // Single batched query for all shops instead of N+1 sequential queries.
+    if (shopIds.length) {
+      const { data: shopRows } = await db
+        .from("shops")
+        .select("id,name,bot_name,site_url,notify_email,setup,paused")
+        .in("id", shopIds);
+      for (const shop of shopRows || []) {
+        shops.set(String(shop.id), {
+          name: shop.name || "",
+          bot_name: shop.bot_name || null,
+          site_url: shop.site_url || "",
+          notify_email: shop.notify_email || null,
+          on: Boolean(
+            !shop.paused &&
+              (shop.setup as { cart_followup_enabled?: boolean } | null)
+                ?.cart_followup_enabled,
+          ),
         });
       }
-      const shop = shops.get(row.shop_id)!;
-      if (!shop.on || !shop.name) continue;
+    }
+
+    let sent = 0;
+    const processOne = async (row: (typeof dueRows)[number]): Promise<boolean> => {
+      const shop = shops.get(String(row.shop_id));
+      if (!shop || !shop.on || !shop.name) return false;
       // Claim it first: only the run that flips cart_reminded_at from empty sends the email.
       const { data: claimed } = await db
         .from("shop_conversations")
@@ -57,7 +76,7 @@ export async function GET(req: Request) {
         .eq("id", row.id)
         .is("cart_reminded_at", null)
         .select("id");
-      if (!claimed?.length) continue;
+      if (!claimed?.length) return false;
       const email = followupEmail({
         shopName: shop.name,
         botName: botName({ bot_name: shop.bot_name } as never),
@@ -66,7 +85,11 @@ export async function GET(req: Request) {
       });
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
-        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          "Content-Type": "application/json",
+          "Idempotency-Key": `cart-${row.id}`,
+        },
         body: JSON.stringify({
           from: process.env.EMAIL_FROM,
           to: [row.handoff_email],
@@ -77,9 +100,17 @@ export async function GET(req: Request) {
         }),
         signal: AbortSignal.timeout(10000),
       }).catch(() => null);
-      if (res?.ok) sent++;
       logEvent("cart_followup", { shop: row.shop_id, ok: Boolean(res?.ok) });
+      return Boolean(res?.ok);
+    };
+
+    for (let i = 0; i < dueRows.length; i += CART_CONCURRENCY) {
+      const results = await Promise.all(
+        dueRows.slice(i, i + CART_CONCURRENCY).map(processOne),
+      );
+      for (const ok of results) if (ok) sent++;
     }
+
     // Back-in-stock emails ride on the same daily run.
     const restocked = await runRestock().catch((e) => {
       logEvent("restock_email", { ok: false, error: String(e).slice(0, 200) });

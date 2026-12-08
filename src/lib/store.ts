@@ -3,7 +3,11 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { adminDb } from "./supabase";
 import { hasDatabase, requireStorage } from "./config";
-import { consumeDistributedLimit } from "./rate-limit";
+import {
+  consumeDistributedLimit,
+  invalidateSharedCache,
+  invalidateShopCaches,
+} from "./rate-limit";
 import { effectivePlan, messageLimit } from "./plans";
 import { demoShop, demoPages } from "./demo";
 import type { Shop, SourcePage, Lead, ChatMessage } from "./types";
@@ -218,6 +222,7 @@ export async function replacePages(
       (await db.from("shops").update({ site_url: siteUrl }).eq("id", shopId))
         .error,
     );
+    invalidateSharedCache("llms:");
     return;
   }
   await local((s) => {
@@ -229,6 +234,7 @@ export async function replacePages(
     s.pages = [...s.pages.filter((x) => x.shop_id !== shopId || kept(x.url)), ...pages];
     s.chunks = s.chunks.filter((x) => x.shop_id !== shopId || kept(x.url));
   }, true);
+  invalidateSharedCache("llms:");
 }
 /** Removes one page and its search chunks (the owner excluded it). */
 export async function removePage(shopId: string, pageId: string) {
@@ -237,22 +243,26 @@ export async function removePage(shopId: string, pageId: string) {
     const db = adminDb();
     check((await db.from("page_chunks").delete().eq("shop_id", shopId).eq("page_id", pageId)).error);
     check((await db.from("pages").delete().eq("shop_id", shopId).eq("id", pageId)).error);
+    invalidateSharedCache("llms:");
     return;
   }
   await local((s) => {
     s.pages = s.pages.filter((x) => !(x.shop_id === shopId && x.id === pageId));
     s.chunks = (s.chunks || []).filter((x) => !(x.shop_id === shopId && x.page_id === pageId));
   }, true);
+  invalidateSharedCache("llms:");
 }
 export async function appendPages(shopId: string, pages: SourcePage[]) {
   if (!pages.length || shopId === demoShop.id) return;
   if (hasDatabase) {
     check((await adminDb().from("pages").insert(pages)).error);
+    invalidateSharedCache("llms:");
     return;
   }
   await local((s) => {
     s.pages.push(...pages);
   }, true);
+  invalidateSharedCache("llms:");
 }
 export async function replaceChunks(shopId: string, chunks: TextChunk[]) {
   if (shopId === demoShop.id) return;
@@ -430,13 +440,17 @@ export async function updateShop(
   if (hasDatabase) {
     const { error } = await adminDb().from("shops").update(patch).eq("id", id);
     check(error);
+    invalidateShopCaches();
     return;
   }
+  let updatedSlug: string | undefined;
   await local((s) => {
     const shop = s.shops.find((x) => x.id === id);
     if (!shop) throw new Error("Shop not found.");
     Object.assign(shop, patch);
+    updatedSlug = shop.slug;
   }, true);
+  invalidateShopCaches(updatedSlug);
 }
 export async function listShops(ownerId: string): Promise<Shop[]> {
   if (hasDatabase) {

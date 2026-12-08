@@ -36,13 +36,17 @@ export async function GET(req: Request) {
       .limit(30);
     if (error) throw new Error(error.message);
 
-    const { refreshCatalog } = await import("@/lib/crawl/runner");
+    const { refreshCatalog, seedCrawl } = await import("@/lib/crawl/runner");
+    const { replacePages } = await import("@/lib/store");
     let refreshed = 0;
     let resynced = 0;
     const now = Date.now();
+    const CATALOG_CONCURRENCY = 5;
 
-    for (const shop of data || []) {
+    const processShop = async (shop: NonNullable<typeof data>[number]) => {
       const changes: SiteChanges = { prices: [], updated: [], added: [], removed: [] };
+      let didRefresh = false;
+      let didResync = false;
       try {
         const { catalog, brand } = await refreshCatalog(shop.site_url);
         changes.prices = diffSite(
@@ -61,7 +65,7 @@ export async function GET(req: Request) {
               }
             : {}),
         });
-        refreshed++;
+        didRefresh = true;
       } catch (error) {
         console.error("Welcly catalog cron failed for", shop.slug, error);
       }
@@ -69,32 +73,17 @@ export async function GET(req: Request) {
       const interval = shop.resync_interval || "off";
       if (interval === "off") {
         await reportChanges(shop.slug, changes);
-        continue;
+        return { didRefresh, didResync };
       }
       const last = Date.parse(shop.catalog_fetched_at || shop.created_at);
       const dueMs = interval === "daily" ? 86400000 : 7 * 86400000;
       if (Number.isFinite(last) && now - last < dueMs * 0.9) {
         await reportChanges(shop.slug, changes);
-        continue;
+        return { didRefresh, didResync };
       }
 
       try {
         const crawlToken = randomBytes(24).toString("hex");
-        await updateShop(shop.id, { crawl_token: crawlToken });
-        await fetch(`${appUrl}/api/shops/${shop.slug}/resync`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Origin: appUrl,
-            // Cron uses ownerless path via token? Resync requires owner.
-            // Trigger seed inline instead:
-          },
-          body: "{}",
-        }).catch(() => undefined);
-
-        // Owner-auth resync may 403 from cron; run incremental seed directly.
-        const { seedCrawl } = await import("@/lib/crawl/runner");
-        const { replacePages } = await import("@/lib/store");
         const oldPages = await getPages(shop.id);
         const prevPageMeta = (
           shop.setup as { page_meta?: Record<string, { etag?: string; last_modified?: string; lastmod?: string; hash?: string }> } | null
@@ -158,7 +147,7 @@ export async function GET(req: Request) {
             body: JSON.stringify({ token: crawlToken }),
           }).catch(() => undefined);
         }
-        resynced++;
+        didResync = true;
       } catch (error) {
         console.error("Welcly resync cron failed for", shop.slug, error);
       }
@@ -172,6 +161,18 @@ export async function GET(req: Request) {
         await purgeOlderThan(shop.id, cutoff).catch((error) =>
           console.error("Welcly retention purge failed for", shop.slug, error),
         );
+      }
+      return { didRefresh, didResync };
+    };
+
+    const shopsList = data || [];
+    for (let i = 0; i < shopsList.length; i += CATALOG_CONCURRENCY) {
+      const results = await Promise.all(
+        shopsList.slice(i, i + CATALOG_CONCURRENCY).map(processShop),
+      );
+      for (const r of results) {
+        if (r.didRefresh) refreshed++;
+        if (r.didResync) resynced++;
       }
     }
     return Response.json({ ok: true, refreshed, resynced });
