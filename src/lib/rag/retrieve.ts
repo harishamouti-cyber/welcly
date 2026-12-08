@@ -2,6 +2,8 @@ import type { TextChunk } from "./chunk";
 import { cosine, embedTexts } from "./embed";
 import { matchChunks } from "@/lib/store";
 
+const STORED_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export type RetrievedChunk = {
   page_id: string;
   url: string;
@@ -48,7 +50,10 @@ export async function hybridRetrieve(opts: {
   skipVector?: boolean;
 }): Promise<RetrievedChunk[]> {
   const vectorHits: RetrievedChunk[] = [];
-  if (!opts.skipVector) {
+  // A shop that only exists in memory (the store grader's temporary shop) has nothing stored
+  // to search, and its id is not a database id: skip the embedding call and the query.
+  const stored = STORED_ID.test(opts.shopId) || Boolean(opts.localChunks?.length);
+  if (!opts.skipVector && stored) {
     const [queryEmbedding] = await embedTexts([opts.question]);
 
     if (queryEmbedding) {
