@@ -128,6 +128,9 @@ export async function PATCH(
           notice: z.string().trim().max(200).optional(),
           leave_offer_code: z.union([z.string().trim().regex(/^[A-Za-z0-9_-]{2,30}$/), z.literal("")]).optional(),
           leave_offer_text: z.string().trim().max(80).optional(),
+          leave_offer_trigger: z.enum(["leaving", "idle", "cart"]).optional(),
+          leave_offer_pages: z.enum(["all", "products"]).optional(),
+          leave_offer_allow_checkout: boolish.optional(),
           alert_url: z
             .string()
             .trim()
@@ -275,6 +278,18 @@ export async function PATCH(
       if (data[key] === undefined) continue;
       if (data[key]) nextSetup[key] = data[key];
       else delete nextSetup[key];
+      setupChanged = true;
+    }
+    if (data.leave_offer_trigger !== undefined) {
+      nextSetup.leave_offer_trigger = data.leave_offer_trigger;
+      setupChanged = true;
+    }
+    if (data.leave_offer_pages !== undefined) {
+      nextSetup.leave_offer_pages = data.leave_offer_pages;
+      setupChanged = true;
+    }
+    if (data.leave_offer_allow_checkout !== undefined) {
+      nextSetup.leave_offer_allow_checkout = data.leave_offer_allow_checkout;
       setupChanged = true;
     }
     if (data.notice !== undefined) {

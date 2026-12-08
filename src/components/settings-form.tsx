@@ -6,6 +6,7 @@ import { CHATBOT_TONES } from "@/lib/types";
 import { publicShop } from "@/lib/types";
 import { ChatPanel } from "./chat-panel";
 import { contrastInk, contrastRatio } from "@/lib/contrast";
+import { offerStatsSummary } from "@/lib/offer";
 
 type Settings = Pick<
   Shop,
@@ -154,6 +155,11 @@ export function SettingsForm({ shop }: { shop: Settings }) {
                 saved_replies: String(form.get("saved_replies") || ""),
                 leave_offer_code: String(form.get("leave_offer_code") || "").trim(),
                 leave_offer_text: String(form.get("leave_offer_text") || ""),
+                leave_offer_trigger: String(form.get("leave_offer_trigger") || "leaving"),
+                leave_offer_pages: String(form.get("leave_offer_pages") || "all"),
+                leave_offer_allow_checkout: form.getAll("leave_offer_allow_checkout").includes("true")
+                  ? "true"
+                  : "false",
                 notice_until: String(form.get("notice_until") || ""),
                 widget_theme: widgetTheme,
                 retention_days: Number(form.get("retention_days") || 0),
@@ -496,10 +502,44 @@ export function SettingsForm({ shop }: { shop: Settings }) {
               placeholder="10% off your first order"
               maxLength={80}
             />
+            <label htmlFor="leave-offer-trigger" className="small">When to show it</label>
+            <select
+              id="leave-offer-trigger"
+              name="leave_offer_trigger"
+              defaultValue={shop.setup?.leave_offer_trigger || "leaving"}
+            >
+              <option value="leaving">When a shopper is about to leave</option>
+              <option value="idle">After 30 seconds idle on the page</option>
+              <option value="cart">On the cart page</option>
+            </select>
+            <label htmlFor="leave-offer-pages" className="small">Which pages</label>
+            <select
+              id="leave-offer-pages"
+              name="leave_offer_pages"
+              defaultValue={shop.setup?.leave_offer_pages || "all"}
+            >
+              <option value="all">All pages (except checkout and thank-you)</option>
+              <option value="products">Product pages only</option>
+            </select>
+            <label className="consent" htmlFor="leave-offer-allow-checkout">
+              <input
+                id="leave-offer-allow-checkout"
+                name="leave_offer_allow_checkout"
+                type="checkbox"
+                value="true"
+                defaultChecked={shop.setup?.leave_offer_allow_checkout === true}
+              />
+              <span>Also allow on checkout and thank-you pages</span>
+            </label>
             <p id="leave-offer-help" className="small muted">
-              Use a code you created in your shop. It shows once per visit, in a small message, when
-              a shopper looks about to leave. Leave the code empty to turn it off.
+              Use a code you created in your shop. Shown after at least 8 seconds on the page, at
+              most once per session and once a day per shopper, with a Copy code button. Welcly
+              can’t check your checkout, so it labels the code “Code from the shop”. Leave the code
+              empty to turn it off.
             </p>
+            {offerStatsSummary(shop.setup) ? (
+              <p className="small">{offerStatsSummary(shop.setup)}</p>
+            ) : null}
           </div>
           <div className="field">
             <label className="consent" htmlFor="cart-followup">

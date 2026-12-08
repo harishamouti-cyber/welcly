@@ -42,10 +42,12 @@ test("related items are similar, in stock and never the same product", () => {
   assert.deepEqual(relatedItems(p("Zzz", 5), catalog), []);
 });
 
-test("leaving offer uses only the owner's code and text", () => {
-  assert.equal(leaveOffer({ leave_offer_code: "STAY10", leave_offer_text: "10% off your first order." }),
-    "Before you go: 10% off your first order with code STAY10 at checkout.");
-  assert.equal(leaveOffer({ leave_offer_code: "STAY10" }), "Before you go: use code STAY10 at checkout.");
+test("leaving offer uses only the owner's code and text without claiming checkout validity", () => {
+  assert.equal(
+    leaveOffer({ leave_offer_code: "STAY10", leave_offer_text: "10% off your first order." }),
+    "Before you go: 10% off your first order. Code from the shop: STAY10",
+  );
+  assert.equal(leaveOffer({ leave_offer_code: "STAY10" }), "Code from the shop: STAY10");
   assert.equal(leaveOffer({ leave_offer_code: "bad code!" }), null);
   assert.equal(leaveOffer(undefined), null);
 });
