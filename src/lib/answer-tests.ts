@@ -4,7 +4,8 @@ import path from "node:path";
 import { adminDb } from "./supabase";
 import { hasDatabase, requireStorage } from "./config";
 import { answerQuestion } from "./answers";
-import { getPages } from "./store";
+import { getPages, getShop } from "./store";
+import { markSetup } from "./setup";
 import { HttpError } from "./security";
 import type { Answer, Shop } from "./types";
 
@@ -185,5 +186,32 @@ export async function runTests(shop: Shop): Promise<AnswerTest[]> {
     await saveResult(next);
     ran.push(next);
   }
+  await recordRun(shop, ran).catch(() => undefined);
   return ran;
+}
+
+/** Adds this run to the shop's short test history (kept to the last 20 runs). */
+async function recordRun(shop: Shop, ran: AnswerTest[]) {
+  const fresh = (await getShop(shop.slug).catch(() => null)) || shop;
+  const runs = [
+    ...(fresh.setup?.test_runs || []),
+    {
+      at: new Date().toISOString(),
+      passed: ran.filter((t) => t.last_status === "pass").length,
+      total: ran.length,
+    },
+  ].slice(-20);
+  await markSetup(fresh, { test_runs: runs });
+}
+
+/** "Passing in every one of the last 6 runs, since 2 Dec", or null when there is no streak. */
+export function testStreak(runs: { at: string; passed: number; total: number }[] = []) {
+  let n = 0;
+  for (let i = runs.length - 1; i >= 0; i--) {
+    const r = runs[i];
+    if (r.total > 0 && r.passed === r.total) n++;
+    else break;
+  }
+  if (!n) return null;
+  return { runs: n, since: runs[runs.length - n].at };
 }

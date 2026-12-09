@@ -76,6 +76,8 @@ export type SetupState = {
   /** What changed on the website at the last re-read, in one sentence, and when. */
   last_changes?: string;
   last_changes_at?: string;
+  /** The last 20 answer-test runs, newest last: when, how many passed, of how many. */
+  test_runs?: { at: string; passed: number; total: number }[];
   /** Optional direct contact options offered when a shopper asks for a real person. */
   handoff_email?: string;
   handoff_phone?: string;

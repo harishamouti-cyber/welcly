@@ -83,6 +83,19 @@ export default async function ConversationsPage({
             When a visitor asks {botName(shop)} something on your site, the whole conversation lands
             here. Questions it couldn’t answer are grouped, so you answer each one once.
           </p>
+          <figure className="studio-example" inert>
+            <figcaption>
+              <span className="studio-tag">Example</span> What a conversation looks like
+            </figcaption>
+            <div className="studio-example-row">
+              <p className="studio-example-q">Do you have this in a size 10?</p>
+              <p className="studio-example-a">
+                I’m not sure about that one, and I don’t want to give you wrong information. Would
+                you like me to pass your question to the team? Just leave your email.
+              </p>
+              <span className="small muted">Needs a reply · you answer once, {botName(shop)} remembers</span>
+            </div>
+          </figure>
           <Link className="text-link" href={`/dashboard/${slug}/embed`}>
             Put it on your site
           </Link>

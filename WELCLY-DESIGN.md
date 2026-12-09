@@ -4,6 +4,13 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## v20.3 Studio, the rest (2026-12-09)
+- First run: when the next step is "Make it look like your shop", "Your next step" asks three questions in place (name, tone as four choice cards in a 2×2 grid, ask-for-email yes/no) and saves with one button; a link leads to colour and welcome message in Settings.
+- Answer health: one Home card replaces the separate trust report and "marked not helpful" cards. Rows: trust check, answer-test streak, not-helpful answers; green check (#1f8a4c) when fine, orange warning (#c2410c) when it needs a look.
+- Answer tests: the last 20 runs are kept (setup.test_runs) and shown as a strip of small bars (accent = all passed, orange = something failed) with one sentence ("Everything has passed in the last 5 runs, since 4 Dec.").
+- Empty Leads and Conversations show one example in a dashed box tagged "Example"; it can't be clicked and uses the product's real wording.
+- Settings: webhook, skipped pages, allowed domains and voice notes each have one line saying what they really do.
+
 ## v20.2 Studio, next round (2026-12-09)
 - Home: once setup is done, the numbers row (messages, leads, ratings) leads the page under "Your next step"; while setting up it stays lower.
 - Conversations: the filter and search are kept in the address (`?filter=needs_reply&q=…`), so a refresh or a shared link opens the same list.
