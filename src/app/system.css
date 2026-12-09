@@ -2162,3 +2162,7 @@ html body .pf-avail:not(.is-now) {
 .studio-app {
   scrollbar-color: color-mix(in srgb, var(--ink) 22%, transparent) transparent;
 }
+/* The Checked badge is a link: at least 24px tall. */
+.chat-panel .chat-header .checked-badge {
+  min-height: 24px;
+}

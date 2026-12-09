@@ -4,6 +4,14 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## v20.2 Studio, next round (2026-12-09)
+- Home: once setup is done, the numbers row (messages, leads, ratings) leads the page under "Your next step"; while setting up it stays lower.
+- Conversations: the filter and search are kept in the address (`?filter=needs_reply&q=…`), so a refresh or a shared link opens the same list.
+- Leads: each address has a small "Copy" button that becomes "✓ Copied".
+- Settings: "Find a setting" filters the 36 settings by their words; empty groups hide; a status line says how many match. Searching never marks the form as unsaved.
+- Activity: the menu item is "Security and activity", and "Activity" is in Jump to.
+- Tap targets: every Studio control is at least 24px (WCAG 2.2); checkboxes and radios are 20px; the Checked badge is 24px tall. Inline links in sentences are exempt.
+
 ## v20.1 Studio top 5 (2026-12-09)
 - Home opens with "Your next step": step N of 5, the step's title and one line, one ink button, and a five-segment progress bar (accent for done, tint for next). The full checklist stays lower on the page.
 - "Needs you" is an inbox: each missed question opens in place (details/summary, "Answer" cue in accent) to a textarea and "Save answer"; answered ones leave the list and "All answered" shows when it's empty.

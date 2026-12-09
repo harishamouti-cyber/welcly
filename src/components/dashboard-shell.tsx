@@ -55,7 +55,7 @@ const NAV: ReadonlyArray<readonly [group: string, items: ReadonlyArray<NavItem>]
       ["/embed", "Put it on your site", Code],
       ["/ai", "Found by AI", Globe],
       ["/team", "Team", UsersThree],
-      ["/security", "Security", ShieldCheck],
+      ["/security", "Security and activity", ShieldCheck],
       ["/billing", "Billing", CreditCard],
     ],
   ],

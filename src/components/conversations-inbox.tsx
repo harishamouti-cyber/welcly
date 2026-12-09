@@ -10,14 +10,38 @@ export function ConversationsInbox({
   botName,
   conversations,
   savedReplies,
+  initialFilter,
+  initialQuery,
 }: {
   slug: string;
   botName: string;
   conversations: ShopConversation[];
   savedReplies?: string[];
+  initialFilter?: string;
+  initialQuery?: string;
 }) {
-  const [filter, setFilter] = useState<"all" | "needs_reply" | "has_email">("all");
-  const [query, setQuery] = useState("");
+  type Filter = "all" | "needs_reply" | "has_email";
+  const [filter, setFilterState] = useState<Filter>(
+    initialFilter === "needs_reply" || initialFilter === "has_email" ? initialFilter : "all",
+  );
+  const [query, setQueryState] = useState(initialQuery || "");
+  // The view lives in the address too, so a refresh or a shared link opens the same list.
+  const syncUrl = (f: Filter, q: string) => {
+    const url = new URL(window.location.href);
+    if (f === "all") url.searchParams.delete("filter");
+    else url.searchParams.set("filter", f);
+    if (q.trim()) url.searchParams.set("q", q.trim());
+    else url.searchParams.delete("q");
+    window.history.replaceState(null, "", url);
+  };
+  const setFilter = (f: Filter) => {
+    setFilterState(f);
+    syncUrl(f, query);
+  };
+  const setQuery = (q: string) => {
+    setQueryState(q);
+    syncUrl(filter, q);
+  };
   const [selectedId, setSelectedId] = useState<string | null>(
     conversations[0]?.id || null,
   );

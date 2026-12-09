@@ -29,10 +29,13 @@ export const metadata: Metadata = {
 
 export default async function ConversationsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ filter?: string; q?: string }>;
 }) {
   const { slug } = await params;
+  const view = await searchParams;
   const shop = await ownedShop(slug);
   const [conversations, stats, allUnanswered, pages] = await Promise.all([
     listConversations(shop.id),
@@ -136,6 +139,8 @@ export default async function ConversationsPage({
           botName={botName(shop)}
           conversations={conversations}
           savedReplies={shop.setup?.saved_replies}
+          initialFilter={view.filter}
+          initialQuery={typeof view.q === "string" ? view.q.slice(0, 120) : ""}
         />
       ) : null}
 

@@ -22,6 +22,7 @@ export function CommandMenu({ slug, botName }: { slug: string; botName: string }
       { label: "Appearance and behaviour", href: `${base}/settings`, hint: "Settings" },
       { label: "Conversations", href: `${base}/conversations`, hint: "Fix answers" },
       { label: "Leads", href: `${base}/leads` },
+      { label: "Activity", href: `${base}/security#activity-title`, hint: "Who changed what, and when" },
       { label: "Put it on your site", href: `${base}/embed`, hint: "Install, check it is live" },
       { label: "Team", href: `${base}/team` },
       { label: "Billing", href: `${base}/billing` },

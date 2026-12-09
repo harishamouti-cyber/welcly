@@ -129,6 +129,48 @@ export default async function StudioHome({
     ? (await cookies()).get(`welcly-draft-${shop.id}`)?.value
     : undefined;
 
+  // Once setup is done, the numbers owners check daily lead Home; while setting up, the next
+  // step leads and the numbers sit lower.
+  const allDone = steps.every((st) => st.done);
+  const statsRow = (
+    <section className="studio-stats" aria-label="This month">
+      <div>
+        <p className="small muted">Messages this month</p>
+        <p className="studio-stat">
+          {used.toLocaleString("en-GB")}
+          <span> of {cap.toLocaleString("en-GB")}</span>
+        </p>
+      </div>
+      <div>
+        <p className="small muted">Leads</p>
+        <p className="studio-stat">
+          {leads.length}
+          <span> {leadsWeek.thisWeek} this week</span>
+        </p>
+      </div>
+      <div>
+        <p className="small muted">Shopper ratings</p>
+        <p className="studio-stat">
+          {rated ? `${Math.round((ratings.helpful / rated) * 100)}%` : "–"}
+          <span> {rated ? `helpful (${ratings.helpful} up, ${ratings.unhelpful} down)` : "no ratings yet"}</span>
+        </p>
+      </div>
+      <div>
+        <p className="small muted">Pages read</p>
+        <p className="studio-stat">
+          {sitePages.length}
+          <span>
+            {" "}
+            {learned.productsCount}{" "}
+            {learned.productsCount === 1 ? "product" : "products"},{" "}
+            {groups.policies.length}{" "}
+            {groups.policies.length === 1 ? "policy page" : "policy pages"}
+          </span>
+        </p>
+      </div>
+    </section>
+  );
+
   return (
     <DashboardShell
       shop={shop}
@@ -167,6 +209,7 @@ export default async function StudioHome({
       )}
 
       {!running ? <NextStep steps={steps} /> : null}
+      {allDone ? statsRow : null}
 
       {!steps.every((st) => st.done) && !running ? (
         <FirstAnswers tests={tests} host={host} bot={bot} slug={slug} />
@@ -189,42 +232,7 @@ export default async function StudioHome({
 
       {steps.every((st) => st.done) ? null : <SetupChecklist steps={steps} />}
 
-      <section className="studio-stats" aria-label="This month">
-        <div>
-          <p className="small muted">Messages this month</p>
-          <p className="studio-stat">
-            {used.toLocaleString("en-GB")}
-            <span> of {cap.toLocaleString("en-GB")}</span>
-          </p>
-        </div>
-        <div>
-          <p className="small muted">Leads</p>
-          <p className="studio-stat">
-            {leads.length}
-            <span> {leadsWeek.thisWeek} this week</span>
-          </p>
-        </div>
-        <div>
-          <p className="small muted">Shopper ratings</p>
-          <p className="studio-stat">
-            {rated ? `${Math.round((ratings.helpful / rated) * 100)}%` : "–"}
-            <span> {rated ? `helpful (${ratings.helpful} up, ${ratings.unhelpful} down)` : "no ratings yet"}</span>
-          </p>
-        </div>
-        <div>
-          <p className="small muted">Pages read</p>
-          <p className="studio-stat">
-            {sitePages.length}
-            <span>
-              {" "}
-              {learned.productsCount}{" "}
-              {learned.productsCount === 1 ? "product" : "products"},{" "}
-              {groups.policies.length}{" "}
-              {groups.policies.length === 1 ? "policy page" : "policy pages"}
-            </span>
-          </p>
-        </div>
-      </section>
+      {allDone ? null : statsRow}
 
       {used >= cap ? (
         <section
