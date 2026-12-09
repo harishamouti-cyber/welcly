@@ -2051,3 +2051,114 @@ html body .pf-avail:not(.is-now) {
   font-weight: 700;
   letter-spacing: -0.02em;
 }
+
+/* =====================================================================================
+   Motion language v20 (2026-12-09). One set of timings and one easing for the whole product,
+   so every movement feels like the same hand made it. Transform and opacity (and paint-only
+   background-size for the highlight) only: compositor-friendly, 60fps on cheap phones.
+   Everything here is off under prefers-reduced-motion (instant, still correct).
+   ===================================================================================== */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-quick: 150ms;
+  --dur-settle: 280ms;
+  --dur-reveal: 520ms;
+}
+@keyframes wl-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes wl-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes wl-pop {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes wl-sweep {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
+@keyframes wl-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Buttons press like real ones. */
+  .btn,
+  .studio-open,
+  .studio-theme,
+  .cmd-trigger,
+  .catalog-option,
+  .chat-panel .chat-log .suggestions button {
+    transition-property: background-color, border-color, color, transform;
+    transition-duration: var(--dur-quick);
+    transition-timing-function: var(--ease-out);
+  }
+  :is(.btn, .studio-open, .studio-theme, .cmd-trigger, .catalog-option, .chat-panel .suggestions button):active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  /* "Copied" and "Saved" arrive with their check mark. */
+  .copied,
+  .saved {
+    animation: wl-pop var(--dur-settle) var(--ease-out) both;
+  }
+  /* Studio: a page change settles the content in; the menu and top bar stay put. */
+  .studio-app.studio-v9 .dashboard-main > * {
+    animation: wl-in 180ms var(--ease-out) both;
+  }
+  /* Chat: product cards arrive one after another. */
+  .catalog-row .catalog-card {
+    animation: wl-rise var(--dur-settle) var(--ease-out) both;
+  }
+  .catalog-row .catalog-card:nth-child(2) { animation-delay: 60ms; }
+  .catalog-row .catalog-card:nth-child(3) { animation-delay: 120ms; }
+  /* The promise, in one second: opening a source underlines the exact sentence. */
+  .citation-detail[open] .citation-quote mark {
+    animation: wl-sweep var(--dur-reveal) var(--ease-out) both;
+  }
+  /* You're live: the check draws itself, once. */
+  .install-check.just-live .live-check circle {
+    stroke-dasharray: 151;
+    stroke-dashoffset: 151;
+    animation: wl-draw var(--dur-reveal) var(--ease-out) forwards;
+  }
+  .install-check.just-live .live-check path {
+    stroke-dasharray: 32;
+    stroke-dashoffset: 32;
+    animation: wl-draw var(--dur-settle) var(--ease-out) 380ms forwards;
+  }
+  .install-check.just-live {
+    animation: wl-rise var(--dur-settle) var(--ease-out) both;
+  }
+}
+
+/* Highlight colour for the source sentence (the sweep paints it left to right). */
+.citations .citation-quote mark {
+  background-color: transparent;
+  background-image: linear-gradient(color-mix(in srgb, var(--shop-color, #2d5bff) 18%, transparent), color-mix(in srgb, var(--shop-color, #2d5bff) 18%, transparent));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.chat-panel.theme-dark .citations .citation-quote mark {
+  background-image: linear-gradient(#252e57, #252e57);
+}
+.copied,
+.saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.install-check .live-check {
+  flex: none;
+  fill: none;
+  stroke: #1f8a4c;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Browser surfaces in the Studio: a quiet scrollbar in the palette. */
+.studio-app {
+  scrollbar-color: color-mix(in srgb, var(--ink) 22%, transparent) transparent;
+}

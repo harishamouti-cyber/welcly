@@ -4,6 +4,20 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## v20 Motion language (2026-12-09, owner: "do all", the Awwwards-level pass)
+One timing set and one easing for the whole product (`system.css`): `--ease-out` cubic-bezier(0.16, 1, 0.3, 1), `--dur-quick` 150ms, `--dur-settle` 280ms, `--dur-reveal` 520ms. Transform and opacity only (the highlight animates paint-only background-size). Every item is off under prefers-reduced-motion. The Studio stays calm: no page-load choreography, no scroll effects, no custom cursor. Gradient text and the bouncy easing are removed from the homepage ("60 sec" is solid accent, "I don't know." solid white in its ink bubble).
+
+### Motion Spec Table (v20)
+| Element | Trigger | From -> To | Duration / Ease | Mobile | Reduced motion |
+|---|---|---|---|---|---|
+| Buttons, pills, option chips | press | scale 1 -> 0.98 | 150ms ease-out | same | none |
+| "Copied" / "Saved" with check | after copy or save | scale 0.85 -> 1, opacity 0 -> 1 | 280ms ease-out | same | instant |
+| Studio page content | page change | opacity 0 -> 1 (menu and bar stay) | 180ms ease-out | same | instant |
+| Chat product cards | answer with cards | y 8 -> 0, opacity 0 -> 1, 60ms stagger | 280ms ease-out | same | instant |
+| Source sentence highlight | source opened | background-size 0% -> 100% | 520ms ease-out | same | full highlight |
+| "You're live" check | widget first found this visit | circle then tick draw (stroke-dashoffset), panel rises | 520ms + 280ms | same | static check |
+Not built, on purpose: a widget open animation (the loader must stay under its 9,728-byte budget), number count-ups and list-exit animations (Operate surfaces show state, not choreography), view-transition menu glide (needs the shell moved into a layout first).
+
 ## v19.5 About-to-leave offer settings and nudge copy button (2026-12-07)
 - Settings ("What it does for shoppers"): added "When to show it" (leaving / idle 30 s / on cart page), "Which pages" (all / product pages only), an opt-in checkbox for checkout and thank-you pages, and a plain-English offer stats line ("Shown N times, code copied M times."). Same summary also appears on Studio Home once views are recorded.
 - Widget nudge (`embed.js` via `src/lib/nudge.ts`): added a compact ink "Copy code" button (radius 8, "Copied" feedback) beside the honest "Code from the shop: X" message, with Escape dismiss and reduced-motion support.
