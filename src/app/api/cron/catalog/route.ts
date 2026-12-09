@@ -1,3 +1,4 @@
+import { reservedTestHost } from "@/lib/test-hosts";
 import { failure, HttpError } from "@/lib/security";
 import { DEMO_SITE_URL } from "@/lib/demo";
 import { adminDb } from "@/lib/supabase";
@@ -34,7 +35,7 @@ export async function GET(req: Request) {
       )
       .not("site_url", "eq", DEMO_SITE_URL)
       .order("catalog_fetched_at", { ascending: true, nullsFirst: true })
-      .limit(30);
+      .limit(60);
     if (error) throw new Error(error.message);
 
     const { refreshCatalog, seedCrawl } = await import("@/lib/crawl/runner");
@@ -166,7 +167,9 @@ export async function GET(req: Request) {
       return { didRefresh, didResync };
     };
 
-    const shopsList = data || [];
+    // Test shops on reserved domains (stillroom.example, *.test) can never be reached. They fail
+    // every day, so they never count as refreshed and would keep the oldest slots forever.
+    const shopsList = (data || []).filter((shop) => !reservedTestHost(shop.site_url)).slice(0, 30);
     for (let i = 0; i < shopsList.length; i += CATALOG_CONCURRENCY) {
       const results = await Promise.all(
         shopsList.slice(i, i + CATALOG_CONCURRENCY).map(processShop),
