@@ -136,23 +136,23 @@ async function readShopifyCatalogItems(
           .filter((h) => h && /^[a-z0-9-_]+$/i.test(h)),
       ),
     ].slice(0, 6);
-    for (const handle of handles) {
-      if (items.length >= CRAWL_PRODUCT_CAP || Date.now() - started > 14000) break;
-      try {
-        const payload = JSON.parse(
-          (
-            await fetchPublicWithUrl(
-              new URL(`/collections/${handle}/products.json?limit=250`, home.origin),
-              host,
-              0,
-              "application/json",
-            )
-          ).body,
-        );
-        addBatch(parseShopifyProductsJson(payload, home.origin, fetchedAt, currency));
-      } catch {
-        /* collection feed unavailable */
-      }
+    // All collection feeds at once (they used to wait on each other): a store that refuses or
+    // stalls them costs one wait, not six. Added in the original order, so results are the same.
+    const feeds = await Promise.all(
+      handles.map((handle) =>
+        fetchPublicWithUrl(
+          new URL(`/collections/${handle}/products.json?limit=250`, home.origin),
+          host,
+          0,
+          "application/json",
+        )
+          .then((r) => JSON.parse(r.body) as unknown)
+          .catch(() => null),
+      ),
+    );
+    for (const payload of feeds) {
+      if (items.length >= CRAWL_PRODUCT_CAP) break;
+      if (payload) addBatch(parseShopifyProductsJson(payload, home.origin, fetchedAt, currency));
     }
   }
 
@@ -412,13 +412,14 @@ export async function seedCrawl(
     .map((l) => l.href.match(/\/collections\/([^/?#]+)/i)?.[1] || "")
     .filter(Boolean);
 
-  const shopifyItems = await readShopifyCatalogItems(
+  // The product feeds and the site's link map don't depend on each other: start both now and
+  // show the home page straight away, instead of reading products, then links, in turn.
+  const shopifyItemsPromise = readShopifyCatalogItems(
     home,
     host,
     detectedCurrency,
     collectionHandlesFromLinks,
   );
-  catalog = mergeCatalog(catalog, shopifyItems);
 
   const pages: SourcePage[] = [];
   const gated = isPasswordGate(extracted.text, home.href);
@@ -433,6 +434,20 @@ export async function seedCrawl(
     });
     report({ kind: "page", title: extracted.title || host });
   }
+
+  let discovered: string[] = extracted.links.map((l) => l.href).filter(Boolean);
+  const sitemapLastmod: Record<string, string> = {};
+  const discoveredPromise: Promise<string[]> =
+    html || !blocked
+      ? Promise.race([
+          discoverSiteUrls(home, html, extracted.links, excluded, sitemapLastmod),
+          new Promise<string[]>((resolve) =>
+            setTimeout(() => resolve(discovered.slice(0, 80)), 9000),
+          ),
+        ]).catch(() => discovered)
+      : Promise.resolve(discovered);
+
+  catalog = mergeCatalog(catalog, await shopifyItemsPromise);
 
   if (catalog.some((item) => item.kind === "product")) {
     const chunks = catalogPageTextsFromItems(catalog);
@@ -467,17 +482,8 @@ export async function seedCrawl(
     );
   }
 
-  let discovered: string[] = extracted.links.map((l) => l.href).filter(Boolean);
-  const sitemapLastmod: Record<string, string> = {};
   report({ kind: "looking" });
-  if (html || !blocked) {
-    discovered = await Promise.race([
-      discoverSiteUrls(home, html, extracted.links, excluded, sitemapLastmod),
-      new Promise<string[]>((resolve) =>
-        setTimeout(() => resolve(discovered.slice(0, 80)), 9000),
-      ),
-    ]);
-  }
+  discovered = await discoveredPromise;
 
   const remaining = discovered.filter(
     (u) =>

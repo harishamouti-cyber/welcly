@@ -6,6 +6,8 @@ import { InstallCheck } from "@/components/install-check";
 import { appUrl } from "@/lib/config";
 import { embedSnippets } from "@/lib/embed";
 import { botName } from "@/lib/types";
+import { CopyBox } from "@/components/copy-box";
+import { badgeText } from "@/lib/badge";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -70,6 +72,26 @@ export default async function Embed({
         <a className="btn secondary" href={devMail}>
           Email these steps to my developer
         </a>
+      </section>
+      <section className="studio-card trust-badge-card" aria-labelledby="badge-title">
+        <h2 id="badge-title">Show shoppers the answers are checked</h2>
+        <p className="small muted">
+          A small badge for your footer or product pages. It updates by itself after every
+          automatic check, and only shows numbers when nothing was made up.
+        </p>
+        <div className="trust-badge-preview">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/badge/${slug}`} alt={badgeText(shop.setup?.trust_report)} height={28} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/badge/${slug}?theme=dark`} alt="" height={28} />
+        </div>
+        <CopyBox
+          label="Copy badge code"
+          text={`<a href="${appUrl}/accuracy?ref=badge" target="_blank" rel="noopener"><img src="${appUrl}/badge/${slug}" alt="Answers checked by Welcly" height="28"></a>`}
+        />
+        <p className="small muted">
+          On a dark footer, add <code>?theme=dark</code> after the badge address.
+        </p>
       </section>
     </DashboardShell>
   );

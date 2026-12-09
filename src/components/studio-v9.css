@@ -1329,3 +1329,18 @@ html:has(.studio-app.studio-v9) {
   font-size: 15px;
   line-height: 1.5;
 }
+
+/* Trust badge preview: light and dark side by side on a stone surface. */
+.studio-app.studio-v9 .trust-badge-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--stone);
+}
+.studio-app.studio-v9 .trust-badge-preview img {
+  max-width: 100%;
+  height: 28px;
+  width: auto;
+}

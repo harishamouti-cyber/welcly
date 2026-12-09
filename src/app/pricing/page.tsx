@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { MarketingMotion } from "@/components/marketing-motion";
 import { PLAN_LIMITS } from "@/lib/plans";
+import { FoundingForm } from "@/components/founding-form";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },
@@ -101,7 +102,7 @@ export default function Pricing() {
             <article className="plan">
               <h2>Growth</h2>
               <p className="price">${growth.priceUsd}</p>
-              <p className="plan-sub">A month, for busy stores</p>
+              <p className="plan-sub">A month, coming soon</p>
               <ul>
                 <li>{growth.chatbots} chatbots on one account</li>
                 <li>{growth.messages.toLocaleString("en-US")} messages a month, shared</li>
@@ -114,7 +115,7 @@ export default function Pricing() {
             <article className="plan">
               <h2>Scale</h2>
               <p className="price">${scale.priceUsd}</p>
-              <p className="plan-sub">A month, multi-store &amp; agencies</p>
+              <p className="plan-sub">A month, coming soon</p>
               <ul>
                 <li>{scale.chatbots} chatbots on one account</li>
                 <li>{scale.messages.toLocaleString("en-US")} messages a month, shared</li>
@@ -183,6 +184,18 @@ export default function Pricing() {
               ))}
             </tbody>
           </table>
+        </section>
+
+        <section className="band founding is-tight" aria-labelledby="founding-title">
+          <div className="band-head">
+            <h2 id="founding-title">Be one of the first five shops.</h2>
+            <p>
+              We&apos;re setting up the first shops by hand: we read your site with you, fix the
+              answers it gets wrong, and put it live together. Free, like everything while paid
+              plans aren&apos;t open. In return, tell us honestly what works and what doesn&apos;t.
+            </p>
+          </div>
+          <FoundingForm />
         </section>
 
         <section className="band faq is-tight" aria-labelledby="pfaq-title">
