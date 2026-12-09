@@ -195,10 +195,33 @@ export function DashboardShell({
             <p className="studio-rail-label small muted">
               Live preview. This is what visitors see.
             </p>
-            <ChatPanel shop={publicShop(shop)} prompts={shop.starter_questions || []} />
+            <ChatPanel shop={publicShop(shop)} prompts={shop.starter_questions || []} ownerSlug={shop.slug} />
           </aside>
         )}
       </div>
+      {/* Phones: the four places owners go every day, always one thumb away. */}
+      <nav className="studio-tabbar" aria-label="Quick menu">
+        {(
+          [
+            ["", "Home", House, 0],
+            ["/conversations", "Inbox", ChatsCircle, badges?.unanswered || 0],
+            ["/leads", "Leads", AddressBook, badges?.leads || 0],
+            ["/settings", "Settings", SlidersHorizontal, 0],
+          ] as const
+        ).map(([suffix, label, Glyph, count]) => (
+          <Link
+            key={label}
+            href={`/dashboard/${shop.slug}${suffix}`}
+            aria-current={active === suffix ? "page" : undefined}
+          >
+            <span className="studio-tab-icon">
+              <Glyph size={22} weight={active === suffix ? "fill" : "regular"} aria-hidden="true" />
+              {count ? <span className="studio-tab-badge">{count > 99 ? "99+" : count}</span> : null}
+            </span>
+            {label}
+          </Link>
+        ))}
+      </nav>
     </div>
   );
 }

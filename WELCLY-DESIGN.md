@@ -4,6 +4,13 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## v20.1 Studio top 5 (2026-12-09)
+- Home opens with "Your next step": step N of 5, the step's title and one line, one ink button, and a five-segment progress bar (accent for done, tint for next). The full checklist stays lower on the page.
+- "Needs you" is an inbox: each missed question opens in place (details/summary, "Answer" cue in accent) to a textarea and "Save answer"; answered ones leave the list and "All answered" shows when it's empty.
+- The owner's Studio preview chat shows "Fix this answer" under each of Mae's replies (`ChatPanel ownerSlug`); the public widget never does.
+- Settings: a sticky Save bar appears when anything changes ("You have unsaved changes."), then shows "✓ Saved"; leaving with unsaved changes asks first.
+- Phones: a bottom tab bar (Home, Inbox, Leads, Settings; fill icon and accent for the current page; accent count badges; safe-area padding). The swipeable page row stays at the top for everything else.
+
 ## v20 Motion language (2026-12-09, owner: "do all", the Awwwards-level pass)
 One timing set and one easing for the whole product (`system.css`): `--ease-out` cubic-bezier(0.16, 1, 0.3, 1), `--dur-quick` 150ms, `--dur-settle` 280ms, `--dur-reveal` 520ms. Transform and opacity only (the highlight animates paint-only background-size). Every item is off under prefers-reduced-motion. The Studio stays calm: no page-load choreography, no scroll effects, no custom cursor. Gradient text and the bouncy easing are removed from the homepage ("60 sec" is solid accent, "I don't know." solid white in its ink bubble).
 

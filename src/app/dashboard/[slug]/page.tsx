@@ -16,6 +16,8 @@ import { CopyBox } from "@/components/copy-box";
 import { CrawlProgress } from "@/components/crawl-progress";
 import { ResyncPanel } from "@/components/resync-panel";
 import { SetupChecklist } from "@/components/setup-checklist";
+import { NextStep } from "@/components/next-step";
+import { NeedsYou } from "@/components/needs-you";
 import { FirstAnswers } from "@/components/first-answers";
 import { AnswerChangesCard, ConflictsCard } from "@/components/review-cards";
 import { findConflicts } from "@/lib/conflicts";
@@ -164,6 +166,8 @@ export default async function StudioHome({
         />
       )}
 
+      {!running ? <NextStep steps={steps} /> : null}
+
       {!steps.every((st) => st.done) && !running ? (
         <FirstAnswers tests={tests} host={host} bot={bot} slug={slug} />
       ) : null}
@@ -176,41 +180,11 @@ export default async function StudioHome({
       <ConflictsCard conflicts={conflicts} slug={slug} />
 
       {missedGroups.length || steps.every((st) => st.done) ? (
-        <section className="studio-needs" aria-labelledby="needs-title">
-          <div className="studio-card-head">
-            <h2 id="needs-title">Needs you</h2>
-            {missedGroups.length ? (
-              <Link
-                className="text-link"
-                href={`/dashboard/${slug}/conversations`}
-              >
-                Answer them
-                <Arrow />
-              </Link>
-            ) : null}
-          </div>
-          {missedGroups.length ? (
-            <ul>
-              {missedGroups.slice(0, 4).map((g) => (
-                <li key={g.text}>
-                  <span>{g.text}</span>
-                  <span className="small muted">
-                    {g.count === 1
-                      ? "asked once"
-                      : g.count === 2
-                        ? "asked twice"
-                        : `asked ${g.count} times`}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="small muted">
-              Nothing right now. When a visitor asks something your pages
-              don&apos;t answer, it lands here so you can answer it once.
-            </p>
-          )}
-        </section>
+        <NeedsYou
+          slug={slug}
+          bot={bot}
+          missed={missedGroups.slice(0, 12).map((g) => ({ text: g.text, count: g.count }))}
+        />
       ) : null}
 
       {steps.every((st) => st.done) ? null : <SetupChecklist steps={steps} />}
