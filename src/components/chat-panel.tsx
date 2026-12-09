@@ -1,4 +1,5 @@
 "use client";
+import { FixAnswer } from "./fix-answer";
 import { ArrowUpRight, SealCheck, X } from "@phosphor-icons/react";
 import { useEffect, useId, useRef, useState } from "react";
 import type {
@@ -104,6 +105,7 @@ export function ChatPanel({
   prompts,
   autoAsk,
   onSources,
+  ownerSlug,
 }: {
   shop: PublicShop;
   example?: boolean;
@@ -112,6 +114,8 @@ export function ChatPanel({
   prompts?: string[];
   autoAsk?: string;
   onSources?: (sources: Citation[]) => void;
+  /** Set only in the owner's Studio preview: each answer gets "Fix this answer". */
+  ownerSlug?: string;
 }) {
   const initial: Message[] = initialAnswer
     ? [
@@ -1083,6 +1087,13 @@ export function ChatPanel({
                   ),
                 )}
               </div>
+            ) : null}
+            {ownerSlug && message.role === "assistant" && index > 0 && messages[index - 1]?.role === "user" ? (
+              <FixAnswer
+                slug={ownerSlug}
+                question={String(messages[index - 1].content)}
+                current={message.unknown ? "" : String(message.content)}
+              />
             ) : null}
           </div>
         ))}

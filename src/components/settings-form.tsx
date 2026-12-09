@@ -1,6 +1,6 @@
 "use client";
 import { Check } from "@phosphor-icons/react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Shop } from "@/lib/types";
 import { CHATBOT_TONES } from "@/lib/types";
@@ -48,6 +48,8 @@ export function SettingsForm({ shop }: { shop: Settings }) {
     [refreshing, setRefreshing] = useState(false),
     [status, setStatus] = useState(""),
     [error, setError] = useState(""),
+    // Something changed since the last save: the Save bar shows, and leaving asks first.
+    [dirty, setDirty] = useState(false),
     [name, setName] = useState(shop.name),
     [botNameVal, setBotNameVal] = useState(shop.bot_name || "Mae"),
     [greeting, setGreeting] = useState(shop.greeting),
@@ -105,10 +107,23 @@ export function SettingsForm({ shop }: { shop: Settings }) {
     [shop, name, botNameVal, greeting, color, font, logo, visits, starterList, widgetTheme],
   );
 
+  // Leaving with unsaved changes asks first (the browser's own "Leave site?" prompt).
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
   return (
     <div className="settings-layout">
       <form
         className="form-stack settings-form"
+        onInput={() => {
+          setDirty(true);
+          setStatus("");
+        }}
+        onChange={() => setDirty(true)}
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);
@@ -180,6 +195,7 @@ export function SettingsForm({ shop }: { shop: Settings }) {
                 ? `Saved. Webhook secret (copy it now): ${result.webhook_secret}`
                 : "Your changes are saved.",
             );
+            setDirty(false);
             router.refresh();
           } catch (e) {
             setError(e instanceof Error ? e.message : "Please try again.");
@@ -761,23 +777,25 @@ export function SettingsForm({ shop }: { shop: Settings }) {
             </button>
           </div>
         </section>
-        <button className="btn" disabled={busy}>
-          {busy ? (
-            "Saving…"
-          ) : status === "Your changes are saved." ? (
-            <span className="saved">
-              <Check size={16} weight="bold" aria-hidden="true" />
-              Saved
-            </span>
-          ) : (
-            "Save changes"
-          )}
-        </button>
-        {status && (
-          <p className="success" role="status">
-            {status}
+        <div
+          className={`settings-savebar${dirty || busy ? " is-dirty" : ""}${status ? " is-saved" : ""}`}
+        >
+          <p className="small" role="status">
+            {busy ? "Saving your changes…" : dirty ? "You have unsaved changes." : status}
           </p>
-        )}
+          <button className="btn" disabled={busy || (!dirty && !status)}>
+            {busy ? (
+              "Saving…"
+            ) : !dirty && status ? (
+              <span className="saved">
+                <Check size={16} weight="bold" aria-hidden="true" />
+                Saved
+              </span>
+            ) : (
+              "Save changes"
+            )}
+          </button>
+        </div>
         {error && (
           <p className="error" role="alert">
             {error}
