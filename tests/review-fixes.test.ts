@@ -14,7 +14,7 @@ test("the chat widget starts even when the browser blocks site storage", async (
   const route = await import("node:fs").then((fs) => fs.readFileSync("src/app/embed.js/route.ts", "utf8"));
   // Storage is reached inside try/catch, never read bare at the top of the script.
   assert.ok(!/[,\s]SS=sessionStorage[,;]/.test(route) && !/[,\s]LS=localStorage[,;]/.test(route));
-  assert.match(route, /SS=\(\(\)=>\{try\{return sessionStorage\}catch\{return null\}\}\)\(\)/);
+  assert.match(route, /g=k=>\{try\{return W\[k\]\}catch\{\}\},SS=g\('sessionStorage'\),LS=g\('localStorage'\)/);
 });
 
 test("a changed page is searched only in its new version after a partial re-read", async () => {

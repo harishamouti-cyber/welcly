@@ -9,6 +9,8 @@ export function InstallCheck({ slug, seenHost }: { slug: string; seenHost?: stri
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [found, setFound] = useState(Boolean(seenHost));
+  // The first time the widget is found in this visit: a short "you're live" moment, once.
+  const [justLive, setJustLive] = useState(false);
 
   async function check() {
     setBusy(true);
@@ -17,6 +19,7 @@ export function InstallCheck({ slug, seenHost }: { slug: string; seenHost?: stri
       const response = await fetch(`/api/shops/${slug}/install-check`, { method: "POST" });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
+      if (result.found && !found) setJustLive(true);
       setFound(Boolean(result.found));
       setMessage(result.message);
       if (result.found) {
@@ -31,7 +34,13 @@ export function InstallCheck({ slug, seenHost }: { slug: string; seenHost?: stri
   }
 
   return (
-    <div className={`install-check${found ? " is-live" : ""}`}>
+    <div className={`install-check${found ? " is-live" : ""}${justLive ? " just-live" : ""}`}>
+      {justLive ? (
+        <svg className="live-check" viewBox="0 0 52 52" width="44" height="44" aria-hidden="true">
+          <circle cx="26" cy="26" r="24" />
+          <path d="M15 27l7 7 15-16" />
+        </svg>
+      ) : null}
       <span className="install-dot" aria-hidden="true" />
       <div>
         <strong>{found ? `Live on ${seenHost || "your site"}` : "Not on your site yet"}</strong>

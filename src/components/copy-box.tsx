@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Arrow } from "./brand";
+import { Check } from "@phosphor-icons/react";
 
 export function CopyBox({
   text,
@@ -37,7 +38,14 @@ export function CopyBox({
         />
         <div className="copy-inline-actions">
           <button className="btn secondary" type="button" onClick={() => void copy()}>
-            {status || "Copy"}
+            {status === "Copied" ? (
+              <span className="copied">
+                <Check size={14} weight="bold" aria-hidden="true" />
+                Copied
+              </span>
+            ) : (
+              status || "Copy"
+            )}
           </button>
           {openHref ? (
             <a
@@ -64,7 +72,14 @@ export function CopyBox({
         <code>{text}</code>
       </pre>
       <button className="btn secondary" type="button" onClick={() => void copy()}>
-        {status || label}
+        {status === "Copied" ? (
+          <span className="copied">
+            <Check size={14} weight="bold" aria-hidden="true" />
+            Copied
+          </span>
+        ) : (
+          status || label
+        )}
       </button>
       <span className="sr-only" role="status">
         {status}

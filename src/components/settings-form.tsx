@@ -1,4 +1,5 @@
 "use client";
+import { Check } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Shop } from "@/lib/types";
@@ -761,7 +762,16 @@ export function SettingsForm({ shop }: { shop: Settings }) {
           </div>
         </section>
         <button className="btn" disabled={busy}>
-          {busy ? "Saving…" : "Save changes"}
+          {busy ? (
+            "Saving…"
+          ) : status === "Your changes are saved." ? (
+            <span className="saved">
+              <Check size={16} weight="bold" aria-hidden="true" />
+              Saved
+            </span>
+          ) : (
+            "Save changes"
+          )}
         </button>
         {status && (
           <p className="success" role="status">
