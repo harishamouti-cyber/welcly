@@ -1144,3 +1144,188 @@ html:has(.studio-app.studio-v9) {
   align-items: center;
   min-height: 28px;
 }
+
+/* ---------- Studio rest (2026-12-09) ---------- */
+/* Answer tests: the last 20 runs as a quiet strip, then one sentence. */
+.studio-app.studio-v9 .test-history {
+  display: grid;
+  gap: 8px;
+}
+.studio-app.studio-v9 .test-history p {
+  margin: 0;
+  color: var(--mute);
+}
+.studio-app.studio-v9 .test-history-strip {
+  display: flex;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.studio-app.studio-v9 .test-history-strip li {
+  width: 10px;
+  height: 22px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.studio-app.studio-v9 .test-history-strip li.is-fail {
+  background: #c2410c;
+}
+/* Answer health: trust check, answer tests and "not helpful" in one card. */
+.studio-app.studio-v9 .health-rows {
+  display: grid;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.studio-app.studio-v9 .health-rows > li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 0;
+}
+.studio-app.studio-v9 .health-rows > li + li {
+  border-top: 1px solid var(--line);
+}
+.studio-app.studio-v9 .health-rows p {
+  margin: 0;
+}
+.studio-app.studio-v9 .health-rows > li > div {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.studio-app.studio-v9 .health-rows .health-icon {
+  margin-top: 1px;
+}
+.studio-app.studio-v9 .health-rows .is-ok .health-icon {
+  color: #1f8a4c;
+}
+.studio-app.studio-v9 .health-rows .is-warn .health-icon {
+  color: #c2410c;
+}
+.studio-app.studio-v9 .health-rows .unhelpful-list {
+  margin: 0;
+}
+/* First run: three questions inside "Your next step". */
+.studio-app.studio-v9 .quick-setup {
+  display: grid;
+  gap: 18px;
+  width: 100%;
+  margin-top: 8px;
+}
+.studio-app.studio-v9 .quick-setup fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.studio-app.studio-v9 .quick-setup legend,
+.studio-app.studio-v9 .quick-setup label[for] {
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.studio-app.studio-v9 .quick-setup input:not([type="radio"]) {
+  width: 100%;
+  max-width: 320px;
+}
+.studio-app.studio-v9 .quick-setup-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+}
+.studio-app.studio-v9 .quick-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+  cursor: pointer;
+  transition: border-color var(--dur-quick) var(--ease-out);
+}
+.studio-app.studio-v9 .quick-choice:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.studio-app.studio-v9 .quick-choice input {
+  margin-top: 2px;
+  flex: none;
+}
+.studio-app.studio-v9 .quick-choice > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.studio-app.studio-v9 .quick-choice strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.studio-app.studio-v9 .quick-setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+/* Empty pages: one clearly labelled example of what will land here. */
+.studio-app.studio-v9 .studio-example {
+  display: grid;
+  gap: 8px;
+  width: min(440px, 100%);
+  margin: 12px auto 0;
+  text-align: left;
+}
+.studio-app.studio-v9 .studio-example figcaption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--mute);
+}
+.studio-app.studio-v9 .studio-example-row {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+}
+.studio-app.studio-v9 .studio-example-row p {
+  margin: 0;
+}
+.studio-app.studio-v9 .studio-example-q {
+  justify-self: end;
+  max-width: 85%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--raised);
+  font-size: 14px;
+}
+.studio-app.studio-v9 .studio-example-a {
+  max-width: 90%;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 14px;
+}
+.studio-app.studio-v9 .quick-setup legend,
+.studio-app.studio-v9 .quick-setup label[for] {
+  display: block;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.studio-app.studio-v9 .quick-setup-choices {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 560px) {
+  .studio-app.studio-v9 .quick-setup-choices {
+    grid-template-columns: 1fr;
+  }
+}
+.studio-app.studio-v9 .health-rows > li > div > p:first-child {
+  font-size: 15px;
+  line-height: 1.5;
+}

@@ -83,6 +83,16 @@ export default async function Leads({
             When a visitor leaves their email, after a missed answer, a booking or while the shop is
             closed, you’ll find them here with their question.
           </p>
+          <figure className="studio-example" inert>
+            <figcaption>
+              <span className="studio-tag">Example</span> What a lead looks like
+            </figcaption>
+            <div className="studio-example-row">
+              <strong>sam@example.com</strong>
+              <span className="small muted">Today, 14:02 · after a question it couldn’t answer</span>
+              <p>“Can I pick up my order in the shop on Saturday?”</p>
+            </div>
+          </figure>
         </div>
       )}
       <section className="leads-export" aria-labelledby="leads-export-title">

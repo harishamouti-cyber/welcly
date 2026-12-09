@@ -315,7 +315,12 @@ export function SettingsForm({ shop }: { shop: Settings }) {
               placeholder="Short and warm. Offer a visit when the site does not say."
               maxLength={800}
               rows={3}
+              aria-describedby="instructions-help"
             />
+            <p id="instructions-help" className="small muted">
+              Changes how {botNameVal || "Mae"} sounds, never what it says: facts still come only
+              from your pages.
+            </p>
           </div>
           <div className="field">
             <label htmlFor="languages">Languages</label>
@@ -732,7 +737,12 @@ export function SettingsForm({ shop }: { shop: Settings }) {
               defaultValue={shop.webhook_url || ""}
               placeholder="https://example.com/welcly"
               maxLength={500}
+              aria-describedby="webhook-url-help"
             />
+            <p id="webhook-url-help" className="small muted">
+              We send this address a signed message for every new lead and booking, so your own
+              tools (a CRM, a sheet, Zapier) get them too. Leave empty if you don&apos;t use one.
+            </p>
             {shop.api_key_prefix ? (
               <p className="small muted">API key starts with {shop.api_key_prefix}</p>
             ) : null}
@@ -752,7 +762,12 @@ export function SettingsForm({ shop }: { shop: Settings }) {
               placeholder={"/blogs\n/account"}
               maxLength={1000}
               rows={3}
+              aria-describedby="excluded-paths-help"
             />
+            <p id="excluded-paths-help" className="small muted">
+              One path per line. Pages that start with it are never read, so they can&apos;t be
+              used in answers. Takes effect on the next refresh.
+            </p>
           </div>
           <div className="field">
             <label htmlFor="allowed-domains">Allowed domains for the embed</label>
@@ -763,7 +778,12 @@ export function SettingsForm({ shop }: { shop: Settings }) {
               placeholder={"shop.example\nwww.shop.example"}
               maxLength={1000}
               rows={3}
+              aria-describedby="allowed-domains-help"
             />
+            <p id="allowed-domains-help" className="small muted">
+              Your own site always works. Add any other domain where you put the chatbot, one per
+              line. On any other site it won&apos;t answer.
+            </p>
           </div>
           <div className="field">
             <label htmlFor="retention-days">Conversation retention (GDPR)</label>

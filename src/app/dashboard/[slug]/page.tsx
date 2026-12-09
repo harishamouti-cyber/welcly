@@ -17,7 +17,18 @@ import { CrawlProgress } from "@/components/crawl-progress";
 import { ResyncPanel } from "@/components/resync-panel";
 import { SetupChecklist } from "@/components/setup-checklist";
 import { NextStep } from "@/components/next-step";
+import { QuickSetup } from "@/components/quick-setup";
 import { NeedsYou } from "@/components/needs-you";
+import { testStreak } from "@/lib/answer-tests";
+import { CheckCircle, WarningCircle } from "@phosphor-icons/react/dist/ssr";
+
+function HealthIcon({ ok }: { ok: boolean }) {
+  return ok ? (
+    <CheckCircle className="health-icon" size={20} weight="fill" aria-label="Good" />
+  ) : (
+    <WarningCircle className="health-icon" size={20} weight="fill" aria-label="Needs a look" />
+  );
+}
 import { FirstAnswers } from "@/components/first-answers";
 import { AnswerChangesCard, ConflictsCard } from "@/components/review-cards";
 import { findConflicts } from "@/lib/conflicts";
@@ -171,6 +182,13 @@ export default async function StudioHome({
     </section>
   );
 
+  const trust = shop.setup?.trust_report;
+  const runs = shop.setup?.test_runs || [];
+  const lastRun = runs[runs.length - 1];
+  const streak = testStreak(runs);
+  const day = (iso: string) =>
+    new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+
   return (
     <DashboardShell
       shop={shop}
@@ -208,7 +226,19 @@ export default async function StudioHome({
         />
       )}
 
-      {!running ? <NextStep steps={steps} /> : null}
+      {!running ? (
+        <NextStep
+          steps={steps}
+          customize={
+            <QuickSetup
+              slug={slug}
+              botName={shop.bot_name || "Mae"}
+              tone={shop.tone || "friendly"}
+              leadsOn={shop.leads_enabled !== false}
+            />
+          }
+        />
+      ) : null}
       {allDone ? statsRow : null}
 
       {!steps.every((st) => st.done) && !running ? (
@@ -249,68 +279,74 @@ export default async function StudioHome({
         </section>
       ) : null}
 
-      {unhelpful.length ? (
-        <section className="studio-card" aria-labelledby="unhelpful-title">
-          <div className="studio-card-head">
-            <h2 id="unhelpful-title">Answers shoppers marked not helpful</h2>
-            <Link className="text-link" href={`/dashboard/${slug}/conversations`}>
-              Inbox
-              <Arrow />
-            </Link>
-          </div>
-          <ul className="unhelpful-list">
-            {unhelpful.map((u, i) => (
-              <li key={i}>
-                {u.conversation_id ? (
-                  <Link href={`/dashboard/${slug}/conversations/${u.conversation_id}`}>
-                    {u.answer.length > 160 ? `${u.answer.slice(0, 158)}…` : u.answer}
-                  </Link>
-                ) : (
-                  <span>{u.answer.length > 160 ? `${u.answer.slice(0, 158)}…` : u.answer}</span>
-                )}
+      {trust || runs.length || unhelpful.length ? (
+        <section className="studio-card answer-health" aria-labelledby="health-title">
+          <h2 id="health-title">Answer health</h2>
+          <ul className="health-rows">
+            {trust ? (
+              <li className={trust.made_up ? "is-warn" : "is-ok"}>
+                <HealthIcon ok={!trust.made_up} />
+                <div>
+                  <p>
+                    <strong>
+                      {trust.known_passed} of {trust.known_total}
+                    </strong>{" "}
+                    shop questions answered with sources,{" "}
+                    <strong>
+                      {trust.unknown_passed} of {trust.unknown_total}
+                    </strong>{" "}
+                    unanswerable ones honestly declined, <strong>{trust.made_up}</strong> made up.
+                  </p>
+                  <p className="small muted">Checked against your stored pages on {day(trust.ran_at)}.</p>
+                </div>
               </li>
-            ))}
+            ) : null}
+            {runs.length ? (
+              <li className={streak ? "is-ok" : "is-warn"}>
+                <HealthIcon ok={Boolean(streak)} />
+                <div>
+                  <p>
+                    {streak
+                      ? streak.runs === 1
+                        ? "Your answer tests all passed in the last run."
+                        : `Your answer tests have all passed in the last ${streak.runs} runs.`
+                      : `${lastRun.total - lastRun.passed} of ${lastRun.total} answer tests failed in the last run.`}
+                  </p>
+                  <Link className="text-link small" href={`/dashboard/${slug}/tests`}>
+                    {streak ? "See tests" : "Fix the failing tests"}
+                    <Arrow />
+                  </Link>
+                </div>
+              </li>
+            ) : null}
+            {unhelpful.length ? (
+              <li className="is-warn">
+                <HealthIcon ok={false} />
+                <div>
+                  <p>
+                    Shoppers marked {unhelpful.length === 1 ? "one answer" : `${unhelpful.length} answers`} not
+                    helpful. Open one to see the question, then teach the right answer.
+                  </p>
+                  <ul className="unhelpful-list">
+                    {unhelpful.map((u, i) => (
+                      <li key={i}>
+                        {u.conversation_id ? (
+                          <Link href={`/dashboard/${slug}/conversations/${u.conversation_id}`}>
+                            {u.answer.length > 160 ? `${u.answer.slice(0, 158)}…` : u.answer}
+                          </Link>
+                        ) : (
+                          <span>{u.answer.length > 160 ? `${u.answer.slice(0, 158)}…` : u.answer}</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            ) : null}
           </ul>
-          <p className="small muted">Open one to see the question, then teach the right answer.</p>
         </section>
       ) : null}
 
-      {shop.setup?.trust_report ? (
-        <section className="studio-card" aria-label="Trust report">
-          <div className="studio-card-head">
-            <h2>Trust report</h2>
-            <Link className="text-link" href={`/dashboard/${slug}/tests`}>
-              Answer tests
-              <Arrow />
-            </Link>
-          </div>
-          <p className="small">
-            <strong>
-              {shop.setup.trust_report.known_passed} of{" "}
-              {shop.setup.trust_report.known_total}
-            </strong>{" "}
-            shop questions answered with sources,{" "}
-            <strong>
-              {shop.setup.trust_report.unknown_passed} of{" "}
-              {shop.setup.trust_report.unknown_total}
-            </strong>{" "}
-            unanswerable questions honestly declined, and{" "}
-            <strong>{shop.setup.trust_report.made_up}</strong> made up.
-          </p>
-          <p className="small muted">
-            Automatically checked against your stored pages on{" "}
-            {new Date(shop.setup.trust_report.ran_at).toLocaleDateString(
-              "en-GB",
-              {
-                day: "numeric",
-                month: "short",
-                timeZone: "UTC",
-              },
-            )}
-            .
-          </p>
-        </section>
-      ) : null}
 
       <section className="studio-card" aria-label="This week's insights">
         <div className="studio-card-head">
