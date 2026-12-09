@@ -3,6 +3,7 @@ import { ownedShop } from "@/lib/dashboard";
 import { getLeads } from "@/lib/store";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { CopyBox } from "@/components/copy-box";
+import { CopyText } from "@/components/copy-text";
 import { EnvelopeSimpleOpen } from "@phosphor-icons/react/dist/ssr";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -42,6 +43,7 @@ export default async function Leads({
                   <a href={`mailto:${lead.email}`} className="lead-address">
                     {lead.email}
                   </a>
+                  <CopyText text={lead.email} label={`Copy ${lead.email}`} />
                   {lead.phone ? (
                     <span className="small muted">{lead.phone}</span>
                   ) : null}

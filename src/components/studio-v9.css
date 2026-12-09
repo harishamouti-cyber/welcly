@@ -1095,3 +1095,52 @@ html:has(.studio-app.studio-v9) {
   flex: none;
   white-space: nowrap;
 }
+
+/* ---------- Studio next (2026-12-09) ---------- */
+/* Settings: find a setting. */
+.studio-app.studio-v9 .settings-find {
+  display: grid;
+  gap: 6px;
+}
+.studio-app.studio-v9 .settings-find input {
+  width: 100%;
+  max-width: 480px;
+  min-height: 44px;
+}
+.studio-app.studio-v9 .settings-find p:empty {
+  display: none;
+}
+.studio-app.studio-v9 .settings-group[hidden],
+.studio-app.studio-v9 .settings-group .field[hidden] {
+  display: none;
+}
+/* Leads: copy an address in one tap. */
+.studio-app.studio-v9 .copy-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: border-color var(--dur-quick) var(--ease-out);
+}
+.studio-app.studio-v9 .copy-text:hover {
+  border-color: color-mix(in srgb, var(--ink) 30%, var(--line));
+}
+/* Tap targets: at least 24px on every control (WCAG 2.2), checkboxes and radios included. */
+.studio-app.studio-v9 .dashboard-main :is(input[type="checkbox"], input[type="radio"]) {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.studio-app.studio-v9 .page-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+}

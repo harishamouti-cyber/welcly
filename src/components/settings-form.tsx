@@ -1,6 +1,6 @@
 "use client";
 import { Check } from "@phosphor-icons/react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Shop } from "@/lib/types";
 import { CHATBOT_TONES } from "@/lib/types";
@@ -70,6 +70,30 @@ export function SettingsForm({ shop }: { shop: Settings }) {
     [locked, setLocked] = useState(Boolean(shop.brand_locked)),
     [visits, setVisits] = useState(shop.visits_enabled);
   const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
+  const [find, setFind] = useState("");
+  const [found, setFound] = useState<number | null>(null);
+  // "Find a setting": show only the settings whose label or help mentions the words typed.
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+    const words = find.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    form.querySelectorAll<HTMLElement>(".settings-group").forEach((group) => {
+      let any = false;
+      group.querySelectorAll<HTMLElement>(":scope > .field").forEach((field) => {
+        const text = (field.textContent || "").toLowerCase();
+        const match = words.every((w) => text.includes(w));
+        field.hidden = !match;
+        if (match) any = true;
+        if (match && words.length) shown++;
+      });
+      group.hidden = !any;
+    });
+    // Reported to screen readers through the status line below the box.
+    const id = window.setTimeout(() => setFound(words.length ? shown : null), 0);
+    return () => window.clearTimeout(id);
+  }, [find]);
 
   const starterList = useMemo(
     () =>
@@ -118,12 +142,16 @@ export function SettingsForm({ shop }: { shop: Settings }) {
   return (
     <div className="settings-layout">
       <form
+        ref={formRef}
         className="form-stack settings-form"
-        onInput={() => {
+        onInput={(e) => {
+          if ((e.target as HTMLElement).id === "settings-find") return;
           setDirty(true);
           setStatus("");
         }}
-        onChange={() => setDirty(true)}
+        onChange={(e) => {
+          if ((e.target as HTMLElement).id !== "settings-find") setDirty(true);
+        }}
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);
@@ -204,6 +232,22 @@ export function SettingsForm({ shop }: { shop: Settings }) {
           }
         }}
       >
+        <div className="settings-find">
+          <label className="sr-only" htmlFor="settings-find">
+            Find a setting
+          </label>
+          <input
+            id="settings-find"
+            type="search"
+            placeholder="Find a setting, e.g. webhook or colour…"
+            value={find}
+            onChange={(e) => setFind(e.target.value)}
+            autoComplete="off"
+          />
+          <p className="small muted" role="status">
+            {found === null ? "" : found ? `${found} ${found === 1 ? "setting" : "settings"} match.` : "No setting matches that."}
+          </p>
+        </div>
         <section className="settings-group" aria-labelledby="settings-group-1">
           <div className="settings-group-head">
             <h2 id="settings-group-1">Name and voice</h2>
