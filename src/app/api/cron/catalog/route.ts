@@ -130,15 +130,11 @@ export async function GET(req: Request) {
           crawl_token: crawlToken,
           crawl_error: null,
           last_synced_at: new Date().toISOString(),
-          ...(result.pageMeta
-            ? {
-                setup: {
-                  ...((shop.setup as Record<string, unknown> | null) || {}),
-                  page_meta: result.pageMeta,
-                },
-              }
-            : {}),
         });
+        // Only page_meta changes, merged into the settings as they are now (an owner may have
+        // saved settings while this crawl ran).
+        if (result.pageMeta)
+          await markSetup(shop as never, { page_meta: result.pageMeta } as never);
         if (!result.finished) {
           await fetch(`${appUrl}/api/shops/${shop.slug}/crawl`, {
             method: "POST",

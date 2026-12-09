@@ -96,13 +96,19 @@ async function handleMessage(
         lang: z.string().trim().max(16).optional(),
         page_url: z.string().trim().max(2000).optional(),
         photo_id: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+        // The shopper's cart is a hint, never a reason to fail their message: long titles are
+        // trimmed, and a malformed cart is dropped.
         cart: z
           .object({
             total: z.number().finite().min(0).max(100_000_000),
             currency: z.string().trim().regex(/^[A-Za-z]{3}$/).optional().nullable(),
-            items: z.array(z.string().trim().max(160)).max(50).optional(),
+            items: z
+              .array(z.string().transform((t) => t.trim().slice(0, 160)))
+              .transform((a) => a.slice(0, 50))
+              .optional(),
           })
-          .optional(),
+          .optional()
+          .catch(undefined),
       }),
     ),
   ]);

@@ -1,3 +1,4 @@
+import { getShopMetrics } from "@/lib/metrics";
 import type { Metadata } from "next";
 import { ownedShop } from "@/lib/dashboard";
 import { DashboardShell } from "@/components/dashboard-shell";
@@ -25,6 +26,13 @@ export default async function Settings({
   const { slug } = await params,
     shop = await ownedShop(slug);
   const shopifyConnected = Boolean(await getShopifyToken(shop.id));
+  // Offer counts live in the daily metrics table now; add them to the older totals in setup.
+  const metrics = await getShopMetrics(shop.id).catch(() => ({}) as Awaited<ReturnType<typeof getShopMetrics>>);
+  const offerTotals = {
+    offer_shown: (shop.setup?.offer_shown || 0) + (metrics.offer_shown?.count || 0),
+    offer_clicked: (shop.setup?.offer_clicked || 0) + (metrics.offer_clicked?.count || 0),
+    offer_copied: (shop.setup?.offer_copied || 0) + (metrics.offer_copied?.count || 0),
+  };
   const woo = await getShopSecrets(shop.id)
     .then((s) => s.woo || null)
     .catch(() => null);
@@ -64,7 +72,7 @@ export default async function Settings({
           leads_enabled: shop.leads_enabled !== false,
           booking_enabled: shop.booking_enabled !== false,
           languages: shop.languages || [],
-          setup: shop.setup,
+          setup: { ...shop.setup, ...offerTotals },
         }}
       />
       <OrderLookupPanel
