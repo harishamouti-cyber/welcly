@@ -44,6 +44,11 @@ const softWords = new Set(
 );
 
 const aliases: Record<string, string> = {
+  // Shipping abroad is written many ways; a page saying "worldwide" answers "internationally".
+  internationally: "international",
+  abroad: "international",
+  overseas: "international",
+  worldwide: "international",
   fix: "repair",
   fixing: "repair",
   fixed: "repair",

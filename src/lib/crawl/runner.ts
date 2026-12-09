@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   fetchPublicWithUrl,
   normalizeSite,
+  sameSiteHost,
   shopNameFrom,
 } from "@/lib/crawler";
 import type { CatalogItem, PageCrawlMeta, ShopBrand, SourcePage } from "@/lib/types";
@@ -435,15 +436,29 @@ export async function seedCrawl(
     report({ kind: "page", title: extracted.title || host });
   }
 
-  let discovered: string[] = extracted.links.map((l) => l.href).filter(Boolean);
+  // Home page links as full addresses on this site ("/contact/" -> https://shop/contact/), once each.
+  let discovered: string[] = [
+    ...new Set(
+      extracted.links.flatMap((l) => {
+        try {
+          const u = new URL(l.href, home);
+          u.hash = "";
+          return sameSiteHost(u.hostname, host) && /^https?:$/.test(u.protocol) ? [u.href] : [];
+        } catch {
+          return [];
+        }
+      }),
+    ),
+  ];
   const sitemapLastmod: Record<string, string> = {};
   const discoveredPromise: Promise<string[]> =
     html || !blocked
       ? Promise.race([
           discoverSiteUrls(home, html, extracted.links, excluded, sitemapLastmod),
-          new Promise<string[]>((resolve) =>
-            setTimeout(() => resolve(discovered.slice(0, 80)), 9000),
-          ),
+          // Out of time: every link on the home page, not just the first 80. Footer links (delivery,
+          // returns, FAQ, contact) come last in the HTML, and they are the pages owners need most;
+          // the policy-first sort below puts them at the front and the cap still applies.
+          new Promise<string[]>((resolve) => setTimeout(() => resolve(discovered), 9000)),
         ]).catch(() => discovered)
       : Promise.resolve(discovered);
 
@@ -485,7 +500,7 @@ export async function seedCrawl(
   report({ kind: "looking" });
   discovered = await discoveredPromise;
 
-  const remaining = discovered.filter(
+  const remaining = [...new Set(discovered)].filter(
     (u) =>
       !pages.some((p) => p.url === u) &&
       u !== home.href &&
