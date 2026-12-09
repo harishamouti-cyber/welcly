@@ -1,8 +1,9 @@
 import Link from "next/link";
 
-export function SiteFooter() {
+/** `compact` leaves out the big wordmark, for short pages where it would outweigh the page. */
+export function SiteFooter({ compact = false }: { compact?: boolean } = {}) {
   return (
-    <footer className="site-footer wrap">
+    <footer className={`site-footer wrap${compact ? " is-compact" : ""}`}>
       <div className="footer-top">
         <div className="footer-lead">
           <p>
@@ -51,9 +52,11 @@ export function SiteFooter() {
           </div>
         </nav>
       </div>
-      <p className="footer-word" aria-hidden="true">
-        Welcly
-      </p>
+      {compact ? null : (
+        <p className="footer-word" aria-hidden="true">
+          Welcly
+        </p>
+      )}
       <div className="footer-bottom">
         <span>Made for the people behind the shop.</span>
         <span>© {new Date().getFullYear()} Welcly</span>

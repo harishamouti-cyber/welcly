@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { MarketingMotion } from "@/components/marketing-motion";
 import { PLAN_LIMITS } from "@/lib/plans";
 import { FoundingForm } from "@/components/founding-form";
+import { emailConfigured } from "@/lib/email";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },
@@ -32,7 +33,13 @@ const ROWS: [string, boolean | string, boolean | string, boolean | string, boole
   ["Exact product cards with real photos, prices & add-to-cart", true, true, true, true],
   ["Attributed sales & cart value tracking", true, true, true, true],
   ["Direct inbox reply & 1-click knowledge teaching", true, true, true, true],
-  ["Booking slots, lead capture & Monday report email", true, true, true, true],
+  [
+    emailConfigured() ? "Booking slots, lead capture & Monday report email" : "Booking slots & lead capture",
+    true,
+    true,
+    true,
+    true,
+  ],
   ["Resync on demand, daily or weekly + Shopify webhooks", true, true, true, true],
   ["Team members, CSV/Q&A import, API & signed webhooks", true, true, true, true],
   ["Hide the Powered by Welcly link", false, true, true, true],

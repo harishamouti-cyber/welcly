@@ -1854,3 +1854,22 @@
     transition: none;
   }
 }
+
+/* Homepage pricing: one open plan, so one line and a link, not a grid of "coming soon" cards. */
+.ap .ap-price-line {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: center;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+.ap .ap-price-line p {
+  margin: 0;
+  text-wrap: balance;
+}
+.ap .ap-price-line .ap-more {
+  margin-top: 6px;
+}

@@ -5,6 +5,7 @@ import { BillingPanel } from "@/components/billing-panel";
 import { formatRevenue, lastMonthSales } from "@/lib/revenue";
 import { getLeads } from "@/lib/store";
 import { PLAN_LIMITS } from "@/lib/plans";
+import { billingConfigured } from "@/lib/billing";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -58,7 +59,7 @@ export default async function BillingPage({
           Sales are counted when a shopper who chatted places an order on your connected store.
         </p>
       </section>
-      <BillingPanel shop={shop} />
+      <BillingPanel shop={shop} open={billingConfigured()} />
     </DashboardShell>
   );
 }

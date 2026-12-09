@@ -14,6 +14,7 @@ import { SiteHeader } from "@/components/site-header";
 import { CreateMae } from "@/components/create-mae";
 import { canCreateChatbot, chatbotLimitMessage, PLAN_LIMITS } from "@/lib/plans";
 import { botName } from "@/lib/types";
+import { DRAFT_DAYS, draftDaysLeft, draftsInThisBrowser } from "@/lib/drafts";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -29,7 +30,9 @@ export default async function Dashboard({
   const { error } = await searchParams;
   const auth = await authClient(),
     user = auth ? (await auth.auth.getUser()).data.user : null;
-  if (auth && !user) redirect("/login");
+  // Drafts made in this browser (not claimed yet) are listed too, so they never look lost.
+  const drafts = await draftsInThisBrowser();
+  if (auth && !user && !drafts.length) redirect("/login");
   if (auth && (await needsSecondStep(auth))) redirect("/login/verify?next=%2Fdashboard");
   const shops = user ? await listShops(user.id) : [];
   const allowance = canCreateChatbot(shops);
@@ -78,6 +81,40 @@ export default async function Dashboard({
               : ""}
           </p>
         ) : null}
+        {drafts.length ? (
+          <section className="draft-list" aria-labelledby="drafts-title">
+            <h2 id="drafts-title">Drafts in this browser</h2>
+            <p className="small muted">
+              Not claimed yet. Claim one with your email to keep it; until then it only opens in
+              this browser, for {DRAFT_DAYS} days after you made it.
+            </p>
+            <ul>
+              {drafts.map((d) => {
+                const left = draftDaysLeft(d);
+                const host = new URL(d.site_url).hostname.replace(/^www\./, "");
+                return (
+                  <li key={d.id} className="draft-row">
+                    <div>
+                      <Link href={`/dashboard/${d.slug}`} className="draft-name">
+                        {d.name}
+                      </Link>
+                      <p className="small muted">
+                        {botName(d)} on {host}.{" "}
+                        {left === 1 ? "Last day to claim it." : `${left} days left to claim it.`}
+                      </p>
+                    </div>
+                    <Link
+                      className="btn"
+                      href={`/login?next=${encodeURIComponent(`/dashboard/${d.slug}`)}`}
+                    >
+                      Claim {botName(d)}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
         {enriched.length ? (
           <div className="shop-list shop-cards-rich">
             {enriched.map((item) => (
@@ -115,7 +152,9 @@ export default async function Dashboard({
           </div>
         ) : (
           <p className="muted">
-            Your claimed chatbots will live here. Start by creating one.
+            {drafts.length
+              ? "Chatbots you claim will be listed here too."
+              : "Your claimed chatbots will live here. Start by creating one."}
           </p>
         )}
         <div className="dashboard-create">

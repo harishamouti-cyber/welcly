@@ -1344,3 +1344,85 @@ html:has(.studio-app.studio-v9) {
   height: 28px;
   width: auto;
 }
+
+/* ---------- Walkthrough fixes (2026-12-09) ---------- */
+/* Your next step: every step, folded away under one line. */
+.studio-app.studio-v9 .next-step-all {
+  width: 100%;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.studio-app.studio-v9 .next-step-all summary {
+  width: max-content;
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--mute);
+  cursor: pointer;
+}
+.studio-app.studio-v9 .next-step-all ol {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.studio-app.studio-v9 .next-step-all li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  font-size: 14px;
+}
+.studio-app.studio-v9 .next-step-all li svg {
+  flex: none;
+  color: var(--line);
+}
+.studio-app.studio-v9 .next-step-all li.is-done svg {
+  color: var(--accent);
+}
+.studio-app.studio-v9 .next-step-all li.is-done > span {
+  color: var(--mute);
+}
+/* Conversations: the two group headings (Patterns, Tools) open a new part of the page. */
+.studio-app.studio-v9 .dashboard-heading.conv-group {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.studio-app.studio-v9 .dashboard-heading.conv-group h2 {
+  font-size: 1.25rem;
+}
+/* Settings: one section at a time, chosen from a row of section buttons. */
+.studio-app.studio-v9 .settings-group.is-off {
+  display: none;
+}
+.studio-app.studio-v9 .settings-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.studio-app.studio-v9 .settings-sections button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--dur-quick) var(--ease-out), background-color var(--dur-quick) var(--ease-out);
+}
+.studio-app.studio-v9 .settings-sections button:hover {
+  border-color: color-mix(in srgb, var(--ink) 30%, var(--line));
+}
+.studio-app.studio-v9 .settings-sections button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--raised);
+}

@@ -27,7 +27,7 @@ export default function GraderPage() {
           <GraderTool />
         </section>
       </main>
-      <SiteFooter />
+      <SiteFooter compact />
       <MarketingMotion />
     </div>
   );

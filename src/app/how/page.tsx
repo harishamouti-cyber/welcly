@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { emailConfigured } from "@/lib/email";
 import { LiveDemo } from "@/components/live-demo";
 import { MarketingMotion } from "@/components/marketing-motion";
 import { AnswerPath } from "@/components/home/answer-path";
@@ -44,11 +45,10 @@ const STEPS = [
   {
     title: "Leads and bookings come to you",
     body: "Claim the chatbot with an email link to keep it. Then every lead, booking and missed question waits in your Studio.",
-    detail: [
-      "An email for each lead",
-      "Missed questions grouped by meaning",
-      "A report every Monday",
-    ],
+    // The two email lines show only once Welcly can actually send email (EMAIL_FROM + a provider).
+    detail: emailConfigured()
+      ? ["An email for each lead", "Missed questions grouped by meaning", "A report every Monday"]
+      : ["Every lead saved in your Studio", "Missed questions grouped by meaning", "Slack or Discord alerts, if you want them"],
   },
 ];
 

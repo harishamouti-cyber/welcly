@@ -25,6 +25,7 @@ export function BookingPanel({
   const router = useRouter();
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
+  const [when, setWhen] = useState("");
 
   async function send(body: Record<string, unknown>) {
     setError("");
@@ -95,6 +96,7 @@ export function BookingPanel({
             const form = new FormData(e.currentTarget);
             const local = String(form.get("starts_at") || "");
             const starts = new Date(local);
+            setWhen("");
             void send({
               kind: "slot",
               service_id: form.get("service_id"),
@@ -119,7 +121,27 @@ export function BookingPanel({
           </label>
           <label className="booking-field">
             <span>Date and time</span>
-            <input name="starts_at" type="datetime-local" required />
+            <input
+              name="starts_at"
+              type="datetime-local"
+              required
+              value={when}
+              onChange={(e) => setWhen(e.target.value)}
+              aria-describedby="slot-when"
+            />
+            {/* The picker shows the browser's own order (often month first); this line removes doubt. */}
+            <span id="slot-when" className="small muted" aria-live="polite">
+              {when && !Number.isNaN(new Date(when).getTime())
+                ? new Date(when).toLocaleString("en-GB", {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })
+                : "Pick a day and time"}
+            </span>
           </label>
           <button className="btn secondary" type="submit" disabled={!services.length}>
             Add time
@@ -129,7 +151,7 @@ export function BookingPanel({
           {open.map((slot) => (
             <li key={slot.id}>
               {slot.service_name} ·{" "}
-              {new Date(slot.starts_at).toLocaleString("en-CA", {
+              {new Date(slot.starts_at).toLocaleString("en-GB", {
                 dateStyle: "medium",
                 timeStyle: "short",
               })}
@@ -190,11 +212,11 @@ export function BookingPanel({
             {bookings.map((booking) => (
               <li key={booking.id}>
                 <strong>{booking.email}</strong>
-                {booking.phone ? ` · ${booking.phone}` : ""}
-                {booking.visitor_name ? ` · ${booking.visitor_name}` : ""}
+                {booking.phone ? `, ${booking.phone}` : ""}
+                {booking.visitor_name ? `, ${booking.visitor_name}` : ""}
                 <span className="small muted">
                   {" "}
-                  {new Date(booking.created_at).toLocaleString("en-CA")}
+                  {new Date(booking.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
                 </span>
               </li>
             ))}

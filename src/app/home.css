@@ -2610,3 +2610,10 @@ form .btn { border-radius: 999px; }
 .install-tip { max-width: 64ch; margin: 24px 0 0; color: var(--mute); }
 .h2 .install-steps { list-style: decimal outside; }
 .h2 .install-steps li { display: list-item; padding-left: 4px; }
+
+/* Grader: what the report shows, before anyone runs it. */
+.grader-what { margin-top: 48px; display: grid; gap: 20px; }
+.grader-what h2 { font-size: clamp(1.25rem, 2vw, 1.5rem); }
+.grader-what ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.grader-what li { display: grid; gap: 6px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.grader-what li span { color: var(--mute); font-size: 0.9375rem; line-height: 1.5; }

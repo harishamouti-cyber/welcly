@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Arrow, LogoMark } from "./brand";
 import type { Shop } from "@/lib/types";
+import { draftDaysLeft } from "@/lib/drafts";
 import { SignOut } from "./sign-out";
 import { DeleteAccount } from "./delete-account";
 import { StudioTheme } from "./studio-theme";
@@ -176,7 +177,9 @@ export function DashboardShell({
               <div className="claim-text">
                 <p className="claim-title">This chatbot is a draft.</p>
                 <p className="claim-sub">
-                  Claim it with your email so {bot} stays yours. One link, no password.
+                  {draftDaysLeft(shop) <= 1
+                    ? `Claim it today with your email, or this browser can no longer open ${bot}.`
+                    : `Claim it with your email in the next ${draftDaysLeft(shop)} days so ${bot} stays yours. One link, no password.`}
                 </p>
               </div>
               <Link

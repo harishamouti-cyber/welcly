@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, CheckCircle, Circle } from "@phosphor-icons/react/dist/ssr";
 import type { ReactNode } from "react";
 import type { SetupStep } from "@/lib/setup";
 
@@ -40,6 +40,29 @@ export function NextStep({
           </Link>
         </>
       )}
+      <details className="next-step-all">
+        <summary>See all {steps.length} steps</summary>
+        <ol>
+          {steps.map((st) => (
+            <li key={st.id} className={st.done ? "is-done" : undefined}>
+              {st.done ? (
+                <CheckCircle size={18} weight="fill" aria-hidden="true" />
+              ) : (
+                <Circle size={18} aria-hidden="true" />
+              )}
+              <span>
+                <span className="sr-only">{st.done ? "Done: " : "To do: "}</span>
+                {st.title}
+              </span>
+              {!st.done && st !== next ? (
+                <Link className="text-link small" href={st.href}>
+                  {st.action}
+                </Link>
+              ) : null}
+            </li>
+          ))}
+        </ol>
+      </details>
     </section>
   );
 }

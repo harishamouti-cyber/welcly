@@ -28,8 +28,19 @@ function useLive<T extends HTMLElement>() {
   return [ref, live] as const;
 }
 
-/** Runs `script` in a loop while `active`; every sleep aborts the moment it stops. */
-function useScript(active: boolean, script: (sleep: Sleep) => Promise<void>) {
+/**
+ * Runs `script` in a loop while `active`; every sleep aborts the moment it stops. `rest` puts
+ * the tile back in a finished state when it stops (scrolled away), so it is never left half typed.
+ */
+function useScript(
+  active: boolean,
+  script: (sleep: Sleep) => Promise<void>,
+  rest?: () => void,
+) {
+  const restRef = useRef(rest);
+  useEffect(() => {
+    restRef.current = rest;
+  });
   const scriptRef = useRef(script);
   useEffect(() => {
     scriptRef.current = script;
@@ -50,6 +61,7 @@ function useScript(active: boolean, script: (sleep: Sleep) => Promise<void>) {
     })();
     return () => {
       alive = false;
+      restRef.current?.();
     };
   }, [active]);
 }
@@ -131,7 +143,13 @@ export function LiveCite() {
     await streamWords(aa, setA, sleep);
     await sleep(250);
     setSrc(ss);
-    await sleep(2600);
+    await sleep(4800);
+  }, () => {
+    const [qq, aa, ss] = CITES[(turn.current + CITES.length - 1) % CITES.length];
+    setQ(qq);
+    setA(aa);
+    setSrc(ss);
+    setThinking(false);
   });
 
   return (
@@ -310,7 +328,13 @@ export function LiveLangs() {
     await sleep(750);
     setThinking(false);
     await streamWords(LANGS[i][2], setA, sleep, 75);
-    await sleep(2300);
+    await sleep(4500);
+  }, () => {
+    const i = (turn.current + LANGS.length - 1) % LANGS.length;
+    setK(i);
+    setQ(LANGS[i][1]);
+    setA(LANGS[i][2]);
+    setThinking(false);
   });
 
   return (

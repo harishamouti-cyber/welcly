@@ -25,7 +25,7 @@ export default async function VerifyLogin({ searchParams }: { searchParams: Prom
           <SecondStepForm next={next} supportEmail={process.env.SUPPORT_EMAIL || null} />
         </div>
       </main>
-      <SiteFooter />
+      <SiteFooter compact />
     </>
   );
 }

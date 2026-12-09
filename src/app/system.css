@@ -2166,3 +2166,14 @@ html body .pf-avail:not(.is-now) {
 .chat-panel .chat-header .checked-badge {
   min-height: 24px;
 }
+
+/* Your chatbots: drafts this browser holds, each with its claim button. */
+.draft-list { display: grid; gap: 12px; margin: 24px 0 32px; }
+.draft-list h2 { font-size: 1.125rem; margin: 0; }
+.draft-list p { margin: 0; }
+.draft-list ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 14px; background: var(--raised, #fff); }
+.draft-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 14px 16px; }
+.draft-row + .draft-row { border-top: 1px solid var(--line); }
+.draft-row > div { display: grid; gap: 2px; min-width: 0; }
+.draft-name { font-weight: 600; color: var(--ink); text-decoration: none; }
+.draft-name:hover { text-decoration: underline; }

@@ -43,6 +43,8 @@ type Settings = Pick<
   | "setup"
 >;
 
+const SECTIONS = ["Name and voice", "Look", "For shoppers", "Where messages go", "Site and privacy"];
+
 export function SettingsForm({ shop }: { shop: Settings }) {
   const [busy, setBusy] = useState(false),
     [refreshing, setRefreshing] = useState(false),
@@ -72,6 +74,25 @@ export function SettingsForm({ shop }: { shop: Settings }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [find, setFind] = useState("");
+  // One section at a time, so the page stays short. While searching, every section is searched.
+  const [section, setSection] = useState(1);
+  const searching = find.trim().length > 0;
+  // A link to one field (…/settings#webhook-url) opens the section that holds it.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id) return;
+    const field = document.getElementById(id);
+    const group = field?.closest<HTMLElement>("[id^='settings-section-']");
+    const n = Number(group?.id.replace("settings-section-", ""));
+    if (!n) return;
+    const t = window.setTimeout(() => {
+      setSection(n);
+      window.setTimeout(() => field?.scrollIntoView({ block: "center" }), 50);
+    }, 0);
+    return () => window.clearTimeout(t);
+  }, []);
+  const groupClass = (n: number) =>
+    `settings-group${!searching && section !== n ? " is-off" : ""}`;
   const [found, setFound] = useState<number | null>(null);
   // "Find a setting": show only the settings whose label or help mentions the words typed.
   useEffect(() => {
@@ -144,6 +165,16 @@ export function SettingsForm({ shop }: { shop: Settings }) {
       <form
         ref={formRef}
         className="form-stack settings-form"
+        onInvalidCapture={(e) => {
+          // A required field in another section is empty: open that section so the browser can show it.
+          const group = (e.target as HTMLElement).closest<HTMLElement>("[id^='settings-section-']");
+          const n = Number(group?.id.replace("settings-section-", ""));
+          if (n && n !== section) {
+            setSection(n);
+            const field = e.target as HTMLInputElement;
+            window.setTimeout(() => field.reportValidity?.(), 50);
+          }
+        }}
         onInput={(e) => {
           if ((e.target as HTMLElement).id === "settings-find") return;
           setDirty(true);
@@ -248,7 +279,22 @@ export function SettingsForm({ shop }: { shop: Settings }) {
             {found === null ? "" : found ? `${found} ${found === 1 ? "setting" : "settings"} match.` : "No setting matches that."}
           </p>
         </div>
-        <section className="settings-group" aria-labelledby="settings-group-1">
+        {searching ? null : (
+          <nav className="settings-sections" aria-label="Settings sections">
+            {SECTIONS.map((label, i) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={section === i + 1}
+                aria-controls={`settings-section-${i + 1}`}
+                onClick={() => setSection(i + 1)}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+        )}
+        <section id="settings-section-1" className={groupClass(1)} aria-labelledby="settings-group-1">
           <div className="settings-group-head">
             <h2 id="settings-group-1">Name and voice</h2>
             <p className="small muted">How the chatbot introduces itself and talks.</p>
@@ -372,7 +418,7 @@ export function SettingsForm({ shop }: { shop: Settings }) {
             </p>
           </div>
         </section>
-        <section className="settings-group" aria-labelledby="settings-group-2">
+        <section id="settings-section-2" className={groupClass(2)} aria-labelledby="settings-group-2">
           <div className="settings-group-head">
             <h2 id="settings-group-2">Look</h2>
             <p className="small muted">Colour, font and logo, as visitors see them.</p>
@@ -466,7 +512,7 @@ export function SettingsForm({ shop }: { shop: Settings }) {
             </label>
           </div>
         </section>
-        <section className="settings-group" aria-labelledby="settings-group-3">
+        <section id="settings-section-3" className={groupClass(3)} aria-labelledby="settings-group-3">
           <div className="settings-group-head">
             <h2 id="settings-group-3">What it does for shoppers</h2>
             <p className="small muted">Switch features on or off. Nothing here is turned on behind your back.</p>
@@ -660,7 +706,7 @@ export function SettingsForm({ shop }: { shop: Settings }) {
             </label>
           </div>
         </section>
-        <section className="settings-group" aria-labelledby="settings-group-4">
+        <section id="settings-section-4" className={groupClass(4)} aria-labelledby="settings-group-4">
           <div className="settings-group-head">
             <h2 id="settings-group-4">Where messages go</h2>
             <p className="small muted">Who hears about new emails, handoffs and problems.</p>
@@ -748,7 +794,7 @@ export function SettingsForm({ shop }: { shop: Settings }) {
             ) : null}
           </div>
         </section>
-        <section className="settings-group" aria-labelledby="settings-group-5">
+        <section id="settings-section-5" className={groupClass(5)} aria-labelledby="settings-group-5">
           <div className="settings-group-head">
             <h2 id="settings-group-5">Site and privacy</h2>
             <p className="small muted">Which pages and websites the chatbot uses, and how long chats are kept.</p>
