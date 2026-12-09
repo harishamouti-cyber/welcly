@@ -5,6 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/",
     "/how",
     "/pricing",
+    "/install",
     "/grader",
     "/ai-check",
     "/for/salons",

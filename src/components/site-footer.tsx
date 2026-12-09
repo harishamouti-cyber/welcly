@@ -19,6 +19,7 @@ export function SiteFooter() {
             <p className="small muted">Product</p>
             <Link href="/#how">How it works</Link>
             <Link href="/pricing">Pricing</Link>
+            <Link href="/install">Add it to your website</Link>
             <Link href="/grader">Store trust grader</Link>
             <Link href="/ai-check">Can ChatGPT find your shop?</Link>
             <Link href="/docs/api">API &amp; Webhooks</Link>
