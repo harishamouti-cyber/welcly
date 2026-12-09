@@ -99,6 +99,30 @@ export function GraderTool() {
         </p>
       ) : null}
 
+      {!result && !busy ? (
+        <section className="grader-what" aria-labelledby="grader-what-title">
+          <h2 id="grader-what-title">What the report shows</h2>
+          <ul>
+            <li>
+              <strong>A grade out of 100</strong>
+              <span>How well a chatbot could answer from your pages alone.</span>
+            </li>
+            <li>
+              <strong>Pages and products read</strong>
+              <span>What a first read of your public site finds.</span>
+            </li>
+            <li>
+              <strong>A trust check</strong>
+              <span>Real questions answered with quotes, and how many answers were made up.</span>
+            </li>
+            <li>
+              <strong>Policies found or missing</strong>
+              <span>Shipping, returns, contact and more, so you know what to add.</span>
+            </li>
+          </ul>
+        </section>
+      ) : null}
+
       {result ? (
         <section className="grader-card" aria-label="Store trust grade report">
           <div className="grader-card-head">

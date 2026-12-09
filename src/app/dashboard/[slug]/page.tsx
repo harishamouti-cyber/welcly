@@ -12,10 +12,7 @@ import { conversationStats, feedbackStats, unansweredQuestions, unhelpfulAnswers
 import { setupSteps } from "@/lib/setup";
 import { answeredByOwner } from "@/lib/faq";
 import { DashboardShell } from "@/components/dashboard-shell";
-import { CopyBox } from "@/components/copy-box";
 import { CrawlProgress } from "@/components/crawl-progress";
-import { ResyncPanel } from "@/components/resync-panel";
-import { SetupChecklist } from "@/components/setup-checklist";
 import { NextStep } from "@/components/next-step";
 import { QuickSetup } from "@/components/quick-setup";
 import { NeedsYou } from "@/components/needs-you";
@@ -33,14 +30,12 @@ import { FirstAnswers } from "@/components/first-answers";
 import { AnswerChangesCard, ConflictsCard } from "@/components/review-cards";
 import { findConflicts } from "@/lib/conflicts";
 import { Arrow } from "@/components/brand";
-import { appUrl } from "@/lib/config";
 import { daysAgoIso, groupPages, summarizeLearned } from "@/lib/page-kinds";
 import { formatRevenue, lastMonthSales } from "@/lib/revenue";
 import { getShopMetrics } from "@/lib/metrics";
 import { offerStatsSummary } from "@/lib/offer";
 import { PLAN_LIMITS } from "@/lib/plans";
 import { changeLabel, weekCompare } from "@/lib/insights";
-import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -135,10 +130,6 @@ export default async function StudioHome({
   const steps = setupSteps(shop, pages, tests);
   const cap = messageCapForPlan(shop.plan, shop.plan_status);
   const bot = shop.bot_name || "Mae";
-  // Drafts can be handed over as a demo: the link carries this browser's claim token.
-  const draftToken = !shop.owner_id
-    ? (await cookies()).get(`welcly-draft-${shop.id}`)?.value
-    : undefined;
 
   // Once setup is done, the numbers owners check daily lead Home; while setting up, the next
   // step leads and the numbers sit lower.
@@ -259,8 +250,6 @@ export default async function StudioHome({
           missed={missedGroups.slice(0, 12).map((g) => ({ text: g.text, count: g.count }))}
         />
       ) : null}
-
-      {steps.every((st) => st.done) ? null : <SetupChecklist steps={steps} />}
 
       {allDone ? null : statsRow}
 
@@ -461,116 +450,36 @@ export default async function StudioHome({
         )}
       </section>
 
-      <section className="studio-card" aria-label="What your chatbot learned">
+      <section className="studio-card">
         <div className="studio-card-head">
-          <h2>What {bot} learned</h2>
-          <Link className="text-link" href={`/dashboard/${slug}/knowledge`}>
-            Manage pages
+          <h2>Recent leads</h2>
+          <Link className="text-link" href={`/dashboard/${slug}/leads`}>
+            All leads
             <Arrow />
           </Link>
         </div>
-        <p className="small muted">
-          {learned.pagesCount} {learned.pagesCount === 1 ? "page" : "pages"}{" "}
-          read
-          {learned.productsCount
-            ? ` and ${learned.productsCount.toLocaleString("en-GB")} ${learned.productsCount === 1 ? "product" : "products"} found.`
-            : "."}
-        </p>
-        {learned.found.length ? (
-          <p className="small">
-            <strong>Found:</strong> {learned.found.join(", ")}.
-          </p>
-        ) : null}
-        {learned.missing.length ? (
+        {leads.length ? (
+          <ul className="studio-leads">
+            {leads.slice(0, 4).map((lead) => (
+              <li key={lead.id}>
+                <a href={`mailto:${lead.email}`}>{lead.email}</a>
+                <span className="small muted">
+                  {lead.kind === "visit" ? "Visit" : "Email"},{" "}
+                  {new Date(lead.created_at).toLocaleDateString("en-GB", {
+                    day: "numeric",
+                    month: "short",
+                    timeZone: "UTC",
+                  })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
           <p className="small muted">
-            <strong>Not found yet:</strong> {learned.missing.join(", ")}. Add
-            any missing policies or FAQs in{" "}
-            <Link href={`/dashboard/${slug}/knowledge`}>Knowledge</Link>.
+            When a visitor leaves an email, it shows up here.
           </p>
-        ) : null}
+        )}
       </section>
-
-      <div className="studio-two">
-        {draftToken ? (
-          <section className="studio-card">
-            <h2>Hand it over as a demo</h2>
-            <p className="small muted">
-              Made this for someone else&apos;s business? Send them this link.
-              They can try it and keep it with their own email. Anyone with the
-              link can keep it, so send it only to the owner.
-            </p>
-            <CopyBox
-              text={`${appUrl}/claim/${slug}/${draftToken}`}
-              label="Copy demo link"
-              openHref={`/demo/${slug}`}
-              variant="inline"
-            />
-          </section>
-        ) : null}
-
-        <section className="studio-card">
-          <h2>Share it without installing</h2>
-          <p className="small muted">
-            A page with just your chatbot, for an email, your bio or a QR code.
-          </p>
-          <CopyBox
-            text={`${appUrl}/a/${slug}`}
-            label="Copy public link"
-            openHref={`/a/${slug}`}
-            variant="inline"
-          />
-        </section>
-
-        <section className="studio-card">
-          <div className="studio-card-head">
-            <h2>Recent leads</h2>
-            <Link className="text-link" href={`/dashboard/${slug}/leads`}>
-              All leads
-              <Arrow />
-            </Link>
-          </div>
-          {leads.length ? (
-            <ul className="studio-leads">
-              {leads.slice(0, 4).map((lead) => (
-                <li key={lead.id}>
-                  <a href={`mailto:${lead.email}`}>{lead.email}</a>
-                  <span className="small muted">
-                    {lead.kind === "visit" ? "Visit" : "Email"},{" "}
-                    {new Date(lead.created_at).toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "short",
-                      timeZone: "UTC",
-                    })}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="small muted">
-              When a visitor leaves an email, it shows up here.
-            </p>
-          )}
-        </section>
-      </div>
-
-      {shop.setup?.last_changes ? (
-        <p className="studio-changes small">
-          <strong>
-            Last re-read
-            {shop.setup.last_changes_at
-              ? `, ${new Date(shop.setup.last_changes_at).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`
-              : ""}
-            :
-          </strong>{" "}
-          {shop.setup.last_changes}
-        </p>
-      ) : null}
-
-      <ResyncPanel
-        slug={slug}
-        interval={shop.resync_interval || "off"}
-        lastSynced={shop.last_synced_at || shop.catalog_fetched_at}
-      />
     </DashboardShell>
   );
 }

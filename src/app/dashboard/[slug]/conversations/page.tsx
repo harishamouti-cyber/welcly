@@ -116,7 +116,13 @@ export default async function ConversationsPage({
               {stats.byDay.length ? (
                 stats.byDay.map(([day, count]) => (
                   <li key={day}>
-                    <span>{day.slice(5)}</span>
+                    <span>
+                      {new Date(`${day}T12:00:00Z`).toLocaleDateString("en-GB", {
+                        day: "numeric",
+                        month: "short",
+                        timeZone: "UTC",
+                      })}
+                    </span>
                     <strong>{count}</strong>
                   </li>
                 ))
@@ -127,6 +133,17 @@ export default async function ConversationsPage({
           </div>
         </section>
       )}
+
+      {conversations.length ? (
+        <ConversationsInbox
+          slug={slug}
+          botName={botName(shop)}
+          conversations={conversations}
+          savedReplies={shop.setup?.saved_replies}
+          initialFilter={view.filter}
+          initialQuery={typeof view.q === "string" ? view.q.slice(0, 120) : ""}
+        />
+      ) : null}
 
       <UnansweredQa
         slug={slug}
@@ -144,18 +161,16 @@ export default async function ConversationsPage({
         }))}
       />
 
-      <BusyHours timestamps={conversations.map((c) => c.started_at)} />
+      <PushToggle slug={slug} />
 
+      {/* Patterns: what visitors ask over time. Below the inbox, because the inbox is the work. */}
       {conversations.length ? (
-        <ConversationsInbox
-          slug={slug}
-          botName={botName(shop)}
-          conversations={conversations}
-          savedReplies={shop.setup?.saved_replies}
-          initialFilter={view.filter}
-          initialQuery={typeof view.q === "string" ? view.q.slice(0, 120) : ""}
-        />
+        <div className="dashboard-heading conv-group">
+          <h2>Patterns</h2>
+          <p>When people chat, what they ask most, and where they gave up.</p>
+        </div>
       ) : null}
+      <BusyHours timestamps={conversations.map((c) => c.started_at)} />
 
       {stats.top.length > 0 && (
         <section className="top-questions">
@@ -192,14 +207,15 @@ export default async function ConversationsPage({
         </section>
       ) : null}
 
-      <PushToggle slug={slug} />
-
       <FaqSuggestions items={faq} siteUrl={shop.site_url} />
 
+      <div className="dashboard-heading conv-group">
+        <h2>Tools</h2>
+        <p>Answers on product pages, and replies to emails you got outside the chat.</p>
+      </div>
       <ProductQaPanel slug={slug} />
 
       <EmailDraftPanel slug={slug} />
-
     </DashboardShell>
   );
 }

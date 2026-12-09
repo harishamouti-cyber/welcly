@@ -486,6 +486,21 @@ export async function listShops(ownerId: string): Promise<Shop[]> {
 }
 /** Every chatbot an owner has. */
 export const listChatbots = listShops;
+/** Unclaimed chatbots by id (drafts this browser holds a claim cookie for). At most 20. */
+export async function getDraftShops(ids: string[]): Promise<Shop[]> {
+  const wanted = ids.filter((id) => /^[0-9a-f-]{36}$/i.test(id)).slice(0, 20);
+  if (!wanted.length) return [];
+  if (hasDatabase) {
+    const { data, error } = await adminDb()
+      .from("shops")
+      .select("*")
+      .in("id", wanted)
+      .is("owner_id", null);
+    check(error);
+    return data || [];
+  }
+  return local((s) => s.shops.filter((x) => wanted.includes(x.id) && !x.owner_id));
+}
 export async function getLeads(id: string): Promise<Lead[]> {
   if (hasDatabase) {
     const { data, error } = await adminDb()

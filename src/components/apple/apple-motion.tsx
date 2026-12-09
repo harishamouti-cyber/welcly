@@ -303,24 +303,6 @@ export function AppleMotion() {
           },
         );
 
-        // ---------- 7. Plans rise in one after another ----------
-        gsap.fromTo(
-          ".ap-plans > li",
-          { opacity: 0, y: 40 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.9,
-            stagger: 0.1,
-            ease: EASE,
-            scrollTrigger: {
-              trigger: ".ap-plans",
-              start: "top 85%",
-              once: true,
-            },
-          },
-        );
-
         return () => {
           root.classList.remove("is-live");
           gsap.ticker.remove(tick);

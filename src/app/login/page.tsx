@@ -80,7 +80,7 @@ export default async function Login({
           <LoginForm next={next} claimName={claiming ? bot : undefined} />
         </div>
       </main>
-      <SiteFooter />
+      <SiteFooter compact />
     </>
   );
 }

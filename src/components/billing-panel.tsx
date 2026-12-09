@@ -2,7 +2,8 @@
 import { useState } from "react";
 import type { Shop } from "@/lib/types";
 
-export function BillingPanel({ shop }: { shop: Shop }) {
+/** `open` is true only when a payment provider is configured; until then nothing can be bought. */
+export function BillingPanel({ shop, open }: { shop: Shop; open: boolean }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const active = shop.plan === "pro" && shop.plan_status === "active";
@@ -20,43 +21,50 @@ export function BillingPanel({ shop }: { shop: Shop }) {
           <li>Hide the Powered by Welcly link on the paid plan</li>
         </ul>
         <p className="small muted">
-          {active ? "Pro is active on this chatbot." : "You’re on the Free plan."}
+          {active
+            ? "Pro is active on this chatbot."
+            : open
+              ? "You’re on the Free plan."
+              : "You’re on the Free plan. Paid plans aren’t open yet; everything here works on Free until then."}
         </p>
       </div>
-      <button
-        className="btn"
-        type="button"
-        disabled={busy || active}
-        onClick={async () => {
-          setBusy(true);
-          setMessage("");
-          try {
-            const response = await fetch("/api/billing/checkout", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ slug: shop.slug }),
-            });
-            const result = await response.json();
-            if (!response.ok) throw new Error(result.error);
-            if (result.url) {
-              window.location.href = result.url;
-              return;
+      {!open && !active ? (
+        <button className="btn secondary" type="button" disabled>
+          Coming soon
+        </button>
+      ) : (
+        <button
+          className="btn"
+          type="button"
+          disabled={busy || active}
+          onClick={async () => {
+            setBusy(true);
+            setMessage("");
+            try {
+              const response = await fetch("/api/billing/checkout", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ slug: shop.slug }),
+              });
+              const result = await response.json();
+              if (!response.ok) throw new Error(result.error);
+              if (result.url) {
+                window.location.href = result.url;
+                return;
+              }
+              setMessage(result.message || "Paid plans aren’t open yet.");
+            } catch (e) {
+              setMessage(
+                e instanceof Error ? e.message : "Checkout could not start.",
+              );
+            } finally {
+              setBusy(false);
             }
-            setMessage(
-              result.message ||
-                "Paid plans are not open yet. We will email you when Pro is ready.",
-            );
-          } catch (e) {
-            setMessage(
-              e instanceof Error ? e.message : "Checkout could not start.",
-            );
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        {active ? "You’re on Pro" : busy ? "Opening…" : "Start checkout"}
-      </button>
+          }}
+        >
+          {active ? "You’re on Pro" : busy ? "Opening…" : "Start checkout"}
+        </button>
+      )}
       {message && <p className="small muted">{message}</p>}
     </section>
   );

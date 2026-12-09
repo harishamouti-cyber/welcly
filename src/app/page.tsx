@@ -89,49 +89,7 @@ const FAQ = [
 ] as const;
 
 export default function Home() {
-  const { draft, pro, growth, scale } = PLAN_LIMITS;
-  const plans = [
-    [
-      "Free",
-      "$0",
-      "no card needed",
-      [
-        `${draft.chatbots} chatbot`,
-        `${draft.messages} messages a month`,
-        "Answers with sources",
-      ],
-    ],
-    [
-      "Pro",
-      `$${pro.priceUsd}`,
-      "per month",
-      [
-        `${pro.chatbots} chatbots`,
-        `${pro.messages.toLocaleString("en-US")} messages a month`,
-        "Remove the Welcly badge",
-      ],
-    ],
-    [
-      "Growth",
-      `$${growth.priceUsd}`,
-      "per month",
-      [
-        `${growth.chatbots} chatbots`,
-        `${growth.messages.toLocaleString("en-US")} messages a month`,
-        "Shopify sync and sales",
-      ],
-    ],
-    [
-      "Scale",
-      `$${scale.priceUsd}`,
-      "per month",
-      [
-        `${scale.chatbots} chatbots`,
-        `${scale.messages.toLocaleString("en-US")} messages a month`,
-        "Team invites",
-      ],
-    ],
-  ] as const;
+  const { draft, pro } = PLAN_LIMITS;
 
   return (
     <div className="ap">
@@ -346,8 +304,8 @@ export default function Home() {
                 <span>app.welcly.com/studio</span>
               </p>
               <Image
-                src="/studio/light-home.jpg"
-                alt="Welcly Studio: a setup checklist for Northbank Coffee, with the live chatbot beside it."
+                src="/studio/light-inbox.jpg"
+                alt="Welcly Studio: the conversations inbox for Northbank Coffee, with a missed question ready to answer and the live chatbot beside it."
                 width={2160}
                 height={1350}
                 sizes="(max-width: 1100px) 92vw, 1000px"
@@ -374,20 +332,6 @@ export default function Home() {
 
         <Quotes />
 
-        {/* Start */}
-        <section className="ap-start" id="start" aria-labelledby="start-t">
-          <div className="ap-in ap-center">
-            <h2 id="start-t" className="ap-sec-t">
-              Paste your website.
-              <br />
-              <span className="ap-grey">That’s the whole setup.</span>
-            </h2>
-            <div className="ap-create">
-              <CreateMae />
-            </div>
-          </div>
-        </section>
-
         {/* Pricing */}
         <section className="ap-prices" id="pricing" aria-labelledby="prices-t">
           <div className="ap-in ap-center">
@@ -397,28 +341,19 @@ export default function Home() {
             <p className="ap-lede">Start free. Paid plans are coming soon.</p>
           </div>
           <div className="ap-in">
-            <ul className="ap-plans">
-              {plans.map(([name, price, per, items]) => (
-                <li key={name}>
-                  <p className={`pf-avail${name === "Free" ? " is-now" : ""}`}>
-                    {name === "Free" ? "Available now" : "Coming soon"}
-                  </p>
-                  <h3>{name}</h3>
-                  <p className="ap-price">{price}</p>
-                  <p className="ap-per">{per}</p>
-                  <ul>
-                    {items.map((it) => (
-                      <li key={it}>{it}</li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-            <p className="ap-center ap-note">
+            {/* One plan open today, so one short line; the full comparison lives on /pricing. */}
+            <div className="ap-price-line">
+              <p>
+                <strong>Free</strong> today: {draft.chatbots} chatbot, {draft.messages} messages a
+                month, answers with sources, no card.
+              </p>
+              <p className="ap-grey">
+                Paid plans from ${pro.priceUsd} a month are coming soon.
+              </p>
               <Link className="ap-more" href="/pricing">
-                Compare all plans
+                See all plans
               </Link>
-            </p>
+            </div>
           </div>
         </section>
 
@@ -434,6 +369,20 @@ export default function Home() {
                 <p>{a}</p>
               </details>
             ))}
+          </div>
+        </section>
+
+        {/* Start */}
+        <section className="ap-start" id="start" aria-labelledby="start-t">
+          <div className="ap-in ap-center">
+            <h2 id="start-t" className="ap-sec-t">
+              Paste your website.
+              <br />
+              <span className="ap-grey">That’s the whole setup.</span>
+            </h2>
+            <div className="ap-create">
+              <CreateMae />
+            </div>
           </div>
         </section>
       </main>

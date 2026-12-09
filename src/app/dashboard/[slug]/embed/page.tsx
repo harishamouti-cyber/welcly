@@ -8,6 +8,7 @@ import { embedSnippets } from "@/lib/embed";
 import { botName } from "@/lib/types";
 import { CopyBox } from "@/components/copy-box";
 import { badgeText } from "@/lib/badge";
+import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -23,6 +24,10 @@ export default async function Embed({
   const { slug } = await params;
   const shop = await ownedShop(slug);
   const { snippet, iframe } = embedSnippets(appUrl, slug, shop.bot_name);
+  // Drafts can be handed over as a demo: the link carries this browser's claim token.
+  const draftToken = !shop.owner_id
+    ? (await cookies()).get(`welcly-draft-${shop.id}`)?.value
+    : undefined;
   const host = new URL(shop.site_url).hostname.replace(/^www\./, "");
   // Opens the owner's own email app with the steps filled in. Nothing is sent by Welcly.
   const devMail = `mailto:?subject=${encodeURIComponent(`Please add our chatbot to ${host}`)}&body=${encodeURIComponent(
@@ -73,6 +78,21 @@ export default async function Embed({
           Email these steps to my developer
         </a>
       </section>
+      {draftToken ? (
+        <section className="studio-card" aria-labelledby="handover-title">
+          <h2 id="handover-title">Made this for someone else&apos;s shop?</h2>
+          <p className="small muted">
+            Send the owner this link. They can try it and keep it with their own email. Anyone with
+            the link can keep it, so send it only to the owner.
+          </p>
+          <CopyBox
+            text={`${appUrl}/claim/${slug}/${draftToken}`}
+            label="Copy demo link"
+            openHref={`/demo/${slug}`}
+            variant="inline"
+          />
+        </section>
+      ) : null}
       <section className="studio-card trust-badge-card" aria-labelledby="badge-title">
         <h2 id="badge-title">Show shoppers the answers are checked</h2>
         <p className="small muted">

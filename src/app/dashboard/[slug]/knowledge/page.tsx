@@ -7,7 +7,8 @@ import { PageList } from "@/components/page-list";
 import { KnowledgeUpload } from "@/components/knowledge-upload";
 import { KnowledgeImport } from "@/components/knowledge-import";
 import { getPages } from "@/lib/store";
-import { pageKind } from "@/lib/page-kinds";
+import { pageKind, summarizeLearned } from "@/lib/page-kinds";
+import { ResyncPanel } from "@/components/resync-panel";
 
 const KIND: Record<string, string> = { products: "Product", policies: "Policy", pages: "Page" };
 
@@ -25,6 +26,8 @@ export default async function KnowledgePage({
   const { slug } = await params;
   const shop = await ownedShop(slug);
   const [docs, pages] = await Promise.all([listKnowledge(shop.id), getPages(shop.id)]);
+  const bot = shop.bot_name || "Mae";
+  const learned = summarizeLearned(pages, shop.catalog || []);
   return (
     <DashboardShell shop={shop} active="/knowledge">
       <div className="dashboard-heading">
@@ -34,6 +37,43 @@ export default async function KnowledgePage({
           add here.
         </p>
       </div>
+      <section className="studio-card" aria-labelledby="learned-title">
+        <h2 id="learned-title">What {bot} learned</h2>
+        <p className="small muted">
+          {learned.pagesCount} {learned.pagesCount === 1 ? "page" : "pages"} read
+          {learned.productsCount
+            ? ` and ${learned.productsCount.toLocaleString("en-GB")} ${learned.productsCount === 1 ? "product" : "products"} found.`
+            : "."}
+        </p>
+        {learned.found.length ? (
+          <p className="small">
+            <strong>Found:</strong> {learned.found.join(", ")}.
+          </p>
+        ) : null}
+        {learned.missing.length ? (
+          <p className="small muted">
+            <strong>Not found yet:</strong> {learned.missing.join(", ")}. Add any missing policies
+            or FAQs below.
+          </p>
+        ) : null}
+        {shop.setup?.last_changes ? (
+          <p className="small">
+            <strong>
+              Last re-read
+              {shop.setup.last_changes_at
+                ? `, ${new Date(shop.setup.last_changes_at).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`
+                : ""}
+              :
+            </strong>{" "}
+            {shop.setup.last_changes}
+          </p>
+        ) : null}
+      </section>
+      <ResyncPanel
+        slug={slug}
+        interval={shop.resync_interval || "off"}
+        lastSynced={shop.last_synced_at || shop.catalog_fetched_at}
+      />
       <PageList
         slug={slug}
         excluded={shop.excluded_paths || []}

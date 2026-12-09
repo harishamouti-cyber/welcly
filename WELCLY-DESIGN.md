@@ -4,6 +4,16 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## v20.4 Walkthrough fixes (2026-12-09)
+- Honest by default: lines that promise email ("A report every Monday", "An email for each lead", "Monday report email") show only when email is configured. Billing shows a disabled "Coming soon" until a payment provider is configured.
+- Drafts: "Your chatbots" lists drafts this browser holds, with days left and a Claim button; the claim banner says how many days are left (drafts open for 7 days from the browser that made them).
+- Homepage: live tiles rest on a finished question and answer when scrolled away, and hold each finished answer longer. Pricing is one line (Free today, paid from $24 coming soon, See all plans). The page ends on the paste box. The Studio picture is the Conversations inbox (public/studio/light-inbox.jpg).
+- Studio Home: the setup checklist folds into "Your next step" ("See all 5 steps"). What Mae learned, Last re-read and Keep pages fresh moved to Knowledge; the demo handover moved to Put it on your site; the share-link card was removed (Put it on your site already has it).
+- Conversations: inbox first, then missed questions, then "Patterns" and "Tools" headings. Day labels read "6 Dec".
+- Settings: five section buttons show one group at a time; Find a setting searches all of them; an empty required field or a link to a field opens its section.
+- Short public pages (grader, sign in) use the compact footer without the big wordmark. The grader explains its report before it runs.
+- Bookings: the chosen time is written out under the picker ("Sunday, 13 December 2026 at 10:30").
+
 ## v20.3 Studio, the rest (2026-12-09)
 - First run: when the next step is "Make it look like your shop", "Your next step" asks three questions in place (name, tone as four choice cards in a 2×2 grid, ask-for-email yes/no) and saves with one button; a link leads to colour and welcome message in Settings.
 - Answer health: one Home card replaces the separate trust report and "marked not helpful" cards. Rows: trust check, answer-test streak, not-helpful answers; green check (#1f8a4c) when fine, orange warning (#c2410c) when it needs a look.
