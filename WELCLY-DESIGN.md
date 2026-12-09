@@ -4,6 +4,9 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## v20.5 Manifesto contrast (2026-12-09)
+- The homepage manifesto's unread words start at opacity 0.5 (was 0.2): #888786 on the stone paper, 3.18:1, which passes WCAG AA for large text. Words still darken to full ink as they are read. Homepage axe: 0 issues (was 35).
+
 ## v20.4 Walkthrough fixes (2026-12-09)
 - Honest by default: lines that promise email ("A report every Monday", "An email for each lead", "Monday report email") show only when email is configured. Billing shows a disabled "Coming soon" until a payment provider is configured.
 - Drafts: "Your chatbots" lists drafts this browser holds, with days left and a Claim button; the claim banner says how many days are left (drafts open for 7 days from the browser that made them).

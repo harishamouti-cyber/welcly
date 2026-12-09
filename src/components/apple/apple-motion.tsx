@@ -161,7 +161,9 @@ export function AppleMotion() {
             },
           });
           words.forEach((w, i) => {
-            read.fromTo(w, { opacity: 0.2 }, { opacity: 1 }, i * 0.1);
+            // Unread words start at 0.5: #888786 on the paper, 3.18:1, so even before they darken
+            // they pass WCAG AA for large text (3:1). Read words are full ink.
+            read.fromTo(w, { opacity: 0.5 }, { opacity: 1 }, i * 0.1);
             const hl = w.querySelector(".w-hl");
             if (hl)
               read.fromTo(
