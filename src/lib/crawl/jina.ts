@@ -11,11 +11,18 @@ export async function readViaJina(url: string): Promise<string | null> {
       headers: {
         Accept: "text/plain",
         "X-Return-Format": "text",
+        // Site menus and footers repeat on every page and end up quoted as answers
+        // ("Home Shop Wholesale Gift Card Store Locator…"). Wix menus are <wix-dropdown-menu>.
+        "X-Remove-Selector": "nav, footer, [role=navigation], wix-dropdown-menu, form",
         "User-Agent": "Welcly/1.0 (+https://welcly.vercel.app)",
       },
     });
     if (!response.ok) return null;
-    const text = (await response.text()).replace(/\s+/g, " ").trim();
+    const text = (await response.text())
+      // Wix adds these jump links to every page.
+      .replace(/\b(?:top of page|bottom of page|skip to main content)\b/gi, " ")
+      .replace(/\s+/g, " ")
+      .trim();
     if (text.length < 120) return null;
     return text.slice(0, 28000);
   } catch {

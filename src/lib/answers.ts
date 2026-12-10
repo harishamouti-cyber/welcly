@@ -845,6 +845,49 @@ export function productSentence(
     .join(" ");
 }
 
+const AVAILABILITY_Q =
+  /^\s*(?:hi|hello|hey)?[,!\s]*(?:do|does|can|could)\s+(?:you|u|they|the shop)\s+(?:guys\s+)?(?:also\s+)?(?:sell|have|carry|stock|offer|make|provide|do)\b\s*(?:any|some|a|an)?\s*(.+?)\??\s*$/i;
+// Words that ask about the thing, not name it: "parking available", "whole bean options".
+const AVAILABILITY_FILLER = new Set(
+  ["available", "availability", "option", "options", "here", "there", "now", "currently", "today", "still", "please", "also", "stock"].map(stem),
+);
+const OFFERS_IT =
+  /\b(?:we|we're|we’re|we've|we’ve|our (?:shop|store|team))\s+(?:also\s+|now\s+|proudly\s+)?(?:sell|offer|carry|stock|have(?!\s+(?:seen|been|had|noticed|always|never|got|to)\b)|make|provide|run|host|ship)\b|\bwe\s+can\s+(?:also\s+)?(?:make|do|offer|provide|arrange|order|bake|cater)\b|\b(?:available|in stock|yes|runs?|held|takes? place|costs?|starts? at)\b/i;
+
+/**
+ * True when a quote would answer "do you sell X?" without the shop ever saying it has X:
+ * X is not in a product's name, not in a page title, and not in a sentence where the shop says
+ * it sells, offers or has it. Only used when no model reads the passages.
+ */
+export function availabilityUnsupported(
+  question: string,
+  shop: Pick<Shop, "name" | "catalog">,
+  matches: { content: string; title: string; url: string }[],
+): boolean {
+  const ask = question.match(AVAILABILITY_Q)?.[1];
+  if (!ask) return false;
+  const name = nameTokens(shop.name || "");
+  const topic = tokens(ask).filter((w) => !name.has(w) && !AVAILABILITY_FILLER.has(w));
+  if (!topic.length) return false;
+  const covers = (text: string) => {
+    const have = new Set(tokens(text));
+    return topic.every((w) => have.has(w));
+  };
+  if ((shop.catalog || []).some((c) => covers(`${c.title} ${c.variant || ""}`))) return false;
+  if (matches.some((m) => covers(`${m.title} ${decodeURIComponent(m.url).replace(/[/_.-]+/g, " ")}`)))
+    return false;
+  for (const m of matches.slice(0, 4)) {
+    // The owner's own Q&A names the thing directly. A product line counts only by its name
+    // (checked above): its description can mention anything ("pairs well with wine").
+    if (/^Q:/i.test(m.content) && covers(m.content)) return false;
+    if (/^Product:/i.test(m.content)) continue;
+    const sentences = m.content.match(/[^.!?\n]+[.!?]?/g) || [m.content];
+    // The page title counts too: "We can make gluten-free sponges" on the "Custom cakes" page.
+    if (sentences.some((s) => covers(`${s} ${m.title}`) && OFFERS_IT.test(s))) return false;
+  }
+  return true;
+}
+
 /** Plain, short reply from the matched text when no model answer is available. */
 export function composeFallback(
   matches: { content: string; title: string; url: string }[],
@@ -1927,8 +1970,13 @@ async function answerFromSite(
     refersToCurrent,
     retrievalQuery,
   };
+  // With no model to read the passages, a quote is only as good as the match. "Do you sell
+  // wine?" must not be answered with "coffee comes from qahwah, a type of wine", so a yes/no
+  // "do you sell X" question is answered only when the shop really names X as something it has.
+  const quote = (): Answer =>
+    availabilityUnsupported(question, shop, matches) ? decline() : withCards(passages(), shop, question, matches, cardContext);
   if (opts?.searchOnly || !hasChatModel() || modelKilled()) {
-    return finish(withCards(passages(), shop, question, matches, cardContext));
+    return finish(quote());
   }
 
   try {
@@ -1978,7 +2026,7 @@ async function answerFromSite(
     let raw = await sharedCacheGet(key);
     if (!raw) {
       if (!(await allowModelCall(shop)))
-        return finish(withCards(passages(), shop, question, matches, cardContext));
+        return finish(quote());
       // Otherwise spend one model call, streaming verified words to the visitor as they come.
       const streamer = opts?.onDelta
         ? createAnswerStreamer({
@@ -1993,17 +2041,17 @@ async function answerFromSite(
       );
       if (raw) await sharedCacheSet(key, raw, { shopId: shop.id, question });
     }
-    if (!raw) return finish(withCards(passages(), shop, question, matches, cardContext));
+    if (!raw) return finish(quote());
     const rawContent = raw.replace(/^```(?:json)?\s*|\s*```$/gi, "");
     const parsed = JSON.parse(rawContent) as { unknown?: boolean };
     if (parsed?.unknown === true) return finish(decline());
     const grounded = validateGrounded(parsed, matches);
-    if (!grounded) return finish(withCards(passages(), shop, question, matches, cardContext));
+    if (!grounded) return finish(quote());
     return finish(
       withCards({ ...grounded, unknown: false }, shop, question, matches, cardContext),
     );
   } catch {
-    return finish(withCards(passages(), shop, question, matches, cardContext));
+    return finish(quote());
   }
 }
 

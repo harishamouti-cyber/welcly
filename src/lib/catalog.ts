@@ -1842,6 +1842,18 @@ export function productFinderAnswer(
   ];
   const missing = asked.filter((w) => !have.has(w) && !colours.includes(w) && !OCCASION_WORDS.has(w));
   if (missing.length) return null;
+  // "Do you offer gift wrapping?" is about the thing itself: a pair of socks tagged "gift wrap"
+  // is not a yes. Asking for something by name needs that name in a product's title; "do you
+  // have anything for dry skin?" can still be answered from descriptions.
+  if (/^\s*(?:do|does|can)\s+(?:you|they)\s+(?:sell|have|carry|stock|offer)\b/i.test(q) && !/\b(?:anything|something|for)\b/i.test(q)) {
+    const named = new Set<string>();
+    for (const c of items)
+      for (const w of itemIndex(c).titleTokens) {
+        named.add(w);
+        for (const syn of SYNONYMS.get(w) || []) named.add(syn);
+      }
+    if (asked.some((w) => !named.has(w) && !colours.includes(w) && !OCCASION_WORDS.has(w))) return null;
+  }
 
   const fmt = (c: CatalogItem) => (c.price ? `${c.title} (${c.price})` : c.title);
   const service = items.every((c) => c.kind === "service");
