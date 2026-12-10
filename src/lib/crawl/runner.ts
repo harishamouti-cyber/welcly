@@ -31,6 +31,7 @@ import {
   textHash,
 } from "./incremental";
 import { readViaJina } from "./jina";
+import { detectPlatform, type SitePlatform } from "@/lib/platform";
 import { displayPath, type CrawlProgress } from "@/lib/create-progress";
 
 export type CrawlBatchResult = {
@@ -45,6 +46,8 @@ export type CrawlBatchResult = {
   catalog?: CatalogItem[];
   brand?: ShopBrand;
   jsHeavy?: boolean;
+  /** The website builder the homepage was made with, when it's clear. */
+  platform?: SitePlatform | null;
   /** Soft notice when the site blocked some reads or rendered mostly via JS. */
   notice?: string;
   /** Updated per-URL HTTP validators & content hashes for incremental crawls. */
@@ -595,6 +598,7 @@ export async function seedCrawl(
     catalog,
     brand,
     jsHeavy,
+    platform: detectPlatform(html),
     notice,
     pageMeta,
     unchangedCount,

@@ -893,6 +893,7 @@ export function composeFallback(
   matches: { content: string; title: string; url: string }[],
   catalog: CatalogItem[] = [],
   pageText = "",
+  question = "",
 ): string {
   const top = matches[0]?.content || "";
   // The owner's own Q&A: give their answer as written.
@@ -935,18 +936,77 @@ export function composeFallback(
   // Retrieved passages overlap (sliding windows of sentences), so the same sentence can arrive
   // twice. Say each sentence once.
   const said = new Set<string>();
-  const sentences = (lines.join(" ").match(/[^.!?]+[.!?]+/g) || [lines.join(" ")]).filter((sentence) => {
+  // "£11.50" and "3.5 days" are not sentence ends: hide the decimal point while splitting.
+  // A line with no full stop ("Guaranteed Next Day Delivery – £11.50") is its own sentence,
+  // not the start of the next one.
+  const joined = lines
+    .map((l) => (/[.!?:;,]$/.test(l) ? l : `${l}${LABEL_END}.`))
+    .join(" ")
+    .replace(/(\d)\.(\d)/g, "$1\u2024$2");
+  const sentences = (joined.match(/[^.!?]+[.!?]+/g) || [joined])
+    .map((x) => x.replace(/\u2024/g, "."))
+    .filter((sentence) => {
     const key = sentence.toLowerCase().replace(/\s+/g, " ").trim();
     if (said.has(key)) return false;
     said.add(key);
     return true;
   });
   let out = "";
-  for (const sentence of sentences) {
+  for (const raw of sentences.slice(leadingOffTopic(sentences, question))) {
+    const sentence = raw.replaceAll(LABEL_END, "");
     if ((out + sentence).length > 360) break;
     out += sentence;
   }
   return (out || top.slice(0, 360)).trim();
+}
+
+const HOURS_Q = /\b(opening hours|opening times|hours|what time|when (?:are|do) you (?:open|close)|are you open|open on)\b/i;
+const HOURS_FACT =
+  /\b\d{1,2}(?::\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.)|\b\d{1,2}(?::\d{2})?\s*[-–]\s*\d{1,2}(?::\d{2})?\b|\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\b|\b(?:closed|24\/7|by appointment)\b/i;
+const PLACE_Q = /\b(where are you|where is your|where's your|located|location|based|address|find you|visit you|your (?:shop|store|studio))\b/i;
+const PLACE_FACT =
+  /\b(?:based in|located (?:in|at|on)|we(?:'re| are) in|find us (?:at|in|on)|visit us|address|street|st\.|road|rd\.?|avenue|ave\.?|lane|unit|suite|floor)\b|\b\d+[a-z]?,?\s+[A-Z][a-z]+\s+(?:Street|St|Road|Rd|Avenue|Ave|Lane|Way|Drive|Blvd)\b|\b[A-Z]{1,2}\d{1,2}[A-Z]?\s*\d[A-Z]{2}\b|\b[A-Z]{2}\s+\d{5}\b/;
+
+/** False when a quote can't be the kind of fact asked for (hours with no time or day, a
+ *  location with no place). Other questions always fit. */
+export function answerShapeFits(question: string, quote: string): boolean {
+  if (/^Q:/i.test(quote)) return true;
+  if (HOURS_Q.test(question) && !/\b(ship|deliver|dispatch|arrive|production)\w*/i.test(question))
+    return HOURS_FACT.test(quote);
+  if (PLACE_Q.test(question) && !/\b(ship|deliver|order|parcel|package)\w*/i.test(question))
+    return PLACE_FACT.test(quote);
+  return true;
+}
+
+/** Marks a full stop Welcly added after a label line, so it can tell labels from sentences. */
+const LABEL_END = "\u2063";
+
+const CONTACT_Q = /\b(contact|reach|email|e-mail|phone|call|get in touch|speak to|talk to)\b/i;
+const CONTACT_DETAIL = /[\w.+-]+@[\w-]+\.[\w.]+|\+?\d[\d\s().-]{6,}\d|\bcontact (?:form|us page)\b/i;
+
+/**
+ * How many opening sentences to skip because they don't touch the question: a quote for
+ * "what is your return policy?" should not open on "Guaranteed Next Day Delivery £11.50", and
+ * "how can I contact you?" should open where the email address or phone number is. Skips only
+ * when a later sentence does touch the question, so nothing that answers it is ever dropped.
+ */
+export function leadingOffTopic(sentences: string[], question: string): number {
+  if (!question || sentences.length < 2) return 0;
+  const contact = CONTACT_Q.test(question);
+  const words = questionTokens(question).words;
+  if (!contact && !words.length) return 0;
+  const touches = (sentence: string) => {
+    if (contact) return CONTACT_DETAIL.test(sentence);
+    const have = new Set(tokens(sentence));
+    return words.some((w) => have.has(w));
+  };
+  const first = sentences.findIndex(touches);
+  if (first <= 0) return 0;
+  // Outside contact questions, skip only label lines (no full stop on the page: a heading, a
+  // price), never real sentences: "Trim the stems every two days" answers "how do I keep flowers fresh?" without
+  // sharing a word with it.
+  if (!contact && sentences.slice(0, first).some((x) => !x.includes(LABEL_END))) return 0;
+  return first;
 }
 
 function detectLangHint(text: string) {
@@ -1957,6 +2017,7 @@ async function answerFromSite(
           textMatches,
           shop.catalog || [],
           pages.find((p) => p.url === textMatches[0].url)?.text || "",
+          question,
         ),
     sources: matches.slice(0, 2).map((m) => ({
       title: m.title,
@@ -1973,8 +2034,14 @@ async function answerFromSite(
   // With no model to read the passages, a quote is only as good as the match. "Do you sell
   // wine?" must not be answered with "coffee comes from qahwah, a type of wine", so a yes/no
   // "do you sell X" question is answered only when the shop really names X as something it has.
-  const quote = (): Answer =>
-    availabilityUnsupported(question, shop, matches) ? decline() : withCards(passages(), shop, question, matches, cardContext);
+  const quote = (): Answer => {
+    if (availabilityUnsupported(question, shop, matches)) return decline();
+    const quoted = passages();
+    // "Opening hours" answered with "opening up the tasting notes": the quote must have the
+    // kind of fact the question asks for, or it's a word match, not an answer.
+    if (!answerShapeFits(question, quoted.content)) return decline();
+    return withCards(quoted, shop, question, matches, cardContext);
+  };
   if (opts?.searchOnly || !hasChatModel() || modelKilled()) {
     return finish(quote());
   }

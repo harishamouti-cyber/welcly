@@ -2,6 +2,7 @@ import { z } from "zod";
 import { body, failure, HttpError, limited, sameOrigin } from "@/lib/security";
 import { authClient } from "@/lib/supabase";
 import { authRedirectTo } from "@/lib/config";
+import { sendOpsAlert } from "@/lib/log";
 
 export async function POST(req: Request) {
   try {
@@ -32,9 +33,13 @@ export async function POST(req: Request) {
       console.error("Welcly magic link failed:", error.message, {
         emailRedirectTo,
       });
+      // Nobody can sign in or claim a chatbot while this fails: tell the founder at once.
+      await sendOpsAlert("magic_link_failed", "Sign-in emails are failing. Check Supabase > Authentication > SMTP.", {
+        reason: error.message.slice(0, 120),
+      }).catch(() => false);
       throw new HttpError(
         502,
-        "We could not send your sign-in link. Please try again in a minute.",
+        "We couldn't send your sign-in link just now. Your chatbot is safe in this browser for now. Please try again later.",
       );
     }
     return Response.json({ ok: true });

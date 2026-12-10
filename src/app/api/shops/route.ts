@@ -362,6 +362,7 @@ async function create(
     leads_enabled: true,
     booking_enabled: true,
     languages: [],
+    ...("platform" in result && result.platform ? { setup: { platform: result.platform } } : {}),
   };
   try {
     await createChatbot(shop, result.pages, user ? allowance.limit : undefined);
