@@ -52,3 +52,41 @@ test("a Wix paragraph styled as a long heading is read, not dropped", async () =
   const page = extractPage(`<html><body><main><h2>${notice}</h2></main></body></html>`, "https://shop.example/contact");
   assert.ok(page.text.includes("working part-time"));
 });
+
+test("a quote skips label lines before the answer, never real sentences", async () => {
+  const { composeFallback } = await import("../src/lib/answers");
+  const m = (content: string) => [{ content, title: "Delivery and returns", url: "https://shop.example/returns" }];
+  const returns = composeFallback(
+    m("Guaranteed Next Day Delivery – £11.50\nFinally, upon initiating your refund, you will receive the credit within 5 days."),
+    [],
+    "",
+    "What is your return policy?",
+  );
+  assert.match(returns, /^Finally, upon initiating your refund/);
+  const care = composeFallback(
+    m("Trim the stems and change the water every two days. Keep bouquets away from direct sunlight."),
+    [],
+    "",
+    "How do I keep my flowers fresh?",
+  );
+  assert.match(care, /^Trim the stems/);
+  assert.match(composeFallback(m("Standard delivery is £3.50 and takes 2 days."), [], "", ""), /£3\.50 and takes/);
+});
+
+test("hours and location quotes must hold a time or a place", async () => {
+  const { answerShapeFits } = await import("../src/lib/answers");
+  assert.equal(answerShapeFits("What are your opening hours?", "Full flavour, opening up the tasting notes."), false);
+  assert.equal(answerShapeFits("What are your opening hours?", "Monday to Friday, 9am to 5pm."), true);
+  assert.equal(answerShapeFits("Where are you based?", "Metallic water-based block printing ink."), false);
+  assert.equal(answerShapeFits("Where are you based?", "A roastery based in Oakham, Rutland."), true);
+  assert.equal(answerShapeFits("How long does delivery take?", "Two to three days."), true);
+});
+
+test("the website builder is recognised from the homepage", async () => {
+  const { detectPlatform } = await import("../src/lib/platform");
+  assert.equal(detectPlatform('<link href="https://cdn.shopify.com/s/files/x.css">'), "shopify");
+  assert.equal(detectPlatform('<img src="https://static.wixstatic.com/media/a.png">'), "wix");
+  assert.equal(detectPlatform('<script src="https://static1.squarespace.com/static/x.js">'), "squarespace");
+  assert.equal(detectPlatform('<link href="/wp-content/themes/x/style.css">'), "wordpress");
+  assert.equal(detectPlatform("<html><body>Hello</body></html>"), null);
+});

@@ -4,6 +4,11 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## v20.7 Right install steps, tighter quotes (2026-12-10)
+- Put it on your site opens on the shop's own builder (Shopify, WordPress, Wix, Squarespace, Webflow), recognised at the first read; other builders stay one tab away.
+- Chat without a model: a quote skips label lines (a heading or a price with no full stop) before the sentence that answers; contact questions open on the email or phone number; hours need a time or a day and "where are you" needs a place, or the chat says it doesn't know.
+- A failed sign-in email now tells the shopper their chatbot is safe in this browser, and alerts the founder.
+
 ## v20.6 Founder funnel and honest quotes (2026-12-10)
 - /ops (founder only, by OPS_EMAILS): six funnel steps from "Pasted a site" to "Paying", for the last 30 days and all time. Each row has a thin accent bar on stone (8px, 4px radius), the count, and the share of the step above in mute. Below: why tries failed and the latest failed sites, in the status-list style. No new colors or motion.
 - Chat, when no model reads the passages: "Do you sell X?" answers only when X is a product name, a page title, or a sentence where the shop says it sells, offers or has X. Otherwise it says it doesn't know and offers to ask the shop.

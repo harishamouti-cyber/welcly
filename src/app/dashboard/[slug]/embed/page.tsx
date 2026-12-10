@@ -60,6 +60,7 @@ export default async function Embed({
         greeting={shop.greeting}
         brandColor={shop.brand_color}
         settingsHref={`/dashboard/${slug}/settings`}
+        initialPlatform={shop.setup?.platform || (shop.shopify_domain ? "shopify" : null)}
       />
       <InstallCheck
         slug={slug}

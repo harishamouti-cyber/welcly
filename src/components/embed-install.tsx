@@ -72,6 +72,8 @@ type Props = {
   greeting: string;
   brandColor: string;
   settingsHref: string;
+  /** The shop's website builder, when Welcly recognised it: its steps open first. */
+  initialPlatform?: string | null;
 };
 
 export function EmbedInstall({
@@ -84,9 +86,10 @@ export function EmbedInstall({
   greeting,
   brandColor,
   settingsHref,
+  initialPlatform,
 }: Props) {
   const [platform, setPlatform] = useState<(typeof PLATFORMS)[number]["id"]>(
-    "shopify",
+    () => PLATFORMS.find((p) => p.id === initialPlatform)?.id || "shopify",
   );
   const [color, setColor] = useState(brandColor || "#2438A8");
   const [hello, setHello] = useState(greeting);

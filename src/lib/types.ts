@@ -69,6 +69,8 @@ export type TrustReportSummary = {
 /** Setup checklist progress. Each field is set once, the first time the step happens. */
 export type SetupState = {
   customized_at?: string;
+  /** Website builder found at the first read, so install steps open on the right one. */
+  platform?: "shopify" | "wordpress" | "wix" | "squarespace" | "webflow";
   widget_seen_at?: string;
   widget_seen_host?: string;
   /** Welcome emails already sent, as days after signup: "0,1,3". */
