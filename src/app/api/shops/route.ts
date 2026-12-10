@@ -22,6 +22,7 @@ import {
 import { canCreateChatbot, chatbotLimitMessage } from "@/lib/plans";
 import { DEMO_NAME, DEMO_SITE_URL, demoPages } from "@/lib/demo";
 import { authClient } from "@/lib/supabase";
+import { recordAttempt } from "@/lib/funnel";
 import { appUrl } from "@/lib/config";
 import type { Shop } from "@/lib/types";
 import { PACKS, businessType } from "@/lib/business-types";
@@ -168,10 +169,23 @@ export async function POST(req: Request) {
         maxAge: 7 * 86400,
       });
 
-    const run = (report: Report) =>
-      data.slug
-        ? refresh(data.slug, data.url, report)
-        : create({ url: data.url, id, claimToken, user }, report);
+    const run = async (report: Report) => {
+      if (data.slug) return refresh(data.slug, data.url, report);
+      // Every new-site try counts in the founder's funnel, including the ones that fail.
+      const started = Date.now();
+      try {
+        const created = await create({ url: data.url, id, claimToken, user }, report);
+        const ms = Date.now() - started;
+        after(() => recordAttempt(data.url, true, null, ms));
+        return created;
+      } catch (error) {
+        const reason =
+          error instanceof HttpError ? error.message : error instanceof Error ? "Unexpected error" : "Unknown";
+        const ms = Date.now() - started;
+        after(() => recordAttempt(data.url, false, reason, ms));
+        throw error;
+      }
+    };
 
     if (!(req.headers.get("accept") || "").includes(NDJSON)) {
       const created = await run(quiet);

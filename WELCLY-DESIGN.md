@@ -4,6 +4,10 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## v20.6 Founder funnel and honest quotes (2026-12-10)
+- /ops (founder only, by OPS_EMAILS): six funnel steps from "Pasted a site" to "Paying", for the last 30 days and all time. Each row has a thin accent bar on stone (8px, 4px radius), the count, and the share of the step above in mute. Below: why tries failed and the latest failed sites, in the status-list style. No new colors or motion.
+- Chat, when no model reads the passages: "Do you sell X?" answers only when X is a product name, a page title, or a sentence where the shop says it sells, offers or has X. Otherwise it says it doesn't know and offers to ask the shop.
+
 ## v20.5 Manifesto contrast (2026-12-09)
 - The homepage manifesto's unread words start at opacity 0.5 (was 0.2): #888786 on the stone paper, 3.18:1, which passes WCAG AA for large text. Words still darken to full ink as they are read. Homepage axe: 0 issues (was 35).
 

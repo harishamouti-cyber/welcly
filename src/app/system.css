@@ -2177,3 +2177,49 @@ html body .pf-avail:not(.is-now) {
 .draft-row > div { display: grid; gap: 2px; min-width: 0; }
 .draft-name { font-weight: 600; color: var(--ink); text-decoration: none; }
 .draft-name:hover { text-decoration: underline; }
+
+/* Founder funnel (/ops) */
+.ops-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: var(--space-6);
+  margin-bottom: var(--space-4);
+}
+.ops-col h2 {
+  font-size: var(--text-lg);
+  margin: 0 0 var(--space-3);
+}
+.ops-funnel {
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+}
+.ops-funnel li {
+  display: grid;
+  grid-template-columns: minmax(0, 9.5rem) 1fr 3rem 3rem;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+.ops-funnel strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ops-rate {
+  color: var(--mute);
+  font-size: var(--text-sm);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ops-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--stone);
+  overflow: hidden;
+}
+.ops-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}

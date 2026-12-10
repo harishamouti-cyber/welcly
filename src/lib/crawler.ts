@@ -444,7 +444,9 @@ export function extractPage(html: string, url: string) {
     const tag = el.tagName?.toLowerCase() || "";
     const t = $(el).text().replace(/\s+/g, " ").trim();
     if (/^h[1-4]$|^dt$/.test(tag)) {
-      if (t.length > 2 && t.length < 180) pushPart(t);
+      // Wix and other builders often style whole paragraphs as headings ("Hello friends! I am
+      // working part-time…" is an <h2>): a long heading is body text, not something to drop.
+      if (t.length > 2 && t.length < 1100) pushPart(t);
     } else if (t.length > 12 || (tag === "p" && t.length >= 4 && /^[A-Z\s&-]+$/.test(t))) {
       pushPart(t);
     }
