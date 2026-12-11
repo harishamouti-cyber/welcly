@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { createHmac, randomUUID } from "node:crypto";
-import { test } from "node:test";
+import { test, beforeEach } from "node:test";
+
+// Each test fails providers on purpose: start without remembered cool-downs.
+beforeEach(async () => (await import("../src/lib/providers")).resetProviderCooldown());
 
 process.env.WELCLY_LOCAL_MODE = "true";
 delete process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -230,6 +233,9 @@ test("token router goes first with its free model and falls back on error", asyn
     assert.equal(calls[1].maxTokens, 700);
     assert.deepEqual(timeouts, [45000, 20000]);
 
+    // The 429 just cooled Token Router down (tried last for a minute); this step checks the
+    // empty-reply fallback, so start it from the normal order.
+    (await import("../src/lib/providers")).resetProviderCooldown();
     tokenRouterMode = "empty";
     calls.length = 0;
     timeouts.length = 0;

@@ -14,6 +14,7 @@ import { answerQuestion, pausedReply } from "@/lib/answers";
 import { body, failure, HttpError, limited, sameOrigin } from "@/lib/security";
 import { dispatchShopEvent } from "@/lib/hooks";
 import { markSetup } from "@/lib/setup";
+import { resumeStalledCrawl } from "@/lib/crawl/resume";
 import { botName } from "@/lib/types";
 import { emailConfigured, sendEmail } from "@/lib/email";
 import {
@@ -82,6 +83,7 @@ async function handleMessage(
 ): Promise<Payload> {
   const shop = await sharedCache(`chat-shop:${slug}`, 30, () => getShop(slug));
   if (!shop) throw new HttpError(404, "This chatbot could not be found.");
+  resumeStalledCrawl(shop);
   // Abuse limits (see abuse.ts): per visitor a minute, an hour and a day, and per shop.
   const [flooded, , , , data] = await Promise.all([
     shopFlooded(shop),

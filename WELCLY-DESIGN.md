@@ -4,6 +4,11 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## v20.8 Contact and place answers, demo maker (2026-12-11)
+- Contact questions answer with the shop's own email or phone (contact page first, then help and FAQ pages; never stockists, a podcast or a blog). A contact page that is only a form gets "You can reach the team through the contact form" with the link. Footer emails and phone numbers are read; Cloudflare-hidden emails are decoded.
+- "Where are you based?" looks for the address when the site never says "based"; products never answer where, when or how to reach the shop.
+- /ops: "Make demos for shops": paste up to 10 sites, each gets a draft chatbot, a demo link and a short note to copy. Same list style as the funnel page.
+
 ## v20.7 Right install steps, tighter quotes (2026-12-10)
 - Put it on your site opens on the shop's own builder (Shopify, WordPress, Wix, Squarespace, Webflow), recognised at the first read; other builders stay one tab away.
 - Chat without a model: a quote skips label lines (a heading or a price with no full stop) before the sentence that answers; contact questions open on the email or phone number; hours need a time or a day and "where are you" needs a place, or the chat says it doesn't know.

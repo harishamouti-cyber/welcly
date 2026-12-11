@@ -865,7 +865,8 @@ export function availabilityUnsupported(
   matches: { content: string; title: string; url: string }[],
 ): boolean {
   const ask = question.match(AVAILABILITY_Q)?.[1];
-  if (!ask) return false;
+  // "Do you have a phone number?" asks how to reach the shop, not whether it sells phones.
+  if (!ask || isContactQuestion(question)) return false;
   const name = nameTokens(shop.name || "");
   const topic = tokens(ask).filter((w) => !name.has(w) && !AVAILABILITY_FILLER.has(w));
   if (!topic.length) return false;
@@ -962,10 +963,10 @@ export function composeFallback(
 
 const HOURS_Q = /\b(opening hours|opening times|hours|what time|when (?:are|do) you (?:open|close)|are you open|open on)\b/i;
 const HOURS_FACT =
-  /\b\d{1,2}(?::\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.)|\b\d{1,2}(?::\d{2})?\s*[-–]\s*\d{1,2}(?::\d{2})?\b|\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\b|\b(?:closed|24\/7|by appointment)\b/i;
+  /\b\d{1,2}(?::\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.)(?![a-z])|\b\d{1,2}:\d{2}\s*[-–]\s*\d{1,2}:\d{2}\b|(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekdays|weekends)|\b(?:mon|tues?|wed|thu(?:rs?)?|fri|sat|sun)\b\.?\s*(?:[-–]|to|\d)|\b(?:open daily|closed on|24\/7|by appointment)\b/i;
 const PLACE_Q = /\b(where are you|where is your|where's your|located|location|based|address|find you|visit you|your (?:shop|store|studio))\b/i;
 const PLACE_FACT =
-  /\b(?:based in|located (?:in|at|on)|we(?:'re| are) in|find us (?:at|in|on)|visit us|address|street|st\.|road|rd\.?|avenue|ave\.?|lane|unit|suite|floor)\b|\b\d+[a-z]?,?\s+[A-Z][a-z]+\s+(?:Street|St|Road|Rd|Avenue|Ave|Lane|Way|Drive|Blvd)\b|\b[A-Z]{1,2}\d{1,2}[A-Z]?\s*\d[A-Z]{2}\b|\b[A-Z]{2}\s+\d{5}\b/;
+  /\b(?:based (?:in|out of)|located (?:in|at|on)|we(?:'re| are) in|find us (?:at|in|on)|visit us|our address|address is|founded in \d{4} in)\b|\b\d+[a-z]?,?\s+[A-Z][a-z]+\s+(?:Street|St|Road|Rd|Avenue|Ave|Lane|Way|Drive|Blvd)\b|\b[A-Z]{1,2}\d{1,2}[A-Z]?\s*\d[A-Z]{2}\b|\b[A-Z]{2}\s+\d{5}\b/;
 
 /** False when a quote can't be the kind of fact asked for (hours with no time or day, a
  *  location with no place). Other questions always fit. */
@@ -978,11 +979,52 @@ export function answerShapeFits(question: string, quote: string): boolean {
   return true;
 }
 
+/** "How can I contact you?", not "did you get my email?" or "contact lens sizes". */
+export function isContactQuestion(question: string) {
+  return CONTACT_Q.test(question) && !/\b(order|tracking|track|delivery|shipping|lens|lenses)\b/i.test(question);
+}
+
+/**
+ * The lines on the site that hold an email address or phone number, best pages first (the
+ * contact page, then help, FAQ and about pages), at most three, each detail once.
+ */
+export function contactLines(pages: SourcePage[]) {
+  // Other people's details (stockists, a podcast guest, a blog) are never the shop's own.
+  const weight = (p: SourcePage) =>
+    /contact|get-in-touch/i.test(p.url) ? 3 : /help|faq|support|customer|about/i.test(p.url) ? 2 : /blog|podcast|news|journal|article|stockist|store-locator|locator|retailer|where-to-buy|wholesale/i.test(`${p.url} ${p.title}`) ? -1 : 0;
+  const found: { page: SourcePage; text: string; baseScore: number; score: number; matched: number; w: number }[] = [];
+  const seen = new Set<string>();
+  for (const page of pages) {
+    const w = weight(page);
+    if (w < 0) continue;
+    for (const line of stripInstructions(page.text).split(/\n+|(?<=[.!?])\s+(?=[A-Z])/)) {
+      const detail = line.match(CONTACT_DETAIL)?.[0];
+      if (!detail || line.length > 400 || /\b(disabilit|accessib|privacy|cookie|unsubscribe)/i.test(line)) continue;
+      const key = detail.toLowerCase().replace(/\D/g, "") || detail.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      found.push({ page, text: line.trim(), baseScore: 1, score: 0.9, matched: 1, w });
+    }
+  }
+  return found
+    .sort((a, b) => b.w - a.w)
+    .slice(0, 3)
+    .map(({ page, text, baseScore, score, matched }) => ({ page, text, baseScore, score, matched }));
+}
+
+/** "Where are you based?" and friends, not "where is my order?". */
+export function isPlaceQuestion(question: string) {
+  return PLACE_Q.test(question) && !/\b(ship|deliver|order|parcel|package)\w*/i.test(question);
+}
+
 /** Marks a full stop Welcly added after a label line, so it can tell labels from sentences. */
 const LABEL_END = "\u2063";
 
 const CONTACT_Q = /\b(contact|reach|email|e-mail|phone|call|get in touch|speak to|talk to)\b/i;
-const CONTACT_DETAIL = /[\w.+-]+@[\w-]+\.[\w.]+|\+?\d[\d\s().-]{6,}\d|\bcontact (?:form|us page)\b/i;
+// An email address, or a phone number written the way people write them: (757) 677-6700,
+// 757.677.6700, +44 1572 822 543, 01572 822543. Not any run of digits (years, timestamps).
+const CONTACT_DETAIL =
+  /[\w.+-]+@[\w-]+\.[a-z]{2,}|(?:\+\d{1,3}[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b|\+\d{1,3}\s?\d{2,5}\s?\d{3,4}\s?\d{3,4}\b|\b0\d{3,4}\s?\d{3}\s?\d{3,4}\b|\bcontact (?:form|us page)\b/i;
 
 /**
  * How many opening sentences to skip because they don't touch the question: a quote for
@@ -1725,7 +1767,9 @@ async function answerFromSite(
     });
 
   // Whole-catalogue questions get exact answers from the product list.
-  const catalogAnswer = answerCatalogQuery(retrievalQuery, shop.catalog || []);
+  // "Where are you based?" or "what are your hours?" is never answered with products.
+  const aboutTheShop = isPlaceQuestion(question) || isContactQuestion(question) || HOURS_Q.test(question);
+  const catalogAnswer = aboutTheShop ? null : answerCatalogQuery(retrievalQuery, shop.catalog || []);
   if (catalogAnswer)
     return finish({
       content: catalogAnswer.content,
@@ -1780,13 +1824,30 @@ async function answerFromSite(
   // visitor's own words would only dilute the match against English pages.
   const englishKeyword =
     !directKeyword.length && searchTerms ? retrieve(searchTerms, pages, shop.name) : [];
-  const effectiveKeyword = directKeyword.length
+  // "Where are you based?" on a site that never says "based": look for the address instead
+  // (street, road, avenue and the like all count as "address").
+  // Contact questions also look for the lines that hold an email address or phone number.
+  const placeKeyword = isPlaceQuestion(question) ? retrieve("What is your address?", pages, shop.name) : [];
+  const contactKeyword = isContactQuestion(question) ? contactLines(pages) : [];
+  const baseKeyword = directKeyword.length
     ? directKeyword
     : englishKeyword.length
       ? englishKeyword
       : retrievalQuery === question
         ? directKeyword
         : retrieve(retrievalQuery, pages, shop.name);
+  // A place or contact line found by those extra searches goes first; nothing is listed twice.
+  const extraFirst = [
+    ...placeKeyword.filter((f) => PLACE_FACT.test(f.text)),
+    ...contactKeyword,
+  ];
+  const effectiveKeyword = [
+    // Strong enough that the merge with vector results below keeps them.
+    ...extraFirst.map((f) => ({ ...f, score: Math.max(f.score, 0.9) })),
+    ...baseKeyword,
+  ]
+    .filter((f, i, all) => all.findIndex((g) => g.page.id === f.page.id && g.text === f.text) === i)
+    .slice(0, 8);
   const keyword = effectiveKeyword.map((m) => ({
     page_id: m.page.id,
     url: m.page.url,
@@ -1820,6 +1881,13 @@ async function answerFromSite(
     });
   };
   if (owner) putOwnerFirst(owner);
+  // Where, when and how to reach the shop are about the shop, never a product's description
+  // ("plant-based", "unit price"). Owner answers stay.
+  if (aboutTheShop) {
+    const notProducts = matches.filter((m) => m.title === OWNER_TITLE || !/^Product:/i.test(m.content));
+    if (notProducts.length) matches.splice(0, matches.length, ...notProducts);
+    else return finish(decline());
+  }
   // "What is your return policy?" must be answered by text about returning things, never by a
   // product line that only shares the word ("responsive energy return"). Owner answers stay.
   if (RETURN_QUESTION.test(question)) {
@@ -1861,6 +1929,34 @@ async function answerFromSite(
       if ((a.title === OWNER_TITLE) !== (b.title === OWNER_TITLE)) return a.title === OWNER_TITLE ? -1 : 1;
       return b.score * weight(b) - a.score * weight(a) || order.get(a)! - order.get(b)!;
     });
+  }
+  // "How can I contact you?": the shop's contact page and lines with an email address or phone
+  // number go first, ahead of "you'll get tracking emails" or an accessibility notice.
+  if (isContactQuestion(question)) {
+    const contactPage = pages.find((p) => /\/(contact|contact-us|get-in-touch)\/?$/i.test(new URL(p.url, "https://x").pathname) || /^contact\b/i.test(p.title));
+    if (contactPage && !matches.some((m) => m.page_id === contactPage.id))
+      matches.push({
+        page_id: contactPage.id,
+        url: contactPage.url,
+        title: contactPage.title,
+        content: stripInstructions(contactPage.text).slice(0, 1200),
+        score: 0.7,
+      });
+    const rank = (m: (typeof matches)[number]) =>
+      (m.title === OWNER_TITLE ? 8 : 0) +
+      (CONTACT_DETAIL.test(m.content) ? 4 : 0) +
+      (/\b(email us|call us|reach us|contact us|get in touch|write to us|shoot us)\b/i.test(m.content) ? 2 : 0) +
+      (contactPage && m.page_id === contactPage.id ? 1 : 0) -
+      (/\b(disabilit|accessib|privacy|cookie|unsubscribe)/i.test(m.content) ? 3 : 0);
+    matches.sort((a, b) => rank(b) - rank(a));
+    // The merge above keeps one passage per page; the lines with the email or phone go first.
+    // Even when a longer passage holds the same line: that passage may rank low (a cookie notice).
+    const lines = contactKeyword.filter((f) => !matches.some((m) => m.content === f.text));
+    matches.splice(
+      matches[0]?.title === OWNER_TITLE ? 1 : 0,
+      0,
+      ...lines.map((f) => ({ page_id: f.page.id, url: f.page.url, title: f.page.title, content: f.text, score: 0.9 })),
+    );
   }
   retrievalScore = matches[0]?.score ?? null;
 
@@ -2036,6 +2132,18 @@ async function answerFromSite(
   // "do you sell X" question is answered only when the shop really names X as something it has.
   const quote = (): Answer => {
     if (availabilityUnsupported(question, shop, matches)) return decline();
+    // A contact page that is only a form (common on Wix): send people to the form rather than
+    // quoting whatever sentence mentions "email".
+    if (isContactQuestion(question) && !matches.slice(0, 4).some((m) => CONTACT_DETAIL.test(m.content))) {
+      const form = pages.find((p) => /\/(contact|contact-us|get-in-touch)\/?$/i.test(new URL(p.url, "https://x").pathname));
+      if (form)
+        return {
+          content: `You can reach the team through the contact form on their website: ${form.url}`,
+          sources: [{ title: form.title, url: form.url, quote: stripInstructions(form.text).slice(0, 200) }],
+          unknown: false,
+          confidence: 0.75,
+        };
+    }
     const quoted = passages();
     // "Opening hours" answered with "opening up the tasting notes": the quote must have the
     // kind of fact the question asks for, or it's a word match, not an answer.
