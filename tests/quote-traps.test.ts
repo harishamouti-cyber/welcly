@@ -125,3 +125,15 @@ test("a footer's email and phone are kept, the rest of the footer is not", async
   assert.ok(page.text.includes("Email us at hello@shop.example. Call us on 01572 774389."), page.text);
   assert.ok(!page.text.includes("About us"));
 });
+
+test("a stockist's address is never where the shop is based", async () => {
+  const { answerQuestion } = await import("../src/lib/answers");
+  const { demoShop } = await import("../src/lib/demo");
+  const shop = { ...demoShop, id: "lili", slug: "lili", name: "Lili Studio", catalog: [], starter_questions: [] };
+  const pages = [
+    { id: "s", shop_id: "lili", url: "https://lili.example/stockists", title: "Stockists", fetched_at: "", text: "Fig Ojai is based in Ojai, California. 327 E. Ojai Ave. Ojai, CA 93023." },
+    { id: "a", shop_id: "lili", url: "https://lili.example/about", title: "About", fetched_at: "", text: "Hand-printed tea towels and prints, made in small batches." },
+  ];
+  const a = await answerQuestion(shop as never, pages as never, "Where are you based?", { searchOnly: true });
+  assert.ok(!/Ojai/.test(a.content), a.content);
+});

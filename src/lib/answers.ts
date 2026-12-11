@@ -984,14 +984,19 @@ export function isContactQuestion(question: string) {
   return CONTACT_Q.test(question) && !/\b(order|tracking|track|delivery|shipping|lens|lenses)\b/i.test(question);
 }
 
+/** Pages about other people (stockists, a podcast guest, a blog post): their addresses and
+ *  phone numbers are never the shop's own. */
+export function othersPage(url: string, title = "") {
+  return /blog|podcast|news|journal|article|stockist|store-locator|locator|retailer|where-to-buy|wholesale/i.test(`${url} ${title}`);
+}
+
 /**
  * The lines on the site that hold an email address or phone number, best pages first (the
  * contact page, then help, FAQ and about pages), at most three, each detail once.
  */
 export function contactLines(pages: SourcePage[]) {
-  // Other people's details (stockists, a podcast guest, a blog) are never the shop's own.
   const weight = (p: SourcePage) =>
-    /contact|get-in-touch/i.test(p.url) ? 3 : /help|faq|support|customer|about/i.test(p.url) ? 2 : /blog|podcast|news|journal|article|stockist|store-locator|locator|retailer|where-to-buy|wholesale/i.test(`${p.url} ${p.title}`) ? -1 : 0;
+    /contact|get-in-touch/i.test(p.url) ? 3 : /help|faq|support|customer|about/i.test(p.url) ? 2 : othersPage(p.url, p.title) ? -1 : 0;
   const found: { page: SourcePage; text: string; baseScore: number; score: number; matched: number; w: number }[] = [];
   const seen = new Set<string>();
   for (const page of pages) {
@@ -1827,7 +1832,9 @@ async function answerFromSite(
   // "Where are you based?" on a site that never says "based": look for the address instead
   // (street, road, avenue and the like all count as "address").
   // Contact questions also look for the lines that hold an email address or phone number.
-  const placeKeyword = isPlaceQuestion(question) ? retrieve("What is your address?", pages, shop.name) : [];
+  const placeKeyword = isPlaceQuestion(question)
+    ? retrieve("What is your address?", pages, shop.name).filter((f) => !othersPage(f.page.url, f.page.title))
+    : [];
   const contactKeyword = isContactQuestion(question) ? contactLines(pages) : [];
   const baseKeyword = directKeyword.length
     ? directKeyword
@@ -1884,7 +1891,9 @@ async function answerFromSite(
   // Where, when and how to reach the shop are about the shop, never a product's description
   // ("plant-based", "unit price"). Owner answers stay.
   if (aboutTheShop) {
-    const notProducts = matches.filter((m) => m.title === OWNER_TITLE || !/^Product:/i.test(m.content));
+    const notProducts = matches.filter(
+      (m) => m.title === OWNER_TITLE || (!/^Product:/i.test(m.content) && !othersPage(m.url, m.title)),
+    );
     if (notProducts.length) matches.splice(0, matches.length, ...notProducts);
     else return finish(decline());
   }
