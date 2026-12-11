@@ -470,8 +470,30 @@ function groqReasoningEffort() {
   return v === "medium" || v === "high" ? v : "low";
 }
 
+/**
+ * Providers that just failed wait at the back of the line for a while, so the next shopper
+ * isn't made to sit through the same 12-second timeout: a timeout or server error for 5
+ * minutes, a rate limit (429) for 1 minute. They are still tried last, never dropped.
+ */
+const coolingUntil = new Map<string, number>();
+export function noteProviderFailure(id: string, status: number | null, now = Date.now()) {
+  if (status === 429) coolingUntil.set(id, now + 60_000);
+  else if (!status || status >= 500) coolingUntil.set(id, now + 5 * 60_000);
+}
+/** Forget every cool-down (tests that fail providers on purpose start clean). */
+export function resetProviderCooldown() {
+  coolingUntil.clear();
+}
+export function noteProviderSuccess(id: string) {
+  coolingUntil.delete(id);
+}
+export function byCooldown<T extends { id: string }>(list: T[], now = Date.now()): T[] {
+  const cooling = (p: T) => (coolingUntil.get(p.id) || 0) > now;
+  return [...list.filter((p) => !cooling(p)), ...list.filter(cooling)];
+}
+
 export async function completeChat(opts: CompleteOpts): Promise<string | null> {
-  const providers = buildProviders();
+  const providers = byCooldown(buildProviders());
   if (!providers.length) return null;
   let began = false;
   const tracked: CompleteOpts = opts.onText
@@ -497,6 +519,7 @@ export async function completeChat(opts: CompleteOpts): Promise<string | null> {
         ok: true,
         latency_ms: Date.now() - started,
       });
+      noteProviderSuccess(provider.id);
       return text;
     } catch (error) {
       const status =
@@ -510,6 +533,7 @@ export async function completeChat(opts: CompleteOpts): Promise<string | null> {
         status: status ?? 0,
         latency_ms: Date.now() - started,
       });
+      noteProviderFailure(provider.id, status);
       if (!shouldFallback(status)) return null;
     }
   }

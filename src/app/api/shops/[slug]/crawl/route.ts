@@ -68,9 +68,8 @@ async function runTick(slug: string, token?: string | null) {
       ? { catalog, catalog_fetched_at: new Date().toISOString() }
       : {}),
   });
-  if (batch.pageMeta) {
-    await markSetup(shop, { page_meta: batch.pageMeta });
-  }
+  // The progress mark lets a stalled chain be noticed and restarted (lib/crawl/resume.ts).
+  await markSetup(shop, { ...(batch.pageMeta ? { page_meta: batch.pageMeta } : {}), crawl_tick_at: new Date().toISOString() });
 
   // Fresh pages: re-run the owner's answer tests so a changed page can't quietly break an answer.
   if (batch.finished) {

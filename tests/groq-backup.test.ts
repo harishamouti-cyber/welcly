@@ -1,4 +1,7 @@
-import test from "node:test";
+import test, { beforeEach } from "node:test";
+
+// Each test fails providers on purpose: start without remembered cool-downs.
+beforeEach(async () => (await import("../src/lib/providers")).resetProviderCooldown());
 import assert from "node:assert/strict";
 import { completeChat, setProviderFetch } from "../src/lib/providers";
 

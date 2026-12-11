@@ -355,8 +355,27 @@ export function priceLines($: cheerio.CheerioAPI, root: ReturnType<cheerio.Cheer
   return [...new Set(out)].slice(0, 300);
 }
 
+/** Cloudflare hides emails as hex in data-cfemail: the first byte is the key, XOR the rest. */
+export function decodeCfEmail(hex: string) {
+  if (!/^[0-9a-f]{4,}$/i.test(hex) || hex.length % 2) return "";
+  const key = parseInt(hex.slice(0, 2), 16);
+  let out = "";
+  for (let i = 2; i < hex.length; i += 2) out += String.fromCharCode(parseInt(hex.slice(i, i + 2), 16) ^ key);
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(out) ? out : "";
+}
+
 export function extractPage(html: string, url: string) {
   const $ = cheerio.load(html);
+  // "[email protected]" is Cloudflare's placeholder: put the real address back so a shopper
+  // asking how to reach the shop gets it.
+  $("[data-cfemail]").each((_, el) => {
+    const email = decodeCfEmail($(el).attr("data-cfemail") || "");
+    if (email) $(el).replaceWith(email);
+  });
+  $('a[href*="/cdn-cgi/l/email-protection#"]').each((_, el) => {
+    const email = decodeCfEmail(($(el).attr("href") || "").split("#")[1] || "");
+    if (email) $(el).attr("href", `mailto:${email}`).text($(el).text().includes("[email") ? email : $(el).text());
+  });
   const documentTitle = $("title").first().text().replace(/\s+/g, " ").trim();
   const siteName = (
     $('meta[property="og:site_name"]').attr("content") ||
@@ -422,6 +441,14 @@ export function extractPage(html: string, url: string) {
       accordionLines.push(combined);
   });
 
+  // Footers are dropped below (menus repeat on every page), but many small shops put their only
+  // email address and phone number there: keep just those.
+  const footerContacts = new Set<string>();
+  $("footer a[href^='mailto:'], footer a[href^='tel:']").each((_, el) => {
+    const href = $(el).attr("href") || "";
+    const value = decodeURIComponent(href.replace(/^(mailto|tel):/i, "").split("?")[0]).trim();
+    if (value && value.length < 80) footerContacts.add(value);
+  });
   $(
     'script,style,noscript,iframe,svg,nav,footer,header,form,button,[hidden],[aria-hidden="true"],template',
   ).remove();
@@ -479,6 +506,16 @@ export function extractPage(html: string, url: string) {
   });
   if (metaDesc.length > 25 && metaDesc.length < 400 && parts.join("\n").length < 600)
     pushPart(metaDesc);
+  const footerOnly = [...footerContacts].filter((c) => !parts.some((p) => p.includes(c)));
+  if (footerOnly.length) {
+    const emails = footerOnly.filter((c) => c.includes("@"));
+    const phones = footerOnly.filter((c) => !c.includes("@"));
+    pushPart(
+      [emails.length ? `Email us at ${emails.join(" or ")}.` : "", phones.length ? `Call us on ${phones.join(" or ")}.` : ""]
+        .filter(Boolean)
+        .join(" "),
+    );
+  }
 
   const text = (
     parts.join("\n") || root.text().replace(/\s+/g, " ").trim()

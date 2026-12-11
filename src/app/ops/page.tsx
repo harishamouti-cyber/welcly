@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { authClient } from "@/lib/supabase";
+import { OpsDemos } from "@/components/ops-demos";
 import { FUNNEL_STEPS, funnelNumbers, isOpsEmail, stepRate, type Funnel } from "@/lib/funnel";
 
 export const dynamic = "force-dynamic";
@@ -100,6 +101,9 @@ export default async function OpsPage() {
               ) : null}
             </>
           )}
+        </section>
+        <section className="band is-tight">
+          <OpsDemos />
         </section>
       </main>
       <SiteFooter compact />

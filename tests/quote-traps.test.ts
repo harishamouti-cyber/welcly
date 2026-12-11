@@ -90,3 +90,38 @@ test("the website builder is recognised from the homepage", async () => {
   assert.equal(detectPlatform('<link href="/wp-content/themes/x/style.css">'), "wordpress");
   assert.equal(detectPlatform("<html><body>Hello</body></html>"), null);
 });
+
+test("emails hidden by Cloudflare are read as the real address", async () => {
+  const { extractPage, decodeCfEmail } = await import("../src/lib/crawler");
+  // "hello@shop.com" with key 0x42.
+  const hex = "42" + [..."hello@shop.com"].map((c) => (c.charCodeAt(0) ^ 0x42).toString(16).padStart(2, "0")).join("");
+  assert.equal(decodeCfEmail(hex), "hello@shop.com");
+  const page = extractPage(
+    `<html><body><main><p>Email us at <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="${hex}">[email&#160;protected]</a> any time.</p></main></body></html>`,
+    "https://shop.example/contact",
+  );
+  assert.ok(page.text.includes("hello@shop.com"), page.text);
+  assert.ok(!page.text.includes("[email"));
+});
+
+test("contact questions find the shop's own email and phone lines, not a stockist's", async () => {
+  const { contactLines } = await import("../src/lib/answers");
+  const pages = [
+    { id: "a", shop_id: "s", url: "https://shop.example/stockists", title: "Stockists", fetched_at: "", text: "Fig Ojai (805) 646-6561 327 E. Ojai Ave." },
+    { id: "b", shop_id: "s", url: "https://shop.example/help", title: "Help", fetched_at: "", text: "Still stuck? Call us on (518) 400-1050 or email hey@shop.example." },
+    { id: "c", shop_id: "s", url: "https://shop.example/podcast/ep-1", title: "Episode 1", fetched_at: "", text: "Call 212-555-0100 to win." },
+  ];
+  const lines = contactLines(pages as never);
+  assert.equal(lines.length, 1);
+  assert.match(lines[0].text, /518/);
+});
+
+test("a footer's email and phone are kept, the rest of the footer is not", async () => {
+  const { extractPage } = await import("../src/lib/crawler");
+  const page = extractPage(
+    `<html><body><main><p>Freshly roasted coffee, delivered across the UK every week.</p></main><footer><a href="/about">About us</a><a href="tel:01572 774389">01572 774389</a><a href="mailto:hello@shop.example">hello@shop.example</a></footer></body></html>`,
+    "https://shop.example/",
+  );
+  assert.ok(page.text.includes("Email us at hello@shop.example. Call us on 01572 774389."), page.text);
+  assert.ok(!page.text.includes("About us"));
+});
