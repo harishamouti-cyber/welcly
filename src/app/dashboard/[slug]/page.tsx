@@ -28,7 +28,7 @@ function HealthIcon({ ok }: { ok: boolean }) {
 }
 import { FirstAnswers } from "@/components/first-answers";
 import { AnswerChangesCard, ConflictsCard } from "@/components/review-cards";
-import { findConflicts } from "@/lib/conflicts";
+import { findConflicts, findPriceMismatches } from "@/lib/conflicts";
 import { Arrow } from "@/components/brand";
 import { daysAgoIso, groupPages, summarizeLearned } from "@/lib/page-kinds";
 import { formatRevenue, lastMonthSales } from "@/lib/revenue";
@@ -126,7 +126,7 @@ export default async function StudioHome({
   const running =
     shop.crawl_status === "running" || shop.crawl_status === "pending";
   // Two pages stating one fact differently. Checked once the read is finished.
-  const conflicts = running ? [] : findConflicts(pages);
+  const conflicts = running ? [] : [...findConflicts(pages), ...findPriceMismatches(shop.catalog || [], pages)];
   const steps = setupSteps(shop, pages, tests);
   const cap = messageCapForPlan(shop.plan, shop.plan_status);
   const bot = shop.bot_name || "Mae";

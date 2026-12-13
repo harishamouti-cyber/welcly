@@ -116,12 +116,13 @@ export async function approvedFor(shopId: string, url: string, limit = 8): Promi
       .eq("shop_id", shopId)
       .eq("product_path", path)
       .eq("status", "approved")
+      .neq("answer", "")
       .order("asked", { ascending: false })
       .limit(limit);
     return data || [];
   }
   return memory
-    .filter((r) => r.shop_id === shopId && r.product_path === path && r.status === "approved")
+    .filter((r) => r.shop_id === shopId && r.product_path === path && r.status === "approved" && r.answer.trim())
     .sort((a, b) => b.asked - a.asked)
     .slice(0, limit)
     .map(({ question, answer }) => ({ question, answer }));
@@ -180,9 +181,25 @@ export function serializeJsonLdSafe(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
+/**
+ * A question the chatbot couldn't answer on a product page, worth adding to that page: about the
+ * product, not about how the shop works (shipping, returns, opening hours have their own pages).
+ */
+export function productGapQuestion(question: string) {
+  return (
+    publishable(question) &&
+    !/\b(ship|shipping|deliver|delivery|post|postage|return|refund|exchange|discount|code|coupon|promo|open|hours|contact|phone|email|address|order|track|tracking|pay|payment|account|job|wholesale)\b/i.test(question)
+  );
+}
+
 /** Approve, hide or edit the answer (owner only; checked by the route). */
 export async function updateProductQa(shopId: string, id: string, patch: { status?: ProductQa["status"]; answer?: string }) {
   const clean = { ...patch, ...(patch.answer !== undefined ? { answer: redact(patch.answer).slice(0, 600) } : {}) };
+  // A question nobody has answered yet can't go on the product page.
+  if (clean.status === "approved" && clean.answer === undefined) {
+    const current = (await listProductQa(shopId)).find((r) => r.id === id);
+    if (current && !current.answer.trim()) throw new Error("Write an answer before showing this on the page.");
+  }
   if (hasDatabase) {
     const { error } = await adminDb().from("product_qa").update(clean).eq("shop_id", shopId).eq("id", id);
     if (error) throw new Error("Could not save.");

@@ -20,7 +20,7 @@ export function ConflictsCard({
       aria-labelledby="conflicts-title"
     >
       <div className="studio-card-head">
-        <h2 id="conflicts-title">Two of your pages disagree</h2>
+        <h2 id="conflicts-title">Two places on your site disagree</h2>
         <Link className="text-link" href={`/dashboard/${slug}/knowledge`}>
           Add the right answer
         </Link>
@@ -48,7 +48,7 @@ export function ConflictsCard({
                     v.page
                   )}
                 </span>
-                <q>{v.quote}</q>
+                {v.quote ? <q>{v.quote}</q> : null}
               </li>
             ))}
           </ul>
