@@ -93,6 +93,8 @@ export type SetupState = {
   cart_followup_enabled?: boolean;
   /** Offer visitors "remember me on this device" (Welcome back…). On unless switched off. */
   remember_visitors?: boolean;
+  /** Publish the owner's answers and approved product questions at /a/<slug>/questions. Off unless switched on. */
+  public_qa?: boolean;
   /** Which chat apps are connected (the tokens themselves are in shop_secrets). */
   channels?: { whatsapp?: string | null; instagram?: string | null };
   /** Latest automatic Trust check summary after crawl. */

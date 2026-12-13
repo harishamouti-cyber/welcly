@@ -1,4 +1,5 @@
 import { getPages, getShop } from "@/lib/store";
+import { appUrl } from "@/lib/config";
 import { llmsTxt } from "@/lib/ai-visibility";
 import { sharedCache, weakEtag } from "@/lib/rate-limit";
 
@@ -8,7 +9,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const cached = await sharedCache(`llms:${slug}`, 300, async () => {
     const shop = await getShop(slug);
     if (!shop || !shop.owner_id || shop.paused) return null;
-    const body = llmsTxt(shop, await getPages(shop.id), shop.catalog || []);
+    const qaPage = shop.setup?.public_qa
+      ? `\n## Questions shoppers asked\n\n- [Questions shoppers asked ${shop.name}](${appUrl}/a/${slug}/questions)\n`
+      : "";
+    const body = llmsTxt(shop, await getPages(shop.id), shop.catalog || []) + qaPage;
     return { body, etag: weakEtag(body) };
   });
   if (!cached) return new Response("Not found", { status: 404 });
