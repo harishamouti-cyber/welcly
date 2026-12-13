@@ -106,6 +106,12 @@ function samePage(current: string | undefined, madeFor: string) {
   }
 }
 
+/** The seasonal question first, then the rest, without repeating it; four at most. */
+function withSeasonal(list: string[], seasonal?: string) {
+  if (!seasonal) return list;
+  return [seasonal, ...list.filter((q) => q !== seasonal)].slice(0, 4);
+}
+
 /** How long the chat keeps checking for a reply from the shop team after a handoff. */
 const TEAM_WAIT_MS = 30 * 60 * 1000;
 export function ChatPanel({
@@ -115,6 +121,7 @@ export function ChatPanel({
   initialQuestion = "Do you ship to Canada?",
   prompts,
   pagePrompts,
+  seasonalPrompt,
   autoAsk,
   onSources,
   ownerSlug,
@@ -126,6 +133,8 @@ export function ChatPanel({
   prompts?: string[];
   /** Questions about the product page the chat was opened on; shown first while still on it. */
   pagePrompts?: { url: string; questions: string[] };
+  /** A question the shop's own site answers that matters right now (its Christmas last order date). */
+  seasonalPrompt?: string;
   autoAsk?: string;
   onSources?: (sources: Citation[]) => void;
   /** Set only in the owner's Studio preview: each answer gets "Fix this answer". */
@@ -1114,7 +1123,7 @@ export function ChatPanel({
         {messages.filter((item) => item.role === "user").length < 1 &&
           !leadMode && (
             <div className="suggestions">
-              {(
+              {withSeasonal(
                 (pagePrompts?.questions.length && samePage(pageUrl, pagePrompts.url)
                   ? pagePrompts.questions
                   : shop.starter_questions?.length
@@ -1124,7 +1133,8 @@ export function ChatPanel({
                     : [
                         "Do you ship to Canada?",
                         "What are your opening hours?",
-                      ]) as string[]
+                      ]) as string[],
+                seasonalPrompt,
               ).map((q) => (
                 <button
                   key={q}

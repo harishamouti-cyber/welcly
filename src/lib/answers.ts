@@ -1,3 +1,4 @@
+import { christmasCutoff, isChristmasOrderQuestion } from "./holiday";
 import { memoByString } from "./memo";
 import { localizeFallback, rerankByIntent, smallTalkReply, stripEmojis, unsureNote, visitorLanguage, withTextFragment } from "./answer-polish";
 import { cacheKey, normalizeQuestion, sharedCacheGet, sharedCacheSet } from "./answer-cache";
@@ -2319,10 +2320,29 @@ function fitOrDelivery(question: string, pages: SourcePage[], lang?: string): An
       confidence: 0.85,
     };
   }
+  // Ordering in time for Christmas: the shop's own last order date, quoted, before any estimate.
+  if (isChristmasOrderQuestion(question)) {
+    const cutoff = christmasCutoff(
+      pages.filter((p) => !p.url.startsWith("welcly://")).map((p) => p.text),
+      new Date(),
+      { includePast: true },
+    );
+    const page = cutoff && pages.find((p) => p.text.replace(/\s+/g, " ").includes(cutoff.sentence));
+    if (cutoff && page)
+      return {
+        content: cutoff.passed
+          ? `The shop’s page says: “${cutoff.sentence}” That date has passed, so the shop can tell you what’s still possible.`
+          : `The shop’s page says: “${cutoff.sentence}”`,
+        sources: [{ title: page.title, url: page.url, quote: cutoff.sentence }],
+        unknown: false,
+        ...(cutoff.passed ? { prompt: "email" as const } : {}),
+        confidence: 0.9,
+      };
+  }
   const window = deliveryWindow(question, pages);
   if (window) {
     return {
-      content: `If you order today, it should arrive between ${window.from} and ${window.to}. ${window.sentence}`,
+      content: `If you order today, it should arrive ${window.from === window.to ? `on ${window.from}` : `between ${window.from} and ${window.to}`}. ${window.sentence}`,
       sources: [{ title: window.page.title, url: window.page.url, quote: window.sentence }],
       unknown: false,
       confidence: 0.9,

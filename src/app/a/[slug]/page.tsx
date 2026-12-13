@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { DEMO_SLUG } from "@/lib/demo";
 import { notFound } from "next/navigation";
-import { getPageByUrl, getShop } from "@/lib/store";
+import { getPageByUrl, getShop, pageTextsMentioning } from "@/lib/store";
+import { CUTOFF_QUESTION, christmasCutoff, inChristmasSeason } from "@/lib/holiday";
+import { sharedCache } from "@/lib/rate-limit";
 import { approvedFor } from "@/lib/product-qa";
 import { productPageQuestions } from "@/lib/page-questions";
 import { publicShop } from "@/lib/types";
@@ -40,6 +42,15 @@ export default async function PublicChatbot({
         .then(([page, approved]) => productPageQuestions(page, shop.catalog || [], approved))
         .catch(() => [])
     : [];
+  // November to Christmas Eve: the site's own last order date, if it gives one still to come.
+  const cutoff = inChristmasSeason()
+    ? await sharedCache(`xmas-cutoff:${shop.id}`, 3600, async () =>
+        christmasCutoff([
+          ...(await pageTextsMentioning(shop.id, "christmas")),
+          ...(await pageTextsMentioning(shop.id, "xmas", 3)),
+        ]),
+      ).catch(() => null)
+    : null;
   return (
     <div className={embedded ? "public-mae embedded" : "public-mae"}>
       {!embedded && (
@@ -67,6 +78,7 @@ export default async function PublicChatbot({
           shop={publicShop(shop)}
           example={shop.slug === DEMO_SLUG}
           pagePrompts={pageQuestions.length ? { url: onPage, questions: pageQuestions } : undefined}
+          seasonalPrompt={cutoff ? CUTOFF_QUESTION : undefined}
         />
       </main>
       {!embedded && (
