@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { DEMO_SLUG } from "@/lib/demo";
 import { notFound } from "next/navigation";
-import { getShop } from "@/lib/store";
+import { getPageByUrl, getShop } from "@/lib/store";
+import { approvedFor } from "@/lib/product-qa";
+import { productPageQuestions } from "@/lib/page-questions";
 import { publicShop } from "@/lib/types";
 import { ChatPanel } from "@/components/chat-panel";
 import { Brand } from "@/components/brand";
@@ -24,12 +26,20 @@ export default async function PublicChatbot({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ embed?: string }>;
+  searchParams: Promise<{ embed?: string; page?: string }>;
 }) {
   const { slug } = await params,
     shop = await getShop(slug);
   if (!shop) notFound();
-  const embedded = (await searchParams).embed === "1";
+  const view = await searchParams;
+  const embedded = view.embed === "1";
+  // On a product page, the opening suggestions are about that product (see page-questions.ts).
+  const onPage = embedded && view.page ? String(view.page).slice(0, 2048) : "";
+  const pageQuestions = onPage
+    ? await Promise.all([getPageByUrl(shop.id, onPage), approvedFor(shop.id, onPage, 2)])
+        .then(([page, approved]) => productPageQuestions(page, shop.catalog || [], approved))
+        .catch(() => [])
+    : [];
   return (
     <div className={embedded ? "public-mae embedded" : "public-mae"}>
       {!embedded && (
@@ -56,6 +66,7 @@ export default async function PublicChatbot({
         <ChatPanel
           shop={publicShop(shop)}
           example={shop.slug === DEMO_SLUG}
+          pagePrompts={pageQuestions.length ? { url: onPage, questions: pageQuestions } : undefined}
         />
       </main>
       {!embedded && (

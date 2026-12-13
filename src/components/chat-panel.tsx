@@ -95,6 +95,17 @@ async function shrinkPhoto(file: File): Promise<string> {
   }
 }
 
+/** Still on the page the suggestions were made for (the shop may change page without reloading). */
+function samePage(current: string | undefined, madeFor: string) {
+  if (!current) return true;
+  try {
+    const a = new URL(current), b = new URL(madeFor);
+    return a.origin === b.origin && a.pathname.replace(/\/+$/, "") === b.pathname.replace(/\/+$/, "");
+  } catch {
+    return false;
+  }
+}
+
 /** How long the chat keeps checking for a reply from the shop team after a handoff. */
 const TEAM_WAIT_MS = 30 * 60 * 1000;
 export function ChatPanel({
@@ -103,6 +114,7 @@ export function ChatPanel({
   initialAnswer,
   initialQuestion = "Do you ship to Canada?",
   prompts,
+  pagePrompts,
   autoAsk,
   onSources,
   ownerSlug,
@@ -112,6 +124,8 @@ export function ChatPanel({
   initialAnswer?: Answer;
   initialQuestion?: string;
   prompts?: string[];
+  /** Questions about the product page the chat was opened on; shown first while still on it. */
+  pagePrompts?: { url: string; questions: string[] };
   autoAsk?: string;
   onSources?: (sources: Citation[]) => void;
   /** Set only in the owner's Studio preview: each answer gets "Fix this answer". */
@@ -1101,7 +1115,9 @@ export function ChatPanel({
           !leadMode && (
             <div className="suggestions">
               {(
-                (shop.starter_questions?.length
+                (pagePrompts?.questions.length && samePage(pageUrl, pagePrompts.url)
+                  ? pagePrompts.questions
+                  : shop.starter_questions?.length
                   ? shop.starter_questions
                   : prompts?.length
                     ? prompts
