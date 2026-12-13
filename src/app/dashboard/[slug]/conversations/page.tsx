@@ -18,6 +18,7 @@ import { FaqSuggestions } from "@/components/faq-suggestions";
 import { ProductQaPanel } from "@/components/product-qa-panel";
 import { questionsBeforeLeaving } from "@/lib/leaving";
 import { demandNotStocked, recentShopperQuestions } from "@/lib/demand";
+import { shopperWords } from "@/lib/shopper-words";
 import { botName } from "@/lib/types";
 import Link from "next/link";
 import { ChatsCircle } from "@phosphor-icons/react/dist/ssr";
@@ -49,12 +50,18 @@ export default async function ConversationsPage({
     (item) => !answeredByOwner(String(item.content || ""), pages),
   );
   const faq = faqStatus(pages);
-  const [leaving, notStocked] = await Promise.all([
+  const [leaving, recent] = await Promise.all([
     questionsBeforeLeaving(shop.id).catch(() => []),
-    recentShopperQuestions(shop.id, 30)
-      .then((rows) => demandNotStocked(rows, shop.catalog || []))
-      .catch(() => []),
+    recentShopperQuestions(shop.id, 30).catch(() => []),
   ]);
+  const notStocked = demandNotStocked(recent, shop.catalog || []);
+  // Words already in the "not in your product list" report aren't repeated here.
+  const askedFor = new Set(notStocked.flatMap((d) => d.thing.toLowerCase().split(/\s+/)));
+  const theirWords = shopperWords(
+    recent,
+    pages.filter((p) => !p.url.startsWith("welcly://")),
+    (shop.catalog || []).map((c) => `${c.title} ${c.variant || ""}`),
+  ).filter((w) => !askedFor.has(w.word));
 
   return (
     <DashboardShell
@@ -225,6 +232,24 @@ export default async function ConversationsPage({
               <li key={d.thing}>
                 <span>{d.thing}</span>
                 <em aria-label={`${d.count} ${d.count === 1 ? "shopper" : "shoppers"}`}>{d.count}</em>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+
+      {theirWords.length ? (
+        <section className="top-questions" aria-labelledby="words-title">
+          <h2 id="words-title">Words shoppers use that your site doesn’t</h2>
+          <p className="small muted">
+            From chats in the past 30 days. If you sell these under another name, add the shopper’s word to that
+            product or page: the chatbot, your site’s search and Google will all find it.
+          </p>
+          <ol>
+            {theirWords.map((w) => (
+              <li key={w.word}>
+                <span>{w.word}</span>
+                <em aria-label={`${w.count} chats`}>{w.count}</em>
               </li>
             ))}
           </ol>
