@@ -53,3 +53,12 @@ test("the Monday email says how many answers aren't on the website yet", async (
   assert.match(weeklyReport({ ...base, faqReady: 1 })!.text, /1 answer you wrote isn't on your website yet\. Copy it/);
   assert.doesNotMatch(weeklyReport(base)!.text, /on your website yet/);
 });
+
+test("a quiet week sends one short reminder about answers waiting for the website", async () => {
+  const { quietWeekReport } = await import("../src/lib/weekly-report");
+  const r = quietWeekReport({ shopName: "Lili", dashboardUrl: "https://welcly.app/dashboard/lili", faqReady: 3 });
+  assert.equal(r.subject, "3 answers you wrote aren't on your website yet (Lili)");
+  assert.match(r.text, /nobody chatted/);
+  assert.match(r.text, /conversations#faq-title/);
+  assert.match(r.html, /Copy them, with steps for your site/);
+});

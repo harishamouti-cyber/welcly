@@ -72,3 +72,16 @@ test("no report when the product list is too thin to judge", async () => {
   const { demandNotStocked } = await import("../src/lib/demand");
   assert.deepEqual(demandNotStocked([{ content: "Do you sell candles?" }], catalog.slice(0, 2)), []);
 });
+
+test("the same question with a different word ending is one question", async () => {
+  const { questionSimilarity } = await import("../src/lib/owner-answers");
+  const { groupQuestions } = await import("../src/lib/group-questions");
+  assert.equal(questionSimilarity("Do you do gift wrap?", "do you do gift wrapping").same, true);
+  assert.equal(questionSimilarity("Do you bake to order?", "Are cakes baked to order?").score > 0.3, true);
+  const groups = groupQuestions([
+    { id: "1", content: "Do you do gift wrap?", created_at: "1" },
+    { id: "2", content: "do you do gift wrapping", created_at: "2" },
+    { id: "3", content: "Do you ship to Ireland?", created_at: "3" },
+  ]);
+  assert.deepEqual(groups.map((g) => g.count), [2, 1]);
+});

@@ -1,16 +1,19 @@
+import { stemWord } from "./owner-answers";
 export type QuestionRow = {
   id: string;
   content: string;
   created_at: string;
 };
 
+/** Words of a question, one form per word ("wrapping" counts as "wrap"). */
 export function questionTokens(text: string) {
   return new Set(
     text
       .toLowerCase()
       .replace(/[^\p{L}\p{N}\s]/gu, " ")
       .split(/\s+/)
-      .filter((word) => word.length > 2),
+      .filter((word) => word.length > 2)
+      .map(stemWord),
   );
 }
 
