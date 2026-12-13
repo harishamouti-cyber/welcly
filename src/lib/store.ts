@@ -125,6 +125,38 @@ export async function getPages(shopId: string): Promise<SourcePage[]> {
   }
   return local((s) => s.pages.filter((x) => x.shop_id === shopId));
 }
+/** The ways one page's address may have been stored: with or without a trailing slash or query. */
+export function pageUrlCandidates(raw: string): string[] {
+  try {
+    const u = new URL(raw);
+    u.hash = "";
+    const full = u.toString();
+    u.search = "";
+    const bare = u.toString().replace(/\/+$/, "");
+    return [...new Set([full, bare, `${bare}/`])];
+  } catch {
+    return [];
+  }
+}
+
+/** One stored page by its address, or null. One indexed query, not the whole site. */
+export async function getPageByUrl(shopId: string, url: string): Promise<SourcePage | null> {
+  const candidates = pageUrlCandidates(url);
+  if (!candidates.length) return null;
+  if (shopId === demoShop.id) return demoPages.find((p) => candidates.includes(p.url)) || null;
+  if (hasDatabase) {
+    const { data, error } = await adminDb()
+      .from("pages")
+      .select("id,shop_id,url,title,text,fetched_at")
+      .eq("shop_id", shopId)
+      .in("url", candidates)
+      .limit(1);
+    if (error) return null;
+    return (data?.[0] as SourcePage) || null;
+  }
+  return local((s) => s.pages.find((x) => x.shop_id === shopId && candidates.includes(x.url)) || null);
+}
+
 export class ChatbotLimitError extends Error {}
 
 /**
