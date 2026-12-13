@@ -4,7 +4,7 @@ import { claimCron, releaseCron } from "@/lib/cron-lock";
 import { adminDb } from "@/lib/supabase";
 import { hasDatabase, appUrl } from "@/lib/config";
 import { attributedSince, formatRevenue } from "@/lib/revenue";
-import { weeklyReport } from "@/lib/weekly-report";
+import { quietWeekReport, weeklyReport } from "@/lib/weekly-report";
 import { demandNotStocked } from "@/lib/demand";
 import { answerProbe, faqStatus } from "@/lib/faq";
 import type { CatalogItem } from "@/lib/types";
@@ -127,7 +127,7 @@ async function processShopReport(
     countSince("leads", shop.id, since),
     countSince("bookings", shop.id, since),
   ]);
-  if (!questions && !leads && !bookings) return false;
+  if (!questions && !leads && !bookings) return quietWeek(shop);
   const job = `report:${shop.id}`;
   const claimed = await claimCron(job, bucket);
   if (!claimed) return false;
@@ -207,24 +207,36 @@ async function processShopReport(
     return false;
   }
 
-  const replyTo = (
-    process.env.SUPPORT_EMAIL ||
-    process.env.EMAIL_FROM ||
-    ""
-  ).trim();
+  if (!(await sendReport(shop.notify_email, report, `report-${shop.id}-${bucket}`))) {
+    await releaseCron(job, bucket);
+    return false;
+  }
+  return true;
+}
+
+async function sendReport(to: string, report: { subject: string; text: string; html: string }, idempotencyKey: string) {
+  const replyTo = (process.env.SUPPORT_EMAIL || process.env.EMAIL_FROM || "").trim();
   const res = await sendEmail(
-    {
-      to: shop.notify_email,
-      replyTo: replyTo || null,
-      subject: report.subject,
-      text: report.text,
-      html: report.html,
-      idempotencyKey: `report-${shop.id}-${bucket}`,
-    },
+    { to, replyTo: replyTo || null, subject: report.subject, text: report.text, html: report.html, idempotencyKey },
     { kind: "monday_report" },
   );
-  if (!res.ok) {
-    await releaseCron(job, bucket);
+  return res.ok;
+}
+
+/**
+ * Nobody chatted this week: no report, unless answers the owner wrote are still waiting to go on
+ * their website. Then one short reminder, at most once a calendar month.
+ */
+async function quietWeek(shop: ShopRow): Promise<boolean> {
+  if (!shop.notify_email) return false;
+  const faqReady = await faqReadyCount(shop.id, await getOwnerPagesOnly(shop.id)).catch(() => 0);
+  if (!faqReady) return false;
+  const job = `report-quiet:${shop.id}`;
+  const month = new Date().toISOString().slice(0, 7);
+  if (!(await claimCron(job, month))) return false;
+  const report = quietWeekReport({ shopName: shop.name, dashboardUrl: `${appUrl}/dashboard/${shop.slug}`, faqReady });
+  if (!(await sendReport(shop.notify_email, report, `report-quiet-${shop.id}-${month}`))) {
+    await releaseCron(job, month);
     return false;
   }
   return true;

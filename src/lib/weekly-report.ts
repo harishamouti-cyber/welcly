@@ -148,3 +148,19 @@ ${
 </div></body></html>`;
   return { subject: `${s.botName} answered ${plural(answered, "question")} at ${s.shopName} this week`, text, html };
 }
+
+/** A quiet week with answers still to put on the website: one short reminder. */
+export function quietWeekReport(s: { shopName: string; dashboardUrl: string; faqReady: number }) {
+  const link = `${s.dashboardUrl}/conversations#faq-title`;
+  const line = `${plural(s.faqReady, "answer")} you wrote ${s.faqReady === 1 ? "isn't" : "aren't"} on your website yet.`;
+  const why = "Visitors who never open the chat can't see them, and neither can Google.";
+  const text = [`A quiet week at ${s.shopName}: nobody chatted.`, "", line, why, `Copy ${s.faqReady === 1 ? "it" : "them"}, with steps for your site: ${link}`].join("\n");
+  const html = `<!doctype html><html><body style="margin:0;background:#f3f1ec;padding:24px 12px;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1d1d1f">
+<div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #e8e6e1;border-radius:16px;padding:28px">
+<p style="margin:0 0 6px;font-size:13px;color:#6e6e73">${esc(s.shopName)} · a quiet week</p>
+<h1 style="margin:0 0 12px;font-size:22px;line-height:1.25">${esc(line)}</h1>
+<p style="margin:0 0 18px;font-size:15px;line-height:1.5">${esc(why)}</p>
+<p style="margin:0"><a href="${esc(link)}" style="display:inline-block;background:#1d1d1f;color:#fff;text-decoration:none;padding:10px 16px;border-radius:999px;font-size:14px">Copy ${s.faqReady === 1 ? "it" : "them"}, with steps for your site</a></p>
+</div></body></html>`;
+  return { subject: `${line.replace(/\.$/, "")} (${s.shopName})`, text, html };
+}
