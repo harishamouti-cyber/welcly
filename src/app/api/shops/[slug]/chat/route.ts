@@ -7,7 +7,7 @@ import { pagesFor } from "@/lib/warm";
 import { ownerIsLive } from "@/lib/live";
 import { VISITOR_LIMITS, hasNoWords, isRepeat, shopFlooded } from "@/lib/abuse";
 import { photoDescription, photoQuestion } from "@/lib/photo";
-import { recordProductQuestion } from "@/lib/product-qa";
+import { productGapQuestion, productPath, recordProductQuestion } from "@/lib/product-qa";
 import { notifyOwnerPhones } from "@/lib/push";
 import { appUrl } from "@/lib/config";
 import { answerQuestion, pausedReply } from "@/lib/answers";
@@ -262,6 +262,25 @@ async function handleMessage(
         productTitle: item.title,
         question: data.message,
         answer: answer.content,
+      });
+    try {
+      after(save);
+    } catch {
+      void save();
+    }
+  }
+  // Not answered, on a product's own page, about that product: a gap in that page. Kept with an
+  // empty answer for the owner to fill in (Product questions); never shown until they do.
+  const pagePath = !photo && answer.unknown && data.page_url ? productPath(data.page_url) : "";
+  const pageProduct = pagePath ? (shop.catalog || []).find((c) => productPath(c.url) === pagePath) : undefined;
+  if (pageProduct && productGapQuestion(data.message)) {
+    const save = () =>
+      recordProductQuestion({
+        shopId: shop.id,
+        productUrl: pageProduct.url,
+        productTitle: pageProduct.title,
+        question: data.message,
+        answer: "",
       });
     try {
       after(save);

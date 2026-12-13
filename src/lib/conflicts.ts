@@ -193,3 +193,62 @@ function readConflicts(pages: SourcePage[]): Conflict[] {
   }
   return out;
 }
+
+/** "£1,234.50" → 1234.5 for every amount written with a currency sign in the text. */
+function amounts(text: string): number[] {
+  return [...text.matchAll(/[£$€]\s?(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?!\d)/g)].map((m) =>
+    Number(m[1].replace(/,/g, "")),
+  );
+}
+
+/** A few words either side of the first place an amount is written, when no full sentence holds it. */
+function excerpt(text: string, amount: number) {
+  const flat = text.replace(/\s+/g, " ");
+  const at = [...flat.matchAll(/[£$€]\s?\d[\d,]*(?:\.\d{1,2})?/g)].find((m) => Number(m[0].replace(/[^\d.]/g, "")) === amount)?.index ?? -1;
+  if (at < 0) return "";
+  const start = Math.max(0, flat.lastIndexOf(" ", Math.max(0, at - 40)));
+  const end = flat.indexOf(" ", Math.min(flat.length, at + 40));
+  return `${start > 0 ? "…" : ""}${flat.slice(start, end < 0 ? undefined : end).trim()}${end > 0 ? "…" : ""}`;
+}
+
+const pathOf = (url: string) => {
+  try {
+    return new URL(url).pathname.replace(/\/+$/, "").toLowerCase();
+  } catch {
+    return "";
+  }
+};
+
+/**
+ * "The product list says £38, the product's page says £42": one of them is out of date, and a
+ * shopper could be quoted the wrong one. Only flagged when the list's price appears nowhere on
+ * the product's own page; the page's first price (the product's own, above related items) is
+ * shown as the other value. At most five, so a wholesale price change isn't a wall of cards.
+ */
+export function findPriceMismatches(
+  catalog: Array<{ title: string; url: string; price: string | null; price_raw?: string | null }>,
+  pages: SourcePage[],
+): Conflict[] {
+  const byPath = new Map(pages.filter((p) => /^https?:/.test(p.url)).map((p) => [pathOf(p.url), p]));
+  const out: Conflict[] = [];
+  for (const item of catalog) {
+    if (out.length >= 5) break;
+    const listed = amounts(item.price || "")[0] ?? (item.price_raw ? Number(item.price_raw) : NaN);
+    if (!Number.isFinite(listed) || listed <= 0) continue;
+    const page = byPath.get(pathOf(item.url));
+    if (!page) continue;
+    const onPage = amounts(page.text);
+    if (!onPage.length || onPage.some((a) => Math.abs(a - listed) < 0.005)) continue;
+    const sign = (item.price || page.text).match(/[£$€]/)?.[0] || "";
+    const fmt = (n: number) => `${sign}${Number.isInteger(n) ? n : n.toFixed(2)}`;
+    const quote = sentences(page.text).find((s) => amounts(s).includes(onPage[0])) || excerpt(page.text, onPage[0]);
+    out.push({
+      topic: `Price of ${item.title}`,
+      values: [
+        { value: fmt(listed), page: "Your product list", url: item.url, quote: "" },
+        { value: fmt(onPage[0]), page: page.title || "The product page", url: page.url, quote },
+      ],
+    });
+  }
+  return out;
+}
