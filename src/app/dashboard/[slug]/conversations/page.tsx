@@ -13,7 +13,7 @@ import { ConversationsInbox } from "@/components/conversations-inbox";
 import { PushToggle } from "@/components/push-toggle";
 import { groupQuestions } from "@/lib/group-questions";
 import { getPages } from "@/lib/store";
-import { answeredByOwner, faqSuggestions } from "@/lib/faq";
+import { answeredByOwner, faqStatus } from "@/lib/faq";
 import { FaqSuggestions } from "@/components/faq-suggestions";
 import { ProductQaPanel } from "@/components/product-qa-panel";
 import { questionsBeforeLeaving } from "@/lib/leaving";
@@ -48,7 +48,7 @@ export default async function ConversationsPage({
   const unanswered = allUnanswered.filter(
     (item) => !answeredByOwner(String(item.content || ""), pages),
   );
-  const faq = faqSuggestions(pages);
+  const faq = faqStatus(pages);
   const [leaving, notStocked] = await Promise.all([
     questionsBeforeLeaving(shop.id).catch(() => []),
     recentShopperQuestions(shop.id, 30)
@@ -231,7 +231,12 @@ export default async function ConversationsPage({
         </section>
       ) : null}
 
-      <FaqSuggestions items={faq} siteUrl={shop.site_url} />
+      <FaqSuggestions
+        items={faq.toAdd}
+        onSite={faq.onSite}
+        siteUrl={shop.site_url}
+        platform={shop.setup?.platform || (shop.shopify_domain ? "shopify" : null)}
+      />
 
       <div className="dashboard-heading conv-group">
         <h2>Tools</h2>

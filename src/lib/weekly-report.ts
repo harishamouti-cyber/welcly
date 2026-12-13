@@ -20,6 +20,8 @@ export type WeeklyStats = {
   handoffs: number;
   topQuestions: Array<{ question: string; count: number }>;
   topMissed: Array<{ question: string; count: number }>;
+  /** Answers the owner wrote that are not on their website yet. */
+  faqReady?: number;
   /** Things shoppers asked for that are not in the product list. */
   notStocked?: Array<{ thing: string; count: number }>;
   /** Only real, attributed sales; never estimates. */
@@ -78,6 +80,12 @@ export function weeklyReport(s: WeeklyStats): { subject: string; text: string; h
           "",
         ]
       : []),
+    ...(s.faqReady
+      ? [
+          `${plural(s.faqReady, "answer")} you wrote ${s.faqReady === 1 ? "isn't" : "aren't"} on your website yet. Copy ${s.faqReady === 1 ? "it" : "them"}, with steps for your site: ${missedLink}#faq-title`,
+          "",
+        ]
+      : []),
     ...(s.notStocked?.length
       ? [
           "Asked for, not in your product list:",
@@ -115,6 +123,11 @@ ${
       )}</ul>
 <p style="margin:0"><a href="${esc(missedLink)}" style="display:inline-block;background:#1d1d1f;color:#fff;text-decoration:none;padding:10px 16px;border-radius:999px;font-size:14px">Add the answer in 10 seconds</a></p>
 </div>`
+    : ""
+}
+${
+  s.faqReady
+    ? `<p style="margin:24px 0 0;font-size:15px;line-height:1.5">${esc(plural(s.faqReady, "answer"))} you wrote ${s.faqReady === 1 ? "isn&#39;t" : "aren&#39;t"} on your website yet. <a href="${esc(missedLink)}#faq-title" style="color:#2d5bff">Copy ${s.faqReady === 1 ? "it" : "them"}, with steps for your site</a></p>`
     : ""
 }
 ${
