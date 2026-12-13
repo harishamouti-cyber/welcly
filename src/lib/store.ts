@@ -157,6 +157,30 @@ export async function getPageByUrl(shopId: string, url: string): Promise<SourceP
   return local((s) => s.pages.find((x) => x.shop_id === shopId && candidates.includes(x.url)) || null);
 }
 
+/** Texts of a shop's crawled pages that mention a word (a short list, not the whole site). */
+export async function pageTextsMentioning(shopId: string, word: string, limit = 6): Promise<string[]> {
+  const safe = word.replace(/[\\%_]/g, "");
+  if (!safe) return [];
+  if (shopId === demoShop.id) return demoPages.filter((p) => p.text.toLowerCase().includes(safe.toLowerCase())).map((p) => p.text);
+  if (hasDatabase) {
+    const { data, error } = await adminDb()
+      .from("pages")
+      .select("text")
+      .eq("shop_id", shopId)
+      .not("url", "like", "welcly://%")
+      .ilike("text", `%${safe}%`)
+      .limit(limit);
+    if (error) return [];
+    return (data || []).map((r) => String(r.text || ""));
+  }
+  return local((s) =>
+    s.pages
+      .filter((x) => x.shop_id === shopId && !x.url.startsWith("welcly://") && x.text.toLowerCase().includes(safe.toLowerCase()))
+      .slice(0, limit)
+      .map((x) => x.text),
+  );
+}
+
 export class ChatbotLimitError extends Error {}
 
 /**
