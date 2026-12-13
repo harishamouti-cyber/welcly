@@ -5,6 +5,8 @@ import { adminDb } from "@/lib/supabase";
 import { hasDatabase, appUrl } from "@/lib/config";
 import { attributedSince, formatRevenue } from "@/lib/revenue";
 import { weeklyReport } from "@/lib/weekly-report";
+import { demandNotStocked } from "@/lib/demand";
+import type { CatalogItem } from "@/lib/types";
 import { groupQuestions } from "@/lib/group-questions";
 import { ownerQas, questionSimilarity } from "@/lib/owner-answers";
 import { emailConfigured, sendEmail } from "@/lib/email";
@@ -83,6 +85,7 @@ type ShopRow = {
   notify_email: string | null;
   bot_name: string | null;
   setup: unknown;
+  catalog: CatalogItem[] | null;
 };
 
 async function processShopReport(
@@ -107,7 +110,7 @@ async function processShopReport(
     await Promise.all([
       adminDb()
         .from("messages")
-        .select("id,content,created_at")
+        .select("id,content,created_at,conversation_id")
         .eq("shop_id", shop.id)
         .eq("role", "user")
         .gte("created_at", since)
@@ -159,6 +162,11 @@ async function processShopReport(
     handoffs: handoffs || 0,
     topQuestions: top(asked),
     topMissed: top(stillMissing),
+    notStocked: demandNotStocked(
+      (asked || []).map((r) => ({ content: String(r.content || ""), conversation_id: r.conversation_id ? String(r.conversation_id) : null })),
+      shop.catalog || [],
+      5,
+    ),
     sales: sales.orders
       ? {
           orders: sales.orders,
@@ -214,7 +222,7 @@ export async function GET(req: Request) {
     for (let from = 0; from < 2000; from += 40) {
       const { data, error } = await adminDb()
         .from("shops")
-        .select("id,slug,name,notify_email,bot_name,setup")
+        .select("id,slug,name,notify_email,bot_name,setup,catalog")
         .not("notify_email", "is", null)
         .order("created_at")
         .range(from, from + 39);

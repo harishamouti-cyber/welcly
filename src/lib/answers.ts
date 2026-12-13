@@ -845,8 +845,8 @@ export function productSentence(
     .join(" ");
 }
 
-const AVAILABILITY_Q =
-  /^\s*(?:hi|hello|hey)?[,!\s]*(?:do|does|can|could)\s+(?:you|u|they|the shop)\s+(?:guys\s+)?(?:also\s+)?(?:sell|have|carry|stock|offer|make|provide|do)\b\s*(?:any|some|a|an)?\s*(.+?)\??\s*$/i;
+export const AVAILABILITY_Q =
+  /^\s*(?:hi|hello|hey)?[,!\s]*(?:do|does|can|could)\s+(?:you|u|they|the shop)\s+(?:guys\s+)?(?:also\s+)?(?:sell|have|carry|stock|offer|make|provide|do)\b\s*(?:(?:any|some|a|an)\b)?\s*(.+?)\??\s*$/i;
 // Words that ask about the thing, not name it: "parking available", "whole bean options".
 const AVAILABILITY_FILLER = new Set(
   ["available", "availability", "option", "options", "here", "there", "now", "currently", "today", "still", "please", "also", "stock"].map(stem),
@@ -961,7 +961,7 @@ export function composeFallback(
   return (out || top.slice(0, 360)).trim();
 }
 
-const HOURS_Q = /\b(opening hours|opening times|hours|what time|when (?:are|do) you (?:open|close)|are you open|open on)\b/i;
+export const HOURS_Q = /\b(opening hours|opening times|hours|what time|when (?:are|do) you (?:open|close)|are you open|open on)\b/i;
 const HOURS_FACT =
   /\b\d{1,2}(?::\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.)(?![a-z])|\b\d{1,2}:\d{2}\s*[-–]\s*\d{1,2}:\d{2}\b|(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekdays|weekends)|\b(?:mon|tues?|wed|thu(?:rs?)?|fri|sat|sun)\b\.?\s*(?:[-–]|to|\d)|\b(?:open daily|closed on|24\/7|by appointment)\b/i;
 const PLACE_Q = /\b(where are you|where is your|where's your|located|location|based|address|find you|visit you|your (?:shop|store|studio))\b/i;

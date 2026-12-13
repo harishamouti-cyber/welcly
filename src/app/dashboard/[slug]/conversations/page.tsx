@@ -17,6 +17,7 @@ import { answeredByOwner, faqSuggestions } from "@/lib/faq";
 import { FaqSuggestions } from "@/components/faq-suggestions";
 import { ProductQaPanel } from "@/components/product-qa-panel";
 import { questionsBeforeLeaving } from "@/lib/leaving";
+import { demandNotStocked, recentShopperQuestions } from "@/lib/demand";
 import { botName } from "@/lib/types";
 import Link from "next/link";
 import { ChatsCircle } from "@phosphor-icons/react/dist/ssr";
@@ -48,7 +49,12 @@ export default async function ConversationsPage({
     (item) => !answeredByOwner(String(item.content || ""), pages),
   );
   const faq = faqSuggestions(pages);
-  const leaving = await questionsBeforeLeaving(shop.id).catch(() => []);
+  const [leaving, notStocked] = await Promise.all([
+    questionsBeforeLeaving(shop.id).catch(() => []),
+    recentShopperQuestions(shop.id, 30)
+      .then((rows) => demandNotStocked(rows, shop.catalog || []))
+      .catch(() => []),
+  ]);
 
   return (
     <DashboardShell
@@ -201,6 +207,24 @@ export default async function ConversationsPage({
                   {l.count} {l.count === 1 ? "chat" : "chats"}
                   {l.unanswered ? `, ${l.unanswered} not answered` : ""}
                 </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+
+      {notStocked.length ? (
+        <section className="top-questions" aria-labelledby="demand-title">
+          <h2 id="demand-title">Asked for, not in your product list</h2>
+          <p className="small muted">
+            Things shoppers asked for in the past 30 days that no product in your list is called. Worth stocking, or
+            worth a line on your site saying you don’t sell them.
+          </p>
+          <ol>
+            {notStocked.map((d) => (
+              <li key={d.thing}>
+                <span>{d.thing}</span>
+                <em aria-label={`${d.count} ${d.count === 1 ? "shopper" : "shoppers"}`}>{d.count}</em>
               </li>
             ))}
           </ol>

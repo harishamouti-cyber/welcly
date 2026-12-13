@@ -151,3 +151,10 @@ test("the shop's own store locator still answers where it is and when it opens",
     assert.ok(/Greek Street/.test(a.content), `${q} -> ${a.content}`);
   }
 });
+
+test("'do you sell aprons?' looks for aprons, not 'prons'", async () => {
+  const { availabilityUnsupported } = await import("../src/lib/answers");
+  const shop = { name: "Lili Studio", catalog: [{ title: "Hand-printed Apron", variant: null }] } as never;
+  assert.equal(availabilityUnsupported("Do you sell aprons?", shop, []), false);
+  assert.equal(availabilityUnsupported("Do you have anchovies?", shop, []), true);
+});
