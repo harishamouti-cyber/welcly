@@ -20,6 +20,8 @@ export type WeeklyStats = {
   handoffs: number;
   topQuestions: Array<{ question: string; count: number }>;
   topMissed: Array<{ question: string; count: number }>;
+  /** Things shoppers asked for that are not in the product list. */
+  notStocked?: Array<{ thing: string; count: number }>;
   /** Only real, attributed sales; never estimates. */
   sales?: { orders: number; revenue: string } | null;
 };
@@ -76,6 +78,14 @@ export function weeklyReport(s: WeeklyStats): { subject: string; text: string; h
           "",
         ]
       : []),
+    ...(s.notStocked?.length
+      ? [
+          "Asked for, not in your product list:",
+          ...s.notStocked.slice(0, 5).map((d) => `- ${d.thing}${d.count > 1 ? ` (${d.count} shoppers)` : ""}`),
+          "Worth stocking, or worth a line on your site saying you don't sell it.",
+          "",
+        ]
+      : []),
     ...(s.topQuestions.length
       ? ["Most asked:", ...s.topQuestions.slice(0, 5).map((q) => `- ${q.question}${q.count > 1 ? ` (${q.count})` : ""}`), ""]
       : []),
@@ -105,6 +115,13 @@ ${
       )}</ul>
 <p style="margin:0"><a href="${esc(missedLink)}" style="display:inline-block;background:#1d1d1f;color:#fff;text-decoration:none;padding:10px 16px;border-radius:999px;font-size:14px">Add the answer in 10 seconds</a></p>
 </div>`
+    : ""
+}
+${
+  s.notStocked?.length
+    ? `<h2 style="margin:24px 0 8px;font-size:16px">Asked for, not in your product list</h2><ul style="margin:0 0 6px;padding-left:18px;font-size:15px;line-height:1.5">${li(
+        s.notStocked.slice(0, 5).map((d) => `${esc(d.thing)}${d.count > 1 ? ` <span style="color:#6e6e73">(${d.count} shoppers)</span>` : ""}`),
+      )}</ul><p style="margin:0;font-size:13px;color:#6e6e73">Worth stocking, or worth a line on your site saying you don&#39;t sell it.</p>`
     : ""
 }
 ${
