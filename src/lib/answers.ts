@@ -985,9 +985,10 @@ export function isContactQuestion(question: string) {
 }
 
 /** Pages about other people (stockists, a podcast guest, a blog post): their addresses and
- *  phone numbers are never the shop's own. */
+ *  phone numbers are never the shop's own. A store locator alone is not one of them: many
+ *  shops list their own stores and hours there. It counts only when it names stockists. */
 export function othersPage(url: string, title = "") {
-  return /blog|podcast|news|journal|article|stockist|store-locator|locator|retailer|where-to-buy|wholesale/i.test(`${url} ${title}`);
+  return /blog|podcast|news|journal|article|stockist|retailer|where-to-buy|wholesale/i.test(`${url} ${title}`);
 }
 
 /**

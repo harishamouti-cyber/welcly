@@ -137,3 +137,17 @@ test("a stockist's address is never where the shop is based", async () => {
   const a = await answerQuestion(shop as never, pages as never, "Where are you based?", { searchOnly: true });
   assert.ok(!/Ojai/.test(a.content), a.content);
 });
+
+test("the shop's own store locator still answers where it is and when it opens", async () => {
+  const { answerQuestion } = await import("../src/lib/answers");
+  const { demoShop } = await import("../src/lib/demo");
+  const shop = { ...demoShop, id: "bake", slug: "bake", name: "Bake Co", catalog: [], starter_questions: [] };
+  const pages = [
+    { id: "l", shop_id: "bake", url: "https://bake.example/store-locator", title: "Our stores", fetched_at: "", text: "Visit our shops. Bake Co Soho, 12 Greek Street, London W1D 4DH. Open Monday to Saturday 8am to 6pm." },
+    { id: "a", shop_id: "bake", url: "https://bake.example/about", title: "About", fetched_at: "", text: "Sourdough baked fresh every morning." },
+  ];
+  for (const q of ["Where is your shop?", "What are your opening hours?"]) {
+    const a = await answerQuestion(shop as never, pages as never, q, { searchOnly: true });
+    assert.ok(/Greek Street/.test(a.content), `${q} -> ${a.content}`);
+  }
+});
