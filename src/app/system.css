@@ -1154,6 +1154,46 @@ body {
   gap: 8px;
   margin: 12px 0;
 }
+.faq-paste {
+  margin: 12px 0;
+}
+.faq-paste summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.faq-paste ol {
+  margin: 8px 0;
+}
+.faq-paste li {
+  margin: 0 0 4px;
+}
+.faq-done {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.faq-done h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.faq-done ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.faq-done li {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.faq-done svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--accent);
+}
 .channels-panel {
   margin: 32px 0;
 }

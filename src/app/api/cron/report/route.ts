@@ -6,6 +6,7 @@ import { hasDatabase, appUrl } from "@/lib/config";
 import { attributedSince, formatRevenue } from "@/lib/revenue";
 import { weeklyReport } from "@/lib/weekly-report";
 import { demandNotStocked } from "@/lib/demand";
+import { answerProbe, faqStatus } from "@/lib/faq";
 import type { CatalogItem } from "@/lib/types";
 import { groupQuestions } from "@/lib/group-questions";
 import { ownerQas, questionSimilarity } from "@/lib/owner-answers";
@@ -78,6 +79,31 @@ function filterStillMissing<T extends { content: unknown }>(
   });
 }
 
+/**
+ * How many of the owner's answers are not on their website yet. Checks the stored site text in
+ * the database (a few small queries) instead of downloading every page; any whitespace between
+ * words matches, since page text keeps the site's line breaks.
+ */
+async function faqReadyCount(shopId: string, ownerPages: SourcePage[]) {
+  let ready = 0;
+  for (const item of faqStatus(ownerPages).toAdd.slice(0, 15)) {
+    const probe = answerProbe(item.answer);
+    if (!probe) {
+      ready++;
+      continue;
+    }
+    const pattern = `%${probe.replace(/[\\%_]/g, (c) => `\\${c}`).split(" ").join("%")}%`;
+    const { count, error } = await adminDb()
+      .from("pages")
+      .select("id", { count: "exact", head: true })
+      .eq("shop_id", shopId)
+      .not("url", "like", "welcly://%")
+      .ilike("text", pattern);
+    if (!error && !count) ready++;
+  }
+  return ready;
+}
+
 type ShopRow = {
   id: string;
   slug: string;
@@ -135,6 +161,7 @@ async function processShopReport(
     ]);
 
   const stillMissing = filterStillMissing(unanswered || [], ownerPages);
+  const faqReady = await faqReadyCount(shop.id, ownerPages).catch(() => 0);
   const top = (
     rows: { id: unknown; content: unknown; created_at: unknown }[] | null,
   ) =>
@@ -162,6 +189,7 @@ async function processShopReport(
     handoffs: handoffs || 0,
     topQuestions: top(asked),
     topMissed: top(stillMissing),
+    faqReady,
     notStocked: demandNotStocked(
       (asked || []).map((r) => ({ content: String(r.content || ""), conversation_id: r.conversation_id ? String(r.conversation_id) : null })),
       shop.catalog || [],
