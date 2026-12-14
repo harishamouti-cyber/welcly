@@ -1,3 +1,4 @@
+import { branchesNamed, pageBranches } from "./branches";
 import { christmasCutoff, isChristmasOrderQuestion } from "./holiday";
 import { memoByString } from "./memo";
 import { localizeFallback, rerankByIntent, smallTalkReply, stripEmojis, unsureNote, visitorLanguage, withTextFragment } from "./answer-polish";
@@ -2298,6 +2299,8 @@ const COMPARATIVE = /\b(vs\.?|versus|compare[ds]?|comparison|cheaper|more expens
  */
 function fitOrDelivery(question: string, pages: SourcePage[], lang?: string): Answer | null {
   if (lang && !/^en\b/i.test(lang) && questionLanguage(question) !== "English") return null;
+  const branch = branchAnswer(question, pages);
+  if (branch) return branch;
   const fit = findSize(question, pages);
   if (fit?.size && fit.row) {
     const between = fit.between && fit.between.length > 1 ? ` Your measurements also fit ${fit.between.filter((x) => x !== fit.size).join(" and ")}; for a looser fit, go up.` : "";
@@ -2349,6 +2352,30 @@ function fitOrDelivery(question: string, pages: SourcePage[], lang?: string): An
     };
   }
   return null;
+}
+
+/**
+ * Where a branch is and when it opens, from that branch's own lines (branches.ts): one branch
+ * when the question names it, every branch when it doesn't. Null for one-branch shops.
+ */
+function branchAnswer(question: string, pages: SourcePage[]): Answer | null {
+  if (!isPlaceQuestion(question) && !HOURS_Q.test(question) && !/\b(open|close|closes|closing|shops|stores|branches|locations)\b/i.test(question))
+    return null;
+  if (isContactQuestion(question)) return null;
+  const page = pages.find(
+    (p) => /^https?:/.test(p.url) && !othersPage(p.url, p.title) && pageBranches(p).length,
+  );
+  if (!page) return null;
+  const all = pageBranches(page);
+  const named = branchesNamed(question, all);
+  const chosen = named.length ? named : all;
+  const intro = named.length ? "" : `There are ${all.length} shops. `;
+  return {
+    content: `${intro}${chosen.map((b) => b.text).join(" ")}`,
+    sources: chosen.slice(0, 3).map((b) => ({ title: page.title, url: page.url, quote: b.text.slice(0, 300) })),
+    unknown: false,
+    confidence: 0.9,
+  };
 }
 
 const OWNER_TITLE = "Answer from the shop owner";
