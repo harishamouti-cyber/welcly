@@ -1,10 +1,10 @@
 {
   "summary": {
-    "ran_at": "2026-12-14T07:49:38.588Z",
+    "ran_at": "2026-12-14T09:39:27.005Z",
     "mode": "page-text fallback (no model)",
     "total": 30,
-    "right": 19,
-    "honest": 11,
+    "right": 21,
+    "honest": 9,
     "missed": 0,
     "wrong": 0,
     "made_up": 0,
@@ -22,8 +22,8 @@
     {
       "site": "Rye & Crumb Bakery",
       "q": "Are you open on Monday?",
-      "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "verdict": "right",
+      "answer": "We bake sourdough, rye and pastries fresh every morning. The shop opens at 7am and closes at 3pm, Wednesday to Sunday."
     },
     {
       "site": "Rye & Crumb Bakery",
@@ -124,8 +124,8 @@
     {
       "site": "Hillside Motors",
       "q": "Are you open on Saturdays?",
-      "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "verdict": "right",
+      "answer": "We service and repair all makes of car. Open Monday to Friday 8am to 5:30pm."
     },
     {
       "site": "Hillside Motors",

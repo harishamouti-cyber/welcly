@@ -88,9 +88,7 @@
      "q": "Can I visit the studio?",
      "expect": [
       "saturday"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "What's your email address?",
@@ -224,9 +222,7 @@
      "not": [
       "soho",
       "greek street"
-     ],
-     "gap": "branches, fixed by #104",
-     "gap_verdict": "wrong"
+     ]
     },
     {
      "q": "Are you open on Monday in Brighton?",
@@ -236,9 +232,7 @@
      "not": [
       "soho",
       "islington"
-     ],
-     "gap": "branches, fixed by #104",
-     "gap_verdict": "wrong"
+     ]
     },
     {
      "q": "Where are your shops?",
@@ -246,9 +240,7 @@
       "soho",
       "islington",
       "brighton"
-     ],
-     "gap": "branches, fixed by #104",
-     "gap_verdict": "wrong"
+     ]
     },
     {
      "q": "Where is the Soho shop?",
@@ -272,9 +264,7 @@
      "q": "Do you make gluten-free bread?",
      "expect": [
       "friday"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "Can I pay with cash?",
@@ -339,25 +329,19 @@
      "not": [
       "£45",
       "£70"
-     ],
-     "gap": "service prices, fixed by #105",
-     "gap_verdict": "wrong"
+     ]
     },
     {
      "q": "How long does balayage take?",
      "expect": [
       "3 hours"
-     ],
-     "gap": "service prices, fixed by #105",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "What does a kids haircut cost?",
      "expect": [
       "£15"
-     ],
-     "gap": "service prices, fixed by #105",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "How much are gel nails?",
@@ -366,9 +350,7 @@
      ],
      "not": [
       "£120"
-     ],
-     "gap": "service prices, fixed by #105",
-     "gap_verdict": "wrong"
+     ]
     },
     {
      "q": "What are your prices?",
@@ -376,9 +358,7 @@
       "£25",
       "£45",
       "£120"
-     ],
-     "gap": "service prices, fixed by #105",
-     "gap_verdict": "wrong"
+     ]
     },
     {
      "q": "Do you need a patch test?",
@@ -402,9 +382,7 @@
      "q": "Are you open on Monday?",
      "expect": [
       "tuesday"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "How do I book?",
@@ -462,9 +440,7 @@
      "q": "Do you have vegan food?",
      "expect": [
       "vegan"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "Are dogs allowed?",
@@ -476,9 +452,7 @@
      "q": "Do you have wifi?",
      "expect": [
       "free wifi"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "What time do you close?",
@@ -589,9 +563,7 @@
      "q": "What is the jumper made of?",
      "expect": [
       "merino"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "How do I wash the jumper?",
@@ -612,9 +584,7 @@
      "q": "What colours does the wrap dress come in?",
      "expect": [
       "navy"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "How much is the wrap dress?",
@@ -721,17 +691,13 @@
      "q": "How often should I water?",
      "expect": [
       "2cm"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "Do you deliver on Saturdays?",
      "expect": [
       "tuesday to friday"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "Do you sell pots?",
@@ -774,9 +740,7 @@
      "q": "Do you do click and collect?",
      "expect": [
       "2 hours"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "Is local delivery free?",
@@ -852,9 +816,7 @@
      "q": "What metal do you use?",
      "expect": [
       "sterling silver"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "Can you engrave a ring?",
@@ -1015,17 +977,13 @@
      "q": "Do you ship to Australia?",
      "expect": [
       "£25"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "How long does shipping to France take?",
      "expect": [
       "3 to 6"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "Will I pay customs?",
@@ -1094,9 +1052,7 @@
      "q": "Do you take Bupa?",
      "expect": [
       "bupa"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "Is the York clinic open on Tuesday?",
@@ -1106,9 +1062,7 @@
      "not": [
       "8pm",
       "park square"
-     ],
-     "gap": "branches, fixed by #104",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "Where is the Leeds clinic?",
@@ -1126,9 +1080,7 @@
      ],
      "not": [
       "£50"
-     ],
-     "gap": "service prices, fixed by #105",
-     "gap_verdict": "wrong"
+     ]
     },
     {
      "q": "How long is a follow-up?",
@@ -1167,9 +1119,7 @@
      "q": "Do you run knitting classes?",
      "expect": [
       "£45"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "Is yarn included in the workshop?",
@@ -1181,9 +1131,7 @@
      "q": "How many people are in a workshop?",
      "expect": [
       "6"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "How much is the merino DK?",
@@ -1201,9 +1149,7 @@
      "q": "Are you open on Monday?",
      "expect": [
       "wednesday"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "Do you sell sewing machines?",

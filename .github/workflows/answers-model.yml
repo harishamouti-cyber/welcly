@@ -1,0 +1,54 @@
+name: Answers with the model
+
+# The accuracy gate in CI tests answers without a model (free, the same every run). This runs
+# the same 236 questions through the real model path, weekly and on demand, so model changes
+# (a new model, a new prompt, a provider going down) show up as numbers, not guesses.
+#
+# Needs one repository secret (Settings > Secrets and variables > Actions), the same kind of key
+# the live site uses: GROQ_API_KEY (free at console.groq.com). OPENROUTER_API_KEY also works.
+# Fails if any answer is made up. The full results are kept as a downloadable file.
+on:
+  schedule:
+    - cron: "40 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      WELCLY_LOCAL_MODE: "true"
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      # Free tiers allow a few requests a second: space the questions out.
+      WELCLY_EVAL_PAUSE_MS: "2500"
+      EVAL_MAX_MADE_UP: "0"
+    steps:
+      - name: Check settings
+        run: |
+          if [ -z "$GROQ_API_KEY" ] && [ -z "$OPENROUTER_API_KEY" ]; then
+            echo "::error::Add GROQ_API_KEY (or OPENROUTER_API_KEY) as a repository secret to test answers with the model."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Questions through the model
+        run: |
+          for set in sites holdout shops; do
+            node --import tsx scripts/eval-answers.ts $set || status=1
+            cat evals/results/$set.md >> "$GITHUB_STEP_SUMMARY"
+          done
+          exit ${status:-0}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: answers-with-model
+          path: evals/results/
+          retention-days: 30

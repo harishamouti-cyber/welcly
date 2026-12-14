@@ -1,15 +1,15 @@
 {
   "summary": {
-    "ran_at": "2026-12-14T07:49:39.517Z",
+    "ran_at": "2026-12-14T09:39:27.761Z",
     "mode": "page-text fallback (no model)",
     "total": 145,
-    "right": 81,
+    "right": 108,
     "honest": 26,
-    "missed": 28,
-    "wrong": 10,
+    "missed": 8,
+    "wrong": 3,
     "made_up": 0,
-    "accuracy": "73.8%",
-    "known_gaps": 38,
+    "accuracy": "92.4%",
+    "known_gaps": 11,
     "made_up_rate": "0.0%"
   },
   "rows": [
@@ -46,10 +46,8 @@
     {
       "site": "Lili Studio",
       "q": "Can I visit the studio?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Our studio is at 14 King Street, Margate CT9 1DA. Visitors are welcome on Saturdays from 10am to 4pm. Founded by Lili Hart in 2019."
     },
     {
       "site": "Lili Studio",
@@ -156,26 +154,20 @@
     {
       "site": "Bake Co",
       "q": "Is the Islington shop open on Sunday?",
-      "verdict": "wrong",
-      "answer": "Open Monday to Saturday 8am to 6pm, Sunday 10am to 4pm. Islington: 40 Upper Street, London N1 0PN. Brighton: 3 Bond Street, Brighton BN1 1RD. Open Tuesday to Su",
-      "gap": "branches, fixed by #104",
-      "gapVerdict": "wrong"
+      "verdict": "right",
+      "answer": "Islington: 40 Upper Street, London N1 0PN. Open every day 9am to 5pm."
     },
     {
       "site": "Bake Co",
       "q": "Are you open on Monday in Brighton?",
-      "verdict": "wrong",
-      "answer": "Brighton: 3 Bond Street, Brighton BN1 1RD. Open Tuesday to Sunday 10am to 5pm, closed Mondays. Soho: 12 Greek Street, London W1D 4DH. Open Monday to Saturday 8a",
-      "gap": "branches, fixed by #104",
-      "gapVerdict": "wrong"
+      "verdict": "right",
+      "answer": "Brighton: 3 Bond Street, Brighton BN1 1RD. Open Tuesday to Sunday 10am to 5pm, closed Mondays."
     },
     {
       "site": "Bake Co",
       "q": "Where are your shops?",
-      "verdict": "wrong",
-      "answer": "Our shops. Soho: 12 Greek Street, London W1D 4DH. Custom celebration cakes need 7 days' notice. Order in any of our shops or by email at cakes@bakeco.example. A",
-      "gap": "branches, fixed by #104",
-      "gapVerdict": "wrong"
+      "verdict": "right",
+      "answer": "There are 3 shops. Soho: 12 Greek Street, London W1D 4DH. Open Monday to Saturday 8am to 6pm, Sunday 10am to 4pm. Islington: 40 Upper Street, London N1 0PN. Ope"
     },
     {
       "site": "Bake Co",
@@ -194,10 +186,8 @@
     {
       "site": "Bake Co",
       "q": "Do you make gluten-free bread?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Sourdough, pastries and cakes baked fresh every morning in London and Brighton. We bake a gluten-free loaf every Friday. We take card and Apple Pay, but not cas"
     },
     {
       "site": "Bake Co",
@@ -238,42 +228,32 @@
     {
       "site": "Bloom Salon",
       "q": "How much is a men's cut?",
-      "verdict": "wrong",
-      "answer": "Women's cut and blow dry £45 (60 mins). Men's cut £25 (30 mins). Men's cut and beard trim £32 (45 mins). Full head colour from £70 (2 hours).",
-      "gap": "service prices, fixed by #105",
-      "gapVerdict": "wrong"
+      "verdict": "right",
+      "answer": "Men's cut £25 (30 mins)."
     },
     {
       "site": "Bloom Salon",
       "q": "How long does balayage take?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "service prices, fixed by #105",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Balayage from £120 (3 hours)."
     },
     {
       "site": "Bloom Salon",
       "q": "What does a kids haircut cost?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "service prices, fixed by #105",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Children's cut (under 12) £15."
     },
     {
       "site": "Bloom Salon",
       "q": "How much are gel nails?",
-      "verdict": "wrong",
-      "answer": "Balayage from £120 (3 hours). Gel nails £30 (45 mins). Children's cut (under 12) £15.",
-      "gap": "service prices, fixed by #105",
-      "gapVerdict": "wrong"
+      "verdict": "right",
+      "answer": "Gel nails £30 (45 mins)."
     },
     {
       "site": "Bloom Salon",
       "q": "What are your prices?",
-      "verdict": "wrong",
-      "answer": "Prices. Women's cut and blow dry £45 (60 mins). A patch test is needed 48 hours before any colour appointment. Please give 24 hours' notice to cancel, or a £10 ",
-      "gap": "service prices, fixed by #105",
-      "gapVerdict": "wrong"
+      "verdict": "right",
+      "answer": "From the price list: Women's cut and blow dry £45 (60 mins). Men's cut £25 (30 mins). Men's cut and beard trim £32 (45 mins). Full head colour from £70 (2 hours"
     },
     {
       "site": "Bloom Salon",
@@ -296,10 +276,8 @@
     {
       "site": "Bloom Salon",
       "q": "Are you open on Monday?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "A friendly hair and nails salon in Leeds city centre, at 5 Albion Place, Leeds LS1 6JL. Open Tuesday to Saturday, 9am to 6pm, late until 8pm on Thursdays. Book "
     },
     {
       "site": "Bloom Salon",
@@ -331,7 +309,7 @@
       "site": "The Kettle",
       "q": "How much is a flat white?",
       "verdict": "right",
-      "answer": "Drinks. Flat white £3.40. Cappuccino £3.40."
+      "answer": "Flat white £3.40."
     },
     {
       "site": "The Kettle",
@@ -342,10 +320,8 @@
     {
       "site": "The Kettle",
       "q": "Do you have vegan food?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Bacon sandwich £5.50. Vegan breakfast £9.50. Soup of the day with bread £6.50. Items marked (VG) are vegan and (GF) gluten-free."
     },
     {
       "site": "The Kettle",
@@ -356,10 +332,8 @@
     {
       "site": "The Kettle",
       "q": "Do you have wifi?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Dogs are welcome inside. Free wifi for customers."
     },
     {
       "site": "The Kettle",
@@ -371,7 +345,7 @@
       "site": "The Kettle",
       "q": "How much is the soup?",
       "verdict": "right",
-      "answer": "Vegan breakfast £9.50. Soup of the day with bread £6.50. Items marked (VG) are vegan and (GF) gluten-free."
+      "answer": "Soup of the day with bread £6.50."
     },
     {
       "site": "The Kettle",
@@ -430,10 +404,8 @@
     {
       "site": "Threadly",
       "q": "What is the jumper made of?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Merino Jumper is £95."
     },
     {
       "site": "Threadly",
@@ -452,10 +424,8 @@
     {
       "site": "Threadly",
       "q": "What colours does the wrap dress come in?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Wrap Dress in navy or rust. 100% Tencel."
     },
     {
       "site": "Threadly",
@@ -532,18 +502,14 @@
     {
       "site": "Roots & Leaves",
       "q": "How often should I water?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Most of our plants like bright, indirect light. Water when the top 2cm of soil is dry. Plants marked pet-safe are non-toxic to cats and dogs."
     },
     {
       "site": "Roots & Leaves",
       "q": "Do you deliver on Saturdays?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Delivery is £5.95, free over £40. We deliver Tuesday to Friday by tracked courier. If a plant arrives damaged, send us a photo within 48 hours and we'll replace"
     },
     {
       "site": "Roots & Leaves",
@@ -566,10 +532,8 @@
     {
       "site": "Paws & Co",
       "q": "Do you do click and collect?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Open Monday to Saturday 9am to 5:30pm, closed Sundays. Free click and collect: ready in 2 hours."
     },
     {
       "site": "Paws & Co",
@@ -610,10 +574,8 @@
     {
       "site": "Silverleaf Jewellery",
       "q": "What metal do you use?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Silver tarnishes naturally. Polish it with a soft cloth and keep it in the pouch, away from water and perfume. Handmade jewellery in recycled sterling silver an"
     },
     {
       "site": "Silverleaf Jewellery",
@@ -730,18 +692,14 @@
     {
       "site": "Trailhead Outdoors",
       "q": "Do you ship to Australia?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Europe costs £15 and takes 3 to 6 working days. Rest of the world costs £25 and takes 7 to 14 working days. Customs charges outside the UK are paid by the custo"
     },
     {
       "site": "Trailhead Outdoors",
       "q": "How long does shipping to France take?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "UK delivery is free over £60, otherwise £5. Europe costs £15 and takes 3 to 6 working days. Rest of the world costs £25 and takes 7 to 14 working days."
     },
     {
       "site": "Trailhead Outdoors",
@@ -788,18 +746,14 @@
     {
       "site": "MoveWell Physio",
       "q": "Do you take Bupa?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "You don't need a GP referral. We work with Bupa, AXA and Vitality."
     },
     {
       "site": "MoveWell Physio",
       "q": "Is the York clinic open on Tuesday?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "branches, fixed by #104",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "York: 30 Micklegate, York YO1 6JX. Open Monday, Wednesday and Friday 9am to 5pm."
     },
     {
       "site": "MoveWell Physio",
@@ -810,16 +764,14 @@
     {
       "site": "MoveWell Physio",
       "q": "How much is a first appointment?",
-      "verdict": "wrong",
-      "answer": "First appointment £65 (45 mins). Follow-up appointment £50 (30 mins).",
-      "gap": "service prices, fixed by #105",
-      "gapVerdict": "wrong"
+      "verdict": "right",
+      "answer": "First appointment £65 (45 mins)."
     },
     {
       "site": "MoveWell Physio",
       "q": "How long is a follow-up?",
       "verdict": "right",
-      "answer": "First appointment £65 (45 mins). Follow-up appointment £50 (30 mins). Sports massage £45 (45 mins)."
+      "answer": "Follow-up appointment £50 (30 mins)."
     },
     {
       "site": "MoveWell Physio",
@@ -830,10 +782,8 @@
     {
       "site": "Stitch & Co",
       "q": "Do you run knitting classes?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Beginners' knitting workshop: Saturdays 2pm to 4pm, £45 including yarn and needles. Book on this page; places are limited to 6. Yarn, needles and knitting works"
     },
     {
       "site": "Stitch & Co",
@@ -844,10 +794,8 @@
     {
       "site": "Stitch & Co",
       "q": "How many people are in a workshop?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Beginners' knitting workshop: Saturdays 2pm to 4pm, £45 including yarn and needles. Book on this page; places are limited to 6. Yarn, needles and knitting works"
     },
     {
       "site": "Stitch & Co",
@@ -864,10 +812,8 @@
     {
       "site": "Stitch & Co",
       "q": "Are you open on Monday?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Yarn, needles and knitting workshops in Norwich. Open Wednesday to Saturday 10am to 5pm."
     },
     {
       "site": "Stitch & Co",
