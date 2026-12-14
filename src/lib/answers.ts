@@ -1,3 +1,4 @@
+import { bestSellerAnswer, needsAnswer, optionsAnswer } from "./product-answers";
 import { servicePriceAnswer } from "./service-prices";
 import { branchesNamed, pageBranches } from "./branches";
 import { christmasCutoff, isChristmasOrderQuestion } from "./holiday";
@@ -496,6 +497,7 @@ const CONCEPT_LIST: Array<[string[], string[]]> = [
   [["colour", "colours", "color", "colors"], ["navy", "black", "white", "grey", "gray", "cream", "oat", "rust", "red", "blue", "green", "pink", "beige", "brown"]],
   [["clean", "cleaning", "polish"], ["polish", "care", "wash", "wipe"]],
   [["internet", "wireless"], ["wifi"]],
+  [["heavy", "weight", "weigh", "light", "lightweight"], ["weigh", "weight", "g", "kg", "grams", "lightweight"]],
   [["bread", "breads"], ["loaf", "loaves", "sourdough"]],
   [["insurance", "insurer", "insured"], ["bupa", "axa", "vitality", "insurance"]],
   [["accessible", "wheelchair", "step", "steps"], ["access", "accessible", "wheelchair", "step"]],
@@ -757,19 +759,23 @@ const RETURN_SENSE =
  * The product page's own lines after its "Product: …" line (size, fit, materials, care), so a
  * question about the product isn't answered with its price alone.
  */
-function withProductDetail(sentence: string, content: string) {
-  const rest = content
-    .split(/\n+/)
+function withProductDetail(
+  sentence: string,
+  content: string,
+  samePage: { content: string; url?: string }[] = [],
+) {
+  const lines = [content, ...samePage.map((m) => m.content)]
+    .flatMap((c) => c.split(/\n+/))
     .map((l) => l.trim())
-    .filter((l) => l && !/^Product:/i.test(l))
-    .join(" ");
+    .filter((l) => l && !/^Product:/i.test(l));
+  const rest = [...new Set(lines)].join(" ");
   if (!rest) return sentence;
   const out = `${sentence} ${rest}`;
   return out.length <= 420 ? out : `${out.slice(0, 420).replace(/\s+\S*$/, "")}…`;
 }
 
 /** A raw catalog line ("Product: X, options …, price $9") never reaches the visitor as is. */
-function readableProductLine(answer: Answer, catalog: CatalogItem[], matches: { content: string }[]): Answer {
+function readableProductLine(answer: Answer, catalog: CatalogItem[], matches: { content: string; url?: string }[]): Answer {
   if (!/^Product:/i.test(answer.content)) return answer;
   const title = answer.content.replace(/^Product:\s*/i, "").split(",")[0]?.trim() || "";
   const item = catalog.find((c) => c.title.toLowerCase() === title.toLowerCase());
@@ -779,7 +785,18 @@ function readableProductLine(answer: Answer, catalog: CatalogItem[], matches: { 
     : price
       ? `${title} is ${price}.`
       : `${title} is on the shop’s pages.`;
-  return { ...answer, content: withProductDetail(content, answer.content) };
+  // The product page's other passages that were found too (its description, its specs).
+  const url = item?.url && productPathOf(item.url);
+  const samePage = url ? matches.filter((m) => m.url && productPathOf(m.url) === url && m.content !== answer.content) : [];
+  return { ...answer, content: withProductDetail(content, answer.content, samePage) };
+}
+
+function productPathOf(url: string) {
+  try {
+    return new URL(url).pathname.replace(/\/+$/, "").toLowerCase();
+  } catch {
+    return url;
+  }
 }
 
 function withCards(
@@ -879,7 +896,11 @@ function withCards(
   if (/^Product:/i.test(content) && cards.length) {
     content =
       cards.length === 1
-        ? withProductDetail(productSentence(cards[0], matches), content)
+        ? withProductDetail(
+            productSentence(cards[0], matches),
+            content,
+            matches.filter((m) => m.url && productPathOf(m.url) === productPathOf(cards[0].url) && m.content !== content),
+          )
         : `We have a few great options for you: ${cards
             .map((c) => (c.price ? `${c.title} (${c.price})` : c.title))
             .join(", ")}. Are you looking for a specific size, color, or budget?`;
@@ -1478,11 +1499,20 @@ async function answerFromSite(
   let retrievalScore: number | null = null;
   /** True when the model is given the shop's key pages because search found nothing. */
   let wideNet = false;
-  const unknown = (): Answer => ({
-    content: shop.unknown_reply,
-    sources: [],
-    unknown: true,
-  });
+  const unknown = (): Answer => {
+    const asked = question.match(AVAILABILITY_Q)?.[1]?.replace(/[?.!]+$/, "").trim();
+    const listed = (shop.catalog || []).filter((c) => c.kind === "product");
+    // A product the shop's list doesn't have: say so plainly (it is the list), and offer the
+    // team in case they can get it, instead of a vague "not sure".
+    if (asked && listed.length >= 3 && asked.split(/\s+/).length <= 4 && !matchCatalogItems(asked, listed, 1).length)
+      return {
+        content: `I couldn't find ${asked} among ${shop.name}'s products, so I won't guess. The team may be able to help: want me to ask them?`,
+        sources: [],
+        unknown: true,
+        chips: ["What do you sell?"],
+      };
+    return { content: friendlyUnknown(shop.unknown_reply), sources: [], unknown: true };
+  };
   const decline = (): Answer => {
     if (/\b(book|booking|appointment|reservation|schedule)\b/i.test(question)) {
       if (shop.booking_link)
@@ -1860,6 +1890,30 @@ async function answerFromSite(
       ...(rescue.items.length ? { cards: rescue.items } : {}),
       confidence: 0.94,
     });
+
+  // Products, answered exactly from the product list and the shop's own words (product-answers.ts):
+  // best sellers only as the shop names them, sizes and colours from each product's options,
+  // and products that fit a need ("for running in the rain").
+  if (!foreign) {
+    const productReply =
+      bestSellerAnswer(question, shop.catalog || [], pages) ||
+      optionsAnswer(question, shop.catalog || [], active.item) ||
+      // Open recommendations read better from the model; with no model, match needs to products.
+      (opts?.searchOnly || !hasChatModel() || modelKilled() ? needsAnswer(question, shop.catalog || []) : null);
+    if (productReply)
+      return finish({
+        content: productReply.content,
+        sources: productReply.items.map((c) => ({
+          title: c.title,
+          url: c.url,
+          quote: [c.title, c.price, c.variant].filter(Boolean).join(" · "),
+        })),
+        unknown: false,
+        cards: productReply.items,
+        chips: productReply.chips,
+        confidence: 0.9,
+      });
+  }
 
   // Gift finder: who is it for, then budget, then three real products.
   const gift = giftFinder(question, shop.catalog || []);
@@ -2348,6 +2402,17 @@ async function answerFromSite(
   } catch {
     return finish(fallback());
   }
+}
+
+/** The reply every shop used to get by default: a little cold, and it asks for an email first. */
+export const OLD_UNKNOWN_REPLY =
+  "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.";
+/** The default now: says why, and what happens next. */
+export const UNKNOWN_REPLY =
+  "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?";
+/** A shop still on the old default gets the new one; a reply the owner wrote stays theirs. */
+export function friendlyUnknown(reply: string | null | undefined) {
+  return !reply || reply.trim() === OLD_UNKNOWN_REPLY ? UNKNOWN_REPLY : reply;
 }
 
 /**

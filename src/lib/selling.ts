@@ -64,8 +64,13 @@ export function giftFinder(question: string, catalog: CatalogItem[]) {
   const products = catalog.filter((c) => c.kind === "product" && c.available !== false);
   if (products.length < 3) return null;
   const text = (c: CatalogItem) => `${c.title} ${c.description || ""}`;
-  const who = RECIPIENTS.find((r) => r.ask.test(question)) || (/\banyone\b/i.test(question) ? "anyone" : null);
-  const budget = Number(question.match(/\bunder\s*[^\d\s]?\s*(\d+(?:\.\d+)?)/i)?.[1] || 0);
+  const range = question.match(/\bbetween\s*[^\d\s]?\s*(\d+(?:\.\d+)?)\s*(?:and|to|-)\s*[^\d\s]?\s*(\d+(?:\.\d+)?)/i) ||
+    question.match(/[^\d\s]?\s*(\d+(?:\.\d+)?)\s*(?:-|to)\s*[^\d\s]?\s*(\d+(?:\.\d+)?)\b/);
+  const budget = range ? Number(range[2]) : Number(question.match(/\b(?:under|below|less than|max|up to)\s*[^\d\s]?\s*(\d+(?:\.\d+)?)/i)?.[1] || 0);
+  const floor = range ? Number(range[1]) : 0;
+  // A budget is enough to show gifts: who it's for can come after.
+  const who =
+    RECIPIENTS.find((r) => r.ask.test(question)) || (/\banyone\b/i.test(question) || budget ? "anyone" : null);
   const forWho = who && who !== "anyone" ? products.filter((c) => who.match.test(text(c))) : [];
   const pool = forWho.length >= 2 ? forWho : products;
   const label = who && who !== "anyone" ? who.chip.toLowerCase() : "anyone";
@@ -89,7 +94,7 @@ export function giftFinder(question: string, catalog: CatalogItem[]) {
       chips: tiers.map((t) => `Gift ${label} under ${symbol}${t}`),
     };
   }
-  const fit = budget ? priced.filter((c) => priceOf(c) <= budget) : pool;
+  const fit = budget ? priced.filter((c) => priceOf(c) <= budget && priceOf(c) >= floor) : pool;
   const picks = (fit.length ? fit : priced).slice(-3).reverse();
   if (!picks.length) return null;
   const list = picks.map((c) => (c.price ? `${c.title} (${c.price})` : c.title)).join(", ");

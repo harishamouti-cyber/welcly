@@ -183,7 +183,7 @@ test("unknown questions get a warm human handoff asking for an email with no emo
     "Do you offer wholesale espresso machine servicing in Glasgow?",
   );
   assert.equal(reply.unknown, true);
-  assert.match(reply.content, /not sure|wrong information/i);
+  assert.match(reply.content, /won't guess/i);
   assert.match(reply.content, /email/i);
   assert.equal(EMOJI_RE.test(reply.content), false);
 });

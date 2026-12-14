@@ -1765,7 +1765,7 @@ export function guidedSellingReply(
     .slice(0, 3);
   const list = picks.map((c) => (c.price ? `${c.title} (${c.price})` : c.title)).join(", ");
   return {
-    content: `Happy to help you pick something out. A few popular options from our catalog are ${list}. Do you have a budget in mind, or is this for a specific occasion?`,
+    content: `Happy to help you pick something out. A few to start with: ${list}. Do you have a budget in mind, or is this for a specific occasion?`,
     items: picks,
     chips: chips.slice(0, 4),
   };
@@ -1775,7 +1775,7 @@ const FINDER_INTENT =
   /\b(do you (?:have|sell|carry|stock|make|offer|do)|have you got|got any|(?:i(?:'|’)?m|i am) looking for|looking for|searching for|i (?:want|need|would like)|i(?:'|’)d like|show me|can i (?:buy|get|order)|where can i (?:buy|find|get)|price of|how much (?:is|are|for|does|do)|what(?:'|’)?s the price|what is the price|buy|shop for|any)\b/i;
 /** Questions about details, policies or comparisons: these need the pages (or the model). */
 const FINDER_DETAIL =
-  /\b(sizes?|sizing|fits?|fitting|material|made (?:of|from|in)|fabric|wash|washing|care|clean|ingredients?|difference|compare|vs\.?|versus|better|return|refund|exchange|ship|shipping|deliver|delivery|warranty|discount|coupon|code|when|why|how (?:do|does|long|to|many)|in stock|stock|available|availability|restock|back in|weight|dimensions?|length|width|height|review|reviews|rating|order|track|tracking)\b/i;
+  /\b(sizes?|sizing|fits?|fitting|material|made (?:of|from|in)|fabric|wash|washing|care|clean|ingredients?|difference|compare|vs\.?|versus|better|return|refund|exchange|ship|shipping|deliver|delivery|warranty|discount|coupon|code|when|why|how (?:do|does|long|to|many)|in stock|stock|available|availability|restock|back in|weight|weighs?|heavy|light(?:weight)?|battery|waterproof|dimensions?|length|width|height|review|reviews|rating|order|track|tracking)\b/i;
 /** Seasons and occasions: fine to leave out of a match, product titles rarely name them. */
 const OCCASION_WORDS = new Set(
   "winter summer spring autumn fall holiday holidays party wedding work office everyday daily weekend travel christmas birthday".split(" ").map(softStem),

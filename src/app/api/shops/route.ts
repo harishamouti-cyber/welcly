@@ -1,3 +1,4 @@
+import { UNKNOWN_REPLY } from "@/lib/answers";
 import { randomBytes, randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { after } from "next/server";
@@ -326,8 +327,7 @@ async function create(
     name: result.name,
     site_url: result.url,
     greeting: `Hello, welcome to ${result.name}. What can I help you with?`,
-    unknown_reply:
-      "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+    unknown_reply: UNKNOWN_REPLY,
     brand_color: result.brand?.brand_color || "#2D5BFF",
     visits_enabled: false,
     notify_email: user?.email || null,

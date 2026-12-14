@@ -138,9 +138,7 @@
      "q": "How big is the tote bag?",
      "expect": [
       "40 x 35"
-     ],
-     "gap": "no-model path wrong on 2026-12-14; fix and remove",
-     "gap_verdict": "wrong"
+     ]
     },
     {
      "q": "Is the print framed?",
