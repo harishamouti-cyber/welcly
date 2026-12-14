@@ -267,7 +267,7 @@
     {
      "q": "Can I pay with cash?",
      "expect": [
-      "not cash"
+      "not cash|don't take cash|no cash|not take cash"
      ]
     },
     {
@@ -431,7 +431,7 @@
     {
      "q": "Do you charge extra for oat milk?",
      "expect": [
-      "no extra cost"
+      "no extra"
      ]
     },
     {

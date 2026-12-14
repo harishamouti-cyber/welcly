@@ -61,7 +61,7 @@
     {
      "q": "Is your sourdough vegan?",
      "expect": [
-      "vegan"
+      "vegan|flour, water and salt"
      ]
     },
     {

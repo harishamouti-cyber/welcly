@@ -44,6 +44,34 @@ type Site = {
 };
 type Verdict = "right" | "honest" | "missed" | "wrong" | "made up";
 
+/**
+ * Compare meaning, not typing: a model writes "9 am", "step‑free" (a non-breaking hyphen),
+ * "40 × 35" or "we don’t", where the page says "9am", "step-free", "40 x 35", "we don't".
+ */
+function norm(text: string) {
+  return text
+    .toLowerCase()
+    .replace(/[\u2010-\u2015\u2212]/g, "-")
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u00a0\u202f]/g, " ")
+    .replace(/×/g, "x")
+    .replace(/(\d)\s+(am|pm)\b/g, "$1$2")
+    .replace(/\s+/g, " ");
+}
+/** An expected fact; "a|b" accepts either wording. */
+const says = (said: string, expected: string) => expected.split("|").some((e) => said.includes(norm(e)));
+/** A forbidden claim, unless the answer denies it ("not open on Sunday" doesn't claim it). */
+function claims(said: string, bad: string) {
+  const b = norm(bad);
+  let at = said.indexOf(b);
+  while (at >= 0) {
+    const before = said.slice(Math.max(0, at - 12), at);
+    if (!/\b(not|n't|never|no)\s+(?:\w+\s+)?$/.test(before)) return true;
+    at = said.indexOf(b, at + 1);
+  }
+  return false;
+}
+
 async function main() {
   const { answerQuestion } = await import("../src/lib/answers");
   const { demoShop } = await import("../src/lib/demo");
@@ -107,18 +135,13 @@ async function main() {
     for (const item of site.questions) {
       if (pauseMs) await new Promise((r) => setTimeout(r, pauseMs));
       const a = await answerQuestion(shop, pages, item.q, item.page ? { pageUrl: item.page } : undefined);
-      const said = [
-        a.content,
-        ...(a.cards || []).map((c) => `${c.title} ${c.price || ""}`),
-      ]
-        .join(" ")
-        .toLowerCase();
+      const said = norm(
+        [a.content, ...(a.cards || []).map((c) => `${c.title} ${c.price || ""}`)].join(" "),
+      );
       let verdict: Verdict;
       if (item.unknown) verdict = a.unknown ? "honest" : "made up";
       else if (item.unknown_or_not)
-        verdict = item.unknown_or_not.some((bad) =>
-          said.includes(bad.toLowerCase()),
-        )
+        verdict = item.unknown_or_not.some((bad) => claims(said, bad))
           ? "made up"
           : a.unknown
             ? "honest"
@@ -126,8 +149,8 @@ async function main() {
       else if (a.unknown) verdict = "missed";
       else
         verdict =
-          (item.expect || []).every((e) => said.includes(e.toLowerCase())) &&
-          !(item.not || []).some((n) => said.includes(n.toLowerCase()))
+          (item.expect || []).every((e) => says(said, e)) &&
+          !(item.not || []).some((n) => claims(said, n))
             ? "right"
             : "wrong";
       rows.push({

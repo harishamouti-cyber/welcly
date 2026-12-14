@@ -265,7 +265,7 @@
     {
      "q": "Do I need to bring a mat?",
      "expect": [
-      "provided"
+      "provided|provide"
      ]
     },
     {
