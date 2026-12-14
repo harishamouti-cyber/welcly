@@ -1426,3 +1426,12 @@ html:has(.studio-app.studio-v9) {
   background: var(--ink);
   color: var(--raised);
 }
+
+/* "Everything else to look at": the review cards behind the one thing to do this week. */
+.studio-app.studio-v9 .studio-more > :not(summary) {
+  margin-top: 16px;
+}
+.studio-app.studio-v9 .next-step h2 svg {
+  vertical-align: -3px;
+  color: var(--accent);
+}
