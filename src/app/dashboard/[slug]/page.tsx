@@ -14,6 +14,12 @@ import { answeredByOwner } from "@/lib/faq";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { CrawlProgress } from "@/components/crawl-progress";
 import { NextStep } from "@/components/next-step";
+import { OneThingCard } from "@/components/one-thing-card";
+import { oneThing } from "@/lib/one-thing";
+import { faqStatus } from "@/lib/faq";
+import { demandNotStocked, recentShopperQuestions } from "@/lib/demand";
+import { listProductQa } from "@/lib/product-qa";
+
 import { QuickSetup } from "@/components/quick-setup";
 import { NeedsYou } from "@/components/needs-you";
 import { testStreak } from "@/lib/answer-tests";
@@ -131,6 +137,33 @@ export default async function StudioHome({
   const cap = messageCapForPlan(shop.plan, shop.plan_status);
   const bot = shop.bot_name || "Mae";
 
+  // Once set up: the one most valuable fix this week, across every report (one-thing.ts).
+  const setUp = steps.every((st) => st.done) && !running;
+  const [recent, productQa] = setUp
+    ? await Promise.all([
+        recentShopperQuestions(shop.id, 30).catch(() => []),
+        listProductQa(shop.id).catch(() => []),
+      ])
+    : [[], []];
+  const thing = setUp
+    ? oneThing({
+        slug,
+        bot,
+        limitReached: used >= cap,
+        conflicts,
+        lostAnswers: (shop.setup?.answer_changes || []).filter((c) => c.kind === "no-longer-answered").length,
+        missed: missedGroups,
+        productGaps: productQa
+          .filter((q) => q.status !== "hidden" && !q.answer.trim())
+          .sort((a, b) => b.asked - a.asked)
+          .map((q) => ({ question: q.question, product: q.product_title, asked: q.asked })),
+        faqToAdd: faqStatus(pages).toAdd.length,
+        notStocked: demandNotStocked(recent, shop.catalog || []),
+      })
+    : null;
+  const moreCount =
+    conflicts.length + (shop.setup?.answer_changes?.length ? 1 : 0) + (missedGroups.length ? 1 : 0);
+
   // Once setup is done, the numbers owners check daily lead Home; while setting up, the next
   // step leads and the numbers sit lower.
   const allDone = steps.every((st) => st.done);
@@ -230,26 +263,47 @@ export default async function StudioHome({
           }
         />
       ) : null}
+      {setUp ? <OneThingCard thing={thing} bot={bot} /> : null}
       {allDone ? statsRow : null}
 
       {!steps.every((st) => st.done) && !running ? (
         <FirstAnswers tests={tests} host={host} bot={bot} slug={slug} />
       ) : null}
 
-      <AnswerChangesCard
-        changes={shop.setup?.answer_changes || []}
-        at={shop.setup?.answer_changes_at}
-        slug={slug}
-      />
-      <ConflictsCard conflicts={conflicts} slug={slug} />
-
-      {missedGroups.length || steps.every((st) => st.done) ? (
-        <NeedsYou
-          slug={slug}
-          bot={bot}
-          missed={missedGroups.slice(0, 12).map((g) => ({ text: g.text, count: g.count }))}
-        />
-      ) : null}
+      {setUp ? (
+        moreCount ? (
+          <details className="next-step-all studio-more">
+            <summary>Everything else to look at ({moreCount})</summary>
+            <AnswerChangesCard
+              changes={shop.setup?.answer_changes || []}
+              at={shop.setup?.answer_changes_at}
+              slug={slug}
+            />
+            <ConflictsCard conflicts={conflicts} slug={slug} />
+            <NeedsYou
+              slug={slug}
+              bot={bot}
+              missed={missedGroups.slice(0, 12).map((g) => ({ text: g.text, count: g.count }))}
+            />
+          </details>
+        ) : null
+      ) : (
+        <>
+          <AnswerChangesCard
+            changes={shop.setup?.answer_changes || []}
+            at={shop.setup?.answer_changes_at}
+            slug={slug}
+          />
+          <ConflictsCard conflicts={conflicts} slug={slug} />
+          {missedGroups.length ? (
+            <NeedsYou
+              slug={slug}
+              bot={bot}
+              missed={missedGroups.slice(0, 12).map((g) => ({ text: g.text, count: g.count }))}
+            />
+          ) : null}
+        </>
+      )}
 
       {allDone ? null : statsRow}
 
