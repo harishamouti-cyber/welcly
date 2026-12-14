@@ -1,14 +1,15 @@
 {
   "summary": {
-    "ran_at": "2026-12-06T15:09:48.546Z",
-    "mode": "model (tokenrouter)",
-    "total": 60,
+    "ran_at": "2026-12-14T07:49:38.223Z",
+    "mode": "page-text fallback (no model)",
+    "total": 61,
     "right": 43,
     "honest": 17,
-    "missed": 0,
+    "missed": 1,
     "wrong": 0,
     "made_up": 0,
-    "accuracy": "100.0%",
+    "accuracy": "98.4%",
+    "known_gaps": 1,
     "made_up_rate": "0.0%"
   },
   "rows": [
@@ -28,7 +29,7 @@
       "site": "Northbank Coffee",
       "q": "How long does shipping to Canada take?",
       "verdict": "right",
-      "answer": "If you order today, it should arrive between Tuesday 15 December and Friday 18 December. Delivery to Canada costs £12 and takes 7 to 10 working days."
+      "answer": "If you order today, it should arrive between Wednesday 23 December and Monday 28 December. Delivery to Canada costs £12 and takes 7 to 10 working days."
     },
     {
       "site": "Northbank Coffee",
@@ -101,6 +102,14 @@
       "q": "Do you have oat milk in the café?",
       "verdict": "honest",
       "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Northbank Coffee",
+      "q": "How much would it cost to send two bags of beans to Toronto?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "a city isn't matched to its country (Toronto → Canada); seen live 2026-12-14",
+      "gapVerdict": "missed"
     },
     {
       "site": "Riverside Dental",

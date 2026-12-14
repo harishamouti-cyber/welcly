@@ -158,3 +158,19 @@ test("'do you sell aprons?' looks for aprons, not 'prons'", async () => {
   assert.equal(availabilityUnsupported("Do you sell aprons?", shop, []), false);
   assert.equal(availabilityUnsupported("Do you have anchovies?", shop, []), true);
 });
+
+test("an email address or web address is never cut at its dot", async () => {
+  const { composeFallback } = await import("../src/lib/answers");
+  const m = (content: string) => ({ content, title: "Home", url: "https://lili.example/" });
+  const out = composeFallback([m("Everything is printed by hand. Email us at hello@lilistudio.example or call 01843 220145.")], [], "", "What's your email address?");
+  assert.equal(out, "Email us at hello@lilistudio.example or call 01843 220145.");
+  assert.match(composeFallback([m("Order online at www.lili.example. We post daily.")], [], "", "Where can I order?"), /www\.lili\.example\./);
+});
+
+test("'how long to return it?' is never answered with a delivery date", async () => {
+  const { deliveryWindow } = await import("../src/lib/fit-and-delivery");
+  const pages = [{ id: "s", shop_id: "s", url: "https://t.example/shipping", title: "Shipping", fetched_at: "", text: "UK orders arrive in 2 to 3 working days." }];
+  assert.equal(deliveryWindow("How long do I have to return something?", pages as never), null);
+  assert.equal(deliveryWindow("How long do repairs take?", pages as never), null);
+  assert.ok(deliveryWindow("How long does delivery take?", pages as never));
+});

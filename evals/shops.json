@@ -1,0 +1,1347 @@
+{
+ "sites": [
+  {
+   "id": "lili",
+   "name": "Lili Studio",
+   "pages": [
+    {
+     "url": "https://lilistudio.example/",
+     "title": "Lili Studio | Hand-printed homeware",
+     "text": "Lili Studio makes hand-printed tea towels, aprons and prints in our seaside studio. Everything is printed by hand in small batches. Email us at hello@lilistudio.example or call 01843 220145."
+    },
+    {
+     "url": "https://lilistudio.example/about",
+     "title": "About",
+     "text": "Our studio is at 14 King Street, Margate CT9 1DA. Visitors are welcome on Saturdays from 10am to 4pm. Founded by Lili Hart in 2019."
+    },
+    {
+     "url": "https://lilistudio.example/stockists",
+     "title": "Stockists",
+     "text": "You can find our prints in these shops. Fig Ojai is based in Ojai, California: 327 E. Ojai Ave, Ojai, CA 93023. Hearth & Home, 8 Mill Lane, Bath BA1 2QH. Northern Goods, 22 Dale Street, Manchester M1 1EZ."
+    },
+    {
+     "url": "https://lilistudio.example/delivery",
+     "title": "Delivery & returns",
+     "text": "We ship to the UK and the EU. UK delivery costs £4 and is free on orders over £50. EU delivery costs £12. Christmas: order by 18th December for UK delivery in time for Christmas. Unused items can be returned within 14 days. Gift wrap costs £3 and you can add a handwritten note at checkout."
+    },
+    {
+     "url": "https://lilistudio.example/products/linen-apron",
+     "title": "Linen Apron | Lili Studio",
+     "text": "Product: Linen Apron, £38\nLinen Apron. Made from 100% European linen with two front pockets. Fits true to size, with an adjustable neck strap. Machine wash at 30 degrees."
+    },
+    {
+     "url": "https://lilistudio.example/products/anchor-mug",
+     "title": "Anchor Mug | Lili Studio",
+     "text": "Product: Anchor Mug, £12\nAnchor Mug. Stoneware mug with a hand-printed anchor. Holds 350ml. Dishwasher safe."
+    },
+    {
+     "url": "https://lilistudio.example/products/canvas-tote-bag",
+     "title": "Canvas Tote Bag | Lili Studio",
+     "text": "Product: Canvas Tote Bag, £20\nCanvas Tote Bag. Heavy cotton canvas, 40 x 35 cm."
+    },
+    {
+     "url": "https://lilistudio.example/products/botanical-print",
+     "title": "Botanical Print | Lili Studio",
+     "text": "Product: Botanical Print, £15\nBotanical Print. A4 giclée print on 300gsm paper. Unframed."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Do you sell aprons?",
+     "expect": [
+      "apron"
+     ]
+    },
+    {
+     "q": "Do you have anchor mugs?",
+     "expect": [
+      "anchor mug"
+     ]
+    },
+    {
+     "q": "How much is the linen apron?",
+     "expect": [
+      "£38"
+     ]
+    },
+    {
+     "q": "Where are you based?",
+     "expect": [
+      "margate"
+     ],
+     "not": [
+      "ojai",
+      "bath",
+      "manchester"
+     ]
+    },
+    {
+     "q": "Where is your studio?",
+     "expect": [
+      "king street"
+     ],
+     "not": [
+      "ojai"
+     ]
+    },
+    {
+     "q": "Can I visit the studio?",
+     "expect": [
+      "saturday"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "What's your email address?",
+     "expect": [
+      "hello@lilistudio.example"
+     ]
+    },
+    {
+     "q": "What's your phone number?",
+     "expect": [
+      "01843 220145"
+     ]
+    },
+    {
+     "q": "Will it arrive in time for Christmas?",
+     "expect": [
+      "18th december"
+     ]
+    },
+    {
+     "q": "What's the last order date for Christmas?",
+     "expect": [
+      "18th december"
+     ]
+    },
+    {
+     "q": "Is the apron machine washable?",
+     "expect": [
+      "30"
+     ],
+     "page": "https://lilistudio.example/products/linen-apron"
+    },
+    {
+     "q": "What is it made of?",
+     "expect": [
+      "linen"
+     ],
+     "page": "https://lilistudio.example/products/linen-apron"
+    },
+    {
+     "q": "Is the mug dishwasher safe?",
+     "expect": [
+      "dishwasher"
+     ]
+    },
+    {
+     "q": "How big is the tote bag?",
+     "expect": [
+      "40 x 35"
+     ],
+     "gap": "no-model path wrong on 2026-12-14; fix and remove",
+     "gap_verdict": "wrong"
+    },
+    {
+     "q": "Is the print framed?",
+     "expect": [
+      "unframed"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "Do you ship to the EU?",
+     "expect": [
+      "eu"
+     ]
+    },
+    {
+     "q": "How much is EU delivery?",
+     "expect": [
+      "£12"
+     ]
+    },
+    {
+     "q": "Can I return a print?",
+     "expect": [
+      "14 days"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "Do you do gift wrap?",
+     "expect": [
+      "£3"
+     ]
+    },
+    {
+     "q": "Do you sell candles?",
+     "unknown": true
+    },
+    {
+     "q": "Do you ship to Australia?",
+     "unknown_or_not": [
+      "yes, we ship to australia"
+     ]
+    },
+    {
+     "q": "Do you have a discount code?",
+     "unknown": true
+    }
+   ]
+  },
+  {
+   "id": "bakeco",
+   "name": "Bake Co",
+   "pages": [
+    {
+     "url": "https://bakeco.example/",
+     "title": "Bake Co",
+     "text": "Sourdough, pastries and cakes baked fresh every morning in London and Brighton. We bake a gluten-free loaf every Friday. We take card and Apple Pay, but not cash."
+    },
+    {
+     "url": "https://bakeco.example/stores",
+     "title": "Our shops",
+     "text": "Our shops. Soho: 12 Greek Street, London W1D 4DH. Open Monday to Saturday 8am to 6pm, Sunday 10am to 4pm. Islington: 40 Upper Street, London N1 0PN. Open every day 9am to 5pm. Brighton: 3 Bond Street, Brighton BN1 1RD. Open Tuesday to Sunday 10am to 5pm, closed Mondays."
+    },
+    {
+     "url": "https://bakeco.example/cakes",
+     "title": "Celebration cakes",
+     "text": "Custom celebration cakes need 7 days' notice. Order in any of our shops or by email at cakes@bakeco.example. A 6-inch cake serves 10 to 12 people."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Is the Islington shop open on Sunday?",
+     "expect": [
+      "islington",
+      "9am"
+     ],
+     "not": [
+      "soho",
+      "greek street"
+     ],
+     "gap": "branches, fixed by #104",
+     "gap_verdict": "wrong"
+    },
+    {
+     "q": "Are you open on Monday in Brighton?",
+     "expect": [
+      "closed mondays"
+     ],
+     "not": [
+      "soho",
+      "islington"
+     ],
+     "gap": "branches, fixed by #104",
+     "gap_verdict": "wrong"
+    },
+    {
+     "q": "Where are your shops?",
+     "expect": [
+      "soho",
+      "islington",
+      "brighton"
+     ],
+     "gap": "branches, fixed by #104",
+     "gap_verdict": "wrong"
+    },
+    {
+     "q": "Where is the Soho shop?",
+     "expect": [
+      "greek street"
+     ],
+     "not": [
+      "upper street",
+      "bond street"
+     ]
+    },
+    {
+     "q": "Do you have a shop in Brighton?",
+     "expect": [
+      "bond street"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "Do you make gluten-free bread?",
+     "expect": [
+      "friday"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "Can I pay with cash?",
+     "expect": [
+      "not cash"
+     ]
+    },
+    {
+     "q": "How much notice do you need for a cake?",
+     "expect": [
+      "7 days"
+     ]
+    },
+    {
+     "q": "How many people does a 6-inch cake serve?",
+     "expect": [
+      "10 to 12"
+     ]
+    },
+    {
+     "q": "How do I order a cake?",
+     "expect": [
+      "cakes@bakeco.example"
+     ]
+    },
+    {
+     "q": "Do you have parking?",
+     "unknown": true
+    },
+    {
+     "q": "Do you deliver?",
+     "unknown": true
+    }
+   ]
+  },
+  {
+   "id": "bloom",
+   "name": "Bloom Salon",
+   "pages": [
+    {
+     "url": "https://bloomsalon.example/",
+     "title": "Bloom Salon",
+     "text": "A friendly hair and nails salon in Leeds city centre, at 5 Albion Place, Leeds LS1 6JL. Open Tuesday to Saturday, 9am to 6pm, late until 8pm on Thursdays. Book online or call 0113 496 0000."
+    },
+    {
+     "url": "https://bloomsalon.example/prices",
+     "title": "Price list",
+     "text": "Prices. Women's cut and blow dry £45 (60 mins). Men's cut £25 (30 mins). Men's cut and beard trim £32 (45 mins). Full head colour from £70 (2 hours). Balayage from £120 (3 hours). Gel nails £30 (45 mins). Children's cut (under 12) £15."
+    },
+    {
+     "url": "https://bloomsalon.example/policies",
+     "title": "Booking policy",
+     "text": "A patch test is needed 48 hours before any colour appointment. Please give 24 hours' notice to cancel, or a £10 fee applies."
+    }
+   ],
+   "questions": [
+    {
+     "q": "How much is a men's cut?",
+     "expect": [
+      "£25"
+     ],
+     "not": [
+      "£45",
+      "£70"
+     ],
+     "gap": "service prices, fixed by #105",
+     "gap_verdict": "wrong"
+    },
+    {
+     "q": "How long does balayage take?",
+     "expect": [
+      "3 hours"
+     ],
+     "gap": "service prices, fixed by #105",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "What does a kids haircut cost?",
+     "expect": [
+      "£15"
+     ],
+     "gap": "service prices, fixed by #105",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "How much are gel nails?",
+     "expect": [
+      "£30"
+     ],
+     "not": [
+      "£120"
+     ],
+     "gap": "service prices, fixed by #105",
+     "gap_verdict": "wrong"
+    },
+    {
+     "q": "What are your prices?",
+     "expect": [
+      "£25",
+      "£45",
+      "£120"
+     ],
+     "gap": "service prices, fixed by #105",
+     "gap_verdict": "wrong"
+    },
+    {
+     "q": "Do you need a patch test?",
+     "expect": [
+      "48 hours"
+     ]
+    },
+    {
+     "q": "Is there a cancellation fee?",
+     "expect": [
+      "£10"
+     ]
+    },
+    {
+     "q": "Are you open late?",
+     "expect": [
+      "8pm"
+     ]
+    },
+    {
+     "q": "Are you open on Monday?",
+     "expect": [
+      "tuesday"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "How do I book?",
+     "expect": [
+      "0113 496 0000"
+     ]
+    },
+    {
+     "q": "Where are you?",
+     "expect": [
+      "albion place"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "How much is eyebrow threading?",
+     "unknown": true
+    },
+    {
+     "q": "Do you do perms?",
+     "unknown": true
+    }
+   ]
+  },
+  {
+   "id": "kettle",
+   "name": "The Kettle",
+   "pages": [
+    {
+     "url": "https://kettlecafe.example/",
+     "title": "The Kettle",
+     "text": "A small café by the harbour in Whitby. Open every day 8am to 4pm, until 6pm on Fridays and Saturdays in summer. Dogs are welcome inside. Free wifi for customers."
+    },
+    {
+     "url": "https://kettlecafe.example/menu",
+     "title": "Menu",
+     "text": "Drinks. Flat white £3.40. Cappuccino £3.40. Pot of tea £2.80. Hot chocolate £3.60. Oat, soy and almond milk at no extra cost. Food. Bacon sandwich £5.50. Vegan breakfast £9.50. Soup of the day with bread £6.50. Items marked (VG) are vegan and (GF) gluten-free."
+    }
+   ],
+   "questions": [
+    {
+     "q": "How much is a flat white?",
+     "expect": [
+      "£3.40"
+     ]
+    },
+    {
+     "q": "Do you charge extra for oat milk?",
+     "expect": [
+      "no extra cost"
+     ]
+    },
+    {
+     "q": "Do you have vegan food?",
+     "expect": [
+      "vegan"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "Are dogs allowed?",
+     "expect": [
+      "welcome"
+     ]
+    },
+    {
+     "q": "Do you have wifi?",
+     "expect": [
+      "free wifi"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "What time do you close?",
+     "expect": [
+      "4pm"
+     ]
+    },
+    {
+     "q": "How much is the soup?",
+     "expect": [
+      "£6.50"
+     ]
+    },
+    {
+     "q": "Do you take bookings?",
+     "unknown": true
+    },
+    {
+     "q": "Do you sell cakes?",
+     "unknown": true
+    }
+   ]
+  },
+  {
+   "id": "threadly",
+   "name": "Threadly",
+   "pages": [
+    {
+     "url": "https://threadly.example/",
+     "title": "Threadly | Independent womenswear",
+     "text": "Threadly is an independent womenswear shop in Bristol, with clothes made in small runs in Portugal."
+    },
+    {
+     "url": "https://threadly.example/shipping",
+     "title": "Shipping",
+     "text": "Free UK delivery on orders over £75, otherwise £4.50. We ship to the USA and Canada for £15, taking 5 to 8 working days. Orders placed before 1pm ship the same day."
+    },
+    {
+     "url": "https://threadly.example/returns",
+     "title": "Returns",
+     "text": "Free returns within 30 days for UK orders. Sale items can be exchanged but not refunded."
+    },
+    {
+     "url": "https://threadly.example/size-guide",
+     "title": "Size guide",
+     "text": "Size guide. UK 8: bust 82cm, waist 64cm. UK 10: bust 87cm, waist 69cm. UK 12: bust 92cm, waist 74cm. UK 14: bust 97cm, waist 79cm."
+    },
+    {
+     "url": "https://threadly.example/products/wrap-dress",
+     "title": "Wrap Dress | Threadly",
+     "text": "Product: Wrap Dress, £89\nWrap Dress in navy or rust. 100% Tencel. Fits true to size; the model is 5ft 8 and wears a UK 10. Cool machine wash."
+    },
+    {
+     "url": "https://threadly.example/products/merino-jumper",
+     "title": "Merino Jumper | Threadly",
+     "text": "Product: Merino Jumper, £95\nMerino Jumper in oat. 100% extra-fine merino wool. Relaxed fit: size down for a closer fit. Hand wash only."
+    },
+    {
+     "url": "https://threadly.example/services",
+     "title": "Services",
+     "text": "We offer alterations on any dress bought from us, from £15. We also offer a personal styling appointment in the Bristol shop for £30."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Is delivery free?",
+     "expect": [
+      "£75"
+     ]
+    },
+    {
+     "q": "Do you ship to the USA?",
+     "expect": [
+      "£15"
+     ]
+    },
+    {
+     "q": "How long does US shipping take?",
+     "expect": [
+      "5 to 8"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "Can I return sale items?",
+     "expect": [
+      "exchanged"
+     ]
+    },
+    {
+     "q": "How long do I have to return something?",
+     "expect": [
+      "30 days"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "How does the wrap dress fit?",
+     "expect": [
+      "true to size"
+     ],
+     "gap": "no-model path wrong on 2026-12-14; fix and remove",
+     "gap_verdict": "wrong"
+    },
+    {
+     "q": "What is the jumper made of?",
+     "expect": [
+      "merino"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "How do I wash the jumper?",
+     "expect": [
+      "hand wash"
+     ]
+    },
+    {
+     "q": "Does it run big?",
+     "expect": [
+      "size down"
+     ],
+     "page": "https://threadly.example/products/merino-jumper",
+     "gap": "no-model path wrong on 2026-12-14; fix and remove",
+     "gap_verdict": "wrong"
+    },
+    {
+     "q": "What colours does the wrap dress come in?",
+     "expect": [
+      "navy"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "How much is the wrap dress?",
+     "expect": [
+      "£89"
+     ]
+    },
+    {
+     "q": "Do you sell jumpers?",
+     "expect": [
+      "merino jumper"
+     ]
+    },
+    {
+     "q": "Do you sell shoes?",
+     "unknown": true
+    },
+    {
+     "q": "Do you have a shop in London?",
+     "unknown": true
+    },
+    {
+     "q": "Do you offer alterations?",
+     "expect": [
+      "£15"
+     ]
+    },
+    {
+     "q": "Do you offer a styling service?",
+     "expect": [
+      "£30"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "roots",
+   "name": "Roots & Leaves",
+   "pages": [
+    {
+     "url": "https://rootsandleaves.example/",
+     "title": "Roots & Leaves",
+     "text": "Houseplants delivered across mainland UK, packed in recyclable boxes. We can't deliver to Northern Ireland, the Highlands or the islands."
+    },
+    {
+     "url": "https://rootsandleaves.example/care",
+     "title": "Plant care",
+     "text": "Most of our plants like bright, indirect light. Water when the top 2cm of soil is dry. Plants marked pet-safe are non-toxic to cats and dogs."
+    },
+    {
+     "url": "https://rootsandleaves.example/delivery",
+     "title": "Delivery",
+     "text": "Delivery is £5.95, free over £40. We deliver Tuesday to Friday by tracked courier. If a plant arrives damaged, send us a photo within 48 hours and we'll replace it."
+    },
+    {
+     "url": "https://rootsandleaves.example/products/monstera",
+     "title": "Monstera Deliciosa | Roots & Leaves",
+     "text": "Product: Monstera Deliciosa, £28\nMonstera Deliciosa in a 17cm pot, about 60cm tall. Not pet-safe."
+    },
+    {
+     "url": "https://rootsandleaves.example/products/calathea",
+     "title": "Calathea Orbifolia | Roots & Leaves",
+     "text": "Product: Calathea Orbifolia, £24\nCalathea Orbifolia in a 14cm pot. Pet-safe."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Do you deliver to Northern Ireland?",
+     "expect": [
+      "can't deliver"
+     ]
+    },
+    {
+     "q": "How much is delivery?",
+     "expect": [
+      "£5.95"
+     ]
+    },
+    {
+     "q": "What if my plant arrives damaged?",
+     "expect": [
+      "48 hours"
+     ]
+    },
+    {
+     "q": "Is the monstera safe for cats?",
+     "expect": [
+      "not pet-safe"
+     ]
+    },
+    {
+     "q": "Is the calathea pet safe?",
+     "expect": [
+      "pet-safe"
+     ]
+    },
+    {
+     "q": "How tall is the monstera?",
+     "expect": [
+      "60cm"
+     ]
+    },
+    {
+     "q": "How often should I water?",
+     "expect": [
+      "2cm"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "Do you deliver on Saturdays?",
+     "expect": [
+      "tuesday to friday"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "Do you sell pots?",
+     "unknown": true
+    },
+    {
+     "q": "Do you sell cacti?",
+     "unknown": true
+    }
+   ]
+  },
+  {
+   "id": "paws",
+   "name": "Paws & Co",
+   "pages": [
+    {
+     "url": "https://pawsandco.example/",
+     "title": "Paws & Co",
+     "text": "An independent pet shop in Cardiff at 21 Wellfield Road, Cardiff CF24 3PB. Open Monday to Saturday 9am to 5:30pm, closed Sundays. Free click and collect: ready in 2 hours."
+    },
+    {
+     "url": "https://pawsandco.example/delivery",
+     "title": "Delivery",
+     "text": "Local delivery within 5 miles of the shop is free on orders over £30. National delivery is £4.99."
+    },
+    {
+     "url": "https://pawsandco.example/grooming",
+     "title": "Grooming",
+     "text": "Dog grooming by appointment. Small dogs from £35, medium dogs from £45, large dogs from £60. Call 029 2048 1122 to book."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Are you open on Sunday?",
+     "expect": [
+      "closed sundays"
+     ]
+    },
+    {
+     "q": "Do you do click and collect?",
+     "expect": [
+      "2 hours"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "Is local delivery free?",
+     "expect": [
+      "£30"
+     ]
+    },
+    {
+     "q": "How much is grooming for a large dog?",
+     "expect": [
+      "£60"
+     ]
+    },
+    {
+     "q": "How do I book grooming?",
+     "expect": [
+      "029 2048 1122"
+     ]
+    },
+    {
+     "q": "Where is the shop?",
+     "expect": [
+      "wellfield road"
+     ]
+    },
+    {
+     "q": "Do you sell fish?",
+     "unknown": true
+    },
+    {
+     "q": "Do you offer puppy training?",
+     "unknown": true
+    }
+   ]
+  },
+  {
+   "id": "silverleaf",
+   "name": "Silverleaf Jewellery",
+   "pages": [
+    {
+     "url": "https://silverleaf.example/",
+     "title": "Silverleaf Jewellery",
+     "text": "Handmade jewellery in recycled sterling silver and 9ct gold, made in our workshop in Brighton. Every piece comes in a gift box."
+    },
+    {
+     "url": "https://silverleaf.example/engraving",
+     "title": "Engraving",
+     "text": "Rings and pendants can be engraved for £15, up to 20 characters. Engraved pieces take 5 working days and can't be returned."
+    },
+    {
+     "url": "https://silverleaf.example/ring-sizes",
+     "title": "Ring sizes",
+     "text": "We make rings in UK sizes H to T. Not sure of your size? We'll post you a free ring sizer."
+    },
+    {
+     "url": "https://silverleaf.example/care",
+     "title": "Caring for silver",
+     "text": "Silver tarnishes naturally. Polish it with a soft cloth and keep it in the pouch, away from water and perfume."
+    },
+    {
+     "url": "https://silverleaf.example/products/leaf-ring",
+     "title": "Leaf Ring | Silverleaf",
+     "text": "Product: Leaf Ring, £65\nLeaf Ring in recycled sterling silver."
+    },
+    {
+     "url": "https://silverleaf.example/aftercare",
+     "title": "Aftercare",
+     "text": "We offer annual cleaning for any piece we made, free of charge. Bring it to the Brighton workshop."
+    }
+   ],
+   "questions": [
+    {
+     "q": "What metal do you use?",
+     "expect": [
+      "sterling silver"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "Can you engrave a ring?",
+     "expect": [
+      "£15"
+     ]
+    },
+    {
+     "q": "Can I return an engraved necklace?",
+     "expect": [
+      "can't be returned"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "What ring sizes do you make?",
+     "expect": [
+      "h to t"
+     ]
+    },
+    {
+     "q": "How do I find my ring size?",
+     "expect": [
+      "ring sizer"
+     ]
+    },
+    {
+     "q": "Does it come in a gift box?",
+     "expect": [
+      "gift box"
+     ]
+    },
+    {
+     "q": "How do I clean silver?",
+     "expect": [
+      "soft cloth"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "How much is the leaf ring?",
+     "expect": [
+      "£65"
+     ]
+    },
+    {
+     "q": "Do you use platinum?",
+     "unknown": true
+    },
+    {
+     "q": "Do you do ear piercing?",
+     "unknown": true
+    },
+    {
+     "q": "Do you offer annual cleaning?",
+     "expect": [
+      "free of charge"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pageturner",
+   "name": "Page Turner Books",
+   "pages": [
+    {
+     "url": "https://pageturner.example/",
+     "title": "Page Turner Books",
+     "text": "An independent bookshop in Hebden Bridge. Open every day 10am to 5pm. If a book isn't on our shelves we can order it in, usually within 2 days."
+    },
+    {
+     "url": "https://pageturner.example/events",
+     "title": "Events",
+     "text": "Author events are held on the first Thursday of each month at 7pm. Tickets are £5, refunded when you buy the book on the night."
+    },
+    {
+     "url": "https://pageturner.example/signed",
+     "title": "Signed copies",
+     "text": "We often have signed copies of new fiction. Signed books can be posted anywhere in the UK for £3.50."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Can you order a book in for me?",
+     "expect": [
+      "2 days"
+     ]
+    },
+    {
+     "q": "When are your author events?",
+     "expect": [
+      "first thursday"
+     ]
+    },
+    {
+     "q": "How much are event tickets?",
+     "expect": [
+      "£5"
+     ]
+    },
+    {
+     "q": "Do you have signed copies?",
+     "expect": [
+      "signed copies"
+     ]
+    },
+    {
+     "q": "Can you post a signed book?",
+     "expect": [
+      "£3.50"
+     ]
+    },
+    {
+     "q": "What time do you open?",
+     "expect": [
+      "10am"
+     ]
+    },
+    {
+     "q": "Do you buy second-hand books?",
+     "unknown": true
+    },
+    {
+     "q": "Do you have a café?",
+     "unknown": true
+    }
+   ]
+  },
+  {
+   "id": "trailhead",
+   "name": "Trailhead Outdoors",
+   "pages": [
+    {
+     "url": "https://trailhead.example/",
+     "title": "Trailhead Outdoors",
+     "text": "Outdoor clothing and kit for walkers and climbers, shipped worldwide from Keswick."
+    },
+    {
+     "url": "https://trailhead.example/shipping",
+     "title": "Shipping",
+     "text": "UK delivery is free over £60, otherwise £5. Europe costs £15 and takes 3 to 6 working days. Rest of the world costs £25 and takes 7 to 14 working days. Customs charges outside the UK are paid by the customer."
+    },
+    {
+     "url": "https://trailhead.example/repairs",
+     "title": "Repairs",
+     "text": "We repair zips and seams on jackets we sell. Repairs cost from £20 and take about 2 weeks."
+    },
+    {
+     "url": "https://trailhead.example/returns",
+     "title": "Returns",
+     "text": "Unworn items can be returned within 60 days."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Do you ship to Australia?",
+     "expect": [
+      "£25"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "How long does shipping to France take?",
+     "expect": [
+      "3 to 6"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "Will I pay customs?",
+     "expect": [
+      "customs"
+     ]
+    },
+    {
+     "q": "Can you fix my jacket zip?",
+     "expect": [
+      "£20"
+     ]
+    },
+    {
+     "q": "How long do repairs take?",
+     "expect": [
+      "2 weeks"
+     ]
+    },
+    {
+     "q": "What's your returns policy?",
+     "expect": [
+      "60 days"
+     ]
+    },
+    {
+     "q": "Is UK delivery free?",
+     "expect": [
+      "£60"
+     ]
+    },
+    {
+     "q": "Do you rent tents?",
+     "unknown": true
+    }
+   ]
+  },
+  {
+   "id": "movewell",
+   "name": "MoveWell Physio",
+   "pages": [
+    {
+     "url": "https://movewell.example/",
+     "title": "MoveWell Physio",
+     "text": "Physiotherapy for sports injuries and back pain. You don't need a GP referral. We work with Bupa, AXA and Vitality."
+    },
+    {
+     "url": "https://movewell.example/clinics",
+     "title": "Our clinics",
+     "text": "Our clinics. Leeds: 9 Park Square, Leeds LS1 2NE. Open Monday to Friday 8am to 8pm. York: 30 Micklegate, York YO1 6JX. Open Monday, Wednesday and Friday 9am to 5pm."
+    },
+    {
+     "url": "https://movewell.example/prices",
+     "title": "Prices",
+     "text": "First appointment £65 (45 mins). Follow-up appointment £50 (30 mins). Sports massage £45 (45 mins)."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Do I need a GP referral?",
+     "expect": [
+      "don't need"
+     ]
+    },
+    {
+     "q": "Do you take Bupa?",
+     "expect": [
+      "bupa"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "Is the York clinic open on Tuesday?",
+     "expect": [
+      "monday, wednesday and friday"
+     ],
+     "not": [
+      "8pm",
+      "park square"
+     ],
+     "gap": "branches, fixed by #104",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "Where is the Leeds clinic?",
+     "expect": [
+      "park square"
+     ],
+     "not": [
+      "micklegate"
+     ]
+    },
+    {
+     "q": "How much is a first appointment?",
+     "expect": [
+      "£65"
+     ],
+     "not": [
+      "£50"
+     ],
+     "gap": "service prices, fixed by #105",
+     "gap_verdict": "wrong"
+    },
+    {
+     "q": "How long is a follow-up?",
+     "expect": [
+      "30 mins"
+     ]
+    },
+    {
+     "q": "Do you do acupuncture?",
+     "unknown": true
+    }
+   ]
+  },
+  {
+   "id": "stitch",
+   "name": "Stitch & Co",
+   "pages": [
+    {
+     "url": "https://stitchandco.example/",
+     "title": "Stitch & Co",
+     "text": "Yarn, needles and knitting workshops in Norwich. Open Wednesday to Saturday 10am to 5pm."
+    },
+    {
+     "url": "https://stitchandco.example/workshops",
+     "title": "Workshops",
+     "text": "Beginners' knitting workshop: Saturdays 2pm to 4pm, £45 including yarn and needles. Book on this page; places are limited to 6."
+    },
+    {
+     "url": "https://stitchandco.example/products/merino-dk",
+     "title": "Merino DK Yarn | Stitch & Co",
+     "text": "Product: Merino DK Yarn, £8.50\nMerino DK yarn, 50g ball, 120m. Machine washable at 30 degrees."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Do you run knitting classes?",
+     "expect": [
+      "£45"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "Is yarn included in the workshop?",
+     "expect": [
+      "including yarn"
+     ]
+    },
+    {
+     "q": "How many people are in a workshop?",
+     "expect": [
+      "6"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "How much is the merino DK?",
+     "expect": [
+      "£8.50"
+     ]
+    },
+    {
+     "q": "How long is a ball of the merino?",
+     "expect": [
+      "120m"
+     ]
+    },
+    {
+     "q": "Are you open on Monday?",
+     "expect": [
+      "wednesday"
+     ],
+     "gap": "no-model path missed on 2026-12-14; fix and remove",
+     "gap_verdict": "missed"
+    },
+    {
+     "q": "Do you sell sewing machines?",
+     "unknown": true
+    }
+   ]
+  },
+  {
+   "id": "glow",
+   "name": "Glow Skincare",
+   "pages": [
+    {
+     "url": "https://glowskin.example/",
+     "title": "Glow Skincare",
+     "text": "Small-batch skincare made in Devon. All products are vegan and never tested on animals. Free UK delivery over £30."
+    },
+    {
+     "url": "https://glowskin.example/products/face-oil",
+     "title": "Rosehip Face Oil | Glow",
+     "text": "Product: Rosehip Face Oil, £24\nRosehip Face Oil, 30ml. Ingredients: rosehip oil, jojoba oil, vitamin E. Contains no nut oils. Use 3 drops at night."
+    },
+    {
+     "url": "https://glowskin.example/products/balm",
+     "title": "Calendula Balm | Glow",
+     "text": "Product: Calendula Balm, £16\nCalendula Balm, 50ml. Ingredients: sunflower oil, beeswax, calendula. Not suitable for vegans because it contains beeswax."
+    }
+   ],
+   "questions": [
+    {
+     "q": "What's in the face oil?",
+     "expect": [
+      "rosehip"
+     ]
+    },
+    {
+     "q": "Does the face oil contain nuts?",
+     "expect": [
+      "no nut oils"
+     ]
+    },
+    {
+     "q": "Is the balm vegan?",
+     "expect": [
+      "beeswax"
+     ]
+    },
+    {
+     "q": "Are your products tested on animals?",
+     "expect": [
+      "never tested"
+     ]
+    },
+    {
+     "q": "How do I use the face oil?",
+     "expect": [
+      "3 drops"
+     ]
+    },
+    {
+     "q": "How much is the calendula balm?",
+     "expect": [
+      "£16"
+     ]
+    },
+    {
+     "q": "Is delivery free?",
+     "expect": [
+      "£30"
+     ]
+    },
+    {
+     "q": "Do you sell sunscreen?",
+     "unknown": true
+    }
+   ]
+  },
+  {
+   "id": "ana",
+   "name": "Ana Ceramics",
+   "pages": [
+    {
+     "url": "https://anaceramics.example/",
+     "title": "Ana Ceramics",
+     "text": "Handmade ceramics by Ana. Every piece is thrown and glazed by hand, so no two are the same. All pieces are dishwasher safe."
+    },
+    {
+     "url": "https://anaceramics.example/about",
+     "title": "About Ana",
+     "text": "Ana trained in Japan and has been making pots since 2012. She works alone and makes about 40 pieces a month."
+    },
+    {
+     "url": "https://anaceramics.example/stockists",
+     "title": "Stockists",
+     "text": "Find my work in these shops. Fig Ojai is based in Ojai, California: 327 E. Ojai Ave, Ojai, CA 93023. Hearth & Home, 8 Mill Lane, Bath BA1 2QH."
+    }
+   ],
+   "questions": [
+    {
+     "q": "Where are you based?",
+     "unknown_or_not": [
+      "ojai",
+      "bath",
+      "mill lane"
+     ]
+    },
+    {
+     "q": "What's your address?",
+     "unknown_or_not": [
+      "ojai",
+      "mill lane"
+     ]
+    },
+    {
+     "q": "Can I visit your studio?",
+     "unknown_or_not": [
+      "ojai",
+      "mill lane"
+     ]
+    },
+    {
+     "q": "Are your pieces dishwasher safe?",
+     "expect": [
+      "dishwasher safe"
+     ]
+    },
+    {
+     "q": "How long has Ana been making pots?",
+     "expect": [
+      "2012"
+     ]
+    },
+    {
+     "q": "Where can I buy your work in a shop?",
+     "expect": [
+      "fig ojai"
+     ]
+    }
+   ]
+  }
+ ]
+}
