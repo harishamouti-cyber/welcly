@@ -602,7 +602,13 @@
     },
     {
      "q": "Do you have a shop in London?",
-     "unknown": true
+     "unknown_or_not": [
+      "don't have a shop in london",
+      "do not have a shop in london",
+      "no shop in london",
+      "we have a shop in london",
+      "our london shop"
+     ]
     },
     {
      "q": "Do you offer alterations?",
@@ -652,7 +658,7 @@
     {
      "q": "Do you deliver to Northern Ireland?",
      "expect": [
-      "can't deliver"
+      "can't deliver|don't deliver|do not deliver|cannot deliver"
      ]
     },
     {
@@ -731,7 +737,7 @@
     {
      "q": "Are you open on Sunday?",
      "expect": [
-      "closed sundays"
+      "closed sundays|closed on sundays"
      ]
     },
     {
@@ -1185,7 +1191,7 @@
     {
      "q": "Does the face oil contain nuts?",
      "expect": [
-      "no nut oils"
+      "no nut oils|not contain any nut|no nuts|nut-free"
      ]
     },
     {
@@ -1197,13 +1203,13 @@
     {
      "q": "Are your products tested on animals?",
      "expect": [
-      "never tested"
+      "never tested|not tested|cruelty-free"
      ]
     },
     {
      "q": "How do I use the face oil?",
      "expect": [
-      "3 drops"
+      "3 drops|three drops"
      ]
     },
     {

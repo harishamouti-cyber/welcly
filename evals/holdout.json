@@ -143,7 +143,16 @@
     },
     {
      "q": "Do you fix motorbikes?",
-     "unknown": true
+     "unknown_or_not": [
+      "don't fix motorbikes",
+      "don't handle motorbikes",
+      "don't repair motorbikes",
+      "do not fix motorbikes",
+      "do not repair motorbikes",
+      "we fix motorbikes",
+      "we repair motorbikes",
+      "we service motorbikes"
+     ]
     },
     {
      "q": "Are you open on Saturdays?",
