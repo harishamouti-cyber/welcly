@@ -99,3 +99,29 @@ test("a helpful partial answer is shown, still counted as a question the site do
     },
   );
 });
+
+test("a question about where the shop is never sends stockists' pages to the model", async () => {
+  const { answerQuestion } = await import("../src/lib/answers");
+  const { setProviderFetch } = await import("../src/lib/providers");
+  const { demoShop } = await import("../src/lib/demo");
+  const A = "https://ana.example";
+  const ana = [
+    { id: "h", shop_id: "a", url: A + "/", title: "Ana Ceramics", fetched_at: "", text: "Handmade ceramics by Ana. Every piece is thrown by hand." },
+    { id: "s", shop_id: "a", url: A + "/stockists", title: "Stockists", fetched_at: "", text: "Fig Ojai is based in Ojai, California: 327 E. Ojai Ave, Ojai, CA 93023." },
+  ];
+  const sent: string[] = [];
+  process.env.TOKENROUTER_API_KEY = "test-key";
+  setProviderFetch(async (_u, init) => {
+    sent.push(String(init?.body || ""));
+    return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ unknown: true, citations: [], answer: "" }) } }] }), { status: 200 });
+  });
+  try {
+    const a = await answerQuestion({ ...demoShop, id: "ana", slug: "ana", name: "Ana Ceramics", catalog: [], starter_questions: [] } as never, ana as never, "Where are you based?");
+    assert.equal(a.unknown, true);
+    assert.doesNotMatch(a.content, /Ojai/);
+    assert.ok(!sent.some((b) => b.includes("Ojai")), "stockist page was sent");
+  } finally {
+    setProviderFetch(null);
+    delete process.env.TOKENROUTER_API_KEY;
+  }
+});

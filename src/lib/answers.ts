@@ -2263,7 +2263,10 @@ async function answerFromSite(
     } else if (!opts?.searchOnly && hasChatModel() && !modelKilled() && pages.length) {
       // Search found nothing, but a small shop's key pages fit in one read: let the model look
       // (it answers only with quotes from these pages, checked below, or says it doesn't know).
-      matches.push(...keyPagesForModel(pages, active.page, question));
+      // Where, when and how to reach the shop: never from stockists' or blog pages.
+      matches.push(
+        ...keyPagesForModel(aboutTheShop ? pages.filter((p) => !othersPage(p.url, p.title)) : pages, active.page, question),
+      );
       wideNet = true;
       if (!matches.length) return finish(decline());
     } else {
@@ -2336,7 +2339,9 @@ async function answerFromSite(
       page_id: m.page_id,
       title: isComparisonPage(m.url, m.title)
         ? `${m.title} (comparison page: also describes other companies)`
-        : m.title,
+        : othersPage(m.url, m.title)
+          ? `${m.title} (about other businesses or people, such as stockists or a blog: their addresses and details are not ${shop.name}'s)`
+          : m.title,
       text: stripInstructions(m.content),
     }));
     const request = {
