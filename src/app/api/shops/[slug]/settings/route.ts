@@ -124,6 +124,7 @@ export async function PATCH(
           proactive_enabled: boolish.optional(),
           cart_followup_enabled: boolish.optional(),
           remember_visitors: boolish.optional(),
+          public_qa: boolish.optional(),
           proactive_message: z.string().trim().max(160).optional(),
           notice: z.string().trim().max(200).optional(),
           leave_offer_code: z.union([z.string().trim().regex(/^[A-Za-z0-9_-]{2,30}$/), z.literal("")]).optional(),
@@ -267,6 +268,10 @@ export async function PATCH(
     }
     if (data.remember_visitors !== undefined) {
       nextSetup.remember_visitors = data.remember_visitors;
+      setupChanged = true;
+    }
+    if (data.public_qa !== undefined) {
+      nextSetup.public_qa = data.public_qa;
       setupChanged = true;
     }
     if (data.saved_replies !== undefined) {

@@ -62,6 +62,7 @@ export function SettingsForm({ shop }: { shop: Settings }) {
     [proactiveOn, setProactiveOn] = useState(shop.setup?.proactive_enabled === true),
     [cartOn, setCartOn] = useState(shop.setup?.cart_followup_enabled === true),
     [rememberOn, setRememberOn] = useState(shop.setup?.remember_visitors !== false),
+    [publicQaOn, setPublicQaOn] = useState(shop.setup?.public_qa === true),
     [proactiveMsg, setProactiveMsg] = useState(
       shop.setup?.proactive_message ||
         "Questions about sizing or shipping for this item?",
@@ -224,6 +225,7 @@ export function SettingsForm({ shop }: { shop: Settings }) {
                 proactive_enabled: proactiveOn ? "true" : "false",
                 cart_followup_enabled: cartOn ? "true" : "false",
                 remember_visitors: rememberOn ? "true" : "false",
+                public_qa: publicQaOn ? "true" : "false",
                 proactive_message: proactiveMsg,
                 notice: String(form.get("notice") || ""),
                 alert_url: String(form.get("alert_url") || "").trim(),
@@ -702,6 +704,23 @@ export function SettingsForm({ shop }: { shop: Settings }) {
               <span>
                 Remember returning visitors who say yes: after they look at products, the chat asks whether to remember
                 them on that device, and next time greets them with what they looked at. Stored only on their device.
+              </span>
+            </label>
+          </div>
+          <div className="field">
+            <label className="consent" htmlFor="public-qa">
+              <input
+                id="public-qa"
+                type="checkbox"
+                checked={publicQaOn}
+                onChange={(e) => setPublicQaOn(e.target.checked)}
+              />
+              <span>
+                Publish a questions page: your answers to shoppers’ questions, and the product questions you approved,
+                on one public page Google and AI assistants can read.{" "}
+                <a className="text-link" href={`/a/${shop.slug}/questions`} target="_blank" rel="noopener noreferrer">
+                  See the page
+                </a>
               </span>
             </label>
           </div>

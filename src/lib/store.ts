@@ -181,6 +181,22 @@ export async function pageTextsMentioning(shopId: string, word: string, limit = 
   );
 }
 
+/** The owner's own answers (knowledge pages), not the crawled site. */
+export async function getOwnerAnswerPages(shopId: string): Promise<SourcePage[]> {
+  if (shopId === demoShop.id) return demoPages.filter((p) => p.url.startsWith("welcly://knowledge/"));
+  if (hasDatabase) {
+    const { data, error } = await adminDb()
+      .from("pages")
+      .select("id,shop_id,url,title,text,fetched_at")
+      .eq("shop_id", shopId)
+      .like("url", "welcly://knowledge/%")
+      .limit(200);
+    if (error) return [];
+    return (data as SourcePage[]) || [];
+  }
+  return local((s) => s.pages.filter((x) => x.shop_id === shopId && x.url.startsWith("welcly://knowledge/")));
+}
+
 export class ChatbotLimitError extends Error {}
 
 /**
