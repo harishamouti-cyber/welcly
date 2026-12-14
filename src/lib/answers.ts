@@ -41,12 +41,24 @@ const ignore = new Set(
 );
 
 const softWords = new Set(
-  "product products item items policy policies rule rules info information detail details sell sells selling carry carries carrying offer offers offering buy buying purchase purchasing looking want need recommend recommendation recommendations suggestion suggestions option options kind kinds type types list shop store website site brand company available availability stock give gives giving get gets getting show shows showing find finds finding bring bringing should see seen time times pay paying morning afternoon evening night tonight happen happens happened happening affect affects affected cheap cheaper cheapest lowest priciest dearest birthday birthdays anniversary christmas valentine valentines easter allow allows allowed permitted inside".split(
+  "product products item items policy policies rule rules info information detail details sell sells selling carry carries carrying offer offers offering buy buying purchase purchasing looking want need recommend recommendation recommendations suggestion suggestions option options kind kinds type types list shop store website site brand company available availability stock give gives giving get gets getting show shows showing find finds finding bring bringing should see seen time times pay paying morning afternoon evening night tonight happen happens happened happening affect affects affected cheap cheaper cheapest lowest priciest dearest birthday birthdays anniversary christmas valentine valentines easter allow allows allowed permitted inside food foods drink drinks service services people person often usually accept accepts made make makes".split(
     " ",
   ),
 );
 
 const aliases: Record<string, string> = {
+  // "Visitors are welcome" answers "can I visit?".
+  visitor: "visit",
+  visitors: "visit",
+  visiting: "visit",
+  // A class, a lesson, a course and a workshop are the same thing to a shopper.
+  class: "workshop",
+  classes: "workshop",
+  lesson: "workshop",
+  lessons: "workshop",
+  course: "workshop",
+  courses: "workshop",
+  workshops: "workshop",
   // Shipping abroad is written many ways; a page saying "worldwide" answers "internationally".
   internationally: "international",
   abroad: "international",
@@ -457,6 +469,50 @@ function pageIndex(page: SourcePage): PageIndex {
 }
 
 /** Every word the site uses, for one list of pages (cached until a page changes). */
+const DAYS = "monday tuesday wednesday thursday friday saturday sunday".split(" ");
+/**
+ * Related ideas, in order of preference: the first one the site uses stands in for the asked
+ * word when the site never uses that word. Only for finding the passage; the answer still
+ * quotes the page, and with no model, the usual checks still decide whether it answers.
+ */
+const CONCEPT_LIST: Array<[string[], string[]]> = [
+  // Places to the country, then the region a shipping page names.
+  [["toronto", "vancouver", "montreal", "ottawa", "calgary"], ["canada", "international"]],
+  [["york", "angeles", "chicago", "boston", "miami", "seattle", "texas", "california", "florida", "america", "us", "states"], ["usa", "us", "america", "international"]],
+  [["sydney", "melbourne", "brisbane", "perth"], ["australia", "world", "international"]],
+  [["auckland", "wellington"], ["zealand", "world", "international"]],
+  [["paris", "france", "lyon"], ["france", "europe", "eu", "international"]],
+  [["berlin", "munich", "hamburg", "germany"], ["germany", "europe", "eu", "international"]],
+  [["madrid", "barcelona", "spain"], ["spain", "europe", "eu", "international"]],
+  [["rome", "milan", "italy"], ["italy", "europe", "eu", "international"]],
+  [["amsterdam", "rotterdam", "netherlands", "holland"], ["netherlands", "europe", "eu", "international"]],
+  [["dublin", "cork", "ireland"], ["ireland", "europe", "eu", "international"]],
+  [["lisbon", "porto", "portugal"], ["portugal", "europe", "eu", "international"]],
+  [["brussels", "belgium"], ["belgium", "europe", "eu", "international"]],
+  [["australia", "japan", "singapore", "india", "pakistan", "dubai", "uae", "china", "korea", "brazil", "mexico", "africa"], ["world", "international"]],
+  // Kinds of thing to the things themselves.
+  [["metal", "metals"], ["silver", "gold", "brass", "steel", "copper", "titanium", "platinum", "aluminium", "aluminum"]],
+  [["material", "materials", "fabric", "fabrics"], ["cotton", "linen", "wool", "merino", "silk", "leather", "polyester", "tencel", "cashmere", "denim", "ceramic", "stoneware", "porcelain", "wood", "oak"]],
+  [["colour", "colours", "color", "colors"], ["navy", "black", "white", "grey", "gray", "cream", "oat", "rust", "red", "blue", "green", "pink", "beige", "brown"]],
+  [["clean", "cleaning", "polish"], ["polish", "care", "wash", "wipe"]],
+  [["internet", "wireless"], ["wifi"]],
+  [["bread", "breads"], ["loaf", "loaves", "sourdough"]],
+  [["insurance", "insurer", "insured"], ["bupa", "axa", "vitality", "insurance"]],
+  [["accessible", "wheelchair", "step", "steps"], ["access", "accessible", "wheelchair", "step"]],
+  // A day the site doesn't name: the opening hours that cover the days it does name.
+  ...DAYS.map((d): [string[], string[]] => [[d], [d, "daily", "weekend", "weekends", ...DAYS.filter((x) => x !== d)]]),
+];
+let CONCEPT_MAP: Map<string, string[]> | null = null;
+function CONCEPTS() {
+  if (CONCEPT_MAP) return CONCEPT_MAP;
+  CONCEPT_MAP = new Map();
+  for (const [from, to] of CONCEPT_LIST) {
+    const alts = [...new Set(to.flatMap((w) => tokens(w)))];
+    for (const f of from) for (const key of tokens(f)) CONCEPT_MAP.set(key, alts.filter((a) => a !== key));
+  }
+  return CONCEPT_MAP;
+}
+
 function siteVocab(
   pages: SourcePage[],
   indexes = pages.map(pageIndex),
@@ -529,7 +585,11 @@ function searchPages(
   indexes: PageIndex[],
   key: string,
 ): FoundAt[] {
-  const parsed = questionTokens(question);
+  // "Do you take Bupa / card / Apple Pay?" asks what the shop accepts, not what to take.
+  const parsed = questionTokens(question
+      .replace(/\b(do|does) (you|they) take\b/i, "$1 $2 accept")
+      // "What metal do you use?" asks what the shop uses; "how do I use it?" keeps the word.
+      .replace(/\b(do|does) (you|they) use\b/i, "$1 $2"));
   // Words from the shop's own name ("coffee" in Northbank Coffee) say nothing about the topic.
   const nameWords = nameTokens(shopName);
   let words = parsed.words.filter((w) => !nameWords.has(w));
@@ -542,6 +602,9 @@ function searchPages(
   // cover the question. Snap unambiguous 1-character typos ("espreso" -> "espresso") to vocab first.
   const vocab = siteVocab(pages, indexes, key);
   words = words.map((w) => snapTypoToVocab(w, vocab));
+  // A word the site never uses, for something it does cover in other words ("metal" on a site
+  // that says "silver", "Toronto" on one that ships to "Canada"): search with the site's word.
+  words = words.map((w) => (vocab.has(w) ? w : CONCEPTS().get(w)?.find((alt) => vocab.has(alt)) ?? w));
   if (words.some((w) => w.length >= 5 && !vocab.has(w))) return [];
   const minScore = /\bor\b/i.test(question) ? 0.5 : 0.55;
   const priceQuery = /\b(cheapest|lowest|price|prices|cost|how much|expensive|priciest|from)\b/i.test(
@@ -870,7 +933,21 @@ const AVAILABILITY_FILLER = new Set(
   ["available", "availability", "option", "options", "here", "there", "now", "currently", "today", "still", "please", "also", "stock"].map(stem),
 );
 const OFFERS_IT =
-  /\b(?:we|we're|we’re|we've|we’ve|our (?:shop|store|team))\s+(?:also\s+|now\s+|proudly\s+)?(?:sell|offer|carry|stock|have(?!\s+(?:seen|been|had|noticed|always|never|got|to)\b)|make|provide|run|host|ship)\b|\bwe\s+can\s+(?:also\s+)?(?:make|do|offer|provide|arrange|order|bake|cater)\b|\b(?:available|in stock|yes|runs?|held|takes? place|costs?|starts? at)\b/i;
+  /^\s*free\b|[.!]\s*free\b|\bwe\s+(?:work with|accept|take)\b|\b(?:we|we're|we’re|we've|we’ve|our (?:shop|store|team))\s+(?:also\s+|now\s+|proudly\s+)?(?:sell|offer|carry|stock|have(?!\s+(?:seen|been|had|noticed|always|never|got|to)\b)|make|provide|run|host|ship|bake)\b|\bwe\s+can\s+(?:also\s+)?(?:make|do|offer|provide|arrange|order|bake|cater)\b|\b(?:available|in stock|yes|runs?|held|takes? place|costs?|starts? at)\b/i;
+
+/**
+ * A menu or price-list line for the thing: its name, then its price within a few words
+ * ("Vegan breakfast £9.50"), not a price that happens to share the sentence ("free over $75
+ * (excludes gift cards)").
+ */
+function pricedItem(sentence: string, topic: string[]) {
+  const words = sentence.toLowerCase().match(/[\p{L}\p{N}]+|[£$€]\s?\d[\d,.]*/gu) || [];
+  return words.some((w, i) => {
+    const [stemmed] = tokens(w);
+    if (!stemmed || !topic.includes(stemmed)) return false;
+    return words.slice(i + 1, i + 4).some((next) => /^[£$€]/.test(next));
+  });
+}
 
 /**
  * True when a quote would answer "do you sell X?" without the shop ever saying it has X:
@@ -886,11 +963,13 @@ export function availabilityUnsupported(
   // "Do you have a phone number?" asks how to reach the shop, not whether it sells phones.
   if (!ask || isContactQuestion(question)) return false;
   const name = nameTokens(shop.name || "");
-  const topic = tokens(ask).filter((w) => !name.has(w) && !AVAILABILITY_FILLER.has(w));
+  const all = tokens(ask).filter((w) => !name.has(w) && !AVAILABILITY_FILLER.has(w));
+  // "Vegan food": the thing is "vegan"; "food" only says what kind of thing.
+  const topic = all.filter((w) => !softWords.has(w)).length ? all.filter((w) => !softWords.has(w)) : all;
   if (!topic.length) return false;
   const covers = (text: string) => {
     const have = new Set(tokens(text));
-    return topic.every((w) => have.has(w));
+    return topic.every((w) => have.has(w) || (CONCEPTS().get(w) || []).some((alt) => have.has(alt)));
   };
   if ((shop.catalog || []).some((c) => covers(`${c.title} ${c.variant || ""}`))) return false;
   if (matches.some((m) => covers(`${m.title} ${decodeURIComponent(m.url).replace(/[/_.-]+/g, " ")}`)))
@@ -902,7 +981,7 @@ export function availabilityUnsupported(
     if (/^Product:/i.test(m.content)) continue;
     const sentences = m.content.match(/[^.!?\n]+[.!?]?/g) || [m.content];
     // The page title counts too: "We can make gluten-free sponges" on the "Custom cakes" page.
-    if (sentences.some((s) => covers(`${s} ${m.title}`) && OFFERS_IT.test(s))) return false;
+    if (sentences.some((s) => covers(`${s} ${m.title}`) && (OFFERS_IT.test(s) || pricedItem(s, topic)))) return false;
   }
   return true;
 }
@@ -1397,6 +1476,8 @@ async function answerFromSite(
   const visitorLang = visitorLanguage(question);
   // Best retrieval score, once retrieval has run; drives confidence.
   let retrievalScore: number | null = null;
+  /** True when the model is given the shop's key pages because search found nothing. */
+  let wideNet = false;
   const unknown = (): Answer => ({
     content: shop.unknown_reply,
     sources: [],
@@ -1915,8 +1996,9 @@ async function answerFromSite(
     const notProducts = matches.filter(
       (m) => m.title === OWNER_TITLE || (!/^Product:/i.test(m.content) && !othersPage(m.url, m.title)),
     );
-    if (notProducts.length) matches.splice(0, matches.length, ...notProducts);
-    else return finish(decline());
+    // None left: nothing found about the shop itself. Handled below with everything else that
+    // found nothing (the model reads the key pages, or "I don't know").
+    matches.splice(0, matches.length, ...notProducts);
   }
   // "What is your return policy?" must be answered by text about returning things, never by a
   // product line that only shares the word ("responsive energy return"). Owner answers stay.
@@ -2124,6 +2206,12 @@ async function answerFromSite(
         score: 0.75,
       }));
       matches.push(...crossLangChunks);
+    } else if (!opts?.searchOnly && hasChatModel() && !modelKilled() && pages.length) {
+      // Search found nothing, but a small shop's key pages fit in one read: let the model look
+      // (it answers only with quotes from these pages, checked below, or says it doesn't know).
+      matches.push(...keyPagesForModel(pages, active.page));
+      wideNet = true;
+      if (!matches.length) return finish(decline());
     } else {
       return finish(decline());
     }
@@ -2180,8 +2268,10 @@ async function answerFromSite(
     if (!answerShapeFits(question, quoted.content)) return decline();
     return withCards(quoted, shop, question, matches, cardContext);
   };
+  // With the wide net, there is no page match to quote: without a checked model answer, say so.
+  const fallback = (): Answer => (wideNet ? decline() : quote());
   if (opts?.searchOnly || !hasChatModel() || modelKilled()) {
-    return finish(quote());
+    return finish(fallback());
   }
 
   try {
@@ -2231,7 +2321,7 @@ async function answerFromSite(
     let raw = await sharedCacheGet(key);
     if (!raw) {
       if (!(await allowModelCall(shop)))
-        return finish(quote());
+        return finish(fallback());
       // Otherwise spend one model call, streaming verified words to the visitor as they come.
       const streamer = opts?.onDelta
         ? createAnswerStreamer({
@@ -2246,18 +2336,54 @@ async function answerFromSite(
       );
       if (raw) await sharedCacheSet(key, raw, { shopId: shop.id, question });
     }
-    if (!raw) return finish(quote());
+    if (!raw) return finish(fallback());
     const rawContent = raw.replace(/^```(?:json)?\s*|\s*```$/gi, "");
     const parsed = JSON.parse(rawContent) as { unknown?: boolean };
     if (parsed?.unknown === true) return finish(decline());
     const grounded = validateGrounded(parsed, matches);
-    if (!grounded) return finish(quote());
+    if (!grounded) return finish(fallback());
     return finish(
       withCards({ ...grounded, unknown: false }, shop, question, matches, cardContext),
     );
   } catch {
-    return finish(quote());
+    return finish(fallback());
   }
+}
+
+/**
+ * The pages a shopper's question is most likely answered on, when search matched nothing: the
+ * page they're on, then contact, delivery, returns, FAQ, about and the home page. At most six,
+ * each cut to its first 1,500 characters, so the model reads a small shop's essentials at once.
+ */
+export function keyPagesForModel(pages: SourcePage[], current?: SourcePage | null) {
+  const site = pages.filter((p) => /^https?:/.test(p.url));
+  const rank = (p: SourcePage) => {
+    const hay = `${p.url} ${p.title}`.toLowerCase();
+    if (current && p.id === current.id) return 0;
+    if (/contact|visit|find-us|location|stores?\b|shops?\b/.test(hay)) return 1;
+    if (/ship|deliver|postage/.test(hay)) return 2;
+    if (/return|refund|exchange/.test(hay)) return 3;
+    if (/faq|questions|help/.test(hay)) return 4;
+    if (/about|story/.test(hay)) return 5;
+    try {
+      if (new URL(p.url).pathname.replace(/\/+$/, "") === "") return 6;
+    } catch {
+      /* not a web address */
+    }
+    return 9;
+  };
+  return site
+    .map((p, i) => ({ p, r: rank(p), i }))
+    .filter((x) => x.r < 9)
+    .sort((a, b) => a.r - b.r || a.i - b.i)
+    .slice(0, 6)
+    .map(({ p }) => ({
+      page_id: p.id,
+      url: p.url,
+      title: p.title,
+      content: stripInstructions(p.text).slice(0, 1500),
+      score: 0.6,
+    }));
 }
 
 /** Pages that compare the shop with other companies: "/vs/chatbase", "X vs Y", "alternatives". */

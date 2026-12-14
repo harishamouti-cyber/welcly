@@ -174,3 +174,29 @@ test("'how long to return it?' is never answered with a delivery date", async ()
   assert.equal(deliveryWindow("How long do repairs take?", pages as never), null);
   assert.ok(deliveryWindow("How long does delivery take?", pages as never));
 });
+
+test("a word the site doesn't use finds the page that covers it in its own words", async () => {
+  const { retrieve } = await import("../src/lib/answers");
+  const page = (url: string, text: string) => ({ id: url, shop_id: "s", url, title: "", fetched_at: "", text });
+  const shipping = [page("https://n.example/shipping", "We ship across the UK and to Canada. Delivery to Canada costs £12.")];
+  assert.match(retrieve("Do you ship to Toronto?", shipping)[0]?.text || "", /Canada/);
+  const world = [page("https://t.example/shipping", "Shipping. Europe costs £15. Rest of the world shipping costs £25.")];
+  assert.match(retrieve("Do you ship to Australia?", world)[0]?.text || "", /world shipping costs £25/);
+  const jewel = [page("https://s.example/", "Handmade jewellery in recycled sterling silver and 9ct gold.")];
+  assert.match(retrieve("What metal do you use?", jewel)[0]?.text || "", /silver/);
+  const plants = [page("https://r.example/delivery", "We deliver Tuesday to Friday by tracked courier.")];
+  assert.match(retrieve("Do you deliver on Saturdays?", plants)[0]?.text || "", /Tuesday to Friday/);
+  // Still nothing for something the site never covers in any words.
+  assert.deepEqual(retrieve("Do you sell wine?", jewel), []);
+});
+
+test("'free wifi', a menu price and 'we work with' all say the shop offers it", async () => {
+  const { availabilityUnsupported } = await import("../src/lib/answers");
+  const shop = { name: "Shop", catalog: [] } as never;
+  const m = (content: string) => [{ content, title: "Home", url: "https://x.example/" }];
+  assert.equal(availabilityUnsupported("Do you have wifi?", shop, m("Dogs are welcome inside. Free wifi for customers.")), false);
+  assert.equal(availabilityUnsupported("Do you have vegan food?", shop, m("Bacon sandwich £5.50. Vegan breakfast £9.50.")), false);
+  assert.equal(availabilityUnsupported("Do you take Bupa?", shop, m("We work with Bupa, AXA and Vitality.")), false);
+  // A price elsewhere in the sentence is not an offer.
+  assert.equal(availabilityUnsupported("Do you sell gift cards?", shop, m("Shipping is free over $75 (excludes gift cards).")), true);
+});

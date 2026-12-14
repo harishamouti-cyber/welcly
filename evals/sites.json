@@ -115,9 +115,7 @@
      "q": "How much would it cost to send two bags of beans to Toronto?",
      "expect": [
       "£12"
-     ],
-     "gap": "a city isn't matched to its country (Toronto → Canada); seen live 2026-12-14",
-     "gap_verdict": "missed"
+     ]
     }
    ]
   },

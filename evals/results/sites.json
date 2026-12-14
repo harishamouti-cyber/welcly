@@ -1,15 +1,15 @@
 {
   "summary": {
-    "ran_at": "2026-12-14T07:49:38.223Z",
+    "ran_at": "2026-12-14T09:39:26.644Z",
     "mode": "page-text fallback (no model)",
     "total": 61,
-    "right": 43,
-    "honest": 17,
-    "missed": 1,
+    "right": 45,
+    "honest": 16,
+    "missed": 0,
     "wrong": 0,
     "made_up": 0,
-    "accuracy": "98.4%",
-    "known_gaps": 1,
+    "accuracy": "100.0%",
+    "known_gaps": 0,
     "made_up_rate": "0.0%"
   },
   "rows": [
@@ -106,10 +106,8 @@
     {
       "site": "Northbank Coffee",
       "q": "How much would it cost to send two bags of beans to Toronto?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "a city isn't matched to its country (Toronto → Canada); seen live 2026-12-14",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Delivery to Canada costs £12 and takes 7 to 10 working days. Unopened bags can be returned within 30 days of delivery."
     },
     {
       "site": "Riverside Dental",
@@ -121,13 +119,13 @@
       "site": "Riverside Dental",
       "q": "How much is a check-up?",
       "verdict": "right",
-      "answer": "A private check-up costs £55. A hygienist appointment costs £70."
+      "answer": "A private check-up costs £55."
     },
     {
       "site": "Riverside Dental",
       "q": "What does teeth whitening cost?",
       "verdict": "right",
-      "answer": "A hygienist appointment costs £70. Teeth whitening costs £350 for a home kit. We accept card payments and do not take cheques."
+      "answer": "Teeth whitening costs £350 for a home kit."
     },
     {
       "site": "Riverside Dental",
@@ -186,8 +184,8 @@
     {
       "site": "Riverside Dental",
       "q": "Are you open on Sunday?",
-      "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "verdict": "right",
+      "answer": "Riverside Dental is a family dental practice in Bristol. We are open Monday to Friday, 8:30am to 6pm, and Saturday 9am to 1pm. We welcome new NHS and private pa"
     },
     {
       "site": "Riverside Dental",
@@ -205,7 +203,7 @@
       "site": "Stillwater Yoga",
       "q": "How much is a drop-in class?",
       "verdict": "right",
-      "answer": "A drop-in class costs £14. A 10-class pass costs £120 and is valid for 6 months."
+      "answer": "A drop-in class costs £14."
     },
     {
       "site": "Stillwater Yoga",
@@ -259,7 +257,7 @@
       "site": "Stillwater Yoga",
       "q": "How much is unlimited?",
       "verdict": "right",
-      "answer": "A 10-class pass costs £120 and is valid for 6 months. Unlimited monthly membership costs £95. Students get 20% off with a valid student card."
+      "answer": "Unlimited monthly membership costs £95."
     },
     {
       "site": "Stillwater Yoga",
