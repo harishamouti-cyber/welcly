@@ -690,6 +690,21 @@ const RETURN_QUESTION = /\b(return|returns|returning|refunds?|exchanges?)\b/i;
 const RETURN_SENSE =
   /\b(refunds?|exchanges?|days|policy|within|send (?:it|them|items?|back)|returns? (?:are|is|can|must|will|may|window|period|label|policy|portal|address|form|request)|return (?:your|an?|the|it|them|items?|unworn|unused|within|for|any))\b/i;
 
+/**
+ * The product page's own lines after its "Product: …" line (size, fit, materials, care), so a
+ * question about the product isn't answered with its price alone.
+ */
+function withProductDetail(sentence: string, content: string) {
+  const rest = content
+    .split(/\n+/)
+    .map((l) => l.trim())
+    .filter((l) => l && !/^Product:/i.test(l))
+    .join(" ");
+  if (!rest) return sentence;
+  const out = `${sentence} ${rest}`;
+  return out.length <= 420 ? out : `${out.slice(0, 420).replace(/\s+\S*$/, "")}…`;
+}
+
 /** A raw catalog line ("Product: X, options …, price $9") never reaches the visitor as is. */
 function readableProductLine(answer: Answer, catalog: CatalogItem[], matches: { content: string }[]): Answer {
   if (!/^Product:/i.test(answer.content)) return answer;
@@ -701,7 +716,7 @@ function readableProductLine(answer: Answer, catalog: CatalogItem[], matches: { 
     : price
       ? `${title} is ${price}.`
       : `${title} is on the shop’s pages.`;
-  return { ...answer, content };
+  return { ...answer, content: withProductDetail(content, answer.content) };
 }
 
 function withCards(
@@ -801,7 +816,7 @@ function withCards(
   if (/^Product:/i.test(content) && cards.length) {
     content =
       cards.length === 1
-        ? productSentence(cards[0], matches)
+        ? withProductDetail(productSentence(cards[0], matches), content)
         : `We have a few great options for you: ${cards
             .map((c) => (c.price ? `${c.title} (${c.price})` : c.title))
             .join(", ")}. Are you looking for a specific size, color, or budget?`;
@@ -940,13 +955,15 @@ export function composeFallback(
   // Retrieved passages overlap (sliding windows of sentences), so the same sentence can arrive
   // twice. Say each sentence once.
   const said = new Set<string>();
-  // "£11.50" and "3.5 days" are not sentence ends: hide the decimal point while splitting.
+  // "£11.50", "3.5 days", "hello@shop.com" and "www.shop.com" are not sentence ends: a dot
+  // with no space after it is hidden while splitting.
   // A line with no full stop ("Guaranteed Next Day Delivery – £11.50") is its own sentence,
   // not the start of the next one.
   const joined = lines
     .map((l) => (/[.!?:;,]$/.test(l) ? l : `${l}${LABEL_END}.`))
     .join(" ")
-    .replace(/(\d)\.(\d)/g, "$1\u2024$2");
+    .replace(/(\d)\.(\d)/g, "$1\u2024$2")
+    .replace(/\.(?=[A-Za-z0-9])/g, "\u2024");
   const sentences = (joined.match(/[^.!?]+[.!?]+/g) || [joined])
     .map((x) => x.replace(/\u2024/g, "."))
     .filter((sentence) => {

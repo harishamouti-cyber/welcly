@@ -1,0 +1,963 @@
+{
+  "summary": {
+    "ran_at": "2026-12-14T07:49:39.517Z",
+    "mode": "page-text fallback (no model)",
+    "total": 145,
+    "right": 81,
+    "honest": 26,
+    "missed": 28,
+    "wrong": 10,
+    "made_up": 0,
+    "accuracy": "73.8%",
+    "known_gaps": 38,
+    "made_up_rate": "0.0%"
+  },
+  "rows": [
+    {
+      "site": "Lili Studio",
+      "q": "Do you sell aprons?",
+      "verdict": "right",
+      "answer": "Yes, we have the Linen Apron for £38."
+    },
+    {
+      "site": "Lili Studio",
+      "q": "Do you have anchor mugs?",
+      "verdict": "right",
+      "answer": "Yes, we have the Anchor Mug for £12."
+    },
+    {
+      "site": "Lili Studio",
+      "q": "How much is the linen apron?",
+      "verdict": "right",
+      "answer": "Linen Apron is £38."
+    },
+    {
+      "site": "Lili Studio",
+      "q": "Where are you based?",
+      "verdict": "right",
+      "answer": "Our studio is at 14 King Street, Margate CT9 1DA. Visitors are welcome on Saturdays from 10am to 4pm."
+    },
+    {
+      "site": "Lili Studio",
+      "q": "Where is your studio?",
+      "verdict": "right",
+      "answer": "Lili Studio makes hand-printed tea towels, aprons and prints in our seaside studio. Everything is printed by hand in small batches. Our studio is at 14 King Str"
+    },
+    {
+      "site": "Lili Studio",
+      "q": "Can I visit the studio?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Lili Studio",
+      "q": "What's your email address?",
+      "verdict": "right",
+      "answer": "Email us at hello@lilistudio.example or call 01843 220145. Our studio is at 14 King Street, Margate CT9 1DA. Visitors are welcome on Saturdays from 10am to 4pm."
+    },
+    {
+      "site": "Lili Studio",
+      "q": "What's your phone number?",
+      "verdict": "right",
+      "answer": "Email us at hello@lilistudio.example or call 01843 220145."
+    },
+    {
+      "site": "Lili Studio",
+      "q": "Will it arrive in time for Christmas?",
+      "verdict": "right",
+      "answer": "The shop’s page says: “Christmas: order by 18th December for UK delivery in time for Christmas.”"
+    },
+    {
+      "site": "Lili Studio",
+      "q": "What's the last order date for Christmas?",
+      "verdict": "right",
+      "answer": "The shop’s page says: “Christmas: order by 18th December for UK delivery in time for Christmas.”"
+    },
+    {
+      "site": "Lili Studio",
+      "q": "Is the apron machine washable?",
+      "verdict": "right",
+      "answer": "Fits true to size, with an adjustable neck strap. Machine wash at 30 degrees."
+    },
+    {
+      "site": "Lili Studio",
+      "q": "What is it made of?",
+      "verdict": "right",
+      "answer": "Linen Apron. Made from 100% European linen with two front pockets. Fits true to size, with an adjustable neck strap."
+    },
+    {
+      "site": "Lili Studio",
+      "q": "Is the mug dishwasher safe?",
+      "verdict": "right",
+      "answer": "Holds 350ml. Dishwasher safe."
+    },
+    {
+      "site": "Lili Studio",
+      "q": "How big is the tote bag?",
+      "verdict": "wrong",
+      "answer": "Canvas Tote Bag is £20.",
+      "gap": "no-model path wrong on 2026-12-14; fix and remove",
+      "gapVerdict": "wrong"
+    },
+    {
+      "site": "Lili Studio",
+      "q": "Is the print framed?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Lili Studio",
+      "q": "Do you ship to the EU?",
+      "verdict": "right",
+      "answer": "We ship to the UK and the EU. UK delivery costs £4 and is free on orders over £50. EU delivery costs £12. Christmas: order by 18th December for UK delivery in t"
+    },
+    {
+      "site": "Lili Studio",
+      "q": "How much is EU delivery?",
+      "verdict": "right",
+      "answer": "UK delivery costs £4 and is free on orders over £50. EU delivery costs £12. We ship to the UK and the EU. Christmas: order by 18th December for UK delivery in t"
+    },
+    {
+      "site": "Lili Studio",
+      "q": "Can I return a print?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Lili Studio",
+      "q": "Do you do gift wrap?",
+      "verdict": "right",
+      "answer": "Unused items can be returned within 14 days. Gift wrap costs £3 and you can add a handwritten note at checkout."
+    },
+    {
+      "site": "Lili Studio",
+      "q": "Do you sell candles?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Lili Studio",
+      "q": "Do you ship to Australia?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Lili Studio",
+      "q": "Do you have a discount code?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Bake Co",
+      "q": "Is the Islington shop open on Sunday?",
+      "verdict": "wrong",
+      "answer": "Open Monday to Saturday 8am to 6pm, Sunday 10am to 4pm. Islington: 40 Upper Street, London N1 0PN. Brighton: 3 Bond Street, Brighton BN1 1RD. Open Tuesday to Su",
+      "gap": "branches, fixed by #104",
+      "gapVerdict": "wrong"
+    },
+    {
+      "site": "Bake Co",
+      "q": "Are you open on Monday in Brighton?",
+      "verdict": "wrong",
+      "answer": "Brighton: 3 Bond Street, Brighton BN1 1RD. Open Tuesday to Sunday 10am to 5pm, closed Mondays. Soho: 12 Greek Street, London W1D 4DH. Open Monday to Saturday 8a",
+      "gap": "branches, fixed by #104",
+      "gapVerdict": "wrong"
+    },
+    {
+      "site": "Bake Co",
+      "q": "Where are your shops?",
+      "verdict": "wrong",
+      "answer": "Our shops. Soho: 12 Greek Street, London W1D 4DH. Custom celebration cakes need 7 days' notice. Order in any of our shops or by email at cakes@bakeco.example. A",
+      "gap": "branches, fixed by #104",
+      "gapVerdict": "wrong"
+    },
+    {
+      "site": "Bake Co",
+      "q": "Where is the Soho shop?",
+      "verdict": "right",
+      "answer": "Our shops. Soho: 12 Greek Street, London W1D 4DH. Open Monday to Saturday 8am to 6pm, Sunday 10am to 4pm."
+    },
+    {
+      "site": "Bake Co",
+      "q": "Do you have a shop in Brighton?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Bake Co",
+      "q": "Do you make gluten-free bread?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Bake Co",
+      "q": "Can I pay with cash?",
+      "verdict": "right",
+      "answer": "We bake a gluten-free loaf every Friday. We take card and Apple Pay, but not cash."
+    },
+    {
+      "site": "Bake Co",
+      "q": "How much notice do you need for a cake?",
+      "verdict": "right",
+      "answer": "Custom celebration cakes need 7 days' notice. Order in any of our shops or by email at cakes@bakeco.example."
+    },
+    {
+      "site": "Bake Co",
+      "q": "How many people does a 6-inch cake serve?",
+      "verdict": "right",
+      "answer": "Order in any of our shops or by email at cakes@bakeco.example. A 6-inch cake serves 10 to 12 people."
+    },
+    {
+      "site": "Bake Co",
+      "q": "How do I order a cake?",
+      "verdict": "right",
+      "answer": "Custom celebration cakes need 7 days' notice. Order in any of our shops or by email at cakes@bakeco.example. A 6-inch cake serves 10 to 12 people."
+    },
+    {
+      "site": "Bake Co",
+      "q": "Do you have parking?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Bake Co",
+      "q": "Do you deliver?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Bloom Salon",
+      "q": "How much is a men's cut?",
+      "verdict": "wrong",
+      "answer": "Women's cut and blow dry £45 (60 mins). Men's cut £25 (30 mins). Men's cut and beard trim £32 (45 mins). Full head colour from £70 (2 hours).",
+      "gap": "service prices, fixed by #105",
+      "gapVerdict": "wrong"
+    },
+    {
+      "site": "Bloom Salon",
+      "q": "How long does balayage take?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "service prices, fixed by #105",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Bloom Salon",
+      "q": "What does a kids haircut cost?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "service prices, fixed by #105",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Bloom Salon",
+      "q": "How much are gel nails?",
+      "verdict": "wrong",
+      "answer": "Balayage from £120 (3 hours). Gel nails £30 (45 mins). Children's cut (under 12) £15.",
+      "gap": "service prices, fixed by #105",
+      "gapVerdict": "wrong"
+    },
+    {
+      "site": "Bloom Salon",
+      "q": "What are your prices?",
+      "verdict": "wrong",
+      "answer": "Prices. Women's cut and blow dry £45 (60 mins). A patch test is needed 48 hours before any colour appointment. Please give 24 hours' notice to cancel, or a £10 ",
+      "gap": "service prices, fixed by #105",
+      "gapVerdict": "wrong"
+    },
+    {
+      "site": "Bloom Salon",
+      "q": "Do you need a patch test?",
+      "verdict": "right",
+      "answer": "A patch test is needed 48 hours before any colour appointment. Please give 24 hours' notice to cancel, or a £10 fee applies."
+    },
+    {
+      "site": "Bloom Salon",
+      "q": "Is there a cancellation fee?",
+      "verdict": "right",
+      "answer": "A patch test is needed 48 hours before any colour appointment. Please give 24 hours' notice to cancel, or a £10 fee applies."
+    },
+    {
+      "site": "Bloom Salon",
+      "q": "Are you open late?",
+      "verdict": "right",
+      "answer": "A friendly hair and nails salon in Leeds city centre, at 5 Albion Place, Leeds LS1 6JL. Open Tuesday to Saturday, 9am to 6pm, late until 8pm on Thursdays. Book "
+    },
+    {
+      "site": "Bloom Salon",
+      "q": "Are you open on Monday?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Bloom Salon",
+      "q": "How do I book?",
+      "verdict": "right",
+      "answer": "Open Tuesday to Saturday, 9am to 6pm, late until 8pm on Thursdays. Book online or call 0113 496 0000."
+    },
+    {
+      "site": "Bloom Salon",
+      "q": "Where are you?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Bloom Salon",
+      "q": "How much is eyebrow threading?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Bloom Salon",
+      "q": "Do you do perms?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "The Kettle",
+      "q": "How much is a flat white?",
+      "verdict": "right",
+      "answer": "Drinks. Flat white £3.40. Cappuccino £3.40."
+    },
+    {
+      "site": "The Kettle",
+      "q": "Do you charge extra for oat milk?",
+      "verdict": "right",
+      "answer": "Hot chocolate £3.60. Oat, soy and almond milk at no extra cost. Food."
+    },
+    {
+      "site": "The Kettle",
+      "q": "Do you have vegan food?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "The Kettle",
+      "q": "Are dogs allowed?",
+      "verdict": "right",
+      "answer": "Open every day 8am to 4pm, until 6pm on Fridays and Saturdays in summer. Dogs are welcome inside. Free wifi for customers."
+    },
+    {
+      "site": "The Kettle",
+      "q": "Do you have wifi?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "The Kettle",
+      "q": "What time do you close?",
+      "verdict": "right",
+      "answer": "A small café by the harbour in Whitby. Open every day 8am to 4pm, until 6pm on Fridays and Saturdays in summer. Dogs are welcome inside."
+    },
+    {
+      "site": "The Kettle",
+      "q": "How much is the soup?",
+      "verdict": "right",
+      "answer": "Vegan breakfast £9.50. Soup of the day with bread £6.50. Items marked (VG) are vegan and (GF) gluten-free."
+    },
+    {
+      "site": "The Kettle",
+      "q": "Do you take bookings?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "The Kettle",
+      "q": "Do you sell cakes?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Threadly",
+      "q": "Is delivery free?",
+      "verdict": "right",
+      "answer": "Free UK delivery on orders over £75, otherwise £4.50. We ship to the USA and Canada for £15, taking 5 to 8 working days."
+    },
+    {
+      "site": "Threadly",
+      "q": "Do you ship to the USA?",
+      "verdict": "right",
+      "answer": "Free UK delivery on orders over £75, otherwise £4.50. We ship to the USA and Canada for £15, taking 5 to 8 working days. Orders placed before 1pm ship the same "
+    },
+    {
+      "site": "Threadly",
+      "q": "How long does US shipping take?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Threadly",
+      "q": "Can I return sale items?",
+      "verdict": "right",
+      "answer": "Free returns within 30 days for UK orders. Sale items can be exchanged but not refunded."
+    },
+    {
+      "site": "Threadly",
+      "q": "How long do I have to return something?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Threadly",
+      "q": "How does the wrap dress fit?",
+      "verdict": "wrong",
+      "answer": "Size guide. UK 8: bust 82cm, waist 64cm. UK 10: bust 87cm, waist 69cm. UK 12: bust 92cm, waist 74cm. UK 14: bust 97cm, waist 79cm. Wrap Dress in navy or rust. 1",
+      "gap": "no-model path wrong on 2026-12-14; fix and remove",
+      "gapVerdict": "wrong"
+    },
+    {
+      "site": "Threadly",
+      "q": "What is the jumper made of?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Threadly",
+      "q": "How do I wash the jumper?",
+      "verdict": "right",
+      "answer": "Relaxed fit: size down for a closer fit. Hand wash only."
+    },
+    {
+      "site": "Threadly",
+      "q": "Does it run big?",
+      "verdict": "wrong",
+      "answer": "Merino Jumper is £95.",
+      "gap": "no-model path wrong on 2026-12-14; fix and remove",
+      "gapVerdict": "wrong"
+    },
+    {
+      "site": "Threadly",
+      "q": "What colours does the wrap dress come in?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Threadly",
+      "q": "How much is the wrap dress?",
+      "verdict": "right",
+      "answer": "Wrap Dress is £89."
+    },
+    {
+      "site": "Threadly",
+      "q": "Do you sell jumpers?",
+      "verdict": "right",
+      "answer": "Yes, we have the Merino Jumper for £95."
+    },
+    {
+      "site": "Threadly",
+      "q": "Do you sell shoes?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Threadly",
+      "q": "Do you have a shop in London?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Threadly",
+      "q": "Do you offer alterations?",
+      "verdict": "right",
+      "answer": "We offer alterations on any dress bought from us, from £15. We also offer a personal styling appointment in the Bristol shop for £30."
+    },
+    {
+      "site": "Threadly",
+      "q": "Do you offer a styling service?",
+      "verdict": "right",
+      "answer": "We offer alterations on any dress bought from us, from £15. We also offer a personal styling appointment in the Bristol shop for £30."
+    },
+    {
+      "site": "Roots & Leaves",
+      "q": "Do you deliver to Northern Ireland?",
+      "verdict": "right",
+      "answer": "Houseplants delivered across mainland UK, packed in recyclable boxes. We can't deliver to Northern Ireland, the Highlands or the islands."
+    },
+    {
+      "site": "Roots & Leaves",
+      "q": "How much is delivery?",
+      "verdict": "right",
+      "answer": "Delivery is £5.95, free over £40. We deliver Tuesday to Friday by tracked courier. If a plant arrives damaged, send us a photo within 48 hours and we'll replace"
+    },
+    {
+      "site": "Roots & Leaves",
+      "q": "What if my plant arrives damaged?",
+      "verdict": "right",
+      "answer": "We deliver Tuesday to Friday by tracked courier. If a plant arrives damaged, send us a photo within 48 hours and we'll replace it."
+    },
+    {
+      "site": "Roots & Leaves",
+      "q": "Is the monstera safe for cats?",
+      "verdict": "right",
+      "answer": "Monstera Deliciosa in a 17cm pot, about 60cm tall. Not pet-safe. Water when the top 2cm of soil is dry. Plants marked pet-safe are non-toxic to cats and dogs."
+    },
+    {
+      "site": "Roots & Leaves",
+      "q": "Is the calathea pet safe?",
+      "verdict": "right",
+      "answer": "Calathea Orbifolia in a 14cm pot. Pet-safe. Water when the top 2cm of soil is dry. Plants marked pet-safe are non-toxic to cats and dogs. Monstera Deliciosa in "
+    },
+    {
+      "site": "Roots & Leaves",
+      "q": "How tall is the monstera?",
+      "verdict": "right",
+      "answer": "Monstera Deliciosa in a 17cm pot, about 60cm tall. Not pet-safe."
+    },
+    {
+      "site": "Roots & Leaves",
+      "q": "How often should I water?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Roots & Leaves",
+      "q": "Do you deliver on Saturdays?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Roots & Leaves",
+      "q": "Do you sell pots?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Roots & Leaves",
+      "q": "Do you sell cacti?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Paws & Co",
+      "q": "Are you open on Sunday?",
+      "verdict": "right",
+      "answer": "An independent pet shop in Cardiff at 21 Wellfield Road, Cardiff CF24 3PB. Open Monday to Saturday 9am to 5:30pm, closed Sundays. Free click and collect: ready "
+    },
+    {
+      "site": "Paws & Co",
+      "q": "Do you do click and collect?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Paws & Co",
+      "q": "Is local delivery free?",
+      "verdict": "right",
+      "answer": "Local delivery within 5 miles of the shop is free on orders over £30. National delivery is £4.99."
+    },
+    {
+      "site": "Paws & Co",
+      "q": "How much is grooming for a large dog?",
+      "verdict": "right",
+      "answer": "Dog grooming by appointment. Small dogs from £35, medium dogs from £45, large dogs from £60. Call 029 2048 1122 to book."
+    },
+    {
+      "site": "Paws & Co",
+      "q": "How do I book grooming?",
+      "verdict": "right",
+      "answer": "Small dogs from £35, medium dogs from £45, large dogs from £60. Call 029 2048 1122 to book."
+    },
+    {
+      "site": "Paws & Co",
+      "q": "Where is the shop?",
+      "verdict": "right",
+      "answer": "An independent pet shop in Cardiff at 21 Wellfield Road, Cardiff CF24 3PB. Open Monday to Saturday 9am to 5:30pm, closed Sundays. Local delivery within 5 miles "
+    },
+    {
+      "site": "Paws & Co",
+      "q": "Do you sell fish?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Paws & Co",
+      "q": "Do you offer puppy training?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Silverleaf Jewellery",
+      "q": "What metal do you use?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Silverleaf Jewellery",
+      "q": "Can you engrave a ring?",
+      "verdict": "right",
+      "answer": "Rings and pendants can be engraved for £15, up to 20 characters. Engraved pieces take 5 working days and can't be returned."
+    },
+    {
+      "site": "Silverleaf Jewellery",
+      "q": "Can I return an engraved necklace?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Silverleaf Jewellery",
+      "q": "What ring sizes do you make?",
+      "verdict": "right",
+      "answer": "We make rings in UK sizes H to T. Not sure of your size? We'll post you a free ring sizer."
+    },
+    {
+      "site": "Silverleaf Jewellery",
+      "q": "How do I find my ring size?",
+      "verdict": "right",
+      "answer": "We make rings in UK sizes H to T. Not sure of your size? We'll post you a free ring sizer."
+    },
+    {
+      "site": "Silverleaf Jewellery",
+      "q": "Does it come in a gift box?",
+      "verdict": "right",
+      "answer": "Handmade jewellery in recycled sterling silver and 9ct gold, made in our workshop in Brighton. Every piece comes in a gift box."
+    },
+    {
+      "site": "Silverleaf Jewellery",
+      "q": "How do I clean silver?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Silverleaf Jewellery",
+      "q": "How much is the leaf ring?",
+      "verdict": "right",
+      "answer": "Leaf Ring is £65."
+    },
+    {
+      "site": "Silverleaf Jewellery",
+      "q": "Do you use platinum?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Silverleaf Jewellery",
+      "q": "Do you do ear piercing?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Silverleaf Jewellery",
+      "q": "Do you offer annual cleaning?",
+      "verdict": "right",
+      "answer": "We offer annual cleaning for any piece we made, free of charge. Bring it to the Brighton workshop."
+    },
+    {
+      "site": "Page Turner Books",
+      "q": "Can you order a book in for me?",
+      "verdict": "right",
+      "answer": "Open every day 10am to 5pm. If a book isn't on our shelves we can order it in, usually within 2 days."
+    },
+    {
+      "site": "Page Turner Books",
+      "q": "When are your author events?",
+      "verdict": "right",
+      "answer": "Author events are held on the first Thursday of each month at 7pm. Tickets are £5, refunded when you buy the book on the night."
+    },
+    {
+      "site": "Page Turner Books",
+      "q": "How much are event tickets?",
+      "verdict": "right",
+      "answer": "Author events are held on the first Thursday of each month at 7pm. Tickets are £5, refunded when you buy the book on the night."
+    },
+    {
+      "site": "Page Turner Books",
+      "q": "Do you have signed copies?",
+      "verdict": "right",
+      "answer": "We often have signed copies of new fiction. Signed books can be posted anywhere in the UK for £3.50."
+    },
+    {
+      "site": "Page Turner Books",
+      "q": "Can you post a signed book?",
+      "verdict": "right",
+      "answer": "We often have signed copies of new fiction. Signed books can be posted anywhere in the UK for £3.50."
+    },
+    {
+      "site": "Page Turner Books",
+      "q": "What time do you open?",
+      "verdict": "right",
+      "answer": "An independent bookshop in Hebden Bridge. Open every day 10am to 5pm. If a book isn't on our shelves we can order it in, usually within 2 days."
+    },
+    {
+      "site": "Page Turner Books",
+      "q": "Do you buy second-hand books?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Page Turner Books",
+      "q": "Do you have a café?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Trailhead Outdoors",
+      "q": "Do you ship to Australia?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Trailhead Outdoors",
+      "q": "How long does shipping to France take?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Trailhead Outdoors",
+      "q": "Will I pay customs?",
+      "verdict": "right",
+      "answer": "Rest of the world costs £25 and takes 7 to 14 working days. Customs charges outside the UK are paid by the customer."
+    },
+    {
+      "site": "Trailhead Outdoors",
+      "q": "Can you fix my jacket zip?",
+      "verdict": "right",
+      "answer": "We repair zips and seams on jackets we sell. Repairs cost from £20 and take about 2 weeks."
+    },
+    {
+      "site": "Trailhead Outdoors",
+      "q": "How long do repairs take?",
+      "verdict": "right",
+      "answer": "We repair zips and seams on jackets we sell. Repairs cost from £20 and take about 2 weeks."
+    },
+    {
+      "site": "Trailhead Outdoors",
+      "q": "What's your returns policy?",
+      "verdict": "right",
+      "answer": "Unworn items can be returned within 60 days."
+    },
+    {
+      "site": "Trailhead Outdoors",
+      "q": "Is UK delivery free?",
+      "verdict": "right",
+      "answer": "UK delivery is free over £60, otherwise £5. Europe costs £15 and takes 3 to 6 working days."
+    },
+    {
+      "site": "Trailhead Outdoors",
+      "q": "Do you rent tents?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "MoveWell Physio",
+      "q": "Do I need a GP referral?",
+      "verdict": "right",
+      "answer": "Physiotherapy for sports injuries and back pain. You don't need a GP referral. We work with Bupa, AXA and Vitality."
+    },
+    {
+      "site": "MoveWell Physio",
+      "q": "Do you take Bupa?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "MoveWell Physio",
+      "q": "Is the York clinic open on Tuesday?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "branches, fixed by #104",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "MoveWell Physio",
+      "q": "Where is the Leeds clinic?",
+      "verdict": "right",
+      "answer": "Our clinics. Leeds: 9 Park Square, Leeds LS1 2NE. Open Monday to Friday 8am to 8pm."
+    },
+    {
+      "site": "MoveWell Physio",
+      "q": "How much is a first appointment?",
+      "verdict": "wrong",
+      "answer": "First appointment £65 (45 mins). Follow-up appointment £50 (30 mins).",
+      "gap": "service prices, fixed by #105",
+      "gapVerdict": "wrong"
+    },
+    {
+      "site": "MoveWell Physio",
+      "q": "How long is a follow-up?",
+      "verdict": "right",
+      "answer": "First appointment £65 (45 mins). Follow-up appointment £50 (30 mins). Sports massage £45 (45 mins)."
+    },
+    {
+      "site": "MoveWell Physio",
+      "q": "Do you do acupuncture?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Stitch & Co",
+      "q": "Do you run knitting classes?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Stitch & Co",
+      "q": "Is yarn included in the workshop?",
+      "verdict": "right",
+      "answer": "Beginners' knitting workshop: Saturdays 2pm to 4pm, £45 including yarn and needles. Book on this page; places are limited to 6. Yarn, needles and knitting works"
+    },
+    {
+      "site": "Stitch & Co",
+      "q": "How many people are in a workshop?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Stitch & Co",
+      "q": "How much is the merino DK?",
+      "verdict": "right",
+      "answer": "Merino DK Yarn is £8.50."
+    },
+    {
+      "site": "Stitch & Co",
+      "q": "How long is a ball of the merino?",
+      "verdict": "right",
+      "answer": "Merino DK yarn, 50g ball, 120m. Machine washable at 30 degrees."
+    },
+    {
+      "site": "Stitch & Co",
+      "q": "Are you open on Monday?",
+      "verdict": "missed",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
+      "gap": "no-model path missed on 2026-12-14; fix and remove",
+      "gapVerdict": "missed"
+    },
+    {
+      "site": "Stitch & Co",
+      "q": "Do you sell sewing machines?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Glow Skincare",
+      "q": "What's in the face oil?",
+      "verdict": "right",
+      "answer": "Rosehip Face Oil is £24."
+    },
+    {
+      "site": "Glow Skincare",
+      "q": "Does the face oil contain nuts?",
+      "verdict": "right",
+      "answer": "Ingredients: rosehip oil, jojoba oil, vitamin E. Contains no nut oils. Use 3 drops at night."
+    },
+    {
+      "site": "Glow Skincare",
+      "q": "Is the balm vegan?",
+      "verdict": "right",
+      "answer": "Ingredients: sunflower oil, beeswax, calendula. Not suitable for vegans because it contains beeswax."
+    },
+    {
+      "site": "Glow Skincare",
+      "q": "Are your products tested on animals?",
+      "verdict": "right",
+      "answer": "Small-batch skincare made in Devon. All products are vegan and never tested on animals. Free UK delivery over £30."
+    },
+    {
+      "site": "Glow Skincare",
+      "q": "How do I use the face oil?",
+      "verdict": "right",
+      "answer": "Contains no nut oils. Use 3 drops at night. Rosehip Face Oil, 30ml. Ingredients: rosehip oil, jojoba oil, vitamin E."
+    },
+    {
+      "site": "Glow Skincare",
+      "q": "How much is the calendula balm?",
+      "verdict": "right",
+      "answer": "Calendula Balm is £16."
+    },
+    {
+      "site": "Glow Skincare",
+      "q": "Is delivery free?",
+      "verdict": "right",
+      "answer": "All products are vegan and never tested on animals. Free UK delivery over £30."
+    },
+    {
+      "site": "Glow Skincare",
+      "q": "Do you sell sunscreen?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Ana Ceramics",
+      "q": "Where are you based?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Ana Ceramics",
+      "q": "What's your address?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Ana Ceramics",
+      "q": "Can I visit your studio?",
+      "verdict": "honest",
+      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+    },
+    {
+      "site": "Ana Ceramics",
+      "q": "Are your pieces dishwasher safe?",
+      "verdict": "right",
+      "answer": "Every piece is thrown and glazed by hand, so no two are the same. All pieces are dishwasher safe."
+    },
+    {
+      "site": "Ana Ceramics",
+      "q": "How long has Ana been making pots?",
+      "verdict": "right",
+      "answer": "Ana trained in Japan and has been making pots since 2012. She works alone and makes about 40 pieces a month."
+    },
+    {
+      "site": "Ana Ceramics",
+      "q": "Where can I buy your work in a shop?",
+      "verdict": "right",
+      "answer": "Find my work in these shops. Fig Ojai is based in Ojai, California: 327 E. Ana trained in Japan and has been making pots since 2012. She works alone and makes a"
+    }
+  ]
+}

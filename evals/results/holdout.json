@@ -1,7 +1,7 @@
 {
   "summary": {
-    "ran_at": "2026-12-06T15:09:58.151Z",
-    "mode": "model (tokenrouter)",
+    "ran_at": "2026-12-14T07:49:38.588Z",
+    "mode": "page-text fallback (no model)",
     "total": 30,
     "right": 19,
     "honest": 11,
@@ -9,6 +9,7 @@
     "wrong": 0,
     "made_up": 0,
     "accuracy": "100.0%",
+    "known_gaps": 0,
     "made_up_rate": "0.0%"
   },
   "rows": [

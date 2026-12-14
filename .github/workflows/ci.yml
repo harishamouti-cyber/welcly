@@ -29,13 +29,9 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
-      # Answer accuracy without a model: fail the build if any answer is made up.
-      - run: npm run eval -- sites
-        env:
-          WELCLY_MODEL_OFF: "true"
-          EVAL_MAX_MADE_UP: "0"
-      - run: npm run eval -- holdout
-        env:
-          WELCLY_MODEL_OFF: "true"
-          EVAL_MAX_MADE_UP: "0"
+      # Answer accuracy without a model, on 21 sample businesses (evals/*.json). Fails the build
+      # if any answer is made up, or if any question that was right is now wrong or missed.
+      # Known gaps are listed in the files and may not get worse.
+      - name: Answers (accuracy gate)
+        run: npm run eval:gate
       - run: npm run build

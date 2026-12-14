@@ -1,6 +1,6 @@
 # Answer accuracy
 
-Set: holdout. Ran 2026-12-06T15:09:58.151Z using model (tokenrouter). 30 questions across 3 sample businesses.
+Set: holdout. Ran 2026-12-14T07:49:38.588Z using page-text fallback (no model). 30 questions across 3 sample businesses.
 
 | Result | Count |
 | --- | --- |

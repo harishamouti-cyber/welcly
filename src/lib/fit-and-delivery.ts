@@ -130,6 +130,9 @@ const pageDeliveryTimes = perPageCache((text): DeliveryTime[] => {
  * question names no place and the page gives one delivery time only.
  */
 export function deliveryWindow(question: string, pages: SourcePage[], now = new Date()) {
+  // "How long do I have to return it?", "how long do repairs take?": not about delivery.
+  if (/\b(return|returns|refund|refunds|exchange|exchanges|repair|repairs|warranty|guarantee|keep|last|lasts|appointment|session|class|workshop|treatment)\b/i.test(question))
+    return null;
   if (!/\b(when|how long|arrive|arrival|delivery time|deliver(ed|y)? by|get it|receive|ship(ping)? time|days? (to|for) (deliver|arrive|ship))\b/i.test(question)) return null;
   const asked = (question.match(COUNTRY_WORDS) || []).map((c) => c.toLowerCase());
   const found: Array<DeliveryTime & { page: SourcePage }> = [];

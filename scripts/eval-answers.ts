@@ -10,6 +10,11 @@
  *   npm run eval              uses the model when an API key is set, otherwise the page-text fallback
  *   WELCLY_MODEL_OFF=true npm run eval    forces the fallback
  *   WELCLY_EVAL_PAUSE_MS=4000 npm run eval   waits between questions (free-tier rate limits)
+ *   EVAL_STRICT=1 npm run eval   exits 1 when any question isn't right or honest (the PR gate),
+ *                                except questions marked `gap` (known, not fixed yet)
+ *
+ * A question can also say what the answer must NOT contain (`not`, e.g. another branch's name:
+ * saying it is "wrong"), and the page the shopper is on (`page`, e.g. a product page).
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -20,8 +25,16 @@ process.env.WELCLY_DAILY_MODEL_CALLS_DRAFT ||= "100000";
 type Question = {
   q: string;
   expect?: string[];
+  /** Must not appear in the answer: another branch, a stockist's town, a neighbouring price. */
+  not?: string[];
   unknown?: boolean;
   unknown_or_not?: string[];
+  /** The page the shopper is on when asking. */
+  page?: string;
+  /** A known gap: reported, but doesn't fail the strict gate. Say why, and remove when fixed. */
+  gap?: string;
+  /** How the gap fails today ("missed", "wrong"); getting worse than this fails the gate. */
+  gap_verdict?: Verdict;
 };
 type Site = {
   id: string;
@@ -48,7 +61,7 @@ async function main() {
 
   // Free model tiers lock a key after a burst. WELCLY_EVAL_PAUSE_MS spaces the questions out.
   const pauseMs = Number(process.env.WELCLY_EVAL_PAUSE_MS) || 0;
-  const rows: { site: string; q: string; verdict: Verdict; answer: string }[] =
+  const rows: { site: string; q: string; verdict: Verdict; answer: string; gap?: string; gapVerdict?: Verdict }[] =
     [];
   for (const site of data.sites) {
     const shopId = `eval-${site.id}`;
@@ -62,7 +75,7 @@ async function main() {
     }));
     const catalog = site.pages.flatMap((p) =>
       p.text.split("\n").flatMap((line) => {
-        const m = line.match(/^Product:\s*(.+?),\s*(£[\d,.]+)/);
+        const m = line.match(/^Product:\s*(.+?),\s*([£$€][\d,.]+)/);
         return m
           ? [
               {
@@ -72,7 +85,7 @@ async function main() {
                 url: p.url,
                 image: null,
                 price: m[2],
-                price_raw: m[2].replace(/[£,]/g, ""),
+                price_raw: m[2].replace(/[£$€,]/g, ""),
                 variant: null,
                 description: null,
                 fetched_at: new Date(0).toISOString(),
@@ -93,7 +106,7 @@ async function main() {
     };
     for (const item of site.questions) {
       if (pauseMs) await new Promise((r) => setTimeout(r, pauseMs));
-      const a = await answerQuestion(shop, pages, item.q);
+      const a = await answerQuestion(shop, pages, item.q, item.page ? { pageUrl: item.page } : undefined);
       const said = [
         a.content,
         ...(a.cards || []).map((c) => `${c.title} ${c.price || ""}`),
@@ -112,23 +125,31 @@ async function main() {
             : "right";
       else if (a.unknown) verdict = "missed";
       else
-        verdict = (item.expect || []).every((e) =>
-          said.includes(e.toLowerCase()),
-        )
-          ? "right"
-          : "wrong";
+        verdict =
+          (item.expect || []).every((e) => said.includes(e.toLowerCase())) &&
+          !(item.not || []).some((n) => said.includes(n.toLowerCase()))
+            ? "right"
+            : "wrong";
       rows.push({
         site: site.name,
         q: item.q,
         verdict,
         answer: a.content.slice(0, 160),
+        ...(item.gap ? { gap: item.gap, gapVerdict: item.gap_verdict } : {}),
       });
     }
   }
 
   const count = (v: Verdict) => rows.filter((r) => r.verdict === v).length;
+  const good = (v: Verdict) => v === "right" || v === "honest";
+  // "I don't know" is better than a wrong answer, and a wrong answer better than a made-up one.
+  const rank: Record<Verdict, number> = { right: 0, honest: 0, missed: 1, wrong: 2, "made up": 3 };
+  const failing = rows.filter(
+    (r) => !good(r.verdict) && (!r.gap || rank[r.verdict] > rank[r.gapVerdict || "missed"]),
+  );
+  const fixedGaps = rows.filter((r) => good(r.verdict) && r.gap);
   const total = rows.length;
-  const good = count("right") + count("honest");
+  const goodCount = count("right") + count("honest");
   const pct = (n: number) => `${((100 * n) / total).toFixed(1)}%`;
   const summary = {
     ran_at: new Date().toISOString(),
@@ -139,7 +160,8 @@ async function main() {
     missed: count("missed"),
     wrong: count("wrong"),
     made_up: count("made up"),
-    accuracy: pct(good),
+    accuracy: pct(goodCount),
+    known_gaps: rows.filter((r) => r.gap && !good(r.verdict)).length,
     made_up_rate: pct(count("made up")),
   };
 
@@ -164,8 +186,11 @@ async function main() {
       .filter((r) => r.verdict !== "right" && r.verdict !== "honest")
       .map(
         (r) =>
-          `- **${r.verdict}**, ${r.site}: “${r.q}” → ${r.answer.replace(/\n/g, " ")}`,
+          `- **${r.verdict}**${r.gap ? ` (known gap: ${r.gap})` : ""}, ${r.site}: “${r.q}” → ${r.answer.replace(/\n/g, " ")}`,
       ),
+    ...(fixedGaps.length
+      ? ["", "## Known gaps now passing (remove their `gap` note)", "", ...fixedGaps.map((r) => `- ${r.site}: “${r.q}”`)]
+      : []),
   ].join("\n");
 
   const out = path.join(root, "evals/results");
@@ -181,6 +206,10 @@ async function main() {
     count("made up") > Number(process.env.EVAL_MAX_MADE_UP)
   )
     process.exit(1);
+  if (process.env.EVAL_STRICT === "1" && failing.length) {
+    console.error(`\n${failing.length} answer(s) not right or honest (and not a known gap). See above.`);
+    process.exit(1);
+  }
 }
 
 main().catch((error) => {
