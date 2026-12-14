@@ -1,3 +1,4 @@
+import { servicePriceAnswer } from "./service-prices";
 import { branchesNamed, pageBranches } from "./branches";
 import { christmasCutoff, isChristmasOrderQuestion } from "./holiday";
 import { memoByString } from "./memo";
@@ -1332,7 +1333,7 @@ export async function answerQuestion(
   const english = !opts?.lang || /^en\b/i.test(opts.lang) || questionLanguage(question) === "English";
   const exact = photoItem
     ? null
-    : (fitOrDelivery(question, clean, opts?.lang) ??
+    : (fitOrDelivery(question, clean, opts?.lang, shop.catalog || []) ??
       (english && shop.catalog?.length
         ? await liveStockAnswer(
             question,
@@ -2297,10 +2298,24 @@ const COMPARATIVE = /\b(vs\.?|versus|compare[ds]?|comparison|cheaper|more expens
  * Size and delivery-date questions answered exactly from the shop's pages (fit-and-delivery.ts),
  * in English only (other languages go to the model, which translates). Null when not certain.
  */
-function fitOrDelivery(question: string, pages: SourcePage[], lang?: string): Answer | null {
+function fitOrDelivery(question: string, pages: SourcePage[], lang?: string, catalog: CatalogItem[] = []): Answer | null {
   if (lang && !/^en\b/i.test(lang) && questionLanguage(question) !== "English") return null;
   const branch = branchAnswer(question, pages);
   if (branch) return branch;
+  // Service businesses only: a shop that sells products answers prices from its product list.
+  if (!catalog.some((c) => c.kind === "product")) {
+    const service = servicePriceAnswer(question, pages);
+    if (service) {
+      const { lines, list } = service;
+      const page = lines[0].page;
+      return {
+        content: `${list ? `From the price list: ` : ""}${lines.map((l) => l.text).join(" ")}`,
+        sources: [{ title: page.title, url: page.url, quote: lines.map((l) => l.text).join(" ").slice(0, 300) }],
+        unknown: false,
+        confidence: 0.9,
+      };
+    }
+  }
   const fit = findSize(question, pages);
   if (fit?.size && fit.row) {
     const between = fit.between && fit.between.length > 1 ? ` Your measurements also fit ${fit.between.filter((x) => x !== fit.size).join(" and ")}; for a looser fit, go up.` : "";
