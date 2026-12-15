@@ -137,6 +137,10 @@ async function openAiCompatible(
   const signal = AbortSignal.any([AbortSignal.timeout(timeoutMs), slow.signal]);
   try {
     return await openAiCompatibleCall(id, base, key, model, opts, extraHeaders, signal, started);
+  } catch (error) {
+    // Slow to start is not broken: mark it 408 so it waits at the back only briefly.
+    if (slow.signal.aborted) throw Object.assign(new Error(`${id} slow to start`), { status: 408 });
+    throw error;
   } finally {
     clearTimeout(first);
   }
@@ -483,7 +487,9 @@ function groqReasoningEffort() {
  */
 const coolingUntil = new Map<string, number>();
 export function noteProviderFailure(id: string, status: number | null, now = Date.now()) {
-  if (status === 429) coolingUntil.set(id, now + 60_000);
+  // A slow start (408) is usually one busy moment on a free model: try it again soon.
+  if (status === 408) coolingUntil.set(id, now + 30_000);
+  else if (status === 429) coolingUntil.set(id, now + 60_000);
   else if (!status || status >= 500) coolingUntil.set(id, now + 5 * 60_000);
 }
 /** Forget every cool-down (tests that fail providers on purpose start clean). */

@@ -51,3 +51,15 @@ test("GLM 5.3 Flash is the default Token Router model, for answers and quick tas
   }
   assert.deepEqual(models, ["z-ai/glm-5.3-flash-free", "z-ai/glm-5.3-flash-free"]);
 });
+
+test("a slow start sidelines a model for 30 seconds, not 5 minutes like a real failure", async () => {
+  const { noteProviderFailure, byCooldown, resetProviderCooldown } = await import("../src/lib/providers");
+  resetProviderCooldown();
+  const list = [{ id: "tokenrouter" }, { id: "groq" }];
+  noteProviderFailure("tokenrouter", 408, 0);
+  assert.deepEqual(byCooldown(list, 10_000).map((p) => p.id), ["groq", "tokenrouter"]);
+  assert.deepEqual(byCooldown(list, 31_000).map((p) => p.id), ["tokenrouter", "groq"]);
+  noteProviderFailure("tokenrouter", 500, 0);
+  assert.deepEqual(byCooldown(list, 31_000).map((p) => p.id), ["groq", "tokenrouter"]);
+  resetProviderCooldown();
+});
