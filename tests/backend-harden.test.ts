@@ -210,7 +210,7 @@ test("token router goes first with its free model and falls back on error", asyn
     assert.equal(calls[0].url, "https://api.tokenrouter.com/v1/chat/completions");
     assert.equal(calls[0].model, "z-ai/glm-5.3-flash-free");
     assert.equal(calls[0].auth, "Bearer test-tokenrouter");
-    assert.equal(calls[0].maxTokens, 1200);
+    assert.equal(calls[0].maxTokens, 600);
     assert.equal(timeouts[0], 45000);
 
     process.env.TOKENROUTER_LIGHT_MODEL = "moonshotai/kimi-k3";
@@ -218,7 +218,7 @@ test("token router goes first with its free model and falls back on error", asyn
     timeouts.length = 0;
     await completeChat({ tier: "light", messages: [{ role: "user", content: "hi" }] });
     assert.equal(calls[0].model, "moonshotai/kimi-k3");
-    assert.equal(calls[0].maxTokens, 1200);
+    assert.equal(calls[0].maxTokens, 600);
     assert.equal(timeouts[0], 45000);
 
     tokenRouterMode = "429";
@@ -287,7 +287,7 @@ test("generic LLM_* env vars work and fall back to OpenRouter on error", async (
     assert.equal(ok, "from-llm");
     assert.equal(calls[0].url, "https://api.tokenrouter.com/v1/chat/completions");
     assert.equal(calls[0].model, "deepseek/deepseek-v4.1-flash-1017-free");
-    assert.equal(calls[0].maxTokens, 1200);
+    assert.equal(calls[0].maxTokens, 600);
 
     failLlm = true;
     calls.length = 0;
