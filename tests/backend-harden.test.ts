@@ -208,7 +208,7 @@ test("token router goes first with its free model and falls back on error", asyn
     const first = await completeChat({ tier: "strong", messages: [{ role: "user", content: "hi" }] });
     assert.equal(first, "from-tokenrouter");
     assert.equal(calls[0].url, "https://api.tokenrouter.com/v1/chat/completions");
-    assert.equal(calls[0].model, "deepseek/deepseek-v4.1-flash-1017-free");
+    assert.equal(calls[0].model, "z-ai/glm-5.3-flash-free");
     assert.equal(calls[0].auth, "Bearer test-tokenrouter");
     assert.equal(calls[0].maxTokens, 1200);
     assert.equal(timeouts[0], 45000);
