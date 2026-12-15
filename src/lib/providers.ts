@@ -114,7 +114,8 @@ function primaryFirstWordsMs(model = "") {
   // Thinking models (DeepSeek) take a while to start; GLM normally starts in about a second.
   return /deepseek/i.test(model) ? 12000 : 6000;
 }
-const TOKENROUTER_MAX_TOKENS = 1200;
+// Shop answers are 1 to 3 sentences plus short quotes: 600 is plenty, and caps runaway replies.
+const TOKENROUTER_MAX_TOKENS = 600;
 
 async function openAiCompatible(
   id: ProviderId,
