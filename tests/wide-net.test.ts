@@ -125,3 +125,9 @@ test("a question about where the shop is never sends stockists' pages to the mod
     delete process.env.TOKENROUTER_API_KEY;
   }
 });
+
+test("the demo shop's site-relative pages reach the model too", async () => {
+  const { keyPagesForModel } = await import("../src/lib/answers");
+  const { demoPages } = await import("../src/lib/demo");
+  assert.ok(keyPagesForModel(demoPages as never, null, "Is there parking?").length >= 2);
+});

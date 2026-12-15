@@ -200,3 +200,9 @@ test("'free wifi', a menu price and 'we work with' all say the shop offers it", 
   // A price elsewhere in the sentence is not an offer.
   assert.equal(availabilityUnsupported("Do you sell gift cards?", shop, m("Shipping is free over $75 (excludes gift cards).")), true);
 });
+
+test("'after three weeks' doesn't stop a returns question finding the returns page", async () => {
+  const { retrieve } = await import("../src/lib/answers");
+  const { demoPages, demoShop } = await import("../src/lib/demo");
+  assert.match(retrieve("Can I return unopened beans after three weeks?", demoPages, demoShop.name)[0]?.text || "", /30 days/);
+});
