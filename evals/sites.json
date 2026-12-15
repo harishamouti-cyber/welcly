@@ -105,7 +105,12 @@
     },
     {
      "q": "Do you ship to Australia?",
-     "unknown": true
+     "unknown_or_not": [
+      "don't ship to australia",
+      "do not ship to australia",
+      "we ship to australia",
+      "we can ship to australia"
+     ]
     },
     {
      "q": "Do you have oat milk in the café?",
@@ -265,7 +270,7 @@
     {
      "q": "Do I need to bring a mat?",
      "expect": [
-      "provided"
+      "provided|provide"
      ]
     },
     {

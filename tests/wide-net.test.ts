@@ -77,8 +77,51 @@ test("when the model says it doesn't know, or every model is down, the shopper h
   });
 });
 
-test("with no model, nothing changes: still 'I don't know'", async () => {
+test("the model reads the shop's own pages, most relevant first, never an unrelated blog post", async () => {
   const { keyPagesForModel } = await import("../src/lib/answers");
-  const picked = keyPagesForModel(pages as never);
-  assert.deepEqual(picked.map((p) => p.page_id), ["home"]);
+  assert.deepEqual(keyPagesForModel(pages as never, null, "How much is gel nails?").map((p) => p.page_id), ["prices", "home"]);
+  assert.deepEqual(keyPagesForModel(pages as never, null, "Where are you?").map((p) => p.page_id), ["home", "prices"]);
+  // The blog post joins only when it shares the question's words.
+  assert.ok(keyPagesForModel(pages as never, null, "Do I need a heat protector?").some((p) => p.page_id === "blog"));
+});
+
+test("a helpful partial answer is shown, still counted as a question the site doesn't answer", async () => {
+  await withModel(
+    {
+      unknown: true,
+      citations: [{ page_id: "home", quote: "Open Tuesday to Saturday, 9am to 6pm." }],
+      answer: "We're open Tuesday to Saturday, 9am to 6pm, so I can't see Sunday hours. Want me to ask the team?",
+    },
+    async (ask) => {
+      const a = await ask("Are you open on Sunday mornings for weddings?");
+      assert.equal(a.unknown, true);
+      assert.match(a.content, /Tuesday to Saturday/);
+    },
+  );
+});
+
+test("a question about where the shop is never sends stockists' pages to the model", async () => {
+  const { answerQuestion } = await import("../src/lib/answers");
+  const { setProviderFetch } = await import("../src/lib/providers");
+  const { demoShop } = await import("../src/lib/demo");
+  const A = "https://ana.example";
+  const ana = [
+    { id: "h", shop_id: "a", url: A + "/", title: "Ana Ceramics", fetched_at: "", text: "Handmade ceramics by Ana. Every piece is thrown by hand." },
+    { id: "s", shop_id: "a", url: A + "/stockists", title: "Stockists", fetched_at: "", text: "Fig Ojai is based in Ojai, California: 327 E. Ojai Ave, Ojai, CA 93023." },
+  ];
+  const sent: string[] = [];
+  process.env.TOKENROUTER_API_KEY = "test-key";
+  setProviderFetch(async (_u, init) => {
+    sent.push(String(init?.body || ""));
+    return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ unknown: true, citations: [], answer: "" }) } }] }), { status: 200 });
+  });
+  try {
+    const a = await answerQuestion({ ...demoShop, id: "ana", slug: "ana", name: "Ana Ceramics", catalog: [], starter_questions: [] } as never, ana as never, "Where are you based?");
+    assert.equal(a.unknown, true);
+    assert.doesNotMatch(a.content, /Ojai/);
+    assert.ok(!sent.some((b) => b.includes("Ojai")), "stockist page was sent");
+  } finally {
+    setProviderFetch(null);
+    delete process.env.TOKENROUTER_API_KEY;
+  }
 });
