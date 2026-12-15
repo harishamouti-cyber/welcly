@@ -1,0 +1,23 @@
+name: Live check
+
+# Every morning: ask the live sample shop 5 real questions and send it one product photo
+# (scripts/live-check.mjs). Fails when an answer is wrong, says it doesn't know, or is too
+# slow; GitHub then emails the owner, so a broken chat is found before a shopper finds it.
+on:
+  schedule:
+    - cron: "30 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/live-check.mjs https://welcly.vercel.app
