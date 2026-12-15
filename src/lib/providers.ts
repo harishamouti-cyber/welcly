@@ -505,55 +505,108 @@ export function byCooldown<T extends { id: string }>(list: T[], now = Date.now()
   return [...list.filter((p) => !cooling(p)), ...list.filter(cooling)];
 }
 
+/** How long the first provider has alone before the next one starts too (0 turns racing off). */
+function hedgeMs() {
+  const raw = process.env.WELCLY_HEDGE_MS;
+  const n = raw === undefined || raw === "" ? 3000 : Number(raw);
+  return Number.isFinite(n) && n >= 0 ? n : 3000;
+}
+
+type Attempt = { text: string } | { status: number | null };
+
+/**
+ * Asks the providers in order. If the first hasn't answered (or started streaming) within
+ * hedgeMs, the next ones start too, and the first good answer wins: a slow free model costs the
+ * shopper about 3 seconds, not 6 plus the backup's time. Only one provider's words ever stream
+ * to the shopper; if that one fails midway, the shown text is reset for the next.
+ */
 export async function completeChat(opts: CompleteOpts): Promise<string | null> {
   const providers = byCooldown(buildProviders());
   if (!providers.length) return null;
-  let began = false;
-  const tracked: CompleteOpts = opts.onText
-    ? {
-        ...opts,
-        onText: (delta) => {
-          began = true;
-          opts.onText!(delta);
-        },
-      }
-    : opts;
-  for (const provider of providers) {
+  let owner: string | null = null;
+  const forProvider = (id: string): CompleteOpts =>
+    opts.onText
+      ? {
+          ...opts,
+          onText: (delta) => {
+            if (owner === null) owner = id;
+            if (owner === id) opts.onText!(delta);
+          },
+        }
+      : opts;
+
+  const attempt = async (provider: (typeof providers)[number]): Promise<Attempt> => {
     const started = Date.now();
-    if (began) {
-      opts.onReset?.();
-      began = false;
-    }
     try {
-      const text = await provider.complete(tracked);
-      logEvent("llm", {
-        provider: provider.id,
-        tier: opts.tier,
-        ok: true,
-        latency_ms: Date.now() - started,
-      });
+      const text = await provider.complete(forProvider(provider.id));
+      logEvent("llm", { provider: provider.id, tier: opts.tier, ok: true, latency_ms: Date.now() - started });
       noteProviderSuccess(provider.id);
-      return text;
+      return { text };
     } catch (error) {
       const status =
         error && typeof error === "object" && "status" in error
           ? Number((error as { status?: number }).status) || null
           : null;
-      logEvent("llm", {
-        provider: provider.id,
-        tier: opts.tier,
-        ok: false,
-        status: status ?? 0,
-        latency_ms: Date.now() - started,
-      });
+      logEvent("llm", { provider: provider.id, tier: opts.tier, ok: false, status: status ?? 0, latency_ms: Date.now() - started });
       noteProviderFailure(provider.id, status);
-      if (!shouldFallback(status)) return null;
+      // Words already shown from this provider are taken back before another answers.
+      if (owner === provider.id) {
+        owner = null;
+        opts.onReset?.();
+      }
+      return { status };
+    }
+  };
+  /** A string answers; null stops (an error that more providers won't fix); undefined tries on. */
+  const outcome = (r: Attempt) => ("text" in r ? r.text : shouldFallback(r.status) ? undefined : null);
+  const inOrder = async (list: typeof providers) => {
+    for (const p of list) {
+      const r = outcome(await attempt(p));
+      if (r !== undefined) return r;
+    }
+    return undefined;
+  };
+
+  const [primary, ...rest] = providers;
+  const first = attempt(primary).then(outcome);
+  const wait = hedgeMs();
+  let result: string | null | undefined;
+  if (!rest.length || wait === 0) {
+    result = await first;
+    if (result === undefined) result = await inOrder(rest);
+  } else {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const early = await Promise.race([
+      first,
+      new Promise<"race">((resolve) => (timer = setTimeout(() => resolve("race"), wait))),
+    ]);
+    clearTimeout(timer);
+    if (early !== "race") {
+      result = early === undefined ? await inOrder(rest) : early;
+    } else if (owner === primary.id) {
+      // Already streaming words to the shopper: let it finish.
+      result = await first;
+      if (result === undefined) result = await inOrder(rest);
+    } else {
+      // Slow to start: the backups go too, and the first good answer wins.
+      const backup = inOrder(rest);
+      result = await new Promise<string | null | undefined>((resolve) => {
+        let pending = 2;
+        const settle = (v: string | null | undefined) => {
+          if (typeof v === "string") resolve(v);
+          else if (--pending === 0) resolve(v === null ? null : undefined);
+        };
+        void first.then(settle);
+        void backup.then(settle);
+      });
     }
   }
-  void sendOpsAlert("llm_all_failed", "All configured LLM providers failed; falling back to verified quotes", {
-    providers: providers.map((p) => p.id).join(","),
-    tier: opts.tier,
-  });
+  if (typeof result === "string") return result;
+  if (result === undefined)
+    void sendOpsAlert("llm_all_failed", "All configured LLM providers failed; falling back to verified quotes", {
+      providers: providers.map((p) => p.id).join(","),
+      tier: opts.tier,
+    });
   return null;
 }
 
