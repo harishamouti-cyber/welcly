@@ -26,6 +26,10 @@
     {
       "path": "/api/cron/carts",
       "schedule": "30 16 * * *"
+    },
+    {
+      "path": "/api/cron/warm",
+      "schedule": "0 5 * * *"
     }
   ]
 }
