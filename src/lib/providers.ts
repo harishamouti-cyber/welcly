@@ -104,12 +104,15 @@ const DEFAULT_TIMEOUT_MS = 20000;
 const TOKENROUTER_TIMEOUT_MS = 45000;
 /**
  * The free Token Router model is sometimes slow to start. If its first words have not arrived
- * by then, the next provider (Groq, fast) answers instead; once words are flowing, it may take
- * up to TOKENROUTER_TIMEOUT_MS in total. WELCLY_PRIMARY_FIRST_WORDS_MS overrides.
+ * by then (6s, or 12s for a thinking model like DeepSeek), the next provider (Groq) answers
+ * instead; once words are flowing, it may take up to TOKENROUTER_TIMEOUT_MS in total.
+ * WELCLY_PRIMARY_FIRST_WORDS_MS overrides.
  */
-function primaryFirstWordsMs() {
+function primaryFirstWordsMs(model = "") {
   const raw = Number(process.env.WELCLY_PRIMARY_FIRST_WORDS_MS);
-  return Number.isFinite(raw) && raw >= 2000 ? raw : 12000;
+  if (Number.isFinite(raw) && raw >= 2000) return raw;
+  // Thinking models (DeepSeek) take a while to start; GLM normally starts in about a second.
+  return /deepseek/i.test(model) ? 12000 : 6000;
 }
 const TOKENROUTER_MAX_TOKENS = 1200;
 
@@ -164,8 +167,8 @@ async function openAiCompatibleCall(
       response_format: opts.json ? { type: "json_object" } : undefined,
       messages: opts.messages,
       stream: opts.onText ? true : undefined,
-      // Only Token Router's DeepSeek understands this; other providers would reject it.
-      ...(opts.noThinking && id === "tokenrouter" ? { thinking: { type: "disabled" } } : {}),
+      // Only DeepSeek understands this; GLM and other models reject the whole request (400).
+      ...(opts.noThinking && /deepseek/i.test(model) ? { thinking: { type: "disabled" } } : {}),
       // Groq's gpt-oss models think before answering; short shop answers need little of it, and
       // "low" cuts the wait. GROQ_REASONING_EFFORT overrides (low, medium, high).
       ...(id === "groq" && /gpt-oss/i.test(model) ? { reasoning_effort: groqReasoningEffort() } : {}),
@@ -238,8 +241,17 @@ async function readSse(
   return text;
 }
 
-/** Free DeepSeek V4.1 Flash on Token Router. Override with TOKENROUTER_MODEL. */
-const TOKENROUTER_FREE_MODEL = "deepseek/deepseek-v4.1-flash-1017-free";
+/**
+ * Free GLM 5.3 Flash on Token Router. Override with TOKENROUTER_MODEL (and TOKENROUTER_LIGHT_MODEL).
+ * Chosen 2026-12-15 on Welcly's 236 accuracy questions: as accurate as DeepSeek V4.1 Flash
+ * (96.6–100% vs 95.1–98.6%, nothing made up) and about twice as fast (typical 1.6–1.9s vs
+ * 2.9–3.2s, first words ~1.2s), because it doesn't think before answering.
+ */
+const TOKENROUTER_FREE_MODEL = "z-ai/glm-5.3-flash-free";
+
+function tokenRouterModel(tier: ModelTier) {
+  return modelFor(tier, "TOKENROUTER_MODEL", "TOKENROUTER_LIGHT_MODEL", TOKENROUTER_FREE_MODEL, TOKENROUTER_FREE_MODEL);
+}
 
 function buildProviders(): Provider[] {
   const list: Provider[] = [];
@@ -254,17 +266,11 @@ function buildProviders(): Provider[] {
           "tokenrouter",
           tokenRouterBase,
           tokenRouter,
-          modelFor(
-            opts.tier,
-            "TOKENROUTER_MODEL",
-            "TOKENROUTER_LIGHT_MODEL",
-            TOKENROUTER_FREE_MODEL,
-            TOKENROUTER_FREE_MODEL,
-          ),
+          tokenRouterModel(opts.tier),
           { ...opts, maxTokens: opts.maxTokens ?? TOKENROUTER_MAX_TOKENS },
           {},
           TOKENROUTER_TIMEOUT_MS,
-          primaryFirstWordsMs(),
+          primaryFirstWordsMs(tokenRouterModel(opts.tier)),
         ),
     });
   }
