@@ -1,6 +1,6 @@
 # Answer accuracy
 
-Set: holdout. Ran 2026-12-14T09:39:27.005Z using page-text fallback (no model). 30 questions across 3 sample businesses.
+Set: holdout. Ran 2026-12-16T17:54:04.669Z using page-text fallback (no model). 30 questions across 3 sample businesses.
 
 | Result | Count |
 | --- | --- |

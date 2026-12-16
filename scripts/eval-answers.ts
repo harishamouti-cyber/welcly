@@ -56,8 +56,13 @@ function norm(text: string) {
     .replace(/[\u00a0\u202f]/g, " ")
     .replace(/×/g, "x")
     .replace(/(\d)\s+(am|pm)\b/g, "$1$2")
+    // "three bags" says the same as "3 bags".
+    .replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/g, (w) => String(NUMBER_WORDS.indexOf(w) + 1))
+    // "no additional cost" / "don't charge extra" say "no extra".
+    .replace(/\bno additional\b|\b(?:don't|do not|doesn't|does not|won't) charge(?: you)?(?: anything)? extra\b/g, "no extra")
     .replace(/\s+/g, " ");
 }
+const NUMBER_WORDS = "one two three four five six seven eight nine ten eleven twelve".split(" ");
 /** An expected fact; "a|b" accepts either wording. */
 const says = (said: string, expected: string) => expected.split("|").some((e) => said.includes(norm(e)));
 /** A forbidden claim, unless the answer denies it ("not open on Sunday" doesn't claim it). */

@@ -1,6 +1,6 @@
 {
   "summary": {
-    "ran_at": "2026-12-14T09:39:27.005Z",
+    "ran_at": "2026-12-16T17:54:04.669Z",
     "mode": "page-text fallback (no model)",
     "total": 30,
     "right": 21,
@@ -59,19 +59,19 @@
       "site": "Rye & Crumb Bakery",
       "q": "Do you sell coffee?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "I can't see coffee on our website. Rye & Crumb is a neighbourhood bakery in Cardiff. Want me to ask the team about coffee for you?"
     },
     {
       "site": "Rye & Crumb Bakery",
       "q": "Can I order a wedding cake with 4 tiers?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Rye & Crumb Bakery",
       "q": "Do you have a loyalty card?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "I can't see loyalty card on our website. Rye & Crumb is a neighbourhood bakery in Cardiff. Want me to ask the team about loyalty card for you?"
     },
     {
       "site": "Hillside Motors",
@@ -119,7 +119,7 @@
       "site": "Hillside Motors",
       "q": "Do you fix motorbikes?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Hillside Motors",
@@ -131,7 +131,7 @@
       "site": "Hillside Motors",
       "q": "Do you do tyre fitting?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "I can't see tyre fitting on our website. Hillside Motors is an independent garage in Leicester. Want me to ask the team about tyre fitting for you?"
     },
     {
       "site": "Petal Lane",
@@ -173,25 +173,25 @@
       "site": "Petal Lane",
       "q": "Do you deliver to Leeds?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Petal Lane",
       "q": "Do you sell house plants?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "I can't see house plants on our website. Petal Lane is a florist in York making seasonal bouquets. Want me to ask the team about house plants for you?"
     },
     {
       "site": "Petal Lane",
       "q": "Can I pay with PayPal?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Petal Lane",
       "q": "Do you do funeral flowers?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "I can't see funeral flowers on our website. Petal Lane is a florist in York making seasonal bouquets. Want me to ask the team about funeral flowers for you?"
     }
   ]
 }

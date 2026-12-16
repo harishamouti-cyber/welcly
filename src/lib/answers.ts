@@ -1,11 +1,11 @@
-import { bestSellerAnswer, needsAnswer, optionsAnswer } from "./product-answers";
+import { andList, bestSellerAnswer, needsAnswer, optionsAnswer } from "./product-answers";
 import { servicePriceAnswer } from "./service-prices";
 import { branchesNamed, pageBranches } from "./branches";
 import { christmasCutoff, isChristmasOrderQuestion } from "./holiday";
 import { memoByString } from "./memo";
 import { localizeFallback, rerankByIntent, smallTalkReply, stripEmojis, unsureNote, visitorLanguage, withTextFragment } from "./answer-polish";
 import { cacheKey, normalizeQuestion, sharedCacheGet, sharedCacheSet } from "./answer-cache";
-import { createAnswerStreamer, inventedNumber, quoteInChunk } from "./answer-stream";
+import { createAnswerStreamer, inventedNumber, quoteInChunk, unsupportedDenial } from "./answer-stream";
 import { englishSearchTerms, questionLanguage } from "./search-terms";
 import { matchOwnerAnswer } from "./owner-answers";
 import { deliveryWindow, findSize } from "./fit-and-delivery";
@@ -496,6 +496,7 @@ const CONCEPT_LIST: Array<[string[], string[]]> = [
   [["material", "materials", "fabric", "fabrics"], ["cotton", "linen", "wool", "merino", "silk", "leather", "polyester", "tencel", "cashmere", "denim", "ceramic", "stoneware", "porcelain", "wood", "oak"]],
   [["colour", "colours", "color", "colors"], ["navy", "black", "white", "grey", "gray", "cream", "oat", "rust", "red", "blue", "green", "pink", "beige", "brown"]],
   [["clean", "cleaning", "polish"], ["polish", "care", "wash", "wipe"]],
+  [["necklace", "necklaces", "ring", "rings", "bracelet", "bracelets", "earring", "earrings", "pendant", "pendants"], ["piece", "pieces", "jewellery", "jewelry"]],
   [["internet", "wireless"], ["wifi"]],
   [["heavy", "weight", "weigh", "light", "lightweight"], ["weigh", "weight", "g", "kg", "grams", "lightweight"]],
   [["bread", "breads"], ["loaf", "loaves", "sourdough"]],
@@ -513,6 +514,37 @@ function CONCEPTS() {
     for (const f of from) for (const key of tokens(f)) CONCEPT_MAP.set(key, alts.filter((a) => a !== key));
   }
   return CONCEPT_MAP;
+}
+
+/** Words a shop uses for the same thing, matched alongside the asked word even when the site uses both. */
+const SYNONYM_LIST: string[][] = [
+  ["clean", "cleaning", "polish", "care"],
+  ["wash", "washing", "care", "launder"],
+];
+let SYNONYM_MAP: Map<string, string[]> | null = null;
+function SYNONYMS() {
+  if (SYNONYM_MAP) return SYNONYM_MAP;
+  SYNONYM_MAP = new Map();
+  for (const group of SYNONYM_LIST) {
+    const all = [...new Set(group.flatMap((w) => tokens(w)))];
+    for (const w of all) SYNONYM_MAP.set(w, [...new Set([...(SYNONYM_MAP.get(w) || []), ...all.filter((a) => a !== w)])]);
+  }
+  return SYNONYM_MAP;
+}
+/** Shop-wide rules: asked about one item, the rule for every item still answers. */
+let POLICY_SET: Set<string> | null = null;
+function POLICY_WORDS() {
+  return (POLICY_SET ||= new Set(tokens("return returns refund refunds exchange exchanges")));
+}
+/** Passages that hold a street address or postcode, for "where are you?". */
+function placeLines(pages: SourcePage[], indexes: PageIndex[]): FoundAt[] {
+  const out: FoundAt[] = [];
+  pages.forEach((page, p) => {
+    if (othersPage(page.url, page.title)) return;
+    for (const x of indexes[p].passages)
+      if (!x.isProduct && PLACE_FACT.test(x.text)) out.push({ p, text: x.text, baseScore: 0.7, score: 0.7, matched: 1 });
+  });
+  return out.slice(0, 3);
 }
 
 function siteVocab(
@@ -588,15 +620,22 @@ function searchPages(
   key: string,
 ): FoundAt[] {
   // "Do you take Bupa / card / Apple Pay?" asks what the shop accepts, not what to take.
-  const parsed = questionTokens(question
-      .replace(/\b(do|does) (you|they) take\b/i, "$1 $2 accept")
-      // "What metal do you use?" asks what the shop uses; "how do I use it?" keeps the word.
-      .replace(/\b(do|does) (you|they) use\b/i, "$1 $2"));
+  const asked = question
+    .replace(/\b(do|does) (you|they) take\b/i, "$1 $2 accept")
+    // "What metal do you use?" asks what the shop uses; "how do I use it?" keeps the word.
+    .replace(/\b(do|does) (you|they) use\b/i, "$1 $2")
+    // "US shipping": the country, not "us".
+    .replace(/\bUS\b/g, "USA")
+    // "Does it run big / come up small?" is about fit and size.
+    .replace(/\b(?:runs?|running|comes?(?: up)?|fits?) (?:big|small|large|tight|loose|long|short)\b/i, "fit size");
+  const parsed = questionTokens(asked);
   // Words from the shop's own name ("coffee" in Northbank Coffee) say nothing about the topic.
   const nameWords = nameTokens(shopName);
-  let words = parsed.words.filter((w) => !nameWords.has(w));
-  const soft = [...parsed.soft, ...parsed.words.filter((w) => nameWords.has(w))];
-  if (!words.length) words = parsed.words;
+  // "How long does it take?" asks for a time: "long" and "take" aren't the topic.
+  const howLong = /\bhow long\b/i.test(question) ? new Set([stem("long"), stem("take")]) : null;
+  let words = parsed.words.filter((w) => !nameWords.has(w) && !howLong?.has(w));
+  const soft = [...parsed.soft, ...parsed.words.filter((w) => nameWords.has(w) || howLong?.has(w))];
+  if (!words.length) words = parsed.words.filter((w) => !howLong?.has(w));
   // "Where are you?" has no topic words left: look for the address.
   if (!words.length && /\bwhere\b/i.test(question)) words = [stem("address")];
   if (!words.length) return [];
@@ -606,47 +645,67 @@ function searchPages(
   words = words.map((w) => snapTypoToVocab(w, vocab));
   // A word the site never uses, for something it does cover in other words ("metal" on a site
   // that says "silver", "Toronto" on one that ships to "Canada"): search with the site's word.
-  words = words.map((w) => (vocab.has(w) ? w : CONCEPTS().get(w)?.find((alt) => vocab.has(alt)) ?? w));
+  // "framed" on a site that only says "unframed" is the same question.
+  words = words.map((w) =>
+    vocab.has(w) ? w : vocab.has(`un${w}`) ? `un${w}` : (CONCEPTS().get(w)?.find((alt) => vocab.has(alt)) ?? w),
+  );
+  // "Where are you?" on a site that never says "address": the lines that hold a street or postcode.
+  if (words.length === 1 && words[0] === stem("address") && !vocab.has(words[0]))
+    return placeLines(pages, indexes);
   if (words.some((w) => w.length >= 5 && !vocab.has(w))) return [];
   const minScore = /\bor\b/i.test(question) ? 0.5 : 0.55;
   const priceQuery = /\b(cheapest|lowest|price|prices|cost|how much|expensive|priciest|from)\b/i.test(
     question,
   );
-  const candidates: FoundAt[] = [];
   const count = (list: string[], set: Set<string>) => {
     let n = 0;
     for (const w of list) if (set.has(w)) n++;
     return n;
   };
-  pages.forEach((_, p) => {
-    const { titleTokens, passages, byWord } = indexes[p];
-    // Only passages that use at least one topic word can be kept (matched > 0), so score just
-    // those, in page order, instead of every passage on every page.
-    const hits = new Set<number>();
-    for (const w of words) for (const i of byWord.get(w) || []) hits.add(i);
-    if (!hits.size) return;
-    const titleHits = count(words, titleTokens);
-    for (const i of [...hits].sort((x, y) => x - y)) {
-      const { text, hay, isProduct, productHeaderTokens, hasPrice } = passages[i];
-      let matched = 0;
-      let titleOnly = 0;
-      for (const w of words) {
-        if (hay.has(w)) matched++;
-        else if (titleTokens.has(w)) titleOnly++;
+  // Words that mean the same thing in a shop's own words ("clean" silver → "polish" it).
+  const same = (w: string) => [w, ...(SYNONYMS().get(w) || []).filter((a) => vocab.has(a))];
+  const score = (words: string[]) => {
+    const found: FoundAt[] = [];
+    const forms = words.map(same);
+    pages.forEach((_, p) => {
+      const { titleTokens, passages, byWord } = indexes[p];
+      // Only passages that use at least one topic word can be kept (matched > 0), so score just
+      // those, in page order, instead of every passage on every page.
+      const hits = new Set<number>();
+      for (const f of forms) for (const w of f) for (const i of byWord.get(w) || []) hits.add(i);
+      if (!hits.size) return;
+      const titleHits = forms.filter((f) => f.some((w) => titleTokens.has(w))).length;
+      for (const i of [...hits].sort((x, y) => x - y)) {
+        const { text, hay, isProduct, productHeaderTokens, hasPrice } = passages[i];
+        let matched = 0;
+        let titleOnly = 0;
+        for (const f of forms) {
+          if (f.some((w) => hay.has(w))) matched++;
+          else if (f.some((w) => titleTokens.has(w))) titleOnly++;
+        }
+        // A word in the page title counts for half: "deposit" on the "Bike hire" page answers both.
+        const baseScore = (matched + 0.5 * titleOnly) / words.length;
+        if (!(matched > 0 && (baseScore >= minScore || matched >= 2))) continue;
+        const productTitleHits = productHeaderTokens ? count(words, productHeaderTokens) : 0;
+        const effectiveTitleHits = Math.max(titleHits, productTitleHits);
+        const titleBonus = effectiveTitleHits > 0 ? 0.08 * (effectiveTitleHits / words.length) : 0;
+        const productBonus = isProduct && productTitleHits > 0 ? 0.12 : 0;
+        const softBonus = 0.03 * count(soft, hay);
+        // Asked words the passage says itself, beyond the page title ("fit" on the dress page).
+        const ownWords = forms.filter((f) => f.some((w) => hay.has(w)) && !f.some((w) => titleTokens.has(w))).length;
+        const ownBonus = 0.06 * (ownWords / words.length);
+        const priceBonus = priceQuery && hasPrice ? 0.14 : 0;
+        found.push({ p, text, baseScore, score: baseScore + titleBonus + productBonus + softBonus + priceBonus + ownBonus, matched });
       }
-      // A word in the page title counts for half: "deposit" on the "Bike hire" page answers both.
-      const baseScore = (matched + 0.5 * titleOnly) / words.length;
-      if (!(matched > 0 && (baseScore >= minScore || matched >= 2))) continue;
-      const productTitleHits = productHeaderTokens ? count(words, productHeaderTokens) : 0;
-      const effectiveTitleHits = Math.max(titleHits, productTitleHits);
-      const titleBonus = effectiveTitleHits > 0 ? 0.08 * (effectiveTitleHits / words.length) : 0;
-      const productBonus = isProduct && productTitleHits > 0 ? 0.12 : 0;
-      const softBonus = 0.03 * count(soft, hay);
-      const priceBonus = priceQuery && hasPrice ? 0.14 : 0;
-      const score = baseScore + titleBonus + productBonus + softBonus + priceBonus;
-      candidates.push({ p, text, baseScore, score, matched });
-    }
-  });
+    });
+    return found;
+  };
+  let candidates = score(words);
+  // "Can I return a print?" on a shop that sells prints: the shop's returns rule covers every
+  // item, so with nothing about returning prints in particular, the rule itself answers.
+  const policy = words.filter((w) => POLICY_WORDS().has(w));
+  if (!candidates.length && policy.length && policy.length < words.length && words.every((w) => vocab.has(w)))
+    candidates = score(policy).filter((c) => !indexes[c.p].passages.find((x) => x.text === c.text)?.isProduct);
   candidates.sort((a, b) => b.score - a.score || b.matched - a.matched);
 
   const selected: typeof candidates = [];
@@ -696,6 +755,12 @@ export function validateGrounded(
     if (!chunk || !quoteInChunk(quote, chunk.content)) return [];
     return [{ title: chunk.title, url: chunk.url, quote }];
   });
+  const cited = (result.data.citations || []).flatMap((item) => {
+    const chunk = chunks.find((c) => c.page_id === item.page_id);
+    return chunk && quoteInChunk(item.quote.trim(), chunk.content) ? [chunk.content] : [];
+  });
+  // A "no" the cited passages never say (or, with no good citation, nothing on the pages says).
+  if (unsupportedDenial(answer, cited.length ? cited : [blob])) return null;
   if (!sources.length) {
     const words = tokens(answer).filter((w) => w.length > 3);
     const hay = blob.toLowerCase();
@@ -767,7 +832,9 @@ function withProductDetail(
   const lines = [content, ...samePage.map((m) => m.content)]
     .flatMap((c) => c.split(/\n+/))
     .map((l) => l.trim())
-    .filter((l) => l && !/^Product:/i.test(l));
+    .filter((l) => l && !/^Product:/i.test(l))
+    // Passages overlap by a sentence: say each sentence once.
+    .flatMap((l) => l.split(/(?<=[.!?])\s+/));
   const rest = [...new Set(lines)].join(" ");
   if (!rest) return sentence;
   const out = `${sentence} ${rest}`;
@@ -945,6 +1012,66 @@ export function productSentence(
   ]
     .filter(Boolean)
     .join(" ");
+}
+
+/** The thing named in "Do you sell / have / do X?", or null. */
+function availabilityThing(question: string) {
+  const asked = question.match(AVAILABILITY_Q)?.[1]?.replace(/[?.!]+$/, "").trim();
+  return asked && asked.split(/\s+/).length <= 4 ? asked : null;
+}
+
+/** True when not one word of the thing asked about is on the site or in its product list. */
+function askedThingAbsent(question: string, pages: SourcePage[], catalog: CatalogItem[]) {
+  const asked = availabilityThing(question);
+  if (!asked) return false;
+  const words = tokens(asked).filter((w) => !AVAILABILITY_FILLER.has(w) && w.length >= 3);
+  if (!words.length) return false;
+  const vocab = siteVocab(pages);
+  const listed = new Set(catalog.flatMap((c) => tokens(`${c.title} ${c.variant || ""} ${c.description || ""}`)));
+  const known = (w: string) => vocab.has(w) || listed.has(w) || (CONCEPTS().get(w) || []).some((a) => vocab.has(a));
+  return words.every((w) => !known(w));
+}
+
+/**
+ * "Do you sell laptops?" when the shop doesn't list them: say so plainly, say what it does have
+ * (its products, or its own one-line description), and offer the team. Honest, so still
+ * "unknown": the shop may get it in.
+ */
+function notListed(shop: Shop, pages: SourcePage[], question: string): Answer | null {
+  const asked = availabilityThing(question);
+  if (!asked) return null;
+  const listed = (shop.catalog || []).filter((c) => c.kind === "product" && c.available !== false);
+  if (listed.length && matchCatalogItems(asked, listed, 1).length) return null;
+  const thing = asked.replace(/^(?:any|some|a|an|the)\s+/i, "");
+  if (listed.length >= 2) {
+    const picks = listed.slice(0, 3);
+    return {
+      content: `We don't list ${thing}. We have things like ${andList(picks.map((c) => c.title))}. Want me to ask the team about ${thing} for you?`,
+      sources: [],
+      unknown: true,
+      cards: picks,
+      chips: ["What do you sell?"],
+    };
+  }
+  const home = pages.find((p) => {
+    try {
+      return new URL(p.url).pathname.replace(/\/+$/, "") === "";
+    } catch {
+      return false;
+    }
+  });
+  const about = home
+    ? stripInstructions(home.text)
+        .replace(/\s+/g, " ")
+        .split(/(?<=[.!])\s+/)
+        .find((x) => x.length >= 20 && x.length <= 180 && !/[?]/.test(x) && !/^Product:/i.test(x))
+    : undefined;
+  return {
+    content: `I can't see ${thing} on our website.${about ? ` ${about}` : ""} Want me to ask the team about ${thing} for you?`,
+    sources: about && home ? [{ title: home.title, url: home.url, quote: about }] : [],
+    unknown: true,
+    chips: ["What do you sell?"],
+  };
 }
 
 export const AVAILABILITY_Q =
@@ -1500,17 +1627,8 @@ async function answerFromSite(
   /** True when the model is given the shop's key pages because search found nothing. */
   let wideNet = false;
   const unknown = (): Answer => {
-    const asked = question.match(AVAILABILITY_Q)?.[1]?.replace(/[?.!]+$/, "").trim();
-    const listed = (shop.catalog || []).filter((c) => c.kind === "product");
-    // A product the shop's list doesn't have: say so plainly (it is the list), and offer the
-    // team in case they can get it, instead of a vague "not sure".
-    if (asked && listed.length >= 3 && asked.split(/\s+/).length <= 4 && !matchCatalogItems(asked, listed, 1).length)
-      return {
-        content: `I couldn't find ${asked} among ${shop.name}'s products, so I won't guess. The team may be able to help: want me to ask them?`,
-        sources: [],
-        unknown: true,
-        chips: ["What do you sell?"],
-      };
+    const notThere = notListed(shop, pages, question);
+    if (notThere) return notThere;
     return { content: friendlyUnknown(shop.unknown_reply), sources: [], unknown: true };
   };
   const decline = (): Answer => {
@@ -2186,6 +2304,13 @@ async function answerFromSite(
       score: 0.9,
     });
   }
+  // "Does it run big?" on the jumper's page: the jumper's own fit, never another product's.
+  const activeUrl = refersToCurrent ? active.item?.url || active.page?.url : undefined;
+  if (activeUrl && matches.some((m) => m.url === activeUrl)) {
+    const productUrls = new Set((shop.catalog || []).filter((c) => c.kind === "product").map((c) => c.url));
+    const kept = matches.filter((m) => m.url === activeUrl || !productUrls.has(m.url));
+    matches.splice(0, matches.length, ...kept);
+  }
   const wantsSizeAdvice = /\b(size|sizing|fit|chest|waist|hips|height|cm|inch|inches|small|medium|large|usually wear)\b/i.test(
     question,
   );
@@ -2194,7 +2319,9 @@ async function answerFromSite(
       /size[- ]?(guide|chart)|sizing|measurements/i.test(`${p.url} ${p.title} ${p.text.slice(0, 600)}`),
     );
     if (sizePage && !matches.some((m) => m.page_id === sizePage.id)) {
-      matches.unshift({
+      // The product's own fit ("fits true to size", "size down") answers first; the size chart backs it up.
+      const ownFit = matches.some((m) => /\btrue to size\b|\bsize (?:up|down)\b|\b(?:fits?|runs?|comes? up) (?:small|big|large|true|generous|slim|snug)/i.test(m.content));
+      matches[ownFit ? "push" : "unshift"]({
         page_id: sizePage.id,
         url: sizePage.url,
         title: sizePage.title,
@@ -2202,6 +2329,13 @@ async function answerFromSite(
         score: 0.9,
       });
     }
+  }
+
+  // "Do you sell laptops?" at a coffee shop: no word of it is anywhere on the site, so no page
+  // can answer it. Say what the shop does have, at once, without asking a model.
+  if (!matches.length && !opts?.searchOnly && askedThingAbsent(question, pages, shop.catalog || [])) {
+    const notThere = notListed(shop, pages, question);
+    if (notThere) return finish(notThere);
   }
 
   if (!matches.length) {
@@ -2622,7 +2756,7 @@ function fitOrDelivery(question: string, pages: SourcePage[], lang?: string, cat
  * when the question names it, every branch when it doesn't. Null for one-branch shops.
  */
 function branchAnswer(question: string, pages: SourcePage[]): Answer | null {
-  if (!isPlaceQuestion(question) && !HOURS_Q.test(question) && !/\b(open|close|closes|closing|shops|stores|branches|locations)\b/i.test(question))
+  if (!isPlaceQuestion(question) && !HOURS_Q.test(question) && !/\b(open|close|closes|closing|shops|stores|branches|locations)\b|\b(?:a|your|any) (?:shop|store|branch|location) (?:in|near)\b/i.test(question))
     return null;
   if (isContactQuestion(question)) return null;
   const page = pages.find(

@@ -86,11 +86,21 @@ test("with no model, a need finds the products that fit it", async () => {
 test("a product the shop doesn't list gets a plain, friendly answer", async () => {
   const a = await ask("Do you sell sunglasses?");
   assert.equal(a.unknown, true);
-  assert.equal(a.text, "I couldn't find sunglasses among TrailCo's products, so I won't guess. The team may be able to help: want me to ask them?");
+  assert.match(a.text, /^We don't list sunglasses\. We have things like .+\. Want me to ask the team about sunglasses for you\?$/);
 });
 
 test("a shop still on the old 'not sure' reply gets the friendlier one; an owner's own reply stays", async () => {
   const { friendlyUnknown, OLD_UNKNOWN_REPLY, UNKNOWN_REPLY } = await import("../src/lib/answers");
   assert.equal(friendlyUnknown(OLD_UNKNOWN_REPLY), UNKNOWN_REPLY);
   assert.equal(friendlyUnknown("Ask Sam at the till!"), "Ask Sam at the till!");
+});
+
+test("a 'no' the cited page never says is blocked; a 'no' it does say is kept", async () => {
+  const { unsupportedDenial } = await import("../src/lib/answer-stream");
+  assert.equal(unsupportedDenial("We're closed on Sundays.", ["Open Monday to Saturday, 9am to 5:30pm."]), true);
+  assert.equal(unsupportedDenial("No, it doesn't contain nuts.", ["Ingredients: rosehip oil, vitamin E."]), true);
+  assert.equal(unsupportedDenial("Sorry, we don't ship to Australia.", ["We ship to the UK and Canada only."]), false);
+  assert.equal(unsupportedDenial("No, we don't take cash.", ["We take card and Apple Pay, but not cash."]), false);
+  assert.equal(unsupportedDenial("Oat milk costs nothing extra.", ["Oat milk is free."]), false);
+  assert.equal(unsupportedDenial("I can't see Sunday hours, but we open 9am Monday.", ["Open Monday 9am."]), false);
 });

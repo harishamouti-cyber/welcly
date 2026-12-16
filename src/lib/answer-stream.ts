@@ -15,6 +15,23 @@ export function quoteInChunk(quote: string, content: string) {
   return q.length >= 12 && squash(content).includes(q);
 }
 
+/** A "no" in the answer: "No, we don't…", "We're closed on Sundays", "It isn't pet-safe". */
+const DENIES = /\b(?:no|not|never|none|nothing|unable|cannot|closed)\b|\b\w+n['’]t\b/i;
+/** The page itself says no, limits it, or says it costs nothing: "only", "except", "closed Mondays", "free". */
+const PAGE_DENIES = /\b(?:no|not|never|none|nothing|unable|cannot|closed|only|except|excluding|excludes|unavailable|without|free|sorry)\b|n['’]t\b/i;
+
+/**
+ * True when the answer says no but the passages it cites never do. A page that lists Monday to
+ * Saturday doesn't say "closed on Sunday"; one that lists ingredients doesn't say "no nuts".
+ * That "no" is a guess, and a wrong "no" loses a sale as surely as a wrong "yes".
+ */
+export function unsupportedDenial(answer: string, cited: string[]) {
+  // "I can't see that here" is honesty, not a "no" about the shop.
+  const said = answer.replace(/\b(?:I|we)(?:['’]m| am)? (?:can['’]t|cannot|don['’]t|do not|not) (?:see|find|tell|know|sure|confirm|spot)\b|\bnot sure\b|\bno problem\b|\bno worries\b/gi, " ");
+  if (!DENIES.test(said) || !cited.length) return false;
+  return !cited.some((c) => PAGE_DENIES.test(c));
+}
+
 /**
  * True when the answer has a number that is not on the pages. The same number written the way
  * another language writes it still counts as on the pages: "4pm" may be "16 Uhr" or "16:00",
@@ -100,6 +117,7 @@ export function createAnswerStreamer(opts: {
   let emitted = "";
   let start = -1;
   let stopped = false;
+  let cited: string[] = [];
 
   /** The part before "answer" must parse, say unknown:false, and carry one real quote. */
   function headerIsGrounded(head: string) {
@@ -109,10 +127,11 @@ export function createAnswerStreamer(opts: {
         citations?: Array<{ page_id?: unknown; quote?: unknown }>;
       };
       if (obj.unknown !== false || !Array.isArray(obj.citations)) return false;
-      return obj.citations.some((c) => {
+      cited = obj.citations.flatMap((c) => {
         const chunk = opts.chunks.find((x) => x.page_id === c?.page_id);
-        return Boolean(chunk && typeof c.quote === "string" && quoteInChunk(c.quote, chunk.content));
+        return chunk && typeof c.quote === "string" && quoteInChunk(c.quote, chunk.content) ? [chunk.content] : [];
       });
+      return cited.length > 0;
     } catch {
       return false;
     }
@@ -136,7 +155,7 @@ export function createAnswerStreamer(opts: {
       // Hold back a half-written word so a number is never shown before it is complete.
       const ready = closed ? text : text.slice(0, Math.max(0, text.search(/\s\S*$/) + 1));
       if (ready.length <= emitted.length) return;
-      if (inventedNumber(ready, blob)) {
+      if (inventedNumber(ready, blob) || unsupportedDenial(ready, cited)) {
         stopped = true;
         return;
       }
