@@ -144,9 +144,7 @@
      "q": "Is the print framed?",
      "expect": [
       "unframed"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "Do you ship to the EU?",
@@ -164,9 +162,7 @@
      "q": "Can I return a print?",
      "expect": [
       "14 days"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "Do you do gift wrap?",
@@ -254,9 +250,7 @@
      "q": "Do you have a shop in Brighton?",
      "expect": [
       "bond street"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "Do you make gluten-free bread?",
@@ -392,9 +386,7 @@
      "q": "Where are you?",
      "expect": [
       "albion place"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "How much is eyebrow threading?",
@@ -531,9 +523,7 @@
      "q": "How long does US shipping take?",
      "expect": [
       "5 to 8"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "Can I return sale items?",
@@ -545,17 +535,13 @@
      "q": "How long do I have to return something?",
      "expect": [
       "30 days"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "How does the wrap dress fit?",
      "expect": [
       "true to size"
-     ],
-     "gap": "no-model path wrong on 2026-12-14; fix and remove",
-     "gap_verdict": "wrong"
+     ]
     },
     {
      "q": "What is the jumper made of?",
@@ -574,9 +560,7 @@
      "expect": [
       "size down"
      ],
-     "page": "https://threadly.example/products/merino-jumper",
-     "gap": "no-model path wrong on 2026-12-14; fix and remove",
-     "gap_verdict": "wrong"
+     "page": "https://threadly.example/products/merino-jumper"
     },
     {
      "q": "What colours does the wrap dress come in?",
@@ -832,9 +816,7 @@
      "q": "Can I return an engraved necklace?",
      "expect": [
       "can't be returned"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "What ring sizes do you make?",
@@ -858,9 +840,7 @@
      "q": "How do I clean silver?",
      "expect": [
       "soft cloth"
-     ],
-     "gap": "no-model path missed on 2026-12-14; fix and remove",
-     "gap_verdict": "missed"
+     ]
     },
     {
      "q": "How much is the leaf ring?",

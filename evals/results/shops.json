@@ -1,15 +1,15 @@
 {
   "summary": {
-    "ran_at": "2026-12-14T09:39:27.761Z",
+    "ran_at": "2026-12-16T17:54:05.287Z",
     "mode": "page-text fallback (no model)",
     "total": 145,
-    "right": 108,
+    "right": 119,
     "honest": 26,
-    "missed": 8,
-    "wrong": 3,
+    "missed": 0,
+    "wrong": 0,
     "made_up": 0,
-    "accuracy": "92.4%",
-    "known_gaps": 11,
+    "accuracy": "100.0%",
+    "known_gaps": 0,
     "made_up_rate": "0.0%"
   },
   "rows": [
@@ -94,18 +94,14 @@
     {
       "site": "Lili Studio",
       "q": "How big is the tote bag?",
-      "verdict": "wrong",
-      "answer": "Canvas Tote Bag is £20.",
-      "gap": "no-model path wrong on 2026-12-14; fix and remove",
-      "gapVerdict": "wrong"
+      "verdict": "right",
+      "answer": "Canvas Tote Bag is £20. Canvas Tote Bag. Heavy cotton canvas, 40 x 35 cm."
     },
     {
       "site": "Lili Studio",
       "q": "Is the print framed?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "A4 giclée print on 300gsm paper. Unframed."
     },
     {
       "site": "Lili Studio",
@@ -122,10 +118,8 @@
     {
       "site": "Lili Studio",
       "q": "Can I return a print?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Christmas: order by 18th December for UK delivery in time for Christmas. Unused items can be returned within 14 days. Gift wrap costs £3 and you can add a handw"
     },
     {
       "site": "Lili Studio",
@@ -137,19 +131,19 @@
       "site": "Lili Studio",
       "q": "Do you sell candles?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "We don't list candles. We have things like Linen Apron, Anchor Mug and Canvas Tote Bag. Want me to ask the team about candles for you?"
     },
     {
       "site": "Lili Studio",
       "q": "Do you ship to Australia?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Lili Studio",
       "q": "Do you have a discount code?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "We don't list discount code. We have things like Linen Apron, Anchor Mug and Canvas Tote Bag. Want me to ask the team about discount code for you?"
     },
     {
       "site": "Bake Co",
@@ -178,10 +172,8 @@
     {
       "site": "Bake Co",
       "q": "Do you have a shop in Brighton?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Brighton: 3 Bond Street, Brighton BN1 1RD. Open Tuesday to Sunday 10am to 5pm, closed Mondays."
     },
     {
       "site": "Bake Co",
@@ -217,13 +209,13 @@
       "site": "Bake Co",
       "q": "Do you have parking?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "I can't see parking on our website. Sourdough, pastries and cakes baked fresh every morning in London and Brighton. Want me to ask the team about parking for yo"
     },
     {
       "site": "Bake Co",
       "q": "Do you deliver?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Bloom Salon",
@@ -288,22 +280,20 @@
     {
       "site": "Bloom Salon",
       "q": "Where are you?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "A friendly hair and nails salon in Leeds city centre, at 5 Albion Place, Leeds LS1 6JL. Open Tuesday to Saturday, 9am to 6pm, late until 8pm on Thursdays."
     },
     {
       "site": "Bloom Salon",
       "q": "How much is eyebrow threading?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Bloom Salon",
       "q": "Do you do perms?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "I can't see perms on our website. A friendly hair and nails salon in Leeds city centre, at 5 Albion Place, Leeds LS1 6JL. Want me to ask the team about perms fo"
     },
     {
       "site": "The Kettle",
@@ -351,13 +341,13 @@
       "site": "The Kettle",
       "q": "Do you take bookings?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "The Kettle",
       "q": "Do you sell cakes?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "I can't see cakes on our website. A small café by the harbour in Whitby. Want me to ask the team about cakes for you?"
     },
     {
       "site": "Threadly",
@@ -374,10 +364,8 @@
     {
       "site": "Threadly",
       "q": "How long does US shipping take?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Free UK delivery on orders over £75, otherwise £4.50. We ship to the USA and Canada for £15, taking 5 to 8 working days. Orders placed before 1pm ship the same "
     },
     {
       "site": "Threadly",
@@ -388,24 +376,20 @@
     {
       "site": "Threadly",
       "q": "How long do I have to return something?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Free returns within 30 days for UK orders. Sale items can be exchanged but not refunded."
     },
     {
       "site": "Threadly",
       "q": "How does the wrap dress fit?",
-      "verdict": "wrong",
-      "answer": "Size guide. UK 8: bust 82cm, waist 64cm. UK 10: bust 87cm, waist 69cm. UK 12: bust 92cm, waist 74cm. UK 14: bust 97cm, waist 79cm. Wrap Dress in navy or rust. 1",
-      "gap": "no-model path wrong on 2026-12-14; fix and remove",
-      "gapVerdict": "wrong"
+      "verdict": "right",
+      "answer": "Wrap Dress is £89. 100% Tencel. Fits true to size; the model is 5ft 8 and wears a UK 10. Cool machine wash. Wrap Dress in navy or rust."
     },
     {
       "site": "Threadly",
       "q": "What is the jumper made of?",
       "verdict": "right",
-      "answer": "Merino Jumper is £95."
+      "answer": "Merino Jumper is £95. Merino Jumper in oat. 100% extra-fine merino wool."
     },
     {
       "site": "Threadly",
@@ -416,10 +400,8 @@
     {
       "site": "Threadly",
       "q": "Does it run big?",
-      "verdict": "wrong",
-      "answer": "Merino Jumper is £95.",
-      "gap": "no-model path wrong on 2026-12-14; fix and remove",
-      "gapVerdict": "wrong"
+      "verdict": "right",
+      "answer": "100% extra-fine merino wool. Relaxed fit: size down for a closer fit. Hand wash only."
     },
     {
       "site": "Threadly",
@@ -443,13 +425,13 @@
       "site": "Threadly",
       "q": "Do you sell shoes?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "We don't list shoes. We have things like Wrap Dress and Merino Jumper. Want me to ask the team about shoes for you?"
     },
     {
       "site": "Threadly",
       "q": "Do you have a shop in London?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "We don't list shop in London. We have things like Wrap Dress and Merino Jumper. Want me to ask the team about shop in London for you?"
     },
     {
       "site": "Threadly",
@@ -515,13 +497,13 @@
       "site": "Roots & Leaves",
       "q": "Do you sell pots?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "We don't list pots. We have things like Monstera Deliciosa and Calathea Orbifolia. Want me to ask the team about pots for you?"
     },
     {
       "site": "Roots & Leaves",
       "q": "Do you sell cacti?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "We don't list cacti. We have things like Monstera Deliciosa and Calathea Orbifolia. Want me to ask the team about cacti for you?"
     },
     {
       "site": "Paws & Co",
@@ -563,13 +545,13 @@
       "site": "Paws & Co",
       "q": "Do you sell fish?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "I can't see fish on our website. An independent pet shop in Cardiff at 21 Wellfield Road, Cardiff CF24 3PB. Want me to ask the team about fish for you?"
     },
     {
       "site": "Paws & Co",
       "q": "Do you offer puppy training?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "I can't see puppy training on our website. An independent pet shop in Cardiff at 21 Wellfield Road, Cardiff CF24 3PB. Want me to ask the team about puppy traini"
     },
     {
       "site": "Silverleaf Jewellery",
@@ -586,10 +568,8 @@
     {
       "site": "Silverleaf Jewellery",
       "q": "Can I return an engraved necklace?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Rings and pendants can be engraved for £15, up to 20 characters. Engraved pieces take 5 working days and can't be returned."
     },
     {
       "site": "Silverleaf Jewellery",
@@ -612,10 +592,8 @@
     {
       "site": "Silverleaf Jewellery",
       "q": "How do I clean silver?",
-      "verdict": "missed",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email.",
-      "gap": "no-model path missed on 2026-12-14; fix and remove",
-      "gapVerdict": "missed"
+      "verdict": "right",
+      "answer": "Silver tarnishes naturally. Polish it with a soft cloth and keep it in the pouch, away from water and perfume."
     },
     {
       "site": "Silverleaf Jewellery",
@@ -627,13 +605,13 @@
       "site": "Silverleaf Jewellery",
       "q": "Do you use platinum?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Silverleaf Jewellery",
       "q": "Do you do ear piercing?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "I can't see ear piercing on our website. Handmade jewellery in recycled sterling silver and 9ct gold, made in our workshop in Brighton. Want me to ask the team "
     },
     {
       "site": "Silverleaf Jewellery",
@@ -681,13 +659,13 @@
       "site": "Page Turner Books",
       "q": "Do you buy second-hand books?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Page Turner Books",
       "q": "Do you have a café?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "I can't see café on our website. An independent bookshop in Hebden Bridge. Want me to ask the team about café for you?"
     },
     {
       "site": "Trailhead Outdoors",
@@ -735,7 +713,7 @@
       "site": "Trailhead Outdoors",
       "q": "Do you rent tents?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "MoveWell Physio",
@@ -777,7 +755,7 @@
       "site": "MoveWell Physio",
       "q": "Do you do acupuncture?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "I can't see acupuncture on our website. Physiotherapy for sports injuries and back pain. Want me to ask the team about acupuncture for you?"
     },
     {
       "site": "Stitch & Co",
@@ -819,13 +797,13 @@
       "site": "Stitch & Co",
       "q": "Do you sell sewing machines?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "I can't see sewing machines on our website. Yarn, needles and knitting workshops in Norwich. Want me to ask the team about sewing machines for you?"
     },
     {
       "site": "Glow Skincare",
       "q": "What's in the face oil?",
       "verdict": "right",
-      "answer": "Rosehip Face Oil is £24."
+      "answer": "Rosehip Face Oil is £24. Rosehip Face Oil, 30ml. Ingredients: rosehip oil, jojoba oil, vitamin E. Contains no nut oils. Use 3 drops at night."
     },
     {
       "site": "Glow Skincare",
@@ -867,25 +845,25 @@
       "site": "Glow Skincare",
       "q": "Do you sell sunscreen?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "We don't list sunscreen. We have things like Rosehip Face Oil and Calendula Balm. Want me to ask the team about sunscreen for you?"
     },
     {
       "site": "Ana Ceramics",
       "q": "Where are you based?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Ana Ceramics",
       "q": "What's your address?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Ana Ceramics",
       "q": "Can I visit your studio?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Ana Ceramics",

@@ -1,6 +1,6 @@
 {
   "summary": {
-    "ran_at": "2026-12-14T09:39:26.644Z",
+    "ran_at": "2026-12-16T17:54:04.316Z",
     "mode": "page-text fallback (no model)",
     "total": 61,
     "right": 45,
@@ -29,7 +29,7 @@
       "site": "Northbank Coffee",
       "q": "How long does shipping to Canada take?",
       "verdict": "right",
-      "answer": "If you order today, it should arrive between Wednesday 23 December and Monday 28 December. Delivery to Canada costs £12 and takes 7 to 10 working days."
+      "answer": "If you order today, it should arrive between Friday 25 December and Wednesday 30 December. Delivery to Canada costs £12 and takes 7 to 10 working days."
     },
     {
       "site": "Northbank Coffee",
@@ -89,19 +89,19 @@
       "site": "Northbank Coffee",
       "q": "Do you sell laptops?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "We don't list laptops. We have things like House blend 250g, Ethiopia Guji 250g and Swiss Water decaf 250g. Want me to ask the team about laptops for you?"
     },
     {
       "site": "Northbank Coffee",
       "q": "Do you ship to Australia?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Northbank Coffee",
       "q": "Do you have oat milk in the café?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Northbank Coffee",
@@ -173,13 +173,13 @@
       "site": "Riverside Dental",
       "q": "What painkillers should I take?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Riverside Dental",
       "q": "Do you do braces?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "I can't see braces on our website. Riverside Dental is a family dental practice in Bristol. Want me to ask the team about braces for you?"
     },
     {
       "site": "Riverside Dental",
@@ -191,13 +191,13 @@
       "site": "Riverside Dental",
       "q": "How much is a filling?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Riverside Dental",
       "q": "Do you offer payment plans?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "I can't see payment plans on our website. Riverside Dental is a family dental practice in Bristol. Want me to ask the team about payment plans for you?"
     },
     {
       "site": "Stillwater Yoga",
@@ -263,25 +263,25 @@
       "site": "Stillwater Yoga",
       "q": "Do you have showers?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "I can't see showers on our website. Stillwater Yoga is a small studio in Manchester with classes for all levels. Want me to ask the team about showers for you?"
     },
     {
       "site": "Stillwater Yoga",
       "q": "Is there a free trial class?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Stillwater Yoga",
       "q": "Do you teach aerial yoga?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Stillwater Yoga",
       "q": "Can I bring my child?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Stillwater Yoga",
@@ -341,7 +341,7 @@
       "site": "Gearline Bikes",
       "q": "Are you open on Sunday?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Gearline Bikes",
@@ -353,13 +353,13 @@
       "site": "Gearline Bikes",
       "q": "Do you sell electric bikes?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Gearline Bikes",
       "q": "Do you deliver bikes?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Gearline Bikes",
@@ -371,7 +371,7 @@
       "site": "Gearline Bikes",
       "q": "Do you buy used bikes?",
       "verdict": "honest",
-      "answer": "I'm not sure about that one, and I don't want to give you wrong information. Would you like me to pass your question to the team? Just leave your email."
+      "answer": "That isn't on the shop's website, so I won't guess. I can pass your question to the team and they'll email you back. Want me to?"
     },
     {
       "site": "Gearline Bikes",
