@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { KnowledgeAdd } from "@/components/knowledge-add";
 import type { Metadata } from "next";
 import { ownedShop } from "@/lib/dashboard";
 import { DashboardShell } from "@/components/dashboard-shell";
@@ -7,7 +9,7 @@ import { PageList } from "@/components/page-list";
 import { KnowledgeUpload } from "@/components/knowledge-upload";
 import { KnowledgeImport } from "@/components/knowledge-import";
 import { getPages } from "@/lib/store";
-import { pageKind, summarizeLearned } from "@/lib/page-kinds";
+import { pageKind, summarizeLearned, TOPIC_TEMPLATES, topicTemplate } from "@/lib/page-kinds";
 import { ResyncPanel } from "@/components/resync-panel";
 
 const KIND: Record<string, string> = { products: "Product", policies: "Policy", pages: "Page" };
@@ -20,10 +22,13 @@ export const metadata: Metadata = {
 
 export default async function KnowledgePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ add?: string }>;
 }) {
   const { slug } = await params;
+  const prefill = topicTemplate((await searchParams).add);
   const shop = await ownedShop(slug);
   const [docs, pages] = await Promise.all([listKnowledge(shop.id), getPages(shop.id)]);
   const bot = shop.bot_name || "Mae";
@@ -52,9 +57,23 @@ export default async function KnowledgePage({
         ) : null}
         {learned.missing.length ? (
           <p className="small muted">
-            <strong>Not found yet:</strong> {learned.missing.join(", ")}. Add any missing policies
-            or FAQs below.
+            <strong>Not found yet.</strong> Add what shoppers will ask about:
           </p>
+        ) : null}
+        {learned.missing.length ? (
+          <ul className="topic-chips">
+            {learned.missing.map((label) => (
+              <li key={label}>
+                <Link
+                  className="btn secondary small"
+                  href={`/dashboard/${slug}/knowledge?add=${TOPIC_TEMPLATES[label]?.key || "faq"}#add-knowledge`}
+                  scroll={false}
+                >
+                  + {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         ) : null}
         {shop.setup?.last_changes ? (
           <p className="small">
@@ -89,9 +108,12 @@ export default async function KnowledgePage({
         <h2>Add something that isn’t on your site</h2>
         <p>Text, a price list, or a question and its answer. It is used exactly like your pages.</p>
       </div>
-      <KnowledgeUpload slug={slug} />
-      <KnowledgeImport slug={slug} />
-      <KnowledgePanel slug={slug} docs={docs} />
+      <KnowledgeAdd
+        write={<KnowledgePanel key={prefill?.key || "blank"} slug={slug} docs={docs} part="form" prefill={prefill} />}
+        upload={<KnowledgeUpload slug={slug} />}
+        importer={<KnowledgeImport slug={slug} />}
+      />
+      <KnowledgePanel slug={slug} docs={docs} part="list" />
     </DashboardShell>
   );
 }

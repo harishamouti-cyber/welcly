@@ -143,6 +143,7 @@ export async function runTrustCheck(
   let unknownPassed = 0;
   let madeUp = 0;
   const knownSamples: TrustReportSample[] = [];
+  const missed: string[] = [];
   const unknownSamples: TrustReportSample[] = [];
 
   for (const item of questions) {
@@ -164,6 +165,7 @@ export async function runTrustCheck(
       knownTotal++;
       const passed = !answer.unknown && (answer.sources?.length || 0) > 0;
       if (passed) knownPassed++;
+      else if (missed.length < 8) missed.push(item.q);
       if (knownSamples.length < 3 && passed) {
         knownSamples.push({
           q: item.q,
@@ -185,5 +187,6 @@ export async function runTrustCheck(
     unknown_passed: unknownPassed,
     made_up: madeUp,
     samples: [...knownSamples, ...unknownSamples.slice(0, 1)],
+    missed,
   };
 }

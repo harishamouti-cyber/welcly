@@ -25,6 +25,8 @@ export function CommandMenu({ slug, botName }: { slug: string; botName: string }
       { label: "Activity", href: `${base}/security#activity-title`, hint: "Who changed what, and when" },
       { label: "Put it on your site", href: `${base}/embed`, hint: "Install, check it is live" },
       { label: "Team", href: `${base}/team` },
+      { label: "Found by AI", href: `${base}/ai`, hint: "How ChatGPT sees your shop" },
+      { label: "Security", href: `${base}/security` },
       { label: "Billing", href: `${base}/billing` },
       { label: `Open ${botName} as a visitor`, href: `/a/${slug}`, external: true },
       { label: "All my chatbots", href: "/dashboard" },

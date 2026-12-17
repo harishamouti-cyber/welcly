@@ -6,9 +6,15 @@ import type { KnowledgeDoc } from "@/lib/types";
 export function KnowledgePanel({
   slug,
   docs,
+  part = "both",
+  prefill,
 }: {
   slug: string;
   docs: KnowledgeDoc[];
+  /** The form, the list of extras, or both. */
+  part?: "form" | "list" | "both";
+  /** Opened from a "Not found yet" topic: the form starts filled in. */
+  prefill?: { title: string; content: string } | null;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -17,6 +23,7 @@ export function KnowledgePanel({
 
   return (
     <div className="knowledge-panel">
+      {part !== "list" ? (
       <section className="studio-card" aria-labelledby="write-knowledge-title">
         <h2 id="write-knowledge-title">Write it here</h2>
         <p className="small muted">
@@ -55,7 +62,7 @@ export function KnowledgePanel({
         >
           <div className="field">
             <label htmlFor="kind">Type</label>
-            <select id="kind" name="kind" defaultValue="text">
+            <select id="kind" name="kind" defaultValue={prefill ? "qa" : "text"}>
               <option value="text">Text note</option>
               <option value="qa">Custom Q&A</option>
               <option value="pdf">PDF text (paste extracted text)</option>
@@ -63,7 +70,7 @@ export function KnowledgePanel({
           </div>
           <div className="field">
             <label htmlFor="title">Title or question</label>
-            <input id="title" name="title" required maxLength={160} />
+            <input id="title" name="title" required maxLength={160} defaultValue={prefill?.title || ""} />
           </div>
           <div className="field">
             <label htmlFor="content">Content or answer</label>
@@ -73,9 +80,11 @@ export function KnowledgePanel({
               required
               maxLength={100000}
               rows={8}
+              defaultValue={prefill?.content || ""}
+              autoFocus={Boolean(prefill)}
             />
             <p className="small muted">
-              Have the file? Use Upload a file above instead. Pasted text is
+              Have the file? Use the Upload a file tab instead. Pasted text is
               searched the same way as your website pages.
             </p>
           </div>
@@ -94,7 +103,9 @@ export function KnowledgePanel({
           )}
         </form>
       </section>
+      ) : null}
 
+      {part !== "form" ? (
       <section className="knowledge-list">
         <h2>Your extras</h2>
         {docs.length ? (
@@ -127,6 +138,7 @@ export function KnowledgePanel({
           <p className="small muted">No extra knowledge yet.</p>
         )}
       </section>
+      ) : null}
     </div>
   );
 }

@@ -65,6 +65,8 @@ export type TrustReportSummary = {
   unknown_passed: number;
   made_up: number;
   samples?: TrustReportSample[];
+  /** Shop questions the self-test expected an answer to and didn't get one: the owner can answer them. */
+  missed?: string[];
 };
 /** Setup checklist progress. Each field is set once, the first time the step happens. */
 export type SetupState = {

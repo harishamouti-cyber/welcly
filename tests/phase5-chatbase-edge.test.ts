@@ -51,6 +51,8 @@ test("Trust report generates known + 10 unanswerable checks and confirms 0 made 
   assert.equal(report.unknown_passed, 10);
   assert.equal(report.made_up, 0);
   assert.ok(report.known_passed > 0);
+  // Every shop question it couldn't answer is listed, so the owner can answer it in the Studio.
+  assert.equal(report.missed?.length, Math.min(8, report.known_total - report.known_passed));
 });
 
 test("searchOnly mode answers from stored quotes without calling the LLM", async () => {

@@ -1,7 +1,8 @@
 import { getShopMetrics } from "@/lib/metrics";
 import type { Metadata } from "next";
 import { ownedShop } from "@/lib/dashboard";
-import { DashboardShell } from "@/components/dashboard-shell";
+import Link from "next/link";
+import { DashboardShell, MORE_SETTINGS } from "@/components/dashboard-shell";
 import { SettingsForm } from "@/components/settings-form";
 import { ApiKeyButton } from "@/components/api-key-button";
 import { DeleteChatbot } from "@/components/delete-chatbot";
@@ -95,6 +96,22 @@ export default async function Settings({
       <ChannelsPanel slug={shop.slug} />
       <ApiKeyButton slug={shop.slug} />
       <PrivacyPanel slug={shop.slug} />
+      <nav className="studio-card settings-more" aria-labelledby="more-settings-title">
+        <h2 id="more-settings-title">More settings</h2>
+        <ul>
+          {MORE_SETTINGS.map(([suffix, label, hint, Glyph]) => (
+            <li key={suffix}>
+              <Link href={`/dashboard/${shop.slug}${suffix}`}>
+                <Glyph size={18} aria-hidden="true" />
+                <span>
+                  <strong>{label}</strong>
+                  <span className="small muted">{hint}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <p className="allowance small muted">
         {(await messagesUsed(shop)).toLocaleString("en-US")} of{" "}
         {messageCapForPlan(shop.plan, shop.plan_status).toLocaleString("en-US")} messages used this calendar
