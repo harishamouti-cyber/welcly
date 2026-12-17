@@ -1069,10 +1069,15 @@ export function ChatPanel({
                     <details
                       key={i}
                       className="citation-detail"
+                      // In the owner's preview the sentence used is shown at once: the owner checks
+                      // exactly what the answer came from, then fixes it below if it's wrong.
+                      open={ownerSlug ? true : undefined}
                       onToggle={(e) => {
                         const el = e.currentTarget as HTMLDetailsElement;
                         if (el.open) {
                           onSources?.([source]);
+                          // Opened on its own in the owner preview: don't move the Studio page.
+                          if (ownerSlug) return;
                           requestAnimationFrame(() => {
                             el.scrollIntoView({
                               block: "nearest",
@@ -1082,7 +1087,7 @@ export function ChatPanel({
                         }
                       }}
                     >
-                      <summary>Source: {source.title}</summary>
+                      <summary>{ownerSlug ? `Answered from this sentence on ${source.title}` : `Source: ${source.title}`}</summary>
                       <blockquote className="citation-quote">
                         <mark>{source.quote}</mark>
                       </blockquote>

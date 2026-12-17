@@ -167,6 +167,9 @@ export default async function StudioHome({
   // Once setup is done, the numbers owners check daily lead Home; while setting up, the next
   // step leads and the numbers sit lower.
   const allDone = steps.every((st) => st.done);
+  // A brand-new chatbot has no chats yet: rows of zeros make it look dead, so the numbers wait
+  // for the first chat, email or message.
+  const hasActivity = convStats.total > 0 || leads.length > 0 || used > 0;
   const statsRow = (
     <section className="studio-stats" aria-label="This month">
       <div>
@@ -207,6 +210,8 @@ export default async function StudioHome({
   );
 
   const trust = shop.setup?.trust_report;
+  // Shop questions the self-test couldn't answer, minus the ones the owner has answered since.
+  const selfTestMissed = (trust?.missed || []).filter((q) => !answeredByOwner(q, pages));
   const runs = shop.setup?.test_runs || [];
   const lastRun = runs[runs.length - 1];
   const streak = testStreak(runs);
@@ -230,7 +235,7 @@ export default async function StudioHome({
           </p>
         ) : null}
         <p className="muted">
-          {bot} answers only from {host}. Try it in the panel beside this page.
+          {bot} answers only from {host}. Try it in the live preview.
         </p>
       </header>
 
@@ -264,7 +269,7 @@ export default async function StudioHome({
         />
       ) : null}
       {setUp ? <OneThingCard thing={thing} bot={bot} /> : null}
-      {allDone ? statsRow : null}
+      {allDone && hasActivity ? statsRow : null}
 
       {!steps.every((st) => st.done) && !running ? (
         <FirstAnswers tests={tests} host={host} bot={bot} slug={slug} />
@@ -305,7 +310,6 @@ export default async function StudioHome({
         </>
       )}
 
-      {allDone ? null : statsRow}
 
       {used >= cap ? (
         <section
@@ -332,15 +336,15 @@ export default async function StudioHome({
                 <div>
                   <p>
                     <strong>
-                      {trust.known_passed} of {trust.known_total}
-                    </strong>{" "}
-                    shop questions answered with sources,{" "}
-                    <strong>
-                      {trust.unknown_passed} of {trust.unknown_total}
-                    </strong>{" "}
-                    unanswerable ones honestly declined, <strong>{trust.made_up}</strong> made up.
+                      {trust.known_passed + trust.unknown_passed} of {trust.total} right
+                    </strong>
+                    , <strong>{trust.made_up}</strong> made up.
                   </p>
-                  <p className="small muted">Checked against your stored pages on {day(trust.ran_at)}.</p>
+                  <p className="small muted">
+                    {trust.known_passed} of {trust.known_total} answered from your pages, and{" "}
+                    {trust.unknown_passed} of {trust.unknown_total} questions your pages don&apos;t cover honestly
+                    declined. Checked on {day(trust.ran_at)}.
+                  </p>
                 </div>
               </li>
             ) : null}
@@ -391,6 +395,18 @@ export default async function StudioHome({
       ) : null}
 
 
+      {selfTestMissed.length ? (
+        <NeedsYou
+          slug={slug}
+          bot={bot}
+          title={`${selfTestMissed.length === 1 ? "1 question" : `${selfTestMissed.length} questions`} ${bot} couldn't answer`}
+          note="from the self-test"
+          missed={selfTestMissed.map((text) => ({ text, count: 0 }))}
+        />
+      ) : null}
+
+      {hasActivity ? (
+      <>
       <section className="studio-card" aria-label="This week's insights">
         <div className="studio-card-head">
           <h2>This week&apos;s insights</h2>
@@ -534,6 +550,15 @@ export default async function StudioHome({
           </p>
         )}
       </section>
+      </>
+      ) : allDone ? (
+        <section className="studio-card" aria-label="Your numbers">
+          <h2>No chats yet</h2>
+          <p className="small muted">
+            {bot} is ready. Conversations, emails and sales show up here after the first shopper asks something.
+          </p>
+        </section>
+      ) : null}
     </DashboardShell>
   );
 }

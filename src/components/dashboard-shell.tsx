@@ -38,7 +38,6 @@ const NAV: ReadonlyArray<readonly [group: string, items: ReadonlyArray<NavItem>]
     [
       ["", "Home", House],
       ["/knowledge", "Knowledge", BookOpenText],
-      ["/tests", "Answer tests", ListChecks],
       ["/booking", "Bookings", CalendarBlank],
       ["/settings", "Settings", SlidersHorizontal],
     ],
@@ -54,12 +53,19 @@ const NAV: ReadonlyArray<readonly [group: string, items: ReadonlyArray<NavItem>]
     "Ship",
     [
       ["/embed", "Put it on your site", Code],
-      ["/ai", "Found by AI", Globe],
-      ["/team", "Team", UsersThree],
-      ["/security", "Security and activity", ShieldCheck],
-      ["/billing", "Billing", CreditCard],
     ],
   ],
+];
+/**
+ * Pages owners open rarely: reached from Settings (and ⌘K), so the menu stays short. While one
+ * is open, Settings shows as the current item.
+ */
+export const MORE_SETTINGS: ReadonlyArray<readonly [suffix: string, label: string, hint: string, icon: Icon]> = [
+  ["/tests", "Answer tests", "Questions checked after every website read", ListChecks],
+  ["/ai", "Found by AI", "How ChatGPT and others see your shop", Globe],
+  ["/team", "Team", "Invite someone to help", UsersThree],
+  ["/security", "Security and activity", "Sign-in and who changed what", ShieldCheck],
+  ["/billing", "Plan and billing", "Your plan and invoices", CreditCard],
 ];
 
 
@@ -75,6 +81,8 @@ export function DashboardShell({
   children: React.ReactNode;
 }) {
   const bot = shop.bot_name || "Mae";
+  const showBookings =
+    Boolean(shop.booking_link) || !(shop.catalog || []).some((c) => c.kind === "product");
   const host = new URL(shop.site_url).hostname.replace(/^www\./, "");
   const liveHost = shop.setup?.widget_seen_at ? shop.setup.widget_seen_host || host : null;
   // One honest word for where this chatbot stands, shown on every Studio page.
@@ -127,14 +135,19 @@ export function DashboardShell({
             {NAV.map(([group, items]) => (
               <div key={group}>
                 <p className="studio-group">{group}</p>
-                {items.map(([suffix, label, Glyph]) => {
+                {items
+                  // Bookings only for businesses that take them: a shop that sells products and
+                  // set no booking link doesn't need the page in its menu.
+                  .filter(([suffix]) => suffix !== "/booking" || showBookings || active === "/booking")
+                  .map(([suffix, label, Glyph]) => {
                   const count =
                     suffix === "/conversations"
                       ? badges?.unanswered
                       : suffix === "/leads"
                         ? badges?.leads
                         : undefined;
-                  const current = active === suffix;
+                  const current =
+                    active === suffix || (suffix === "/settings" && MORE_SETTINGS.some(([s]) => s === active));
                   return (
                     <Link
                       href={`/dashboard/${shop.slug}${suffix}`}

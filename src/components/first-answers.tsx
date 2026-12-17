@@ -113,7 +113,7 @@ export function FirstAnswers({
       {state === "done" ? (
         <div className="fa-next">
           <p>
-            Ask it anything in the panel on the right, then put it on your site.
+            Ask it anything in the live preview, then put it on your site.
           </p>
           <Link className="btn" href={`/dashboard/${slug}/embed`}>
             Put it on my site

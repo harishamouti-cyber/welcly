@@ -83,3 +83,16 @@ export function starterQuestions(pages: SourcePage[]) {
   if (!picks.length && pages[0]) picks.push(`What is on ${pages[0].title}?`);
   return picks.slice(0, 4);
 }
+
+/** "Not found yet" topics, each opening the Knowledge form ready to fill in. */
+export const TOPIC_TEMPLATES: Record<string, { key: string; title: string; content: string }> = {
+  Shipping: { key: "shipping", title: "Where do you deliver, and what does it cost?", content: "We deliver to … Delivery costs … and takes … working days." },
+  Returns: { key: "returns", title: "What is your returns policy?", content: "You can return … within … days of delivery. Refunds go back to …" },
+  FAQ: { key: "faq", title: "", content: "" },
+  Contact: { key: "contact", title: "How can I contact you?", content: "Email: …\nPhone: …\nOpening hours: …" },
+  About: { key: "about", title: "Who are you?", content: "We are … based in … We make / sell …" },
+  "Size & care": { key: "size-care", title: "How do the sizes fit, and how do I care for it?", content: "Sizes run … If you are between sizes, … To care for it, …" },
+};
+export function topicTemplate(key: string | undefined) {
+  return Object.values(TOPIC_TEMPLATES).find((t) => t.key === key) || null;
+}

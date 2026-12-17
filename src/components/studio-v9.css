@@ -1435,3 +1435,91 @@ html:has(.studio-app.studio-v9) {
   vertical-align: -3px;
   color: var(--accent);
 }
+
+/* Settings: the pages that left the menu (Answer tests, Found by AI, Team, Security, Billing). */
+.studio-app.studio-v9 .settings-more ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.studio-app.studio-v9 .settings-more a {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px;
+  border-radius: var(--studio-radius);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color var(--dur-quick) var(--ease-out);
+}
+.studio-app.studio-v9 .settings-more a:hover {
+  background: var(--studio-hover);
+}
+.studio-app.studio-v9 .settings-more a > span {
+  display: grid;
+  gap: 2px;
+}
+.studio-app.studio-v9 .settings-more svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--mute);
+}
+
+/* "Keep pages fresh" was a ruled section (bottom line only); with the card radius the line
+   curled up at both ends. It is a card like its neighbours now. */
+.studio-app.studio-v9 .resync-panel {
+  background: var(--raised);
+  border: 1px solid var(--line);
+  padding: 24px;
+}
+
+/* Knowledge: "Not found yet" topics, each opening the form filled in. */
+.studio-app.studio-v9 .topic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Knowledge: one place to add, three ways (write, upload, import). */
+.studio-app.studio-v9 .knowledge-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+.studio-app.studio-v9 .knowledge-tabs button {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--mute);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-quick) var(--ease-out);
+}
+.studio-app.studio-v9 .knowledge-tabs button[aria-selected="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+.studio-app.studio-v9 .knowledge-tabs button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.studio-app.studio-v9 .settings-more strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.studio-app.studio-v9 .settings-more .small {
+  font-size: 13px;
+}

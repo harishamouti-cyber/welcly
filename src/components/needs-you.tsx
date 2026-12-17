@@ -7,17 +7,30 @@ import { CaretDown, CheckCircle } from "@phosphor-icons/react";
 type Missed = { text: string; count: number };
 
 /** Studio home inbox: questions the pages couldn't answer, each answered here in one go. */
-export function NeedsYou({ slug, bot, missed }: { slug: string; bot: string; missed: Missed[] }) {
+export function NeedsYou({
+  slug,
+  bot,
+  missed,
+  title = "Needs you",
+  note,
+}: {
+  slug: string;
+  bot: string;
+  missed: Missed[];
+  title?: string;
+  /** Shown instead of "asked N times" (self-test questions no shopper asked yet). */
+  note?: string;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [done, setDone] = useState<string[]>([]);
   const [error, setError] = useState("");
   const open = missed.filter((m) => !done.includes(m.text));
   return (
-    <section className="studio-needs needs-you" aria-labelledby="needs-title">
+    <section className="studio-needs needs-you" aria-labelledby={`needs-title-${note ? "test" : "chat"}`}>
       <div className="studio-card-head">
-        <h2 id="needs-title">Needs you</h2>
-        {missed.length > 4 ? (
+        <h2 id={`needs-title-${note ? "test" : "chat"}`}>{title}</h2>
+        {missed.length > 4 && !note ? (
           <Link className="text-link" href={`/dashboard/${slug}/conversations`}>
             All missed questions
           </Link>
@@ -41,7 +54,7 @@ export function NeedsYou({ slug, bot, missed }: { slug: string; bot: string; mis
                 <summary>
                   <span className="needs-q">{m.text}</span>
                   <span className="small muted">
-                    {m.count === 1 ? "asked once" : m.count === 2 ? "asked twice" : `asked ${m.count} times`}
+                    {note || (m.count === 1 ? "asked once" : m.count === 2 ? "asked twice" : `asked ${m.count} times`)}
                   </span>
                   <span className="needs-answer-cue">
                     Answer
@@ -72,11 +85,11 @@ export function NeedsYou({ slug, bot, missed }: { slug: string; bot: string; mis
                     }
                   }}
                 >
-                  <label className="sr-only" htmlFor={`needs-${m.text}`}>
+                  <label className="sr-only" htmlFor={`needs-${note ? "t" : "c"}-${m.text}`}>
                     Your answer to: {m.text}
                   </label>
                   <textarea
-                    id={`needs-${m.text}`}
+                    id={`needs-${note ? "t" : "c"}-${m.text}`}
                     name="answer"
                     rows={3}
                     required
