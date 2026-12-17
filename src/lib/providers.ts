@@ -499,7 +499,11 @@ export function resetProviderCooldown() {
 }
 export function noteProviderSuccess(id: string) {
   coolingUntil.delete(id);
+  failStreak.delete(id);
 }
+/** Failures in a row per provider, so the main model failing while backups answer is noticed. */
+const failStreak = new Map<string, number>();
+const PRIMARY_ALERT_AFTER = 3;
 export function byCooldown<T extends { id: string }>(list: T[], now = Date.now()): T[] {
   const cooling = (p: T) => (coolingUntil.get(p.id) || 0) > now;
   return [...list.filter((p) => !cooling(p)), ...list.filter(cooling)];
@@ -521,7 +525,9 @@ type Attempt = { text: string } | { status: number | null };
  * to the shopper; if that one fails midway, the shown text is reset for the next.
  */
 export async function completeChat(opts: CompleteOpts): Promise<string | null> {
-  const providers = byCooldown(buildProviders());
+  const configured = buildProviders();
+  const mainId = configured[0]?.id;
+  const providers = byCooldown(configured);
   if (!providers.length) return null;
   let owner: string | null = null;
   const forProvider = (id: string): CompleteOpts =>
@@ -549,6 +555,15 @@ export async function completeChat(opts: CompleteOpts): Promise<string | null> {
           : null;
       logEvent("llm", { provider: provider.id, tier: opts.tier, ok: false, status: status ?? 0, latency_ms: Date.now() - started });
       noteProviderFailure(provider.id, status);
+      // The main model failing again and again (backups quietly answer): tell the owner, once
+      // per 10 minutes, so a dead key or a removed free model never goes unnoticed.
+      const streak = (failStreak.get(provider.id) || 0) + 1;
+      failStreak.set(provider.id, streak);
+      if (streak === PRIMARY_ALERT_AFTER && provider.id === mainId)
+        void sendOpsAlert("llm_primary_failing", `Main model (${provider.id}) failed ${streak} times in a row; backups are answering`, {
+          status: status ?? "none",
+          tier: opts.tier,
+        });
       // Words already shown from this provider are taken back before another answers.
       if (owner === provider.id) {
         owner = null;
