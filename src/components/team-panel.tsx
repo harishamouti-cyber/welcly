@@ -6,9 +6,12 @@ import type { ShopMember } from "@/lib/types";
 export function TeamPanel({
   slug,
   members,
+  claimed,
 }: {
   slug: string;
   members: ShopMember[];
+  /** False for an unclaimed draft: invites need an owner first. */
+  claimed: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -61,28 +64,45 @@ export function TeamPanel({
           </p>
         )}
       </form>
-      <ul className="team-list">
-        {members.map((m) => (
-          <li key={m.id}>
-            <span>{m.email}</span>
-            <span className="small muted">{m.role}</span>
-            <button
-              type="button"
-              className="btn secondary"
-              onClick={async () => {
-                await fetch(`/api/shops/${slug}/members`, {
-                  method: "DELETE",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ id: m.id }),
-                });
-                router.refresh();
-              }}
-            >
-              Remove
-            </button>
+      <section aria-labelledby="team-access-title">
+        <h2 id="team-access-title">Who has access</h2>
+        <ul className="team-list">
+          <li>
+            <span>You</span>
+            <span className="small muted">{claimed ? "Owner" : "Owner (draft, not claimed yet)"}</span>
           </li>
-        ))}
-      </ul>
+          {members
+            .filter((m) => m.role !== "owner")
+            .map((m) => (
+              <li key={m.id}>
+                <span>{m.email}</span>
+                <span className="small muted">
+                  {m.accepted_at
+                    ? "Can open the dashboard"
+                    : `Invited ${new Date(m.invited_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}, not signed in yet`}
+                </span>
+                <button
+                  type="button"
+                  className="btn secondary"
+                  aria-label={`Remove ${m.email}`}
+                  onClick={async () => {
+                    await fetch(`/api/shops/${slug}/members`, {
+                      method: "DELETE",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ id: m.id }),
+                    });
+                    router.refresh();
+                  }}
+                >
+                  {m.accepted_at ? "Remove" : "Cancel invite"}
+                </button>
+              </li>
+            ))}
+        </ul>
+        {members.every((m) => m.role === "owner") ? (
+          <p className="small muted">Just you for now. Invite someone above and they appear here.</p>
+        ) : null}
+      </section>
     </div>
   );
 }

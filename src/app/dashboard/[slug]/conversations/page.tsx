@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { EmailDraftPanel } from "@/components/email-draft-panel";
+import { SavedRepliesEditor } from "@/components/saved-replies";
 import { ownedShop } from "@/lib/dashboard";
 import { BusyHours } from "@/components/busy-hours";
 import { DashboardShell } from "@/components/dashboard-shell";
@@ -34,26 +35,44 @@ export default async function ConversationsPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ filter?: string; q?: string }>;
+  searchParams: Promise<{ filter?: string; q?: string; range?: string }>;
 }) {
   const { slug } = await params;
   const view = await searchParams;
   const shop = await ownedShop(slug);
-  const [conversations, stats, allUnanswered, pages] = await Promise.all([
+  const [allConversations, stats, allUnanswered, pages] = await Promise.all([
     listConversations(shop.id),
     conversationStats(shop.id),
     unansweredQuestions(shop.id),
     getPages(shop.id),
   ]);
+  // One date range for the counts, the inbox and busy hours: 7 days, 30 days or everything.
+  const range = view.range === "7" || view.range === "30" ? view.range : "all";
+  const since = range === "all" ? "" : daysAgo(Number(range));
+  const conversations = since ? allConversations.filter((c) => c.last_at >= since) : allConversations;
+  const rangeLabel = range === "all" ? "all time" : `past ${range} days`;
   // Questions you have since answered drop off the list; your answers become FAQ suggestions.
   const unanswered = allUnanswered.filter(
     (item) => !answeredByOwner(String(item.content || ""), pages),
   );
   const faq = faqStatus(pages);
-  const [leaving, recent] = await Promise.all([
+  const [leftAfter, recent] = await Promise.all([
     questionsBeforeLeaving(shop.id).catch(() => []),
     recentShopperQuestions(shop.id, 30).catch(() => []),
   ]);
+  // Only questions the chatbot couldn't answer: an answered question is not a lost sale.
+  const leaving = leftAfter.filter((l) => l.unanswered > 0);
+  const leftKeys = new Set(leaving.map((l) => l.question.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()));
+  const top = stats.top.filter(
+    (t) => !leftKeys.has(t.question.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()),
+  );
+  // Last 14 days as columns, quiet days included, so the shape reads at a glance.
+  const dayCounts = new Map(stats.byDay);
+  const days = Array.from({ length: 14 }, (_, i) => {
+    const d = daysAgo(13 - i).slice(0, 10);
+    return [d, dayCounts.get(d) || 0] as const;
+  });
+  const dayMax = Math.max(1, ...days.map(([, n]) => n));
   const notStocked = demandNotStocked(recent, shop.catalog || []);
   // Words already in the "not in your product list" report aren't repeated here.
   const askedFor = new Set(notStocked.flatMap((d) => d.thing.toLowerCase().split(/\s+/)));
@@ -75,6 +94,7 @@ export default async function ConversationsPage({
           Every chat is saved. Missed questions are grouped so you can add one
           answer to this chatbot’s knowledge.
         </p>
+        <p className="conv-links">
         {conversations.length ? (
           <a
             className="text-link"
@@ -84,6 +104,10 @@ export default async function ConversationsPage({
             Download chats as CSV
           </a>
         ) : null}
+        <a className="text-link" href="#email-draft-title">
+          Draft a reply to an email
+        </a>
+        </p>
       </div>
 
       {stats.total === 0 ? (
@@ -114,41 +138,67 @@ export default async function ConversationsPage({
           </Link>
         </div>
       ) : (
+        <>
+        <nav className="range-switch" aria-label="Date range">
+          {(
+            [
+              ["7", "7 days"],
+              ["30", "30 days"],
+              ["all", "All time"],
+            ] as const
+          ).map(([key, label]) => (
+            <Link
+              key={key}
+              href={`/dashboard/${slug}/conversations${key === "all" ? "" : `?range=${key}`}`}
+              aria-current={range === key ? "page" : undefined}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
         <section className="stats-strip" aria-label="Conversation analytics">
           <div>
-            <p className="small muted">Chats</p>
-            <p className="stat-num">{stats.total}</p>
+            <p className="small muted">Chats, {rangeLabel}</p>
+            <p className="stat-num">{conversations.length}</p>
           </div>
           <div>
-            <p className="small muted">Needs reply</p>
-            <p className="stat-num">{stats.needsReply}</p>
+            <p className="small muted">Needs reply, {rangeLabel}</p>
+            <p className="stat-num">{conversations.filter((c) => c.needs_reply).length}</p>
           </div>
           <div>
             <p className="small muted">Last 14 days</p>
-            <ul className="day-bars">
-              {stats.byDay.length ? (
-                stats.byDay.map(([day, count]) => (
-                  <li key={day}>
-                    <span>
-                      {new Date(`${day}T12:00:00Z`).toLocaleDateString("en-GB", {
-                        day: "numeric",
-                        month: "short",
-                        timeZone: "UTC",
-                      })}
+            <ol className="day-cols" aria-label="Chats per day, last 14 days">
+              {days.map(([day, count]) => {
+                const label = new Date(`${day}T12:00:00Z`).toLocaleDateString("en-GB", {
+                  day: "numeric",
+                  month: "short",
+                  timeZone: "UTC",
+                });
+                return (
+                  <li key={day} title={`${label}: ${count}`}>
+                    <span className="sr-only">
+                      {label}: {count} {count === 1 ? "chat" : "chats"}
                     </span>
-                    <strong>{count}</strong>
+                    <i aria-hidden="true" style={{ transform: `scaleY(${count ? Math.max(0.08, count / dayMax) : 0.03})` }} />
                   </li>
-                ))
-              ) : (
-                <li className="small muted">No chats yet</li>
-              )}
-            </ul>
+                );
+              })}
+            </ol>
+            <p className="day-cols-axis small muted" aria-hidden="true">
+              <span>2 weeks ago</span>
+              <span>Today</span>
+            </p>
           </div>
         </section>
+        </>
       )}
 
+      {stats.total > 0 && !conversations.length ? (
+        <p className="small muted">No chats in the {rangeLabel}.</p>
+      ) : null}
       {conversations.length ? (
         <ConversationsInbox
+          key={range}
           slug={slug}
           botName={botName(shop)}
           conversations={conversations}
@@ -174,6 +224,8 @@ export default async function ConversationsPage({
         }))}
       />
 
+      <SavedRepliesEditor slug={slug} initial={shop.setup?.saved_replies || []} />
+
       <PushToggle slug={slug} />
 
       {/* Patterns: what visitors ask over time. Below the inbox, because the inbox is the work. */}
@@ -185,11 +237,12 @@ export default async function ConversationsPage({
       ) : null}
       <BusyHours timestamps={conversations.map((c) => c.started_at)} />
 
-      {stats.top.length > 0 && (
+      {top.length > 0 && (
         <section className="top-questions">
           <h2>Top questions</h2>
+          <p className="small muted">All time.</p>
           <ol>
-            {stats.top.map((item) => (
+            {top.map((item) => (
               <li key={item.question}>
                 <span>{item.question}</span>
                 <em>{item.count}</em>
@@ -201,18 +254,17 @@ export default async function ConversationsPage({
 
       {leaving.length ? (
         <section className="leaving-report" aria-labelledby="leaving-title">
-          <h2 id="leaving-title">Questions before shoppers left</h2>
+          <h2 id="leaving-title">Not answered, then the shopper left</h2>
           <p className="small muted">
-            The last question in chats from the past 30 days that ended with no email, booking or order. Improve these
-            answers first: they may be costing you sales.
+            From the past 30 days: the last question in chats that {botName(shop)} couldn’t answer and that ended with no
+            email, booking or order. Answer these first: they may be costing you sales.
           </p>
           <ol>
             {leaving.map((l) => (
               <li key={l.question}>
                 <strong>{l.question}</strong>{" "}
                 <span className="small muted">
-                  {l.count} {l.count === 1 ? "chat" : "chats"}
-                  {l.unanswered ? `, ${l.unanswered} not answered` : ""}
+                  {l.unanswered} {l.unanswered === 1 ? "chat" : "chats"}
                 </span>
               </li>
             ))}
@@ -272,4 +324,9 @@ export default async function ConversationsPage({
       <EmailDraftPanel slug={slug} />
     </DashboardShell>
   );
+}
+
+/** The moment `n` days ago, as an ISO string (the server renders this page per request). */
+function daysAgo(n: number) {
+  return new Date(Date.now() - n * 86400_000).toISOString();
 }

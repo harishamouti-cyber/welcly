@@ -1523,3 +1523,244 @@ html:has(.studio-app.studio-v9) {
 .studio-app.studio-v9 .settings-more .small {
   font-size: 13px;
 }
+
+/* 30. Conversations: the chat itself, inline, and a calm "answered" note. */
+.studio-app.studio-v9 .inbox-chat {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.studio-app.studio-v9 .inbox-msg {
+  display: grid;
+  gap: 2px;
+  max-width: 88%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--studio-hover);
+}
+.studio-app.studio-v9 .inbox-msg p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.studio-app.studio-v9 .inbox-msg.is-user {
+  justify-self: end;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.studio-app.studio-v9 .inbox-msg.is-owner {
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+}
+.studio-app.studio-v9 .inbox-answered {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+.studio-app.studio-v9 .inbox-answered svg {
+  color: #1f8a4c;
+}
+.studio-app.studio-v9 .inbox-teach-wrap > summary {
+  cursor: pointer;
+  color: var(--mute);
+  margin-bottom: 10px;
+}
+
+/* 31. Fourteen days as columns, quiet days included. */
+.studio-app.studio-v9 .day-cols {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  align-items: end;
+  gap: 3px;
+  height: 44px;
+}
+.studio-app.studio-v9 .day-cols li {
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+.studio-app.studio-v9 .day-cols i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+  transform-origin: bottom;
+}
+.studio-app.studio-v9 .day-cols-axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 4px 0 0;
+  font-size: 11px;
+}
+
+/* 32. One date range for Conversations. */
+.studio-app.studio-v9 .range-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.studio-app.studio-v9 .range-switch a {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--mute);
+  text-decoration: none;
+}
+.studio-app.studio-v9 .range-switch a[aria-current] {
+  background: var(--studio-hover);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* 33. Saved replies, next to the inbox that uses them. */
+.studio-app.studio-v9 .saved-replies-editor > summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.studio-app.studio-v9 .saved-replies-editor > summary::-webkit-details-marker {
+  display: none;
+}
+.studio-app.studio-v9 .saved-replies-editor > summary h2 {
+  margin: 0;
+}
+.studio-app.studio-v9 .saved-replies-editor form {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* 34. Leads: reply in one click; the connection setup lives in Settings. */
+.studio-app.studio-v9 .lead-reply {
+  justify-self: start;
+  margin-top: 6px;
+}
+.studio-app.studio-v9 .leads-connect-line {
+  margin-top: 16px;
+}
+
+/* 35. Billing: ask to hear when paid plans open. */
+.studio-app.studio-v9 .billing-notify {
+  display: grid;
+  gap: 6px;
+  min-width: min(100%, 280px);
+}
+.studio-app.studio-v9 .billing-notify-row {
+  display: flex;
+  gap: 8px;
+}
+.studio-app.studio-v9 .billing-notify-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 36. Draft reminder: one quiet line on every page but Home. */
+.studio-app.studio-v9 .claim-slim {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  color: var(--ink);
+}
+.studio-app.studio-v9 .claim-slim span {
+  flex: 1;
+  min-width: 0;
+}
+.studio-app.studio-v9 .claim-slim a {
+  font-weight: 600;
+}
+
+/* 37. Settings: the section buttons stay in reach while scrolling. */
+.studio-app.studio-v9 .settings-sections {
+  position: sticky;
+  top: calc(var(--studio-head-h) + 8px);
+  z-index: 5;
+  background: var(--paper);
+  padding-block: 6px;
+}
+
+/* 38. Phones: one menu, at the thumb. The top list goes; "More" holds the rest. */
+.studio-app.studio-v9 .studio-tab-more {
+  position: relative;
+}
+@media (max-width: 700px) {
+  .studio-app.studio-v9 .dashboard-sidebar nav {
+    display: none;
+  }
+  .studio-app.studio-v9 .studio-tabbar {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .studio-app.studio-v9 .studio-tab-more > summary {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    min-height: 48px;
+    padding: 4px 0;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--mute);
+    list-style: none;
+    cursor: pointer;
+  }
+  .studio-app.studio-v9 .studio-tab-more > summary::-webkit-details-marker {
+    display: none;
+  }
+  .studio-app.studio-v9 .studio-tab-more > summary[aria-current],
+  .studio-app.studio-v9 .studio-tab-more[open] > summary {
+    color: var(--accent);
+  }
+  .studio-app.studio-v9 .studio-tab-sheet {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 10px);
+    display: grid;
+    min-width: 230px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--raised);
+    box-shadow: var(--studio-shadow);
+  }
+  .studio-app.studio-v9 .studio-tab-sheet a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 14px;
+  }
+  .studio-app.studio-v9 .studio-tab-sheet a[aria-current] {
+    background: var(--studio-hover);
+    font-weight: 600;
+  }
+}
+.studio-app.studio-v9 .conv-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.studio-app.studio-v9 .inbox-msg p {
+  font-size: 14.5px;
+  line-height: 1.5;
+}

@@ -1,7 +1,9 @@
 "use client";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import type { Booking, BookingService, OpenSlot } from "@/lib/types";
+
+const noSubscribe = () => () => {};
 
 export function BookingPanel({
   slug,
@@ -12,6 +14,7 @@ export function BookingPanel({
   hoursOpen,
   hoursClose,
   hoursTz,
+  guessedTz,
 }: {
   slug: string;
   services: BookingService[];
@@ -21,8 +24,16 @@ export function BookingPanel({
   hoursOpen: string;
   hoursClose: string;
   hoursTz: string;
+  /** Used when the owner hasn't set a zone: the browser's own, else one guessed from the site. */
+  guessedTz: string;
 }) {
   const router = useRouter();
+  const browserTz = useSyncExternalStore(
+    noSubscribe,
+    () => Intl.DateTimeFormat().resolvedOptions().timeZone || "",
+    () => "",
+  );
+  const zone = hoursTz || browserTz || guessedTz;
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [when, setWhen] = useState("");
@@ -164,8 +175,7 @@ export function BookingPanel({
         <h2>Calendar link and hours</h2>
         <p className="small muted">
           Optional Cal.com or Calendly link. Hours are used so Mae can ask for a
-          phone or email when the shop is closed. Times use the zone you set
-          (default Toronto).
+          phone or email when the shop is closed. Times use the time zone below.
         </p>
         <form
           className="stack-form"
@@ -177,7 +187,7 @@ export function BookingPanel({
               booking_link: form.get("booking_link") || "",
               hours_open: form.get("hours_open") || "",
               hours_close: form.get("hours_close") || "",
-              hours_tz: form.get("hours_tz") || "America/Toronto",
+              hours_tz: form.get("hours_tz") || zone,
             }).catch((err) =>
               setError(err instanceof Error ? err.message : "Could not save."),
             );
@@ -197,7 +207,20 @@ export function BookingPanel({
           </label>
           <label className="booking-field">
             <span>Time zone</span>
-            <input name="hours_tz" defaultValue={hoursTz} placeholder="America/Toronto" />
+            <input
+              name="hours_tz"
+              key={zone}
+              defaultValue={zone}
+              placeholder="Europe/London"
+              list="booking-zones"
+            />
+            <datalist id="booking-zones">
+              {[...new Set([zone, browserTz, guessedTz, "Europe/London", "America/New_York", "America/Los_Angeles", "Australia/Sydney"])]
+                .filter(Boolean)
+                .map((z) => (
+                  <option key={z} value={z} />
+                ))}
+            </datalist>
           </label>
           <button className="btn secondary" type="submit">
             Save booking settings

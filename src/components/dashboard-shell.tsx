@@ -19,6 +19,7 @@ import {
   ChatsCircle,
   Code,
   CreditCard,
+  DotsThreeCircle,
   Globe,
   House,
   Key,
@@ -27,7 +28,6 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   UsersThree,
-
 } from "@phosphor-icons/react/dist/ssr";
 import type { Icon } from "@phosphor-icons/react";
 
@@ -83,6 +83,7 @@ export function DashboardShell({
   const bot = shop.bot_name || "Mae";
   const showBookings =
     Boolean(shop.booking_link) || !(shop.catalog || []).some((c) => c.kind === "product");
+  const moreActive = !["", "/conversations", "/leads", "/knowledge"].includes(active);
   const host = new URL(shop.site_url).hostname.replace(/^www\./, "");
   const liveHost = shop.setup?.widget_seen_at ? shop.setup.widget_seen_host || host : null;
   // One honest word for where this chatbot stands, shown on every Studio page.
@@ -182,7 +183,18 @@ export function DashboardShell({
           </div>
         </aside>
         <main id="main" className="dashboard-main">
-          {!shop.owner_id && (
+          {!shop.owner_id && active !== "" ? (
+            // Home carries the full reminder; every other page gets one quiet line.
+            <p className="claim-slim small">
+              <Key size={16} weight="duotone" aria-hidden="true" />
+              <span>
+                Draft: claim {bot} within {Math.max(1, draftDaysLeft(shop))}{" "}
+                {draftDaysLeft(shop) <= 1 ? "day" : "days"} to keep it.
+              </span>
+              <Link href={`/login?next=${encodeURIComponent(`/dashboard/${shop.slug}`)}`}>Claim {bot}</Link>
+            </p>
+          ) : null}
+          {!shop.owner_id && active === "" && (
             <div className="claim-banner">
               <span className="claim-icon" aria-hidden="true">
                 <Key size={20} weight="duotone" />
@@ -222,7 +234,7 @@ export function DashboardShell({
             ["", "Home", House, 0],
             ["/conversations", "Inbox", ChatsCircle, badges?.unanswered || 0],
             ["/leads", "Leads", AddressBook, badges?.leads || 0],
-            ["/settings", "Settings", SlidersHorizontal, 0],
+            ["/knowledge", "Knowledge", BookOpenText, 0],
           ] as const
         ).map(([suffix, label, Glyph, count]) => (
           <Link
@@ -237,6 +249,38 @@ export function DashboardShell({
             {label}
           </Link>
         ))}
+        {/* Everything else, so phones need only this one menu. */}
+        <details className="studio-tab-more">
+          <summary aria-current={moreActive ? "page" : undefined}>
+            <span className="studio-tab-icon">
+              <DotsThreeCircle size={22} weight={moreActive ? "fill" : "regular"} aria-hidden="true" />
+            </span>
+            More
+          </summary>
+          <div className="studio-tab-sheet">
+            {[
+              ...NAV.flatMap(([, items]) => items).filter(
+                ([suffix]) =>
+                  !["", "/conversations", "/leads", "/knowledge"].includes(suffix) &&
+                  (suffix !== "/booking" || showBookings || active === "/booking"),
+              ),
+              ...MORE_SETTINGS.map(([suffix, label, , Glyph]) => [suffix, label, Glyph] as const),
+            ].map(([suffix, label, Glyph]) => (
+              <Link
+                key={suffix}
+                href={`/dashboard/${shop.slug}${suffix}`}
+                aria-current={active === suffix ? "page" : undefined}
+              >
+                <Glyph size={18} aria-hidden="true" />
+                {label}
+              </Link>
+            ))}
+            <Link href="/dashboard">
+              <CaretUpDown size={18} aria-hidden="true" />
+              All your chatbots
+            </Link>
+          </div>
+        </details>
       </nav>
     </div>
   );

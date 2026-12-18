@@ -27,7 +27,7 @@ export default async function TeamPage({
           open the dashboard.
         </p>
       </div>
-      <TeamPanel slug={slug} members={members} />
+      <TeamPanel slug={slug} members={members} claimed={Boolean(shop.owner_id)} />
     </DashboardShell>
   );
 }

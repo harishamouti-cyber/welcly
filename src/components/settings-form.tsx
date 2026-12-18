@@ -229,7 +229,6 @@ export function SettingsForm({ shop }: { shop: Settings }) {
                 proactive_message: proactiveMsg,
                 notice: String(form.get("notice") || ""),
                 alert_url: String(form.get("alert_url") || "").trim(),
-                saved_replies: String(form.get("saved_replies") || ""),
                 leave_offer_code: String(form.get("leave_offer_code") || "").trim(),
                 leave_offer_text: String(form.get("leave_offer_text") || ""),
                 leave_offer_trigger: String(form.get("leave_offer_trigger") || "leaving"),
@@ -404,20 +403,6 @@ export function SettingsForm({ shop }: { shop: Settings }) {
               rows={4}
             />
             <p className="small muted">One question per line. Shown under the chat.</p>
-          </div>
-          <div className="field">
-            <label htmlFor="saved-replies">Saved replies (optional)</label>
-            <textarea
-              id="saved-replies"
-              name="saved_replies"
-              rows={4}
-              defaultValue={(shop.setup?.saved_replies || []).join("\n")}
-              placeholder={"Thanks for your message! We’ll get back to you within a day.\nYour order is on its way. You’ll get a tracking email shortly."}
-              aria-describedby="saved-replies-help"
-            />
-            <p id="saved-replies-help" className="small muted">
-              One per line, up to 20. They appear as buttons above the reply box in your inbox.
-            </p>
           </div>
         </section>
         <section id="settings-section-2" className={groupClass(2)} aria-labelledby="settings-group-2">

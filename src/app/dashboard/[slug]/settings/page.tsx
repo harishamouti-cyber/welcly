@@ -10,6 +10,7 @@ import { OrderLookupPanel } from "@/components/order-lookup-panel";
 import { WooOrderPanel } from "@/components/woo-order-panel";
 import { ChannelsPanel } from "@/components/channels-panel";
 import { PrivacyPanel } from "@/components/privacy-panel";
+import { LeadsConnect } from "@/components/leads-connect";
 import { getShopifyToken, getShopSecrets } from "@/lib/secrets";
 import { normalizeShopDomain } from "@/lib/shopify-orders";
 import { shopifyOAuthConfigured } from "@/lib/shopify-oauth";
@@ -93,6 +94,7 @@ export default async function Settings({
           suggestedSite={new URL(shop.site_url).origin}
         />
       ) : null}
+      <LeadsConnect slug={shop.slug} connected={Boolean(shop.webhook_url)} />
       <ChannelsPanel slug={shop.slug} />
       <ApiKeyButton slug={shop.slug} />
       <PrivacyPanel slug={shop.slug} />

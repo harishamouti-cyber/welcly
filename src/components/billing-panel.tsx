@@ -7,6 +7,8 @@ export function BillingPanel({ shop, open }: { shop: Shop; open: boolean }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const active = shop.plan === "pro" && shop.plan_status === "active";
+  const [email, setEmail] = useState(shop.notify_email || "");
+  const [asked, setAsked] = useState(false);
 
   return (
     <section className="billing-panel">
@@ -29,9 +31,53 @@ export function BillingPanel({ shop, open }: { shop: Shop; open: boolean }) {
         </p>
       </div>
       {!open && !active ? (
-        <button className="btn secondary" type="button" disabled>
-          Coming soon
-        </button>
+        asked ? (
+          <p className="small" role="status">
+            Thanks. We’ll email {email} when paid plans open. Nothing changes on Free until you choose.
+          </p>
+        ) : (
+          <form
+            className="billing-notify"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setBusy(true);
+              setMessage("");
+              try {
+                const response = await fetch("/api/founding", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ site: shop.site_url, email, note: `Billing page: tell me when paid plans open (${shop.slug})` }),
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(result.error || "Could not save.");
+                setAsked(true);
+              } catch (err) {
+                setMessage(err instanceof Error ? err.message : "Could not save.");
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            <label htmlFor="billing-notify-email" className="small">
+              Tell me when paid plans open
+            </label>
+            <div className="billing-notify-row">
+              <input
+                id="billing-notify-email"
+                type="email"
+                required
+                maxLength={254}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@yourshop.com"
+                autoComplete="email"
+              />
+              <button className="btn secondary" disabled={busy}>
+                {busy ? "Saving…" : "Tell me"}
+              </button>
+            </div>
+          </form>
+        )
       ) : (
         <button
           className="btn"
