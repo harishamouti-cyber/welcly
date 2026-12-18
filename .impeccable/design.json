@@ -1,0 +1,390 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T21:03:17.883Z",
+  "title": "Design System: Welcly",
+  "extensions": {
+    "colorMeta": {
+      "welcly-blue": {
+        "role": "primary",
+        "displayName": "Welcly Blue",
+        "canonical": "#2D5BFF",
+        "tonalRamp": [
+          "#0F193D",
+          "#001E8A",
+          "#002CC7",
+          "#053CFF",
+          "#426CFF",
+          "#809BFF",
+          "#B8C7FF",
+          "#EBEEFA"
+        ]
+      },
+      "welcly-blue-deep": {
+        "role": "primary",
+        "displayName": "Deep Welcly Blue",
+        "canonical": "#2447D9",
+        "tonalRamp": [
+          "#161C37",
+          "#142776",
+          "#1C38AB",
+          "#294BDB",
+          "#5D77E4",
+          "#92A3ED",
+          "#C2CCF5",
+          "#EDEFF8"
+        ]
+      },
+      "blue-tint": {
+        "role": "primary",
+        "displayName": "Blue Tint",
+        "canonical": "#EEF2FF",
+        "tonalRamp": [
+          "#0F1A3D",
+          "#00208A",
+          "#002FC7",
+          "#0540FF",
+          "#426FFF",
+          "#809DFF",
+          "#B8C8FF",
+          "#EBEEFA"
+        ]
+      },
+      "night-blue": {
+        "role": "primary",
+        "displayName": "Night Blue",
+        "canonical": "#6E8BFF",
+        "tonalRamp": [
+          "#0F183D",
+          "#001C8A",
+          "#0028C7",
+          "#0537FF",
+          "#4268FF",
+          "#8099FF",
+          "#B8C6FF",
+          "#EBEEFA"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1D1D1F",
+        "tonalRamp": [
+          "#252527",
+          "#434347",
+          "#606067",
+          "#7E7E86",
+          "#9E9EA4",
+          "#BDBDC1",
+          "#DADADC",
+          "#F2F2F3"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#FCFCFA",
+        "tonalRamp": [
+          "#2C2C21",
+          "#565634",
+          "#7C7C4B",
+          "#A1A163",
+          "#B8B889",
+          "#CFCFAF",
+          "#E4E4D2",
+          "#F4F4F0"
+        ]
+      },
+      "studio-ink": {
+        "role": "neutral",
+        "displayName": "Studio Ink",
+        "canonical": "#141B2D",
+        "tonalRamp": [
+          "#1D222F",
+          "#2A395F",
+          "#3D538A",
+          "#526DB2",
+          "#7C91C5",
+          "#A7B4D8",
+          "#CED5E9",
+          "#EFF1F5"
+        ]
+      },
+      "studio-mute": {
+        "role": "neutral",
+        "displayName": "Studio Mute",
+        "canonical": "#5B6478",
+        "tonalRamp": [
+          "#232529",
+          "#3B414E",
+          "#565E71",
+          "#717C93",
+          "#949CAE",
+          "#B6BCC8",
+          "#D6D9E0",
+          "#F1F2F3"
+        ]
+      },
+      "studio-canvas": {
+        "role": "neutral",
+        "displayName": "Studio Canvas",
+        "canonical": "#F5F7FB",
+        "tonalRamp": [
+          "#1C2330",
+          "#273B62",
+          "#39558E",
+          "#4D70B8",
+          "#7893C9",
+          "#A4B6DB",
+          "#CCD6EB",
+          "#EFF1F6"
+        ]
+      },
+      "studio-hairline": {
+        "role": "neutral",
+        "displayName": "Studio Hairline",
+        "canonical": "#E2E7F0",
+        "tonalRamp": [
+          "#1F242E",
+          "#2F3F5B",
+          "#445A83",
+          "#5A77AA",
+          "#8398BF",
+          "#ABB9D4",
+          "#D0D8E7",
+          "#F0F2F5"
+        ]
+      },
+      "answered-green": {
+        "role": "status",
+        "displayName": "Answered Green",
+        "canonical": "#1F8A4C",
+        "tonalRamp": [
+          "#183524",
+          "#19703E",
+          "#24A259",
+          "#33D175",
+          "#65DC97",
+          "#97E8B9",
+          "#C5F2D8",
+          "#EDF7F1"
+        ]
+      },
+      "needs-look-orange": {
+        "role": "status",
+        "displayName": "Needs-a-look Orange",
+        "canonical": "#C2410C",
+        "tonalRamp": [
+          "#3B1E12",
+          "#822B08",
+          "#BB3F0C",
+          "#F05414",
+          "#F47E4D",
+          "#F8A887",
+          "#FBCEBC",
+          "#F9EFEB"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Marketing h1 and h2 in Cabinet Grotesk 800."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Marketing h3."
+      },
+      "studio-title": {
+        "displayName": "Studio title",
+        "purpose": "One per Studio page."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Studio section headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All Studio text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Notes, chips, filters."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 1px 2px rgb(20 27 45 / 0.04), 0 2px 8px -2px rgb(20 27 45 / 0.05)",
+        "purpose": "Every Studio card."
+      },
+      {
+        "name": "lift",
+        "value": "0 1px 2px rgb(20 27 45 / 0.05), 0 8px 24px -8px rgb(20 27 45 / 0.12)",
+        "purpose": "Your next step only."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 4px rgb(45 91 255 / 0.18)",
+        "purpose": "Keyboard focus on buttons and fields, with a 2px blue outline."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The one easing for the whole product."
+      },
+      {
+        "name": "dur-quick",
+        "value": "150ms",
+        "purpose": "Hover, press, colour feedback."
+      },
+      {
+        "name": "dur-settle",
+        "value": "280ms",
+        "purpose": "Saved / Copied checks, cards arriving."
+      },
+      {
+        "name": "dur-reveal",
+        "value": "520ms",
+        "purpose": "Next-step bar fill, source highlight."
+      },
+      {
+        "name": "studio-enter",
+        "value": "220ms",
+        "purpose": "Studio page content rises 6px on a page change."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "700px"
+      },
+      {
+        "name": "menu",
+        "value": "901px"
+      },
+      {
+        "name": "preview-rail",
+        "value": "1241px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Studio Primary Button",
+      "kind": "button",
+      "refersTo": "button-studio-primary",
+      "description": "The one main action on a Studio card.",
+      "html": "<button class=\"ds-btn-primary\">Save and continue</button>",
+      "css": ".ds-btn-primary{height:40px;padding:0 18px;border:1px solid #2D5BFF;border-radius:10px;background:#2D5BFF;color:#fff;font:600 14px/1 Geist,system-ui,sans-serif;box-shadow:0 1px 2px rgb(20 27 45/.1),inset 0 1px 0 rgb(255 255 255/.14);cursor:pointer;transition:background-color 150ms cubic-bezier(.16,1,.3,1),transform 150ms cubic-bezier(.16,1,.3,1)}.ds-btn-primary:hover{background:#2447D9;border-color:#2447D9}.ds-btn-primary:focus-visible{outline:2px solid #2D5BFF;outline-offset:2px;box-shadow:0 0 0 4px rgb(45 91 255/.18)}.ds-btn-primary:active{transform:scale(.98)}"
+    },
+    {
+      "name": "Studio Secondary Button",
+      "kind": "button",
+      "refersTo": "button-studio-secondary",
+      "description": "Every other action.",
+      "html": "<button class=\"ds-btn-secondary\">See full chat</button>",
+      "css": ".ds-btn-secondary{height:40px;padding:0 18px;border:1px solid #E2E7F0;border-radius:10px;background:#fff;color:#141B2D;font:500 14px/1 Geist,system-ui,sans-serif;box-shadow:0 1px 2px rgb(20 27 45/.05);cursor:pointer;transition:background-color 150ms,border-color 150ms}.ds-btn-secondary:hover{background:#F0F3F9;border-color:#B7C6F7}.ds-btn-secondary:focus-visible{outline:2px solid #2D5BFF;outline-offset:2px}"
+    },
+    {
+      "name": "Marketing Button",
+      "kind": "button",
+      "refersTo": "button-marketing",
+      "description": "Ink with an arrow on marketing pages.",
+      "html": "<button class=\"ds-btn-ink\">Start free <span aria-hidden=\"true\">→</span></button>",
+      "css": ".ds-btn-ink{display:inline-flex;gap:10px;align-items:center;height:48px;padding:0 22px;border:1px solid #1D1D1F;border-radius:10px;background:#1D1D1F;color:#FCFCFA;font:500 15px/1 Geist,system-ui,sans-serif;cursor:pointer}.ds-btn-ink:hover{background:#000}.ds-btn-ink:focus-visible{outline:3px solid rgb(45 91 255/.55);outline-offset:3px}"
+    },
+    {
+      "name": "Studio Field",
+      "kind": "input",
+      "refersTo": "input-studio",
+      "description": "Every Studio text field.",
+      "html": "<input class=\"ds-input\" placeholder=\"Search questions or emails…\">",
+      "css": ".ds-input{width:260px;height:40px;padding:8px 12px;border:1px solid #D6DCE6;border-radius:10px;background:#fff;color:#141B2D;font:400 14.5px Geist,system-ui,sans-serif;transition:border-color 150ms,box-shadow 150ms}.ds-input::placeholder{color:#7A8294}.ds-input:hover{border-color:#C3CAD6}.ds-input:focus-visible{outline:none;border-color:#2D5BFF;box-shadow:0 0 0 4px rgb(45 91 255/.18)}"
+    },
+    {
+      "name": "Studio Menu",
+      "kind": "nav",
+      "refersTo": "nav-item-current",
+      "description": "Side menu; the current page is a blue-tint pill.",
+      "html": "<nav class=\"ds-nav\"><a aria-current=\"page\">Home</a><a>Knowledge</a><a>Conversations <span>3</span></a></nav>",
+      "css": ".ds-nav{display:grid;gap:2px;width:216px;font:500 13.5px Geist,system-ui,sans-serif}.ds-nav a{display:flex;align-items:center;min-height:36px;padding:0 10px;border-radius:8px;color:#2A3143;cursor:pointer;transition:background-color 150ms}.ds-nav a:hover{background:#F0F3F9;color:#141B2D}.ds-nav a[aria-current]{background:#EEF2FF;color:#2447D9;font-weight:600}.ds-nav span{margin-left:auto;min-width:20px;height:20px;padding:0 6px;display:inline-grid;place-items:center;border-radius:999px;background:#2D5BFF;color:#fff;font-size:11.5px;font-weight:600}"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "chip-selected",
+      "description": "Inbox filters and Settings sections; selected is solid blue.",
+      "html": "<div class=\"ds-chips\"><button aria-pressed=\"true\">All (12)</button><button>Needs reply (3)</button><button>With email (5)</button></div>",
+      "css": ".ds-chips{display:flex;gap:8px}.ds-chips button{height:32px;padding:0 12px;border:1px solid #E2E7F0;border-radius:999px;background:#fff;color:#2A3143;font:500 13px Geist,system-ui,sans-serif;cursor:pointer;transition:all 150ms}.ds-chips button:hover{border-color:#C9D5FF;color:#141B2D}.ds-chips button[aria-pressed=true]{background:#2D5BFF;border-color:#2D5BFF;color:#fff;font-weight:600}"
+    },
+    {
+      "name": "Studio Card",
+      "kind": "card",
+      "refersTo": "card-studio",
+      "description": "White on the cool canvas, one hairline, one soft shadow.",
+      "html": "<div class=\"ds-canvas\"><section class=\"ds-card\"><h3>Answer health</h3><p>22 of 25 right, 0 made up.</p></section></div>",
+      "css": ".ds-canvas{padding:24px;background:#F5F7FB}.ds-card{padding:24px;border:1px solid #E2E7F0;border-radius:14px;background:#fff;box-shadow:0 1px 2px rgb(20 27 45/.04),0 2px 8px -2px rgb(20 27 45/.05);font:400 14.5px/1.55 Geist,system-ui,sans-serif;color:#141B2D}.ds-card h3{margin:0 0 4px;font-size:15.5px;font-weight:600}.ds-card p{margin:0;color:#5B6478}"
+    },
+    {
+      "name": "Inbox Chat",
+      "kind": "custom",
+      "description": "The signature Studio component: shopper in blue, chatbot in white.",
+      "html": "<ol class=\"ds-chat\"><li class=\"u\">Do you ship to Canada?</li><li class=\"a\">Yes, we do. Delivery costs £12 and arrives in 7 to 10 working days.</li></ol>",
+      "css": ".ds-chat{list-style:none;margin:0;padding:16px;display:grid;gap:8px;width:360px;background:#fff;font:400 14px/1.5 Geist,system-ui,sans-serif}.ds-chat li{max-width:85%;padding:9px 13px;border:1px solid #E2E7F0}.ds-chat .u{justify-self:end;background:#2D5BFF;border-color:#2D5BFF;color:#fff;border-radius:14px 14px 4px 14px}.ds-chat .a{background:#F5F7FB;color:#141B2D;border-radius:14px 14px 14px 4px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The open counter",
+    "overview": "Welcly is a shop's own website, answering across a quiet counter. Every answer can be traced to the sentence on the shop's page it came from, so the design leads with the real product working (a chat and its source) rather than decoration. Blue and white are the brand's two colours everywhere; the owner has asked that they never change.\n\nThe product has two surfaces with one brand. The marketing site persuades: warm paper ground, Cabinet Grotesk headlines at 800, ink buttons with an arrow, Welcly blue reserved for highlights, links and the logo dot. Studio (the owner's dashboard) operates: a calm, Linear-like tool in crisp blue and white, where Welcly blue is the colour of every main action and every selected state.",
+    "keyCharacteristics": [
+      "Two colours carry the brand: Welcly blue (#2D5BFF) and white.",
+      "Proof over decoration: real chats, real source sentences, never fabricated screenshots or metrics.",
+      "Calm in the tool, one signature moment on the marketing site.",
+      "Plain words: no eyebrow labels, no \"A · B\" strings, \"…\" not \"...\"."
+    ],
+    "rules": [
+      {
+        "name": "The Blue Means Act Rule",
+        "body": "In Studio, solid Welcly blue marks what you can do or what is chosen: the main button, the current page, the selected filter. It is never decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Preview Is Honest Rule",
+        "body": "The chatbot preview inside Studio keeps the public widget's own colours (and the shop's brand colour), so the owner sees exactly what visitors see.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Eyebrow Rule",
+        "body": "Nothing sits above a page title. The heading carries its own weight.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Numbers Rule",
+        "body": "Counts, badges and stats use tabular numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Lift Rule",
+        "body": "Only one card per page pulls the eye with a stronger shadow. Depth shows hierarchy, never decoration.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep blue and white as the brand: Welcly blue (#2D5BFF) on white and near-white.",
+      "Do use solid blue for the one main action on a Studio card and for whatever is selected.",
+      "Do put blue text on a blue tint in the deeper blue (#2447D9) so it stays above 4.5:1.",
+      "Do show proof: a real answer beside the sentence it came from.",
+      "Do give every Studio control at least 24px of tap height and a visible blue focus ring."
+    ],
+    "donts": [
+      "Don't use purple gradients, gradient text, sparkle or robot imagery, or \"AI-powered\" copy.",
+      "Don't build homemade 3D brand objects or decorative generated imagery.",
+      "Don't put a label or eyebrow above a page title, or write facts as \"A · B\" strings.",
+      "Don't nest cards, or add a coloured bar down one side of a box.",
+      "Don't add page-load choreography, scroll effects or a custom cursor in Studio.",
+      "Don't restyle the chatbot preview with Studio colours."
+    ]
+  }
+}
