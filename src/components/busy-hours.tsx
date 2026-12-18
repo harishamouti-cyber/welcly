@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 import { busiestWindow, hourCounts, hourLabel } from "@/lib/insights";
 
 const noop = () => () => {};
+const MIN_CHATS = 20;
 
 /**
  * When shoppers start chats, by hour of day in the owner's own time zone (so it renders on the
@@ -10,7 +11,8 @@ const noop = () => () => {};
  */
 export function BusyHours({ timestamps }: { timestamps: string[] }) {
   const onClient = useSyncExternalStore(noop, () => true, () => false);
-  if (!timestamps.length) return null;
+  // One or two chats don't make a pattern; wait for enough to say something true.
+  if (timestamps.length < MIN_CHATS) return null;
   const counts = onClient ? hourCounts(timestamps) : Array.from({ length: 24 }, () => 0);
   const max = Math.max(1, ...counts);
   const window = onClient ? busiestWindow(counts) : null;
@@ -39,7 +41,7 @@ export function BusyHours({ timestamps }: { timestamps: string[] }) {
         <span>12am</span>
       </p>
       <p className="small muted">
-        {timestamps.length === 1 ? "From your one chat so far" : `From your last ${timestamps.length} chats`}. Check the
+        From your last {timestamps.length} chats. Check the
         inbox around these hours to reply while shoppers are still on your site.
       </p>
     </section>

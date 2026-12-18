@@ -61,13 +61,15 @@ export default async function Embed({
         brandColor={shop.brand_color}
         settingsHref={`/dashboard/${slug}/settings`}
         initialPlatform={shop.setup?.platform || (shop.shopify_domain ? "shopify" : null)}
-      />
-      <InstallCheck
-        slug={slug}
-        seenHost={
-          shop.setup?.widget_seen_at
-            ? shop.setup.widget_seen_host || host
-            : null
+        check={
+        <InstallCheck
+          slug={slug}
+          seenHost={
+            shop.setup?.widget_seen_at
+              ? shop.setup.widget_seen_host || host
+              : null
+          }
+        />
         }
       />
       <section className="studio-card dev-handoff">

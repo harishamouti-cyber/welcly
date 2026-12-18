@@ -1,3 +1,4 @@
+import { shopZone } from "@/lib/hours";
 import { z } from "zod";
 import { getShop, updateShop } from "@/lib/store";
 import { addService, addSlot, listBookings, listOpenSlots, listServices, listSlots } from "@/lib/booking";
@@ -26,7 +27,7 @@ export async function GET(
       booking_link: shop.booking_link || "",
       hours_open: shop.hours_open || "",
       hours_close: shop.hours_close || "",
-      hours_tz: shop.hours_tz || "America/Toronto",
+      hours_tz: shopZone(shop),
     });
   } catch (error) {
     return failure(error);
@@ -90,7 +91,7 @@ export async function POST(
       booking_link: data.booking_link || null,
       hours_open: data.hours_open || null,
       hours_close: data.hours_close || null,
-      hours_tz: data.hours_tz || "America/Toronto",
+      hours_tz: data.hours_tz || shopZone({ hours_tz: null, site_url: shop.site_url }),
     });
     return Response.json({ ok: true });
   } catch (error) {

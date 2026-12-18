@@ -37,26 +37,36 @@ export default async function BillingPage({
       <section className="studio-card" aria-labelledby="value-title">
         <h2 id="value-title">What Welcly did for you</h2>
         <ul className="value-list">
+          {/* Rows of zeros say nothing to a new shop: each row shows once it has something in it. */}
+          {month.cents > 0 ? (
+            <li>
+              <strong>{formatRevenue(month.cents, cur)}</strong> in sales after chatting in the last
+              30 days ({month.orders} {month.orders === 1 ? "order" : "orders"})
+            </li>
+          ) : null}
+          {allTime > 0 ? (
+            <li>
+              <strong>{formatRevenue(allTime, cur)}</strong> in sales after chatting since you started
+            </li>
+          ) : null}
+          {leads.length ? (
+            <li>
+              <strong>{leads.length}</strong> {leads.length === 1 ? "email" : "emails"} from shoppers
+              you can follow up
+            </li>
+          ) : null}
           <li>
-            <strong>{formatRevenue(month.cents, cur)}</strong> in sales after chatting in the last
-            30 days ({month.orders} {month.orders === 1 ? "order" : "orders"})
-          </li>
-          <li>
-            <strong>{formatRevenue(allTime, cur)}</strong> in sales after chatting since you started
-          </li>
-          <li>
-            <strong>{leads.length}</strong> {leads.length === 1 ? "email" : "emails"} from shoppers
-            you can follow up
-          </li>
-          <li>
-            <strong>{shop.message_count.toLocaleString("en-GB")}</strong> messages answered this month
+            <strong>{shop.message_count.toLocaleString("en-GB")}</strong>{" "}
+            {shop.message_count === 1 ? "message" : "messages"} answered this month
           </li>
         </ul>
         <p className="small muted">
           {price
             ? `Your plan is $${price} a month.`
             : "You are on the Free plan, so all of this cost you nothing."}{" "}
-          Sales are counted when a shopper who chatted places an order on your connected store.
+          {allTime > 0
+            ? "Sales are counted when a shopper who chatted places an order on your connected store."
+            : "Connect your store in Settings and sales after a chat show up here too."}
         </p>
       </section>
       <BillingPanel shop={shop} open={billingConfigured()} />

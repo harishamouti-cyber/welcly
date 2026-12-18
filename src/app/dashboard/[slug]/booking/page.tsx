@@ -1,3 +1,4 @@
+import { shopZone } from "@/lib/hours";
 import type { Metadata } from "next";
 import { ownedShop } from "@/lib/dashboard";
 import { DashboardShell } from "@/components/dashboard-shell";
@@ -39,7 +40,8 @@ export default async function BookingPage({
         bookingLink={shop.booking_link || ""}
         hoursOpen={shop.hours_open || ""}
         hoursClose={shop.hours_close || ""}
-        hoursTz={shop.hours_tz || "America/Toronto"}
+        hoursTz={shop.hours_tz || ""}
+        guessedTz={shopZone(shop)}
       />
     </DashboardShell>
   );

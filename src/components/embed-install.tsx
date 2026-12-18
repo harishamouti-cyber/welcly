@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { CopyBox } from "./copy-box";
 import { Arrow } from "./brand";
@@ -74,6 +74,8 @@ type Props = {
   settingsHref: string;
   /** The shop's website builder, when Welcly recognised it: its steps open first. */
   initialPlatform?: string | null;
+  /** "Is it live?" check, shown right under the code so the owner checks straight after pasting. */
+  check?: ReactNode;
 };
 
 export function EmbedInstall({
@@ -87,9 +89,11 @@ export function EmbedInstall({
   brandColor,
   settingsHref,
   initialPlatform,
+  check,
 }: Props) {
   const [platform, setPlatform] = useState<(typeof PLATFORMS)[number]["id"]>(
-    () => PLATFORMS.find((p) => p.id === initialPlatform)?.id || "shopify",
+    () => PLATFORMS.find((p) => p.id === (initialPlatform === "woocommerce" ? "wordpress" : initialPlatform))?.id ||
+      "html",
   );
   const [color, setColor] = useState(brandColor || "#2438A8");
   const [hello, setHello] = useState(greeting);
@@ -150,6 +154,7 @@ export function EmbedInstall({
             Paste just before <code>&lt;/body&gt;</code>. The bubble appears in
             the corner you choose below.
           </p>
+          {check}
           <p className="small muted">
             Prefer an inline chat box? Use the iframe instead. Both only load
             on your site and the allowed domains in Settings.

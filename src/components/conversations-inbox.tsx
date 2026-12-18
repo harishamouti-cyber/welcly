@@ -1,8 +1,9 @@
 "use client";
 import { SavedReplies } from "./saved-replies";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import type { ShopConversation } from "@/lib/types";
+import { CheckCircle } from "@phosphor-icons/react";
+import type { ChatMessage, ShopConversation } from "@/lib/types";
 import { Arrow } from "./brand";
 
 export function ConversationsInbox({
@@ -52,6 +53,8 @@ export function ConversationsInbox({
   const [teachBusy, setTeachBusy] = useState(false);
   const [teachStatus, setTeachStatus] = useState("");
   const [mailtoFallback, setMailtoFallback] = useState<string | null>(null);
+  // The chat itself, loaded when a conversation is opened, so the owner sees what was answered.
+  const [transcripts, setTranscripts] = useState<Record<string, ChatMessage[] | "error">>({});
 
   const items = useMemo(
     () =>
@@ -75,6 +78,36 @@ export function ConversationsInbox({
 
   const active =
     filtered.find((c) => c.id === selectedId) || filtered[0] || null;
+  const activeId = active?.id;
+  const loaded = activeId ? transcripts[activeId] : undefined;
+
+  useEffect(() => {
+    if (!activeId || loaded) return;
+    let stop = false;
+    fetch(`/api/shops/${slug}/conversations/${activeId}/messages`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error())))
+      .then((d: { messages?: ChatMessage[] }) => {
+        if (!stop) setTranscripts((t) => ({ ...t, [activeId]: d.messages || [] }));
+      })
+      .catch(() => {
+        if (!stop) setTranscripts((t) => ({ ...t, [activeId]: "error" }));
+      });
+    return () => {
+      stop = true;
+    };
+  }, [activeId, loaded, slug]);
+
+  const messages = Array.isArray(loaded) ? loaded : null;
+  // Answered: every shopper question got a real reply and nobody is waiting on the owner.
+  const answered = Boolean(
+    active &&
+      !active.needs_reply &&
+      !active.handoff_email &&
+      messages &&
+      messages.some((m) => m.role === "assistant") &&
+      !messages.some((m) => m.role === "assistant" && m.unknown) &&
+      !messages.some((m) => m.role === "user" && m.unknown),
+  );
 
   async function replyAndTeach(e: React.FormEvent) {
     e.preventDefault();
@@ -219,7 +252,7 @@ export function ConversationsInbox({
                   className="btn secondary"
                   href={`/dashboard/${slug}/conversations/${active.id}`}
                 >
-                  Open full audit
+                  See full chat
                   <Arrow />
                 </Link>
               </div>
@@ -234,6 +267,33 @@ export function ConversationsInbox({
                   ) : null}
                 </div>
               ) : null}
+              <ol className="inbox-chat" aria-label="Chat">
+                {loaded === "error" ? (
+                  <li className="small muted">Could not load this chat. Open the full chat instead.</li>
+                ) : !messages ? (
+                  <li className="small muted">Loading the chat…</li>
+                ) : (
+                  messages.slice(-8).map((m) => (
+                    <li key={m.id} className={`inbox-msg is-${m.role}${m.from_owner ? " is-owner" : ""}`}>
+                      <span className="small muted">
+                        {m.role === "user" ? "Shopper" : m.from_owner ? "You" : botName}
+                      </span>
+                      <p>{m.content}</p>
+                    </li>
+                  ))
+                )}
+              </ol>
+              {messages && messages.length > 8 ? (
+                <p className="small muted">Showing the last 8 messages. See the full chat for the rest.</p>
+              ) : null}
+              {answered ? (
+                <p className="inbox-answered small">
+                  <CheckCircle size={18} weight="fill" aria-hidden="true" />
+                  {botName} answered this from your pages.
+                </p>
+              ) : null}
+              <details className="inbox-teach-wrap" open={!answered} key={`${active.id}-${answered}`}>
+                {answered ? <summary className="small">Wrong? Write the right answer</summary> : null}
               <form className="inbox-teach" onSubmit={replyAndTeach}>
                 <label htmlFor="inbox-teach-input">
                   {active.handoff_email
@@ -293,6 +353,7 @@ export function ConversationsInbox({
                   ) : null}
                 </div>
               </form>
+              </details>
             </div>
           ) : null}
         </div>
