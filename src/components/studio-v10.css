@@ -326,6 +326,12 @@
   background: color-mix(in srgb, var(--accent) 30%, var(--line));
 }
 
+/* Questions to answer: a blue edge says "needs you" without the old ink frame. */
+.studio-app.studio-v9 .studio-needs {
+  border: 1px solid var(--accent-line);
+  background: var(--raised);
+}
+
 /* Claim panel: blue tint, the action in Welcly blue. */
 .studio-app.studio-v9 .claim-banner {
   border-color: var(--accent-line);
