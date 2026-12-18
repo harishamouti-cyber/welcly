@@ -4,6 +4,34 @@ Read this before writing any UI. Do not invent colors, fonts, easings, or spacin
 
 Version 2, 2026-11-19. The owner asked for a from-scratch redesign: the moss green, the serif and the orb are gone. This file replaces version 1.
 
+## v21 Studio "Crisp blue and white" (2026-12-19, chosen by the owner)
+The owner asked for a much better Studio that keeps the brand's blue and white. They chose "Crisp blue & white" over a solid blue menu and over polish-only. Styles live in `src/components/studio-v10.css`, loaded after studio-v9.css with the same scope. Marketing pages are unchanged.
+- Studio tokens (light): canvas `#F5F7FB` (white with a faint blue cast), stone `#EDF1F8`, surfaces `#FFFFFF`, ink `#141B2D`, mute `#5B6478` (5.5:1 on the canvas), hairline `#E2E7F0`, Welcly blue `#2D5BFF` (hover `#2447D9`). Text on a blue tint is `#2447D9` on `#EEF2FF` (6.3:1).
+- Studio tokens (dark): `#0A0D14` / `#121725` / `#222A3B`, ink `#EDF0F7`, mute `#98A2B8`, accent `#6E8BFF`. Buttons stay `#2D5BFF` with white text.
+- Frame: the top bar, menu and preview column are solid white, and the work sits on the tinted canvas. The current page in the menu is a blue-tint pill with blue text and a filled icon. Count badges are solid blue.
+- Main buttons are Welcly blue: 40px tall, radius 10, white text, a soft shadow and a blue focus ring. Secondary buttons are white with a hairline. This replaces the ink buttons inside the Studio only.
+- Selected states are blue everywhere: inbox filters, Settings sections, the date range, Knowledge tabs, choice cards and the open conversation.
+- Fields are 40px, white, with a blue focus border and ring. Selects use a drawn chevron.
+- Folded rows open with a blue chevron, not the browser triangle.
+- One type scale: page titles 2rem/650, section titles 1.125rem, card titles 15.5px, body 14.5px.
+- Cards: white, hairline, radius 14, one soft shadow. "Your next step" is the only lifted card, with a faint blue wash. Settings sections below the form are cards. Stats are one card split by 1px hairlines and wrap to two columns on phones.
+- Inbox: shopper messages are blue bubbles and Mae's are white. "Mae answered this" is a green-tinted line. While a chat loads, three placeholder bars show instead of "Loading…". The stray "Details" label above the reply form is gone.
+- The chatbot preview keeps the public widget's own tokens, so it looks exactly as visitors see it.
+
+### Motion Spec Table (v21, approved by the owner)
+| Element | Trigger | From -> To | Duration / Ease | Mobile | Reduced motion |
+|---|---|---|---|---|---|
+| Studio page content | page change | y 6 -> 0, opacity 0 -> 1 | 220ms ease-out | same | instant |
+| Your next step bar | load | scaleX 0 -> 1, 60ms stagger | 520ms ease-out | same | static |
+| Folded sections | open | y -4 -> 0, opacity 0 -> 1 | 220ms ease-out | same | instant |
+| Inbox conversation | select | opacity 0 -> 1 | 180ms ease-out | same | instant |
+| Loading chat | fetch | placeholder opacity 1 -> 0.45 -> 1 | 1.4s loop | same | static bars |
+| Buttons | press | scale 0.98 | 150ms ease-out | same | none |
+| Rows, menu items | hover | blue tint background | 150ms ease-out | n/a | instant |
+| Saved / Copied check | done | scale 0.85 -> 1, fade | 280ms ease-out | same | instant |
+
+Checks: axe (WCAG 2.0, 2.1 and 2.2 A/AA) on 11 Studio pages in light and dark found 0 violations, and nothing scrolls sideways at 390px.
+
 ## v20.8 Contact and place answers, demo maker (2026-12-11)
 - Contact questions answer with the shop's own email or phone (contact page first, then help and FAQ pages; never stockists, a podcast or a blog). A contact page that is only a form gets "You can reach the team through the contact form" with the link. Footer emails and phone numbers are read; Cloudflare-hidden emails are decoded.
 - "Where are you based?" looks for the address when the site never says "based"; products never answer where, when or how to reach the shop.
