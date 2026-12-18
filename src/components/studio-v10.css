@@ -1,0 +1,792 @@
+/* Studio v10 (2026-12-19): "Crisp blue and white", chosen by the owner.
+   A cool white canvas with a faint blue cast, pure white surfaces, Welcly blue (#2D5BFF) for every
+   primary action, the current page and selection. White frame (top bar, menu, preview), tinted
+   canvas for the work. Calm, Operate-mode motion from the approved v10 table, all of it off under
+   prefers-reduced-motion. Loaded after studio-v9.css; same scope, so it wins by order. */
+
+/* ---------- Tokens ---------- */
+.studio-app.studio-v9 {
+  --paper: #f5f7fb;
+  --stone: #edf1f8;
+  --raised: #ffffff;
+  --ink: #141b2d;
+  --mute: #5b6478;
+  --line: #e2e7f0;
+  --accent: #2d5bff;
+  --accent-hover: #2447d9;
+  /* Text and icons that sit on a blue tint: one step deeper so small type stays above 4.5:1. */
+  --accent-ink: #2447d9;
+  --accent-tint: #eef2ff;
+  --accent-line: #c9d5ff;
+  --btn-bg: #2d5bff;
+  --btn-bg-hover: #2447d9;
+  --btn-ring: rgb(45 91 255 / 0.18);
+  --studio-hover: #f0f3f9;
+  --studio-radius: 14px;
+  --studio-shadow: 0 1px 2px rgb(20 27 45 / 0.04), 0 2px 8px -2px rgb(20 27 45 / 0.05);
+  --studio-lift: 0 1px 2px rgb(20 27 45 / 0.05), 0 8px 24px -8px rgb(20 27 45 / 0.12);
+  --field-h: 40px;
+  --ok: #1f8a4c;
+  --warn: #c2410c;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14.5px;
+  -webkit-font-smoothing: antialiased;
+}
+.studio-app.studio-v9[data-theme="dark"] {
+  --paper: #0a0d14;
+  --stone: #0f1320;
+  --raised: #121725;
+  --ink: #edf0f7;
+  --mute: #98a2b8;
+  --line: #222a3b;
+  --accent: #6e8bff;
+  --accent-hover: #8aa2ff;
+  --accent-ink: #8aa2ff;
+  --accent-tint: #1a2140;
+  --accent-line: #2e3b6e;
+  --btn-bg: #2d5bff;
+  --btn-bg-hover: #3d68ff;
+  --btn-ring: rgb(110 139 255 / 0.28);
+  --studio-hover: #181e2e;
+  --studio-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  --studio-lift: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 28px -10px rgb(0 0 0 / 0.6);
+  --ok: #4ade80;
+  --warn: #fb923c;
+}
+/* The chatbot preview stays exactly as visitors will see it (the public widget's tokens). */
+.studio-app.studio-v9:not([data-theme="dark"]) :is(.chat-panel, .embed-preview) {
+  --paper: #fcfcfa;
+  --stone: #f3f1ec;
+  --ink: #1d1d1f;
+  --mute: #6e6e73;
+  --line: #e8e6e1;
+  --raised: #ffffff;
+  --accent: #2d5bff;
+  --accent-hover: #2447d9;
+}
+.studio-app.studio-v9 ::selection {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: inherit;
+}
+.studio-app.studio-v9 {
+  scrollbar-color: color-mix(in srgb, var(--mute) 35%, transparent) transparent;
+  accent-color: var(--accent);
+  caret-color: var(--accent);
+}
+
+/* ---------- Frame: white top bar, white menu, tinted canvas, white preview ---------- */
+.studio-app.studio-v9 .app-header {
+  background: var(--raised);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid var(--line);
+}
+.studio-app.studio-v9 .dashboard-sidebar {
+  background: var(--raised);
+}
+@media (min-width: 901px) {
+  /* The menu's white runs the full page height, like the preview column on the right. */
+  .studio-app.studio-v9 .dashboard-layout::before {
+    inset: 0 auto 0 0;
+    width: 240px;
+    background: var(--raised);
+    border-right: 1px solid var(--line);
+  }
+  .studio-app.studio-v9 .dashboard-sidebar {
+    position: sticky;
+    z-index: 1;
+    background: transparent;
+  }
+}
+
+/* Status pill and top-bar controls share one quiet outline; the draft pill is blue. */
+.studio-app.studio-v9 .studio-state.is-draft {
+  color: var(--accent-ink);
+  border-color: var(--accent-line);
+  background: var(--accent-tint);
+}
+.studio-app.studio-v9 :is(.studio-theme, .studio-open, .cmd-trigger) {
+  border-color: var(--line);
+  background: var(--raised);
+}
+.studio-app.studio-v9 :is(.studio-theme, .studio-open, .cmd-trigger):hover {
+  background: var(--studio-hover);
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+}
+
+/* ---------- Menu ---------- */
+.studio-app.studio-v9 .shop-switch {
+  box-shadow: none;
+  background: var(--paper);
+  border-color: var(--line);
+}
+.studio-app.studio-v9 .shop-switch:hover {
+  border-color: var(--accent-line);
+  background: var(--accent-tint);
+}
+.studio-app.studio-v9 .shop-switch .shop-monogram {
+  background: var(--accent);
+  color: #fff;
+}
+.studio-app.studio-v9 .studio-group {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--mute) 88%, var(--raised));
+}
+.studio-app.studio-v9 .dashboard-sidebar nav a {
+  min-height: 36px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--ink) 86%, var(--mute));
+}
+.studio-app.studio-v9 .dashboard-sidebar nav a:hover {
+  background: var(--studio-hover);
+  color: var(--ink);
+}
+.studio-app.studio-v9 .dashboard-sidebar nav a[aria-current] {
+  background: var(--accent-tint);
+  box-shadow: none;
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.studio-app.studio-v9 .dashboard-sidebar nav a[aria-current] .nav-icon {
+  color: var(--accent);
+}
+.studio-app.studio-v9 .nav-badge {
+  background: var(--accent);
+  color: #fff;
+}
+.studio-app.studio-v9 .dashboard-sidebar nav a[aria-current] .nav-badge {
+  background: var(--raised);
+  color: var(--accent-ink);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+/* ---------- The work: one type scale ---------- */
+.studio-app.studio-v9 .dashboard-main {
+  padding: 36px clamp(24px, 3.4vw, 56px) 104px;
+}
+.studio-app.studio-v9 .dashboard-main h1 {
+  font-family: var(--body);
+  font-size: 2rem;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+.studio-app.studio-v9 .dashboard-heading,
+.studio-app.studio-v9 .studio-page-head {
+  margin-bottom: 28px;
+}
+.studio-app.studio-v9 :is(.dashboard-heading, .studio-page-head) > p,
+.studio-app.studio-v9 .studio-page-head p.muted {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--mute);
+}
+.studio-app.studio-v9 .dashboard-main h2 {
+  font-family: var(--body);
+  letter-spacing: -0.015em;
+}
+/* Section headings inside a page (Patterns, Tools, Add something…). */
+.studio-app.studio-v9 .dashboard-heading.conv-group {
+  margin: 48px 0 16px;
+  padding-top: 0;
+  border-top: 0;
+}
+.studio-app.studio-v9 .dashboard-heading.conv-group h2,
+.studio-app.studio-v9 .dashboard-main > h2,
+.studio-app.studio-v9 .dashboard-main > section > h2 {
+  font-size: 1.125rem;
+  font-weight: 650;
+  margin: 0 0 4px;
+}
+.studio-app.studio-v9 .dashboard-heading.conv-group p {
+  font-size: 14px;
+}
+.studio-app.studio-v9 .dashboard-main :is(.small, small) {
+  font-size: 13px;
+}
+.studio-app.studio-v9 .muted {
+  color: var(--mute);
+}
+.studio-app.studio-v9 .dashboard-main a:not(.btn):not([class*="nav"]):not(.studio-open) {
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.studio-app.studio-v9 .dashboard-main .text-link {
+  padding-block: 6px;
+  color: var(--accent-ink);
+  font-weight: 500;
+  text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.studio-app.studio-v9 .dashboard-main .text-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ---------- Surfaces: white, one hairline, one soft lift ---------- */
+.studio-app.studio-v9 .dashboard-main :is(
+    .studio-card,
+    .setup,
+    .first-answers,
+    .studio-needs,
+    .studio-stats,
+    .knowledge-upload,
+    .page-list,
+    .resync-panel,
+    .billing-panel,
+    .install-check,
+    .inbox-list,
+    .inbox-detail,
+    .settings-group,
+    .saved-replies-editor
+  ) {
+  border-radius: var(--studio-radius);
+  box-shadow: var(--studio-shadow);
+}
+.studio-app.studio-v9 .dashboard-main :is(.top-questions, .leaving-report, .knowledge-list) {
+  border: 1px solid var(--line);
+  border-radius: var(--studio-radius);
+  background: var(--raised);
+  box-shadow: var(--studio-shadow);
+}
+.studio-app.studio-v9 .dashboard-main .knowledge-list {
+  margin-top: 16px;
+  padding: 20px 24px;
+}
+.studio-app.studio-v9 .dashboard-main .knowledge-list h2 {
+  font-size: 15.5px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.studio-app.studio-v9 .dashboard-main h3 {
+  font-family: var(--body);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.studio-app.studio-v9 .dashboard-main :is(.top-questions, .leaving-report) {
+  padding: 20px 24px;
+  margin-top: 16px;
+}
+.studio-app.studio-v9 .dashboard-main :is(.top-questions, .leaving-report) h2 {
+  font-size: 15.5px;
+  font-weight: 600;
+  margin: 0 0 2px;
+}
+.studio-app.studio-v9 .dashboard-main .top-questions ol {
+  margin: 12px 0 0;
+}
+.studio-app.studio-v9 .dashboard-main .top-questions li {
+  font-size: 14.5px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.studio-app.studio-v9 .dashboard-main .top-questions li em {
+  font-style: normal;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-ink);
+  min-width: 28px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-tint);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+/* The one card that should pull the eye: "Your next step". */
+.studio-app.studio-v9 .next-step {
+  border-color: var(--accent-line);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, var(--raised)), var(--raised) 70%);
+  box-shadow: var(--studio-lift);
+  padding: 28px;
+}
+.studio-app.studio-v9 .next-step h2 {
+  font-size: 1.375rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.studio-app.studio-v9 .next-step-progress {
+  gap: 6px;
+  width: min(280px, 100%);
+  margin-bottom: 8px;
+}
+.studio-app.studio-v9 .next-step-progress span {
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--line));
+  overflow: hidden;
+}
+.studio-app.studio-v9 .next-step-progress span.is-next {
+  background: color-mix(in srgb, var(--accent) 30%, var(--line));
+}
+
+/* Claim panel: blue tint, the action in Welcly blue. */
+.studio-app.studio-v9 .claim-banner {
+  border-color: var(--accent-line);
+  background: var(--accent-tint);
+  box-shadow: none;
+}
+.studio-app.studio-v9 .claim-icon {
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.studio-app.studio-v9 .claim-slim {
+  border: 1px solid var(--accent-line);
+  background: var(--accent-tint);
+  color: var(--ink);
+  border-radius: 10px;
+}
+.studio-app.studio-v9 .claim-slim a {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+/* ---------- Buttons: Welcly blue for the main action, white outline for the rest ---------- */
+.studio-app.studio-v9 .dashboard-main .btn,
+.studio-app.studio-v9 .studio-tab-sheet .btn {
+  min-height: var(--field-h);
+  padding: 0 18px;
+  gap: 8px;
+  border: 1px solid var(--btn-bg);
+  border-radius: 10px;
+  background: var(--btn-bg);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  box-shadow: 0 1px 2px rgb(20 27 45 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.14);
+  translate: none;
+  scale: none;
+  text-decoration: none;
+}
+.studio-app.studio-v9 .dashboard-main .btn:hover {
+  background: var(--btn-bg-hover);
+  border-color: var(--btn-bg-hover);
+  translate: none;
+}
+.studio-app.studio-v9 .dashboard-main .btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--btn-ring);
+}
+.studio-app.studio-v9 .dashboard-main .btn.secondary {
+  background: var(--raised);
+  border-color: var(--line);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(20 27 45 / 0.05);
+  font-weight: 500;
+}
+.studio-app.studio-v9 .dashboard-main .btn.secondary:hover {
+  background: var(--studio-hover);
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+}
+.studio-app.studio-v9 .dashboard-main .btn.danger {
+  background: #c03a2b;
+  border-color: #c03a2b;
+  color: #fff;
+}
+.studio-app.studio-v9 .dashboard-main .btn.danger:hover {
+  background: #a83224;
+  border-color: #a83224;
+}
+.studio-app.studio-v9 .dashboard-main .btn:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+  background: color-mix(in srgb, var(--btn-bg) 38%, var(--raised));
+  border-color: transparent;
+  color: rgb(255 255 255 / 0.92);
+  box-shadow: none;
+}
+.studio-app.studio-v9 .dashboard-main .btn.secondary:disabled {
+  background: var(--raised);
+  border-color: var(--line);
+  color: var(--mute);
+}
+.studio-app.studio-v9 .claim-banner a.claim-cta,
+.studio-app.studio-v9[data-theme="dark"] .claim-banner a.claim-cta {
+  color: #fff;
+}
+.studio-app.studio-v9[data-theme="dark"] .dashboard-main .btn:not(.secondary) {
+  color: #fff;
+}
+
+/* ---------- Fields: 40px, white, blue focus ---------- */
+.studio-app.studio-v9 .dashboard-main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), select, textarea) {
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, var(--line));
+  border-radius: 10px;
+  background-color: var(--raised);
+  color: var(--ink);
+  font-size: 14.5px;
+  box-shadow: inset 0 1px 1px rgb(20 27 45 / 0.03);
+  transition: border-color var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out);
+}
+.studio-app.studio-v9 .dashboard-main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), select) {
+  min-height: var(--field-h);
+}
+.studio-app.studio-v9 .dashboard-main .field input:not([type="checkbox"]):not([type="radio"]) {
+  min-height: var(--field-h);
+  padding: 8px 12px;
+}
+.studio-app.studio-v9 .dashboard-main textarea {
+  padding: 10px 12px;
+  line-height: 1.5;
+}
+.studio-app.studio-v9 .dashboard-main :is(input, select, textarea)::placeholder {
+  color: color-mix(in srgb, var(--mute) 80%, var(--raised));
+}
+.studio-app.studio-v9 .dashboard-main :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):hover {
+  border-color: color-mix(in srgb, var(--ink) 22%, var(--line));
+}
+.studio-app.studio-v9 .dashboard-main :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--btn-ring);
+}
+.studio-app.studio-v9 .dashboard-main select {
+  appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 256 256'%3E%3Cpath fill='none' stroke='%235b6478' stroke-linecap='round' stroke-linejoin='round' stroke-width='20' d='m80 104 48 48 48-48'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+}
+
+/* ---------- Choices: pills, tabs and segments all speak blue for "selected" ---------- */
+.studio-app.studio-v9 .inbox-pill,
+.studio-app.studio-v9 .settings-sections button {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--raised);
+  color: color-mix(in srgb, var(--ink) 80%, var(--mute));
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+}
+.studio-app.studio-v9 :is(.inbox-pill, .settings-sections button):hover {
+  border-color: var(--accent-line);
+  color: var(--ink);
+}
+.studio-app.studio-v9 .inbox-pill.is-active,
+.studio-app.studio-v9 .settings-sections button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.studio-app.studio-v9 .range-switch {
+  background: var(--raised);
+  border-color: var(--line);
+  box-shadow: var(--studio-shadow);
+}
+.studio-app.studio-v9 .range-switch a {
+  padding: 5px 14px;
+  font-weight: 500;
+  transition: background-color var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+}
+.studio-app.studio-v9 .range-switch a:hover {
+  color: var(--ink);
+}
+.studio-app.studio-v9 .range-switch a[aria-current] {
+  background: var(--accent-tint);
+  color: var(--accent-ink);
+}
+.studio-app.studio-v9 .knowledge-tabs button[aria-selected="true"] {
+  color: var(--accent-ink);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+.studio-app.studio-v9 .knowledge-tabs button:hover {
+  color: var(--ink);
+}
+/* Choice cards (tone, ask for email): the chosen one is blue. */
+.studio-app.studio-v9 .dashboard-main label:has(> input[type="radio"]:checked),
+.studio-app.studio-v9 .dashboard-main label:has(> input[type="checkbox"]:checked).choice-card {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
+
+/* ---------- Data ---------- */
+.studio-app.studio-v9 :is(.stat-num, .studio-stat, .nav-badge, .studio-tab-badge) {
+  font-variant-numeric: tabular-nums;
+}
+.studio-app.studio-v9 .stats-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--studio-radius);
+  box-shadow: var(--studio-shadow);
+  padding: 0;
+  overflow: hidden;
+}
+/* Hairlines between figures come from the 1px gap, so they hold however the row wraps. */
+.studio-app.studio-v9 .stats-strip > div {
+  padding: 18px 20px;
+  background: var(--raised);
+  border: 0;
+}
+@media (max-width: 700px) {
+  .studio-app.studio-v9 .stats-strip {
+    grid-template-columns: 1fr 1fr;
+  }
+  .studio-app.studio-v9 .stats-strip > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+.studio-app.studio-v9 .stats-strip .stat-num {
+  margin: 6px 0 0;
+  font-size: 1.75rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.studio-app.studio-v9 .day-cols i {
+  background: var(--accent);
+  border-radius: 3px 3px 1px 1px;
+}
+.studio-app.studio-v9 .day-cols li:not(:last-child) i {
+  background: color-mix(in srgb, var(--accent) 55%, var(--raised));
+}
+
+/* ---------- Inbox ---------- */
+.studio-app.studio-v9 .inbox-list {
+  overflow: auto;
+  padding: 6px;
+}
+.studio-app.studio-v9 .inbox-list li + li {
+  border-top: 0;
+}
+.studio-app.studio-v9 .inbox-row {
+  border-radius: 10px;
+  padding: 10px 12px;
+  transition: background-color var(--dur-quick) var(--ease-out);
+}
+.studio-app.studio-v9 .inbox-row:hover {
+  background: var(--studio-hover);
+}
+.studio-app.studio-v9 .inbox-row.is-selected {
+  background: var(--accent-tint);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.studio-app.studio-v9 .inbox-row.is-selected .inbox-row-title {
+  color: var(--accent-ink);
+}
+.studio-app.studio-v9 .inbox-detail {
+  padding: 24px;
+}
+.studio-app.studio-v9 .inbox-detail-head h3 {
+  font-size: 1.125rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.studio-app.studio-v9 .inbox-msg {
+  border-radius: 14px 14px 14px 4px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 9px 13px;
+  font-size: 14px;
+}
+.studio-app.studio-v9 .inbox-msg.is-user {
+  border-radius: 14px 14px 4px 14px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.studio-app.studio-v9 .inbox-msg.is-user .muted {
+  color: rgb(255 255 255 / 0.82);
+}
+.studio-app.studio-v9 .inbox-msg.is-owner {
+  background: var(--accent-tint);
+  border-color: var(--accent-line);
+}
+.studio-app.studio-v9 .inbox-answered {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ok) 8%, var(--raised));
+  color: var(--ink);
+}
+.studio-app.studio-v9 .inbox-answered svg {
+  color: var(--ok);
+}
+/* Loading a chat: three quiet bars in the shape of the messages, not "Loading…". */
+.studio-app.studio-v9 .inbox-skeleton {
+  display: grid;
+  gap: 8px;
+}
+.studio-app.studio-v9 .inbox-skeleton span {
+  display: block;
+  height: 38px;
+  border-radius: 14px;
+  background: var(--stone);
+}
+.studio-app.studio-v9 .inbox-skeleton span:nth-child(1) { width: 62%; justify-self: end; }
+.studio-app.studio-v9 .inbox-skeleton span:nth-child(2) { width: 78%; height: 56px; }
+.studio-app.studio-v9 .inbox-skeleton span:nth-child(3) { width: 44%; justify-self: end; }
+.studio-app.studio-v9 .inbox-teach {
+  border-top-color: var(--line);
+  gap: 10px;
+}
+.studio-app.studio-v9 .inbox-teach-wrap > summary {
+  width: fit-content;
+  min-height: 32px;
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+.studio-app.studio-v9 .inbox-teach > label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* ---------- Empty states and examples ---------- */
+.studio-app.studio-v9 .studio-empty {
+  background: var(--raised);
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--line));
+}
+.studio-app.studio-v9 .studio-empty-icon {
+  background: var(--accent-tint);
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+
+/* ---------- Settings: every section below the form is the same white card ---------- */
+.studio-app.studio-v9 .dashboard-main > :is(section.order-lookup, section.leads-export, section.channels-panel, .settings-more) {
+  max-width: none;
+  margin: 16px 0 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--studio-radius);
+  background: var(--raised);
+  box-shadow: var(--studio-shadow);
+}
+.studio-app.studio-v9 .dashboard-main > .settings-layout + section {
+  margin-top: 40px;
+}
+.studio-app.studio-v9 .dashboard-main > :is(section.order-lookup, section.leads-export, section.channels-panel) h2,
+.studio-app.studio-v9 .settings-more h2 {
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+.studio-app.studio-v9 .dashboard-main > section.order-lookup > :is(.form-stack, form) {
+  max-width: 560px;
+}
+.studio-app.studio-v9 .dashboard-main > .field:has(> .btn) {
+  display: flex;
+  margin: 16px 0 0;
+}
+.studio-app.studio-v9 .dashboard-main > .field > .btn {
+  width: auto;
+}
+.studio-app.studio-v9 .dashboard-main > :is(.allowance, .danger-note) {
+  margin-top: 24px;
+}
+/* Folded rows open with a chevron, not the browser's triangle. */
+.studio-app.studio-v9 :is(.leads-export summary, .inbox-teach-wrap > summary) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+  cursor: pointer;
+}
+.studio-app.studio-v9 :is(.leads-export summary, .inbox-teach-wrap > summary)::-webkit-details-marker {
+  display: none;
+}
+.studio-app.studio-v9 :is(.leads-export summary, .inbox-teach-wrap > summary)::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: var(--accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='20' d='m96 48 80 80-80 80'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='20' d='m96 48 80 80-80 80'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform var(--dur-quick) var(--ease-out);
+}
+.studio-app.studio-v9 :is(.leads-export details, details.inbox-teach-wrap)[open] > summary::before {
+  transform: rotate(90deg);
+}
+.studio-app.studio-v9 .leads-export details {
+  background: var(--paper);
+}
+
+/* ---------- Tags ---------- */
+.studio-app.studio-v9 .studio-tag {
+  background: var(--stone);
+  border-color: var(--line);
+  color: color-mix(in srgb, var(--ink) 78%, var(--mute));
+}
+
+/* ---------- Phone tab bar ---------- */
+.studio-app.studio-v9 .studio-tabbar {
+  background: var(--raised);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-top: 1px solid var(--line);
+}
+.studio-app.studio-v9 .studio-tabbar a[aria-current] {
+  color: var(--accent-ink);
+}
+
+/* =================================================================================
+   Motion v10 (approved 2026-12-19). One easing (--ease-out), transform and opacity only.
+   ================================================================================= */
+@keyframes studio-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes studio-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes studio-open {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes studio-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Page content settles in on a page change; the menu, top bar and preview stay put. */
+  .studio-app.studio-v9 .dashboard-main > * {
+    animation: studio-enter 220ms var(--ease-out) both;
+  }
+  /* Your next step: the done part of the bar fills once, left to right. */
+  .studio-app.studio-v9 .next-step-progress span:is(.is-done, .is-next) {
+    transform-origin: left center;
+    animation: studio-fill var(--dur-reveal) var(--ease-out) both;
+  }
+  .studio-app.studio-v9 .next-step-progress span:nth-child(2) { animation-delay: 60ms; }
+  .studio-app.studio-v9 .next-step-progress span:nth-child(3) { animation-delay: 120ms; }
+  .studio-app.studio-v9 .next-step-progress span:nth-child(4) { animation-delay: 180ms; }
+  .studio-app.studio-v9 .next-step-progress span:nth-child(5) { animation-delay: 240ms; }
+  /* Folded sections open with a short settle. */
+  .studio-app.studio-v9 .dashboard-main details[open] > :not(summary) {
+    animation: studio-open 220ms var(--ease-out) both;
+  }
+  /* Inbox: the opened chat cross-fades in; the placeholder bars breathe while it loads. */
+  .studio-app.studio-v9 .inbox-detail {
+    animation: wl-in 180ms var(--ease-out) both;
+  }
+  .studio-app.studio-v9 .inbox-skeleton span {
+    animation: studio-pulse 1.4s ease-in-out infinite;
+  }
+  .studio-app.studio-v9 .inbox-skeleton span:nth-child(2) { animation-delay: 160ms; }
+  .studio-app.studio-v9 .inbox-skeleton span:nth-child(3) { animation-delay: 320ms; }
+  /* Hover tints on rows and menu items. */
+  .studio-app.studio-v9 :is(.dashboard-sidebar nav a, .inbox-row, .sidebar-new, .shop-switch) {
+    transition: background-color var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out);
+  }
+  .studio-app.studio-v9 .dashboard-main .btn {
+    transition: background-color var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out), transform var(--dur-quick) var(--ease-out);
+  }
+}

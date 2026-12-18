@@ -240,7 +240,7 @@ export function ConversationsInbox({
           </ul>
 
           {active ? (
-            <div className="inbox-detail">
+            <div className="inbox-detail" key={active.id}>
               <div className="inbox-detail-head">
                 <div>
                   <p className="small muted">
@@ -271,7 +271,12 @@ export function ConversationsInbox({
                 {loaded === "error" ? (
                   <li className="small muted">Could not load this chat. Open the full chat instead.</li>
                 ) : !messages ? (
-                  <li className="small muted">Loading the chat…</li>
+                  <li className="inbox-skeleton" aria-busy="true">
+                    <span className="sr-only">Loading the chat…</span>
+                    <span aria-hidden="true" />
+                    <span aria-hidden="true" />
+                    <span aria-hidden="true" />
+                  </li>
                 ) : (
                   messages.slice(-8).map((m) => (
                     <li key={m.id} className={`inbox-msg is-${m.role}${m.from_owner ? " is-owner" : ""}`}>
@@ -292,8 +297,7 @@ export function ConversationsInbox({
                   {botName} answered this from your pages.
                 </p>
               ) : null}
-              <details className="inbox-teach-wrap" open={!answered} key={`${active.id}-${answered}`}>
-                {answered ? <summary className="small">Wrong? Write the right answer</summary> : null}
+              <TeachWrap folded={answered} key={`${active.id}-${answered}`}>
               <form className="inbox-teach" onSubmit={replyAndTeach}>
                 <label htmlFor="inbox-teach-input">
                   {active.handoff_email
@@ -353,7 +357,7 @@ export function ConversationsInbox({
                   ) : null}
                 </div>
               </form>
-              </details>
+              </TeachWrap>
             </div>
           ) : null}
         </div>
@@ -363,5 +367,16 @@ export function ConversationsInbox({
         </p>
       )}
     </section>
+  );
+}
+
+/** Folds the reply form behind one line when the chatbot already answered; otherwise shows it. */
+function TeachWrap({ folded, children }: { folded: boolean; children: React.ReactNode }) {
+  if (!folded) return <div className="inbox-teach-wrap">{children}</div>;
+  return (
+    <details className="inbox-teach-wrap">
+      <summary className="small">Wrong? Write the right answer</summary>
+      {children}
+    </details>
   );
 }

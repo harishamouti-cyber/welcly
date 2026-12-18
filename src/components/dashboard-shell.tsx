@@ -10,6 +10,7 @@ import { CommandMenu } from "./command-menu";
 import { publicShop } from "@/lib/types";
 import "./studio.css";
 import "./studio-v9.css";
+import "./studio-v10.css";
 import {
   AddressBook,
   ArrowUpRight,
